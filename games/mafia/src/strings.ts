@@ -368,6 +368,7 @@ export const s = {
   creatorName: { bn: 'তোমার নাম', en: 'Your name' },
   creatorNameHint: { bn: 'তুমিও খেলবা। অ্যাপ গেম চালাবে।', en: 'You play too. The app runs the game.' },
   lobbyCreatorNote: { bn: 'তুমিও একটা কার্ড পাবা। অ্যাপ গেম চালাবে।', en: 'You get a card too. The app runs the game.' },
+  forgedWill: { bn: 'ওর নামে নতুন উইল লেখো', en: 'Write the will they leave behind' },
   myCards: { bn: 'আমার কার্ড', en: 'My cards' },
   myCardsHint: { bn: 'নিজের কার্ড বানাও। এই ফোনেই থাকবে।', en: 'Make your own cards. They stay on this phone.' },
   noCardsYet: { bn: 'এখনো কোনো কার্ড নাই।', en: 'No cards yet.' },

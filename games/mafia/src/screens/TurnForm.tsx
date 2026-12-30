@@ -2,7 +2,7 @@ import type { Locale, LocalizedText, PlayerId } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { NOTE_MAX, ROLE_CATALOG, TEAM_NAMES, type MafiaAction, type PowerMode } from '../engine';
+import { NOTE_MAX, ROLE_CATALOG, WILL_MAX, TEAM_NAMES, type MafiaAction, type PowerMode } from '../engine';
 import { MIN_TURN_MS, turnActions, turnReady, type ActTurn, type TurnChoice } from '../flow/narrator';
 import { DECOY_QUESTIONS, NARRATOR } from '../lines/narrator';
 import { num, s } from '../strings';
@@ -120,6 +120,19 @@ export function TurnForm({
               </View>
             )}
           </>
+        )}
+        {real && power?.text === 'will' && choice.pick != null && (
+          // Mafia table, Forger: the will that will be shown for this player if they die tonight.
+          <TextInput
+            value={choice.note ?? ''}
+            onChangeText={(note) => set({ note })}
+            maxLength={WILL_MAX}
+            multiline
+            placeholder={s.forgedWill[locale]}
+            placeholderTextColor={c.textMuted}
+            accessibilityLabel={s.forgedWill[locale]}
+            style={[type.body, styles.note]}
+          />
         )}
         {turn.mafia && (
           <>

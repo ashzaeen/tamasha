@@ -73,11 +73,13 @@ export interface Pick {
 }
 
 /** What extra the host must ask this call for, besides a target. */
-export type CallShape = 'one' | 'two' | 'modal' | 'jail' | 'arson' | 'note';
+export type CallShape = 'one' | 'two' | 'modal' | 'jail' | 'arson' | 'note' | 'forge';
 
 export function callShape(call: NightCall): CallShape {
   if (call.kind === 'fake' || call.role === 'mafia') return 'one';
   if (call.role === 'announcer') return 'note';
+  // Mafia table, Forger: pick a player and write the will shown if they die tonight.
+  if (call.role === 'forger') return 'forge';
   if (call.role === 'jailor') return 'jail';
   if (call.role === 'arsonist') return 'arson';
   if (MODAL_ROLES[call.role]) return 'modal';
@@ -134,7 +136,9 @@ export function legalTargets(state: MafiaState, call: NightCall, opts: { first?:
   if (call.kind === 'fake' || callShape(call) === 'note') return [];
   const { first, mode, execute } = opts;
   const alive = state.players.filter((p) => p.alive).map((p) => p.id);
-  const ok = (target: PlayerId, second?: PlayerId) => legal(() => recordCall(state, call, { target, second, mode, execute }, 1));
+  // A Forger's pick is legal with some will text; the text is asked after the pick.
+  const text = callShape(call) === 'forge' ? 'x' : undefined;
+  const ok = (target: PlayerId, second?: PlayerId) => legal(() => recordCall(state, call, { target, second, mode, execute, text }, 1));
   if (!needsTwo(call)) return alive.filter((t) => ok(t));
   if (first !== undefined) return alive.filter((t) => ok(first, t));
   return alive.filter((t) => alive.some((u) => ok(t, u)));

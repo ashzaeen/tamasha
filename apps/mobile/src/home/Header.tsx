@@ -77,6 +77,8 @@ export const LangSwitch = memo(function LangSwitch({ locale, onChange }: { local
       checked={locale === l}
       sink={0}
       haptic="select"
+      // Out to 48 board units (44px on a 360-wide phone), never over the other half.
+      hitSlop={l === 'bn' ? { left: 8, top: 4, bottom: 4 } : { right: 8, top: 4, bottom: 4 }}
       style={styles.langHit}
     >
       <Text style={[styles.langText, { color: locale === l ? c.paperBright : c.ink }]}>{label}</Text>
@@ -116,6 +118,7 @@ export const FamilySwitch = memo(function FamilySwitch({ on, locale, onChange }:
       role="switch"
       checked={on}
       haptic="select"
+      hitSlop={{ top: 4, bottom: 4 }}
       style={styles.dropWrap}
     >
       <View style={[styles.pillDrop, { borderRadius: 12 }]} />
@@ -150,6 +153,7 @@ export const SeasonChip = memo(function SeasonChip({ name, locale, onPress }: { 
       }}
       label={`${a11y.nextSeason[locale]}: ${name}`}
       haptic="select"
+      hitSlop={{ top: 4, bottom: 4 }}
       style={[styles.dropWrap, styles.chipHit]}
     >
       <View style={styles.chip}>
@@ -168,7 +172,7 @@ export const SeasonChip = memo(function SeasonChip({ name, locale, onPress }: { 
 /** The two square keys top right: packs and settings. */
 export const IconKey = memo(function IconKey({ icon, label, onPress }: { icon: 'packs' | 'settings'; label: string; onPress: () => void }) {
   return (
-    <Press onPress={onPress} label={label}>
+    <Press onPress={onPress} label={label} hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}>
       <View style={styles.iconKey}>
         <View style={[StyleSheet.absoluteFill, styles.iconKeyBg]} />
         <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={c.paper} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

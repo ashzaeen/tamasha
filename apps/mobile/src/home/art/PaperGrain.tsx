@@ -17,6 +17,7 @@ export const PaperGrain = memo(function PaperGrain() {
       resizeMode="repeat"
       style={styles.grain}
       pointerEvents="none"
+      aria-hidden
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       accessibilityIgnoresInvertColors

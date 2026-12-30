@@ -93,9 +93,23 @@ const HomeShelf = memo(function HomeShelf({ set, locale }: { set: readonly Shelf
 const openPacks = () => router.push('/packs');
 const openSettings = () => router.push('/settings');
 
-/** A spot on the stage, in board units. */
-function At({ x, y, children, z }: { x: number; y: number; children: ReactNode; z?: number }) {
-  return <View style={[styles.at, { left: x, top: y, zIndex: z }]}>{children}</View>;
+/**
+ * Scenery is drawing, not content: screen readers skip it. What it does is
+ * reachable through the labelled tap zones laid over it.
+ */
+const SCENERY = {
+  'aria-hidden': true,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const;
+
+/** A spot on the stage, in board units. `scenery` hides it from screen readers. */
+function At({ x, y, children, z, scenery }: { x: number; y: number; children: ReactNode; z?: number; scenery?: boolean }) {
+  return (
+    <View style={[styles.at, { left: x, top: y, zIndex: z }]} {...(scenery ? SCENERY : null)}>
+      {children}
+    </View>
+  );
 }
 
 /**
@@ -228,90 +242,96 @@ export function HomeScreen() {
         contentContainerStyle={{ height: insets.top + STAGE.height * k + insets.bottom }}
       >
         {/* The night above the board, under the status bar. */}
-        <View style={[styles.night, { height: insets.top + 300 * k }]} />
+        <View style={[styles.night, { height: insets.top + 300 * k }]} {...SCENERY} />
         <View
           style={[
             styles.stage,
             { left, top: insets.top, width: STAGE.width, height: STAGE.height, transform: [{ scale: k }] },
           ]}
         >
+          {/* Content first, so screen readers reach the title, switches and games before
+              the scenery; drawn above the scene with zIndex. */}
+          <View style={styles.content} pointerEvents="box-none">
+            {/* Header. */}
+            <At x={18} y={20}>
+              <Logo locale={locale} />
+            </At>
+            <View style={[styles.at, styles.keys, { right: 16, top: 16 }]}>
+              <IconKey icon="packs" label={a11y.packs[locale]} onPress={openPacks} />
+              <IconKey icon="settings" label={a11y.settings[locale]} onPress={openSettings} />
+            </View>
+            <View style={[styles.at, { right: 16, top: 68 }]}>
+              <LangSwitch locale={locale} onChange={setLocale} />
+            </View>
+            <View style={[styles.at, { right: 16, top: 110 }]}>
+              <FamilySwitch on={familyFriendly} locale={locale} onChange={toggleFamily} />
+            </View>
+            <At x={locale === 'en' ? 162 : 134} y={94}>
+              <SeasonChip name={s(seasonNames[['poush', 'borsha', 'boishakh', 'eid'].indexOf(scene.season)]!)} locale={locale} onPress={scene.previewSeason} />
+            </At>
+            <View style={[styles.at, styles.bubbleSlot]}>
+              <SpeechBubble key={s(scene.line)} text={s(scene.line)} live />
+            </View>
+
+            {/* Games. */}
+            <GameCards locale={locale} games={GAMES} onOpen={open} />
+          </View>
+
           {/* Sky layer: drifts slower than the page. */}
           <Animated.View style={[styles.skyLayer, skyDrift]}>
-            <Sky paused={skyPaused} />
-            <Animated.View style={[styles.at, { left: 192, top: 130 }, crowHop]}>
+            <View {...SCENERY}>
+              <Sky paused={skyPaused} />
+            </View>
+            <Animated.View style={[styles.at, { left: 192, top: 130 }, crowHop]} {...SCENERY}>
               <Crow pose="perch" width={90} />
             </Animated.View>
-            <Animated.View style={[styles.at, { left: 220, top: 14 }, kiteHop]}>
+            <Animated.View style={[styles.at, { left: 220, top: 14 }, kiteHop]} {...SCENERY}>
               <Kite />
             </Animated.View>
-            <Animated.View style={[styles.at, { left: 228, top: 240 }, clothHop]}>
+            <Animated.View style={[styles.at, { left: 228, top: 240 }, clothHop]} {...SCENERY}>
               <Clothesline />
             </Animated.View>
-            <At x={0} y={0}>
+            <At x={0} y={0} scenery>
               <SeasonDecor season={scene.season} width={390} paused={skyPaused} />
             </At>
             <TapZone x={192} y={128} w={92} h={68} label={a11y.crow[locale]} onPress={() => {
                 pokeCrow();
                 scene.say('crow');
               }} />
-            <TapZone x={232} y={20} w={44} h={84} label={a11y.kite[locale]} onPress={() => {
+            <TapZone x={230} y={20} w={48} h={84} label={a11y.kite[locale]} onPress={() => {
                 pokeKite();
                 scene.say('kite');
               }} />
-            <TapZone x={240} y={246} w={128} h={44} label={a11y.clothesline[locale]} onPress={() => {
+            <TapZone x={240} y={244} w={128} h={48} label={a11y.clothesline[locale]} onPress={() => {
                 pokeCloth();
                 scene.say('cloth');
               }} />
           </Animated.View>
 
           {/* The wall, from the ledge down. */}
-          <At x={0} y={300}>
+          <At x={0} y={300} scenery>
             <Wall width={STAGE.width} height={STAGE.height - 300} ledge />
           </At>
-          <At x={0} y={300}>
+          <At x={0} y={300} scenery>
             <WallDecor width={390} />
           </At>
-          <Animated.View style={[styles.at, { left: 292, top: 268 }, catHop]}>
+          <Animated.View style={[styles.at, { left: 292, top: 268 }, catHop]} {...SCENERY}>
             <StreetCat width={86} paused={skyPaused} />
           </Animated.View>
-          <TapZone x={296} y={272} w={80} h={46} label={a11y.cat[locale]} onPress={() => {
+          <TapZone x={296} y={270} w={80} h={48} label={a11y.cat[locale]} onPress={() => {
               pokeCat();
               scene.say('cat');
             }} />
 
-          {/* Header. */}
-          <At x={18} y={20}>
-            <Logo locale={locale} />
-          </At>
-          <View style={[styles.at, styles.keys, { right: 16, top: 16 }]}>
-            <IconKey icon="packs" label={a11y.packs[locale]} onPress={openPacks} />
-            <IconKey icon="settings" label={a11y.settings[locale]} onPress={openSettings} />
-          </View>
-          <View style={[styles.at, { right: 16, top: 68 }]}>
-            <LangSwitch locale={locale} onChange={setLocale} />
-          </View>
-          <View style={[styles.at, { right: 16, top: 110 }]}>
-            <FamilySwitch on={familyFriendly} locale={locale} onChange={toggleFamily} />
-          </View>
-          <At x={locale === 'en' ? 162 : 134} y={94}>
-            <SeasonChip name={s(seasonNames[['poush', 'borsha', 'boishakh', 'eid'].indexOf(scene.season)]!)} locale={locale} onPress={scene.previewSeason} />
-          </At>
-          <View style={[styles.at, styles.bubbleSlot]}>
-            <SpeechBubble key={s(scene.line)} text={s(scene.line)} live />
-          </View>
-
-          {/* Games. */}
-          <GameCards locale={locale} games={GAMES} onOpen={open} />
-
           {/* Notices, shelf, shop. */}
-          <At x={0} y={730}>
+          <At x={0} y={730} scenery>
             <Notices locale={locale} />
           </At>
-          <At x={0} y={1250}>
+          <At x={0} y={1250} scenery>
             <HomeShelf set={scene.shelf} locale={locale} />
           </At>
           <TapZone x={20} y={1252} w={350} h={130} label={a11y.shelf[locale]} onPress={scene.swapShelf} />
-          <At x={0} y={1456}>
+          <At x={0} y={1456} scenery>
             <ShuttedShop
               name={s(homeText.shopName)}
               owner={s(homeText.shopOwner)}
@@ -342,6 +362,7 @@ const styles = StyleSheet.create({
   stage: { position: 'absolute', overflow: 'hidden', transformOrigin: 'top left' },
   skyLayer: { position: 'absolute', left: 0, top: 0, width: STAGE.width, height: 330 },
   at: { position: 'absolute' },
+  content: { ...StyleSheet.absoluteFill, zIndex: 2 },
   keys: { flexDirection: 'row', gap: 8 },
   bubbleSlot: { left: 18, top: 218, width: 200 },
 });

@@ -92,13 +92,15 @@ export interface NightChoices {
   };
   /** Free text: a Forger's new will, an Announcer's note. */
   readonly textByActor?: Readonly<Record<string, string>>;
+  /** The one power that failed in tonight's load-shedding blackout (spec, "Drama"). */
+  readonly blackout?: BuiltRoleId | 'mafia';
   readonly executeByActor?: Readonly<Record<string, true>>;
   readonly secondByActor?: Readonly<Record<string, PlayerId>>;
   /** The Mafia's agreed target, or null for no kill. Undefined until recorded. */
   readonly mafiaKill?: PlayerId | null;
 }
 
-export type DeathCause = 'mafia' | 'vigilante' | 'vote' | 'proxy' | 'host' | 'veteran' | 'serial-killer' | 'strongman' | 'bodyguard' | 'jailor' | 'arsonist' | 'jack' | 'poison' | 'lover';
+export type DeathCause = 'mafia' | 'vigilante' | 'vote' | 'proxy' | 'host' | 'veteran' | 'serial-killer' | 'strongman' | 'bodyguard' | 'jailor' | 'arsonist' | 'jack' | 'poison' | 'lover' | 'tough-guy';
 
 export type NightResult =
   | { readonly kind: 'detective'; readonly player: PlayerId; readonly target: PlayerId; readonly reads: Reading }
@@ -116,7 +118,7 @@ export interface Attack {
   readonly target: PlayerId;
   readonly attackers: readonly PlayerId[];
   readonly causes: readonly DeathCause[];
-  readonly outcome: 'died' | 'protected' | 'life-lost';
+  readonly outcome: 'died' | 'protected' | 'life-lost' | 'wounded';
 }
 
 /**
@@ -156,6 +158,10 @@ export interface NightRecord {
   readonly ignited: readonly PlayerId[];
   /** The Little Girl who was caught by a right guess and died with the Mafia's target. */
   readonly caught: PlayerId | null;
+  /** The power the blackout cut tonight, if any. */
+  readonly blackout: BuiltRoleId | 'mafia' | null;
+  /** Tough Guys wounded tonight; they die when the day ends. */
+  readonly wounded: readonly PlayerId[];
   /** The night's chats, kept for the story replay. */
   readonly chats: readonly ChatLog[];
   readonly recruited: readonly PlayerId[];
@@ -227,6 +233,9 @@ export type GameEvent =
   | { readonly kind: 'amnesiac-remembered'; readonly visibility: 'public'; readonly player: PlayerId; readonly as: BuiltRoleId; readonly from: PlayerId }
   | { readonly kind: 'night-forced'; readonly visibility: 'host'; readonly night: number; readonly missing: readonly PlayerId[] }
   | { readonly kind: 'little-girl-caught'; readonly visibility: 'host'; readonly player: PlayerId }
+  | { readonly kind: 'prince-survived'; readonly visibility: 'public'; readonly player: PlayerId }
+  | { readonly kind: 'blackout'; readonly visibility: 'public'; readonly night: number }
+  | { readonly kind: 'silent-day'; readonly visibility: 'public'; readonly day: number }
   | { readonly kind: 'jester-win'; readonly visibility: 'host'; readonly player: PlayerId }
   | { readonly kind: 'game-over'; readonly visibility: 'public'; readonly outcome: Outcome };
 
@@ -253,6 +262,10 @@ export interface MafiaState {
   readonly revealed: Readonly<Record<string, RoleId>>;
   readonly jesterWins: readonly PlayerId[];
   /** Today's silenced and sent-away players; cleared when night falls. */
+  /** Tough Guys who were attacked and die when the next day ends (spec, "Table rulings": Add later). */
+  readonly doomed?: readonly PlayerId[];
+  /** A Silent Day is on: gestures only until the day ends (spec, "Drama"). */
+  readonly silentDay?: boolean;
   /** Players an Arsonist has doused, still alive. */
   readonly doused?: readonly PlayerId[];
   /** Written wills, up to 280 characters each; editable while alive (spec, "Wills"). */
@@ -319,6 +332,10 @@ export type MafiaAction =
   | { readonly type: 'cast-vote'; readonly from: PlayerId; readonly choice: PlayerId | null }
   /** The timer ended or the host closed the vote: count the live votes. */
   | { readonly type: 'close-vote' }
+  /** Load-shedding (house rule): on a blackout night one random power fails. `random` rolls a 1 in 4 chance; otherwise the host forces it. */
+  | { readonly type: 'trigger-blackout'; readonly random?: boolean }
+  /** Load-shedding (house rule): a Silent Day, gestures only for one round. */
+  | { readonly type: 'trigger-silent-day' }
   | { readonly type: 'set-will'; readonly player: PlayerId; readonly text: string }
   /** Host records the Mafia's agreed kill. */
   | { readonly type: 'mafia-kill'; readonly target: PlayerId | null }

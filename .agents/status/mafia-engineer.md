@@ -32,6 +32,8 @@ Now: Custom cards (rules side), story replay data, load-shedding, Prince and Tou
 
 - Chats/lounge/votes API: actions `chat` (`channel` `jail:<jailorId>`, `medium:<mediumId>`, `mason`, `mafia`; text or preset), `ghost-chat`, `ghost-react`, `ghost-bet`, `cast-vote`, `close-vote`. Views: `me.chats`, `me.lounge` (dead only), public `liveVotes`/`liveCounts`/`waitingToVote`/`betResults`; night record keeps `chats` for the replay. `CHAT_PRESETS`, `REACTIONS`, `REACTION_COOLDOWN_MS`.
 
+- Later roles API: roles `prince`, `tough-guy` (Role help lines added in `src/lines/roles.ts` for the Screens agent's table); actions `trigger-blackout` (`random` rolls 1 in 4), `trigger-silent-day`; state `doomed`, `silentDay`; public view `silentDay`; Attack outcome `wounded`.
+
 ## Questions for the product manager
 - Q: Does the Strongman's kill replace the Mafia's team kill that night or add to it? | Options: adds a second kill / replaces the team kill | Chose: adds a second kill, spent once
 - Q: Does a Bodyguard intercepting a Strongman attack still absorb it? | Options: yes / no, it pierces | Chose: yes, redirects are not protection
@@ -48,3 +50,5 @@ Now: Custom cards (rules side), story replay data, load-shedding, Prince and Tou
 - Q: How does the Mafia's team target follow their phone picks? | Options: most picks, first pick breaks ties / Godfather decides / must agree | Chose: most picks, first pick breaks ties
 - Q: Peek warning chance | Options: 10% per second held, capped 90% / other | Chose: 10% per second, cap 90%
 - Q: Reaction cooldown | Options: fixed 3 s / host setting | Chose: fixed 3 s constant for now (host setting can wrap it)
+- Q: Tough Guy: when exactly does the delayed death land? | Options: end of the next day / start of next night | Chose: when the day after the attack ends
+- Q: Does the Prince reveal themselves when spared? | Options: public event / stay hidden | Chose: public event (everyone sees nobody left)

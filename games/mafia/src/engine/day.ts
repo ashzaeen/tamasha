@@ -89,6 +89,15 @@ export function proxyCanStepIn(state: MafiaState, accused: PlayerId): boolean {
 /** The voted-out player leaves. A voted-out Jester wins and the game continues (spec, "Winning"). */
 function eliminateByVote(state: MafiaState, accused: PlayerId): MafiaState {
   const player = requireAlive(state, accused);
+  // Spec, "Table rulings": the Prince survives being voted out once. Nobody was voted out, so no Jester or Executioner win.
+  if (player.role === 'prince' && player.charges > 0) {
+    const spared: MafiaState = {
+      ...state,
+      players: updatePlayer(state.players, accused, (p) => ({ ...p, charges: p.charges - 1 })),
+      events: [...state.events, { kind: 'prince-survived', visibility: 'public', player: accused }],
+    };
+    return withStep(spared, { kind: 'after-vote', eliminated: null, lastWords: null });
+  }
   const dead = applyDeaths(state, [accused], 'day');
   const jester = player.role === 'jester';
   const events: GameEvent[] = [
@@ -172,7 +181,19 @@ export function revealMayor(state: MafiaState, playerId: PlayerId): MafiaState {
 export function endDay(state: MafiaState): MafiaState {
   const { step } = requireDay(state);
   if (step.kind === 'voting' || step.kind === 'verdict') throw new Error('Finish the vote first');
-  return startNight(state);
+  // Spec, "Table rulings": a Tough Guy attacked in the night dies when the day ends.
+  const doomed = (state.doomed ?? []).filter((id) => state.players.find((p) => p.id === id)?.alive);
+  if (doomed.length > 0) {
+    const dead = applyDeaths(state, doomed, 'day');
+    const hit = settleWin({
+      ...state,
+      ...dead,
+      doomed: [],
+      events: [...dead.events, ...doomed.map((player) => ({ kind: 'cause-of-death', visibility: 'host', player, causes: ['tough-guy'] }) as const)],
+    });
+    return hit.phase.kind === 'over' ? hit : startNight(hit);
+  }
+  return startNight({ ...state, doomed: [] });
 }
 
 export function startNight(state: MafiaState): MafiaState {
@@ -181,6 +202,7 @@ export function startNight(state: MafiaState): MafiaState {
     ...state,
     nightCount: night,
     choices: { byActor: {} },
+    silentDay: false,
     dayMarks: {},
     phase: { kind: 'night', night },
     events: [...state.events, { kind: 'phase', visibility: 'public', phase: 'night', number: night }],

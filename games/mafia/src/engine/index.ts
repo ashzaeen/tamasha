@@ -2,6 +2,7 @@ import type { EngineContext, GameEngine, Player, Viewer } from '@tamasha/core';
 import { confirmVoteOut, endDay, hostVoteOut, proxyStepIn, revealMayor, startDay, startNight, startVote, submitVotes } from './day';
 import { redeal, setupGame } from './deal';
 import { setWill } from './wills';
+import { triggerBlackout, triggerSilentDay } from './events';
 import { sendChat } from './chats';
 import { ghostBet, ghostChat, ghostReact } from './lounge';
 import { castVote, closeVote } from './phoneVotes';
@@ -73,6 +74,10 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
       return castVote(state, action.from, action.choice);
     case 'close-vote':
       return closeVote(state);
+    case 'trigger-blackout':
+      return triggerBlackout(state, action.random ?? false, ctx);
+    case 'trigger-silent-day':
+      return triggerSilentDay(state);
     case 'set-will':
       return setWill(state, action.player, action.text);
     case 'undo':
@@ -102,6 +107,7 @@ export { chooseKiller, detectiveReading, mafiaMayKill, nightScript, resolveNight
 export * from './phones';
 export { CHAT_MAX, CHAT_PRESETS, channelMembers, chatsFor, type ChatView } from './chats';
 export * from './lounge';
+export { BLACKOUT_CHANCE } from './events';
 export { barredVoters, liveVoteView, type LiveVoteView } from './phoneVotes';
 export * from './wills';
 export { proxyCanStepIn, votingAllowedToday } from './day';

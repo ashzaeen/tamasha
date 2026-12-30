@@ -26,3 +26,6 @@ Area: games/mafia/src/engine. Public API stays additive. Spec: docs/games/mafia/
 - [x] Custom cards (rules side)
 - [x] Story replay data (replay frames, scoreboard, awards, balance meter, setup warnings)
 - [x] Load-shedding events, Prince and Tough Guy (spec "Add later")
+
+## DECISIONS #30
+- [x] Late-join hook: `mafiaEngine.join` adds a newcomer as a ghost (spec "Leavers and latecomers")

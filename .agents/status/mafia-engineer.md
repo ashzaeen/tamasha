@@ -11,6 +11,9 @@ Now: nothing left; every backlog item is built and merged
 - [x] Stage 2 batch E: Arsonist, Hammerer, Jack of All Trades, Jack of All Scums, Witch potions
 - [x] Stage 2 batch F: Cupid, Janitor, Forger, Retributionist, Medium, Cult Leader, Announcer, Little Girl, Masons (all 47 roles built), everyone's-phones rules, custom cards, replay data (see .agents/backlog/mafia-engineer.md)
 
+- [x] DECISIONS #30: late-join hook (`join`, `lateJoin`): newcomers enter as ghosts
+- Order #chat-2: backlog covers the whole area and is on main; already built
+
 ## Notes for the Mafia Screens agent (additive API changes)
 - New `BuiltRoleId`, `isBuiltRole`, `STAGE2_BUILT_ROLE_IDS`; `PlayerState.role` and view roles are now `BuiltRoleId`.
 - `NightResult` gains `tracker` and `consigliere`; `DeathCause` gains `veteran`, `serial-killer`, `strongman`, `bodyguard`.
@@ -63,3 +66,4 @@ Now: nothing left; every backlog item is built and merged
 - Q: Does the Janitor's cleaning last only for the body of that night? | Options: that night only / forever | Chose: forever once the target is picked (low risk)
 - Q: A tied vote between a player and "nobody": revote among whom? | Options: player alone / player and nobody | Chose: unchanged (player alone); flagged by review
 - Review fixes shipped: Little Girl catch pierces shields, Executioner converts on lover and Tough Guy deaths, Detective is not told of swaps, blackout fails the Strongman, wills show with the news and Forger edits stick, reactions need a human host.
+- Q: Late joiner's seat | Options: dead Vanilla ghost seat / separate spectator list | Chose: dead Vanilla Townie seat (spec: newcomers join as ghosts until the next game)

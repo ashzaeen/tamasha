@@ -2,6 +2,7 @@ import type { EngineContext, GameEngine, Player, Viewer } from '@tamasha/core';
 import { confirmVoteOut, endDay, hostVoteOut, proxyStepIn, revealMayor, startDay, startNight, startVote, submitVotes } from './day';
 import { redeal, setupGame } from './deal';
 import { setWill } from './wills';
+import { lateJoin } from './lateJoin';
 import { triggerBlackout, triggerSilentDay } from './events';
 import { sendChat } from './chats';
 import { ghostBet, ghostChat, ghostReact } from './lounge';
@@ -102,8 +103,10 @@ export const mafiaEngine: GameEngine<MafiaState, MafiaAction, MafiaSettings, Maf
   isOver(state: MafiaState): boolean {
     return state.phase.kind === 'over';
   },
+  join: lateJoin,
 };
 
+export { lateJoin } from './lateJoin';
 export { checkWin } from './win';
 export { chooseKiller, detectiveReading, freeTextTasks, mafiaMayKill, nightScript, resolveNight, type NightResolution, type ScriptStep } from './night';
 export * from './phones';

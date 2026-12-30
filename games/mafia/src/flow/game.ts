@@ -1,4 +1,4 @@
-import { createRng, type EngineContext, type LocalizedText, type Player } from '@tamasha/core';
+import { createRng, type EngineContext, type LocalizedText, type Player, type PlayerId } from '@tamasha/core';
 import {
   deckSize,
   mafiaEngine,
@@ -40,6 +40,17 @@ export interface SeatCard {
   readonly role: LocalizedText;
   readonly team: LocalizedText;
   readonly teamId: Team;
+  /**
+   * People this card knows from the start, by name, from the seat's own view:
+   * Cupid's lovers, Mason partners, a Guardian Angel's or Executioner's player,
+   * Mafia teammates when the house rule allows. Empty lists for most cards.
+   */
+  readonly knows: {
+    readonly teammates: readonly string[];
+    readonly lovers: readonly string[];
+    readonly partners: readonly string[];
+    readonly assigned: string | null;
+  };
 }
 
 /** What seat `index` sees when they hold their card: their own view and nothing else. */
@@ -48,7 +59,14 @@ export function seatCard(state: MafiaState, index: number): SeatCard | null {
   if (!seat) return null;
   const view = mafiaEngine.view(state, { kind: 'player', playerId: seat.id }) as MafiaPlayerView;
   const card = ROLE_CATALOG[view.me.role];
-  return { roleId: view.me.role, role: card.name, team: TEAM_NAMES[card.team], teamId: card.team };
+  const name = (id: PlayerId) => view.players.find((p) => p.id === id)?.name ?? '';
+  const knows = {
+    teammates: view.me.teammates.map(name),
+    lovers: view.me.lovers.map(name),
+    partners: view.me.partners.map(name),
+    assigned: view.me.assigned ? name(view.me.assigned) : null,
+  };
+  return { roleId: view.me.role, role: card.name, team: TEAM_NAMES[card.team], teamId: card.team, knows };
 }
 
 export interface DeckLine {

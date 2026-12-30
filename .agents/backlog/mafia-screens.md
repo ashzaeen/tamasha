@@ -57,7 +57,8 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 ## Phase 3: stage 2 (one phone, all roles, app narrator)
 
 - [x] Night wake lines for every built night role; power choice (Jack of All Trades/Scums, Witch potions), Jailor execute, Arsonist ignite, Announcer note
-- [ ] Night screens for the remaining stage-2 roles as the engine adds them (Cupid lovers reveal, Forger on phones, Medium/Jailor chats on phones)
+- [x] Cupid lovers reveal: the held card at the deal shows who the card knows (Cupid's lovers, Mason partner, assigned player, Mafia teammates), from the seat's own view
+- [ ] Night screens for the remaining stage-2 roles as the engine adds them (Forger on phones, Medium/Jailor chats on phones)
 - [x] App narrator on one phone: pass the phone each night, decoy questions for players without powers, same layout and length for every role (Night: one phone, app narrator); results round after the night resolves; no PIN; Jailor/Medium/Little Girl blocked; day shows nothing host-only
 - [x] App narrator: resume mid-night returns to the same player (always at "Pass to", never mid-turn); past dawn the night is worked out again from the same seed
 - [x] App narrator: remember the mode with the last setup; "Same table again" respects the mode

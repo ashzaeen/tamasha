@@ -92,3 +92,45 @@ describe('host game wrapper', () => {
     expect(viewFor(g, { kind: 'host' }).you).toBeNull();
   });
 });
+
+describe('settings rows (spec, "Settings and defaults")', () => {
+  it('every choice sets what it says, and only that choice in a single-choice row is on', async () => {
+    const { rows } = await import('./settings-rows');
+    const { makeSettings, mergeSettings } = await import('../engine');
+    const base = makeSettings({ deckLanguage: 'en', twists: { enabled: true } });
+    for (const row of rows(base)) {
+      for (const choice of row.choices) {
+        const next = mergeSettings(base, choice.patch);
+        if (row.multi) expect(choice.on(next)).toBe(!choice.on(base));
+        else {
+          expect(choice.on(next)).toBe(true);
+          expect(row.choices.filter((c) => c.on(next)).length).toBe(1);
+        }
+      }
+    }
+  });
+
+  it('the defaults show as chosen: rotating Murubbi, 5 points, 45 s, twists off', async () => {
+    const { rows } = await import('./settings-rows');
+    const s = draftSettings(draft());
+    const chosen = Object.fromEntries(rows(s).map((r) => [r.id, r.choices.filter((c) => c.on(s)).map((c) => c.label.en)]));
+    expect(chosen.judging).toEqual(['Rotating Murubbi']);
+    expect(chosen.gameEnd).toEqual(['5 points']);
+    expect(chosen.answerTimer).toEqual(['45s']);
+    expect(chosen.twists).toEqual(['Off']);
+    expect(chosen.handSize).toEqual(['Auto (4)']);
+  });
+
+  it('sheet changes sit on top of the preset', () => {
+    const s = draftSettings(draft({ preset: 'quick-adda', changes: { judging: 'group-vote' } }));
+    expect(s.judging).toBe('group-vote');
+    expect(s.answerTimer).toBe(30);
+  });
+
+  it('one phone hides settings that only apply to everyone\'s phones', async () => {
+    const { visibleRows } = await import('./settings-rows');
+    const ids = visibleRows(draftSettings(draft())).map((r) => r.id);
+    expect(ids).not.toContain('joinMidGame');
+    expect(ids).not.toContain('twistFrequency');
+  });
+});

@@ -352,12 +352,14 @@ export function HomeScreen() {
             <SpeechBubble key={s(scene.shopLine)} text={s(scene.shopLine)} />
           </View>
         </View>
+        {/* Paper grain, pinned to the page so it scrolls with the wall instead of
+            floating over it. */}
+        <PaperGrain />
       </HomeScroll>
 
       {/* Screen overlays: weather and light. */}
       {scene.season === 'borsha' ? <Rain paused={!active || reduced} /> : null}
       <Blackout dark={!scene.power} />
-      <PaperGrain />
       <Confetti burst={scene.cheer} />
     </GestureHandlerRootView>
   );

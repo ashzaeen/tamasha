@@ -26,6 +26,15 @@ export function useNow(): number {
   return now;
 }
 
+/** The full length of a countdown, taken from the first time this phone saw its deadline. */
+export function useTotalSeconds(deadline: number | null, now: number): number | null {
+  const [seen, setSeen] = useState<{ deadline: number | null; total: number | null }>({ deadline: null, total: null });
+  useEffect(() => {
+    if (deadline !== seen.deadline) setSeen({ deadline, total: deadline === null ? null : Math.max(1, Math.ceil((deadline - now) / 1000)) });
+  }, [deadline, now, seen.deadline]);
+  return deadline === seen.deadline ? seen.total : null;
+}
+
 export interface PlayerPhoneProps {
   locale: Locale;
   /** This player's own view: engine.view(state, { kind: 'player', playerId: me }). */
@@ -54,6 +63,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
   const go = (a: MurubbiAction) => {
     Promise.resolve(send(a)).catch(() => setError(L(copy.sendFailed)));
   };
+  const total = useTotalSeconds(view.phase === 'submitting' ? view.deadline : null, now);
   const you = view.you;
   const eyebrow = L(copy.round(view.roundNumber));
   const key = `${view.roundNumber}`;
@@ -88,7 +98,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
           mine={view}
           turn={me}
           now={now}
-          totalSeconds={null}
+          totalSeconds={total}
           corner={corner}
           holdToSee={false}
           {...(innocent ? { headline: L(copy.ashcheTitle), playLabel: L(copy.ashcheSwap) } : {})}

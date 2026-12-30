@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-30T19:51:42Z",
+  "updatedAt": "2026-12-30T20:51:54Z",
   "author": "Manager",
-  "headline": "Mafia can now be hosted on everyone's phones: lobby with QR, live night and live vote.",
-  "summary": "Mafia Screens built the host side of everyone's phones for Mafia. The host opens a lobby with a QR, approves joiners, and runs the night and the vote live while phones play. Players tap Ready after seeing their card, and the host sees who has dropped out and can let them back in. Next for Mafia: pausing when a phone drops, saving a room, then live picks and reactions. Main is green. Home is done except a real-phone check, Murubbi Shune Felbe about 78%, Mafia about 82%.",
+  "headline": "Mafia rooms on everyone's phones now survive the host app closing: the host reopens the same room and code.",
+  "summary": "Mafia Screens made the host phone save the room after every change, so if the app closes the host can reopen the same room with the same code. Murubbi Screens finished a polish pass on one phone: a bigger read-aloud cue and dares shown as full cards so long ones are not cut off. Next for Mafia: pausing when a phone drops, then live picks and reactions. Main is green; Home is done except a real-phone check, Murubbi Shune Felbe about 80%, Mafia about 84%.",
   "highlights": [
-    "Mafia: during play the host sees who has dropped out and approves them coming back.",
-    "Mafia: players tap Ready after seeing their card, and the host can skip anyone slow.",
-    "Mafia: on everyone's phones the host runs a lobby with a QR, approvals and a 5-20 player check, then live night and live vote."
+    "Mafia: on everyone's phones the host phone saves the room and can reopen it with the same code after the app closes.",
+    "Murubbi Shune Felbe: one-phone polish pass, played to Game over in both languages; bigger read-aloud cue, long dares no longer cut off.",
+    "Main stayed green all hour (18 of 18 checks pass)."
   ],
   "risks": [
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project to unblock art.",
     "The Supabase project does not exist yet, so everyone's-phones mode only runs in memory and has never been tested live (see docs/supabase-setup.md).",
     "Murubbi needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
-    "Home is waiting only on a real Android phone check, which needs a person."
+    "Home is waiting only on a real Android phone check, which needs a person; Home Builder has had nothing to commit for 5 hours because of it."
   ],
   "questions": [
     {

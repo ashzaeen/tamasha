@@ -59,7 +59,7 @@ What this gives:
 
 Known limits, stated plainly:
 
-- Someone who watches the typed lobby (they know the 4-character code) can see a player's join request and the reply address, and could read the "admitted" reply sent to that address if they subscribe to it in time. The real player would then be refused or doubled. This only matters if a stranger actively attacks a room whose code they know, and the host sees every name that joins. The QR path is not exposed to it, because the lobby name contains the room key. If it ever matters, use the optional hardening below.
+- Someone who knows the 4-character code can watch the typed lobby, see a join request with its random reply address, and subscribe to that address. If the host then approves that join, the stranger would also receive the player's private token and could read that player's view. The host sees every name asking to join and approves each one by hand, so this needs a stranger who knows the code and is quick, but it is possible. The QR path is not exposed, because its lobby name contains the room key. Mitigations: keep `autoAdmit` on and tell players to use the QR, or use the optional hardening below. Product manager decision: accept this for launch, or ask Networker to design the hardened path.
 - A public-view TV listener sees the names in the room. That is public information by design.
 - The Supabase project owner can see message traffic in their own project. Nothing here is encrypted end to end.
 

@@ -39,6 +39,7 @@ export function LobbyScreen({
   room,
   info,
   hostId,
+  creatorPlays = false,
   failed,
   onRetry,
   onBack,
@@ -49,6 +50,8 @@ export function LobbyScreen({
   room: MafiaRoom | null;
   info: RoomInfo | null;
   hostId: PlayerId | null;
+  /** App narrator: the creator's seat plays, so it counts and gets a card. */
+  creatorPlays?: boolean;
   failed: boolean;
   onRetry: () => void;
   onBack: () => void;
@@ -86,7 +89,7 @@ export function LobbyScreen({
           </View>
           <Text style={[type.body, styles.ink]}>{s.lobbyScan[locale]}</Text>
         </PaperCard>
-        <Text style={[type.label, styles.muted]}>{s.lobbyHostNote[locale]}</Text>
+        <Text style={[type.label, styles.muted]}>{(creatorPlays ? s.lobbyCreatorNote : s.lobbyHostNote)[locale]}</Text>
         {info.pending.map((req) => (
           <View key={req.id} style={styles.request} accessibilityLiveRegion="polite">
             <Text style={[type.key, styles.paper]}>{`${req.name} ${req.kind === 'rejoin' ? s.wantsBack[locale] : s.wantsIn[locale]}`}</Text>

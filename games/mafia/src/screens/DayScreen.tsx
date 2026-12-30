@@ -2,7 +2,7 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { liveVoteView, ROLE_CATALOG, votingAllowedToday, voteReadyToday, type MafiaAction, type MafiaState, type RoleId } from '../engine';
+import { dayEndsAt, liveVoteView, ROLE_CATALOG, votingAllowedToday, voteReadyToday, type MafiaAction, type MafiaState, type RoleId } from '../engine';
 import { clock, dayMarks, morningNews, proxyFor, revealedCard, secondsLeft, unrevealedMayors, voteFacts } from '../flow/day';
 import { canSilentDay, isSilentDay, loadSheddingOn, silentDayRolls } from '../flow/loadShedding';
 import { headlineText } from '../flow/news';
@@ -32,7 +32,7 @@ export interface DayScreenProps {
 }
 
 /** Ticks once a second while mounted; the clock is read here, never inside the engine. */
-function useNow(active: boolean): number {
+export function useNow(active: boolean): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!active) return;
@@ -182,6 +182,11 @@ function Discussion({
   }, [savedEndsAt, startedEnd, setEndsAt]);
   const now = useNow(true);
   const left = secondsLeft(endsAt, now);
+  // Everyone's phones: every phone counts down to the same end (set-day-timer).
+  const shared = dayEndsAt(game);
+  useEffect(() => {
+    if (phones && votingStep(game) === 'discussion' && shared !== endsAt) dispatch({ type: 'set-day-timer', endsAt });
+  }, [phones, endsAt, shared, game, dispatch]);
   const canVote = votingAllowedToday(game);
   const alive = game.players.filter((p) => p.alive);
   const marks = dayMarks(game);
@@ -266,7 +271,12 @@ function PhoneVotes({ locale, game, candidates, name, onClose }: { locale: Local
   );
 }
 
-function clockText(seconds: number, locale: Locale): string {
+/** The current day step's kind, or null outside the day. */
+function votingStep(game: MafiaState): string | null {
+  return game.phase.kind === 'day' ? game.phase.step.kind : null;
+}
+
+export function clockText(seconds: number, locale: Locale): string {
   const t = clock(seconds);
   return locale === 'bn' ? t.replace(/\d/g, (d) => num(Number(d), 'bn')) : t;
 }

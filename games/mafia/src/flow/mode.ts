@@ -16,5 +16,6 @@ export const DEFAULT_MODE: ModeChoice = { phones: 'one-phone', narrator: 'host' 
  */
 export function isBuilt(mode: ModeChoice, canJoin = false): boolean {
   if (mode.phones === 'one-phone') return true;
-  return canJoin && mode.narrator === 'host';
+  // Everyone's phones works with a human host (stage 3) and with the app narrating (stage 4).
+  return canJoin;
 }

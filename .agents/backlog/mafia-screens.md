@@ -95,7 +95,8 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 
 ## Phase 5: stage 4 (app narrator on phones, chats, wills)
 
-- [ ] App narrator on everyone's phones; creator sees own card plus pause and remove player
+- [x] App narrator on everyone's phones; creator sees own card plus pause and remove player (creator names themselves and plays; the creator's phone runs flow/autopilot; force a slow night; shared discussion timer on every phone; Proxy steps in from their phone)
+- [ ] App narrator on phones: narration lines on the phones (text now, voice later) for each phase change
 - [x] Chats: Jailor-prisoner, Medium-dead, Mason pair, Mafia full chat; typed and preset lines; close at dawn (phones send by chat kind, engine resolves the channel, so the prisoner never sees the Jailor's key)
 - [x] Wills (280 chars), locked at death: will box on the player's phone, wills read with the morning paper (phones and host day screen) and for today's day deaths (Forger's rewrite is applied by the engine)
 - [x] Little Girl peeking: hold to see picks (no names), warning chance grows with the hold, warned Mafia get one guess on their phones

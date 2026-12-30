@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 5: app narrator on everyone's phones (creator plays; pause and remove players)
+Now: narration lines on phones; then the remaining blocked items (audio, QR, art)
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -27,7 +27,7 @@ Now: Phase 5: app narrator on everyone's phones (creator plays; pause and remove
 - [x] Setup library: make your own, edit, copy, delete, share as a file, import by paste with preview, checks
 - [x] Everyone's phones, player side: RemoteScreen with card, night turn (shared TurnForm), news, live vote; host seat (engine hostId) and phone permissions
 - [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen; ready gate (phones tap Ready after holding their card, host can skip); away list and rejoin approvals during play; the room saves after every change and reopens after the app closes (same code, phones reconnect by token); disconnect pause with Skip after 30 s; Mafia live picks must agree (phones can change their pick until dawn; a forced night takes one of their picks at random); out-of-game reactions to the host with the host's cooldown; host night on phones has the blackout button and a folded log of tonight's picks; same players deal again in the same room
-- [x] My cards: custom card editor (name, description, team, ready-made or Host-only free-text power); custom cards go into decks and show their own face when dealt; free-text powers wake by name and the host rules on them before the morning; share a card as a file and import it with a preview; wills on players' phones; night chats on players' phones; Ghost Lounge on dead players' phones, bets at the end; Little Girl peeking and the Mafia's guess; early vote
+- [x] My cards: custom card editor (name, description, team, ready-made or Host-only free-text power); custom cards go into decks and show their own face when dealt; free-text powers wake by name and the host rules on them before the morning; share a card as a file and import it with a preview; wills on players' phones; night chats on players' phones; Ghost Lounge on dead players' phones, bets at the end; Little Girl peeking and the Mafia's guess; early vote; app narrator on everyone's phones (creator plays, autopilot, pause, remove, shared timer)
 - [ ] Phase 2: stage 1 polish (sounds, Ghost Lounge QR, shareable newspaper)
 - [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
 - [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)
@@ -56,7 +56,7 @@ Now: Phase 5: app narrator on everyone's phones (creator plays; pause and remove
 
 - Q: On everyone's phones, does the host phone need the PIN and lock? | Options: no, it is the host's own phone / yes, as on one phone | Chose: no PIN on phones; the host keeps their phone. Will add the lock if you want it
 - Q: "Same players, deal again" on everyone's phones. | Chose: added `HostRoom.restart(settings)` to Core (additive, tested in host-room.test.ts): deals the same setup to everyone in the room, no rescanning. Falls back to a fresh room if the room is gone. Networker: shout if you want it shaped differently
-- Q: Mode step: everyone's phones with the app narrating stays "coming soon" (Phase 5). | Chose: yes
+- Q: Mode step: everyone's phones with the app narrating. | Chose: built now (was coming soon)
 
 - Q: A one-phone save and a room save both exist on launch. | Options: offer the one-phone game first / ask which | Chose: one-phone first; the room save stays until a game ends or the host taps New game
 - Note (Core, additive): `GameRooms.open` takes an optional `restore` snapshot, and apps/mobile/src/net/rooms.ts passes it through to HostRoom.open (one line, needed for room resume)
@@ -73,6 +73,9 @@ Now: Phase 5: app narrator on everyone's phones (creator plays; pause and remove
 
 - Q: Early vote: does it also apply with a human host on phones? | Options: yes, the vote opens by itself / only with the app narrating | Chose: yes; the host can still start the vote any time. "Most" = more than half of the living
 
+- Q: App narrator on phones: how long does the app wait at a verdict for a Proxy, and after the vote? | Options: 10 s and 8 s (30 s with last words) / longer | Chose: 10 s for the Proxy, 8 s after the vote, 30 s with last words. The creator can pause any time
+- Q: App narrator on phones: when does the vote close? | Options: when every living voter has voted / at a vote timer | Chose: when every vote is in (or the creator pauses and removes a player who left)
+
 ## Questions for the Mafia Engineer
 - I added a `phone-ready` action (deal phase only, idempotent, cleared by a redeal) with `state.ready` and a public `ready` list in every view, tested in engine/ready.test.ts, for the spec's ready gate. Shout if you want it shaped differently.
 - I added an optional `hostId` to MafiaSettings (setup leaves that seat out of the deal), with engine/hostSeat.test.ts. It lets a human host sit in the room on everyone's phones without playing, like Murubbi's host-only game master. Shout if you want it shaped differently.
@@ -82,4 +85,5 @@ Now: Phase 5: app narrator on everyone's phones (creator plays; pause and remove
 - I added `willsOn` to the player view's `me` (the Wills house rule, not a secret) so a phone knows whether to offer the will box.
 - I let `chat` take a channel kind ('jail' | 'medium') from a phone; sendChat resolves it to the sender's own channel (engine/chatKinds.test.ts). The player view never carries the jail channel key, which would name the Jailor.
 - I added an early-vote action `ready-to-vote` (engine/earlyVote.ts, tested): more than half of the living ready opens the vote; `voteReady` in every view (public, like raised hands); state.voteReady is kept per day.
+- I added `set-day-timer` (host phone sets when discussion ends; `dayEndsAt` in every view) so every phone shows the same clock.
 - Party presets from 13 players up (Silencer, Old Hag, Cupid, Masons, Hammerer, Executioner) and Balanced from 13 (Masons) include roles not built yet, so those tables cannot be dealt; the Roles screen lists the missing cards and blocks Next. Fine for now, flagging in case a stage-1 fallback is wanted.

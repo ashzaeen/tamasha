@@ -38,8 +38,18 @@ export function lobbyCheck(count: number): LobbyCheck {
 }
 
 /** Settings for room.start: the chosen setup plus the host's seat, so the host gets no card. */
-export function phoneSettings(base: MafiaSettings, hostId: PlayerId): MafiaSettings {
+export function phoneSettings(base: MafiaSettings, hostId: PlayerId, appNarrates = false): MafiaSettings {
+  // With the app narrating, the creator plays like everyone else: their seat is dealt a card (spec "Modes").
+  if (appNarrates) {
+    const { hostId: _none, ...rest } = base;
+    return { ...rest, narrator: 'app' };
+  }
   return { ...base, hostId, narrator: 'host' };
+}
+
+/** The seat the deal leaves out: the human host's own seat, or nobody when the app narrates and the creator plays. */
+export function seatLeftOut(hostId: PlayerId | null, appNarrates: boolean): PlayerId | null {
+  return appNarrates ? null : hostId;
 }
 
 /**

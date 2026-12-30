@@ -1,0 +1,189 @@
+import type { Locale, PlayerId, RemoteScreenProps } from '@tamasha/core';
+import { minTap, radius, space, stroke, type } from '@tamasha/ui';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { MafiaAction, MafiaPlayerView, MafiaPublicView } from '../engine';
+import { knowsFrom } from '../flow/game';
+import { headlineText } from '../flow/news';
+import { aliveList, phoneStage, voteTargets } from '../flow/phone';
+import { num, s } from '../strings';
+import { Knows } from './DealScreen';
+import { c, PaperCard } from './parts';
+import { RoleCard } from './RoleCard';
+import { Chip, decoyFor, TurnForm } from './TurnForm';
+
+/**
+ * What a joined browser shows for Mafia (GameModule.RemoteScreen): a player's
+ * own phone, or the TV with the table's view. Everything comes from the view
+ * the host sent; nothing else reaches this screen.
+ */
+export function MafiaRemoteScreen({ locale, viewer, view, you, send }: RemoteScreenProps) {
+  if (viewer === 'player' && you) return <PlayerPhone locale={locale} view={view as MafiaPlayerView} send={(a) => send(a)} />;
+  return <TableScreen locale={locale} view={view as MafiaPublicView} />;
+}
+
+/** A player's own phone (spec "Player screens"): their card, tonight's turn, the news and the vote. Working screen: calm wall. */
+export function PlayerPhone({ locale, view, send }: { locale: Locale; view: MafiaPlayerView; send: (a: MafiaAction) => Promise<void> }) {
+  const stage = phoneStage(view);
+  // A decoy turn sends nothing, so the phone remembers it answered tonight.
+  const [answered, setAnswered] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
+  const name = (id: PlayerId) => view.players.find((p) => p.id === id)?.name ?? '';
+  const me = view.me;
+  const seat = view.players.findIndex((p) => p.id === me.id);
+
+  const header = (
+    <View style={styles.head}>
+      <Text style={[type.key, styles.paper]} numberOfLines={1}>
+        {name(me.id)}
+      </Text>
+      <Text style={[type.label, styles.muted]}>{phaseLabel(view, locale)}</Text>
+    </View>
+  );
+
+  if (stage.kind === 'night' && stage.turn && !stage.sent && answered !== view.nightCount) {
+    return (
+      <TurnForm
+        key={`night-${view.nightCount}`}
+        locale={locale}
+        who={me.id}
+        turn={stage.turn}
+        decoy={decoyFor(view.nightCount, seat)}
+        header={header}
+        name={name}
+        onSubmit={async (actions) => {
+          try {
+            for (const a of actions) await send(a);
+          } catch {
+            return false;
+          }
+          setAnswered(view.nightCount);
+          return true;
+        }}
+      />
+    );
+  }
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      {header}
+      {stage.kind === 'night' && <Text style={[type.title, styles.paper]}>{(me.alive ? s.eyesShut : s.youAreOut)[locale]}</Text>}
+      {stage.kind === 'day' && (
+        <>
+          {stage.news.map((h, i) => (
+            <PaperCard key={i}>
+              <Text style={[type.key, styles.ink]}>{headlineText(h, i, view.nightCount, true, locale)}</Text>
+            </PaperCard>
+          ))}
+          {view.silentDay && <Text style={[type.key, styles.warn]}>{s.silentDay[locale]}</Text>}
+          {stage.voting && me.alive && (
+            <View style={styles.block}>
+              <Text accessibilityRole="header" style={[type.title, styles.paper]}>{s.voteNow[locale]}</Text>
+              <View style={styles.grid}>
+                {voteTargets(view).map((id) => (
+                  <Chip
+                    key={id}
+                    label={`${name(id)}${view.liveCounts[id] ? ` · ${num(view.liveCounts[id]!, locale)}` : ''}`}
+                    picked={stage.myVote === id}
+                    onPress={() => send({ type: 'cast-vote', from: me.id, choice: id }).then(() => setFailed(false), () => setFailed(true))}
+                  />
+                ))}
+                <Chip label={s.nobody[locale]} dashed picked={stage.myVote === null} onPress={() => send({ type: 'cast-vote', from: me.id, choice: null }).then(() => setFailed(false), () => setFailed(true))} />
+              </View>
+              {failed && <Text style={[type.label, styles.warn]}>{s.sendFailed[locale]}</Text>}
+            </View>
+          )}
+        </>
+      )}
+      {stage.kind === 'deal' && <Text style={[type.body, styles.muted]}>{s.waitForHost[locale]}</Text>}
+      {stage.kind === 'over' && view.outcome && <Text style={[type.title, styles.paper]}>{winText(view, locale)}</Text>}
+      <HoldCard locale={locale} view={view} />
+      <Text style={[type.label, styles.muted]}>{`${s.alive[locale]} (${num(aliveList(view).length, locale)})`}</Text>
+      <View style={styles.grid}>
+        {aliveList(view).map((p) => (
+          <View key={p.id} style={styles.chipStatic}>
+            <Text style={[type.body, styles.paper]}>{p.name}</Text>
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+/** Hold to see your card; every card back looks the same (Host control and peeking). */
+function HoldCard({ locale, view }: { locale: Locale; view: MafiaPlayerView }) {
+  const [held, setHeld] = useState(false);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={s.holdToSee[locale]}
+      accessibilityHint={s.letGoToHide[locale]}
+      onPressIn={() => setHeld(true)}
+      onPressOut={() => setHeld(false)}
+      style={styles.hold}
+    >
+      {held ? (
+        <View style={styles.block}>
+          <RoleCard role={view.me.role} locale={locale} />
+          <Knows locale={locale} knows={knowsFrom(view)} />
+        </View>
+      ) : (
+        <View style={styles.back}>
+          <Text style={[type.key, styles.paper]}>{`${s.yourCard[locale]} · ${s.holdToSee[locale]}`}</Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+/** The table's screen (a TV or a spare phone): the public view only. */
+function TableScreen({ locale, view }: { locale: Locale; view: MafiaPublicView }) {
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Text accessibilityRole="header" style={[type.title, styles.paper]}>{phaseLabel(view, locale)}</Text>
+      {view.outcome && <Text style={[type.headline, styles.paper]}>{winText(view, locale)}</Text>}
+      <View style={styles.grid}>
+        {view.players.map((p) => (
+          <View key={p.id} style={[styles.chipStatic, !p.alive && styles.gone]}>
+            <Text style={[type.body, styles.paper]}>{`${p.name}${view.liveCounts[p.id] ? ` · ${num(view.liveCounts[p.id]!, locale)}` : ''}`}</Text>
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+function phaseLabel(view: Pick<MafiaPublicView, 'phase' | 'nightCount' | 'dayCount'>, locale: Locale): string {
+  switch (view.phase.kind) {
+    case 'deal':
+      return s.yourCard[locale];
+    case 'night':
+      return `${s.night[locale]} ${num(view.phase.night, locale)}`;
+    case 'day':
+      return `${s.day[locale]} ${num(view.phase.day, locale)}`;
+    case 'over':
+      return s.winTitle[locale];
+  }
+}
+
+function winText(view: Pick<MafiaPublicView, 'outcome'>, locale: Locale): string {
+  const o = view.outcome;
+  if (!o) return s.winTitle[locale];
+  return { town: s.winTown, mafia: s.winMafia, 'third-party': s.winThird, draw: s.winDraw }[o.result][locale];
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: c.wall },
+  content: { padding: space[4], gap: space[3], paddingBottom: space[6] },
+  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space[2] },
+  block: { gap: space[2] },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  paper: { color: c.paper },
+  muted: { color: c.textMuted },
+  warn: { color: c.marigold },
+  ink: { color: c.ink },
+  hold: { minHeight: minTap * 2 },
+  back: { minHeight: minTap * 2, borderRadius: radius.card, borderWidth: stroke.control, borderColor: c.ink, backgroundColor: c.tin, alignItems: 'center', justifyContent: 'center', padding: space[3] },
+  chipStatic: { minHeight: minTap, paddingHorizontal: space[3], borderRadius: radius.round, borderWidth: stroke.detail, borderColor: c.paper, justifyContent: 'center' },
+  gone: { opacity: 0.5, borderStyle: 'dashed' },
+});

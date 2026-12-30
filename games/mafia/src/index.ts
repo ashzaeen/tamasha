@@ -2,12 +2,14 @@ import { defineGame } from '@tamasha/core';
 import { DEFAULT_SETTINGS, mafiaEngine } from './engine';
 import { meta } from './meta';
 import { MafiaScreen } from './Screen';
+import { MafiaRemoteScreen } from './screens/PlayerPhone';
 
 export const mafiaGame = defineGame({
   meta,
   engine: mafiaEngine,
   defaultSettings: DEFAULT_SETTINGS,
   Screen: MafiaScreen,
+  RemoteScreen: MafiaRemoteScreen,
 });
 
 export type {

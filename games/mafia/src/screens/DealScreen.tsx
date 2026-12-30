@@ -122,7 +122,7 @@ export function DealScreen({ locale, names, deal, cardFor, onChange, onRedeal, o
 }
 
 /** The names a card knows, under the held card. Shown only while held, like the card itself. */
-function Knows({ locale, knows }: { locale: Locale; knows: SeatCard['knows'] }) {
+export function Knows({ locale, knows }: { locale: Locale; knows: SeatCard['knows'] }) {
   const lines: [string, readonly string[]][] = [
     [s.teammates[locale], knows.teammates],
     [s.yourLovers[locale], knows.lovers],

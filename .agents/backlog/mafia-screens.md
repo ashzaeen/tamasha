@@ -73,11 +73,11 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 ## Phase 4: stage 3 (everyone's phones, human host)
 
 - [ ] Lobby: QR join through Supabase joining API, names, host start (Dealing on everyone's phones; DECISIONS #1) [needs Networker API]
-- [ ] Player phone home: hold to see my card, alive list, today's news; renders only engine.view for that player
+- [x] Player phone home: hold to see my card (with who it knows), alive list, today's news; renders only engine.view for that player (RemoteScreen)
 - [ ] Ready gate before the first phase; host can skip the wait
-- [ ] Player night task: same layout and length for every role, no sounds or vibration (Player screens: Night)
+- [x] Player night task: same layout and length for every role, no sounds or vibration (Player screens: Night); shared TurnForm with the narrated night
 - [ ] Mafia live picks and agreement; forced end picks randomly (Night: Mafia kill)
-- [ ] Public live vote with voters per name; host starts and ends the vote (Voting)
+- [ ] Public live vote with voters per name; host starts and ends the vote (Voting) [phone side done: vote chips with live counts; host side waits on the lobby]
 - [ ] Host Night screen watching choices arrive live
 - [ ] Disconnect pause with skip; rejoin by name, host approves new device (Saving and reconnecting)
 - [ ] Out-of-game reactions to the host with cooldown (Player screens)

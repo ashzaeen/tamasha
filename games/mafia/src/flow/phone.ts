@@ -1,0 +1,55 @@
+import type { PlayerId } from '@tamasha/core';
+import type { MafiaPlayerView, PublicPlayer } from '../engine';
+import { newsFromView, type Headline } from './day';
+import { turnFromView, type ActTurn } from './narrator';
+
+/**
+ * A player's own phone on everyone's phones (spec "Player screens"; "Dealing on
+ * everyone's phones"). Everything here is read from that player's engine.view:
+ * the host phone never sends anything else (Done when: no phone receives
+ * another player's hidden information).
+ */
+export type PhoneStage =
+  /** Cards are dealt: hold to see yours. */
+  | { readonly kind: 'deal' }
+  /** Night: your turn (a power, a Mafia pick or a decoy), or waiting once sent. Ghosts just wait. */
+  | { readonly kind: 'night'; readonly turn: ActTurn | null; readonly sent: boolean }
+  /** Day: the morning news, who is alive, and the vote when it is open. */
+  | { readonly kind: 'day'; readonly news: readonly Headline[]; readonly voting: boolean; readonly myVote: PlayerId | null | undefined }
+  | { readonly kind: 'over' };
+
+export function phoneStage(view: MafiaPlayerView): PhoneStage {
+  const me = view.me;
+  switch (view.phase.kind) {
+    case 'deal':
+      return { kind: 'deal' };
+    case 'night': {
+      if (!me.alive) return { kind: 'night', turn: null, sent: true };
+      const turn = turnFromView(view);
+      const real = turn.power?.kind === 'act';
+      const powerDone = !real || (turn.power?.submitted ?? false);
+      const mafiaDone = !turn.mafia || turn.mafia.myPick !== undefined;
+      // A decoy sends nothing to the engine, so for a player with only a decoy the phone remembers it locally.
+      return { kind: 'night', turn, sent: (real || !!turn.mafia) && powerDone && mafiaDone };
+    }
+    case 'day': {
+      const voting = view.phase.step.kind === 'voting';
+      const mine = view.liveVotes.find((v) => v.voter === me.id);
+      return { kind: 'day', news: newsFromView(view), voting, myVote: mine ? mine.choice : undefined };
+    }
+    case 'over':
+      return { kind: 'over' };
+  }
+}
+
+/** Living players in seat order, for the alive list (public). */
+export function aliveList(view: Pick<MafiaPlayerView, 'players'>): readonly PublicPlayer[] {
+  return view.players.filter((p) => p.alive);
+}
+
+/** Who may be voted for on this phone (Voting): the tied players in a revote, else everyone alive, yourself included (a Jester may want that). */
+export function voteTargets(view: MafiaPlayerView): PlayerId[] {
+  const step = view.phase.kind === 'day' ? view.phase.step : null;
+  if (step?.kind === 'voting' && step.candidates) return [...step.candidates];
+  return view.players.filter((p) => p.alive).map((p) => p.id);
+}

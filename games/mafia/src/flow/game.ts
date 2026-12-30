@@ -139,3 +139,9 @@ export function isLopsided(roles: RoleCounts, cards: readonly CustomCard[] = [])
   // Party runs about 1 Mafia in 3-5; below 1 in 7 or at half or more, one side is likely to steamroll.
   return mafia * 2 >= n || mafia * 7 < n;
 }
+
+/** A seat's card as people see it: a custom card's own name and team, else the built role's (spec "Custom cards"). */
+export function cardLabel(seat: { readonly role: RoleId; readonly custom?: CustomSeat | null }): { readonly name: LocalizedText; readonly team: Team } {
+  if (seat.custom) return { name: seat.custom.name, team: seat.custom.team };
+  return { name: ROLE_CATALOG[seat.role].name, team: ROLE_CATALOG[seat.role].team };
+}

@@ -2,9 +2,10 @@ import type { Locale } from '@tamasha/core';
 import { Crow, Key, ScoreBoard, Sky, SKY_SIZE, space, type, Wall } from '@tamasha/ui';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { awards, mafiaEngine, ROLE_CATALOG, TEAM_NAMES, type MafiaPublicView, type MafiaState } from '../engine';
+import { awards, mafiaEngine, TEAM_NAMES, type MafiaPublicView, type MafiaState } from '../engine';
 import { standings, type Hangout } from '../flow/hangout';
 import { awardTitle } from '../flow/news';
+import { cardLabel } from '../flow/game';
 import { num, s } from '../strings';
 import { c, PaperCard } from './parts';
 import { ReplayScreen } from './ReplayScreen';
@@ -98,7 +99,7 @@ export function EndScreen({
         <PaperCard>
           <Text style={[type.label, styles.ink]}>{s.allCards[locale]}</Text>
           {(view.recap ?? []).map((r) => {
-            const card = ROLE_CATALOG[r.role];
+            const card = cardLabel(r);
             const alive = view.players.find((p) => p.id === r.id)?.alive;
             return (
               <View key={r.id} style={styles.row}>

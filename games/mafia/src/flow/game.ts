@@ -59,14 +59,18 @@ export function seatCard(state: MafiaState, index: number): SeatCard | null {
   if (!seat) return null;
   const view = mafiaEngine.view(state, { kind: 'player', playerId: seat.id }) as MafiaPlayerView;
   const card = ROLE_CATALOG[view.me.role];
+  return { roleId: view.me.role, role: card.name, team: TEAM_NAMES[card.team], teamId: card.team, knows: knowsFrom(view) };
+}
+
+/** Who a player's card knows, by name, from their own view (used by the deal and by their own phone). */
+export function knowsFrom(view: MafiaPlayerView): SeatCard['knows'] {
   const name = (id: PlayerId) => view.players.find((p) => p.id === id)?.name ?? '';
-  const knows = {
+  return {
     teammates: view.me.teammates.map(name),
     lovers: view.me.lovers.map(name),
     partners: view.me.partners.map(name),
     assigned: view.me.assigned ? name(view.me.assigned) : null,
   };
-  return { roleId: view.me.role, role: card.name, team: TEAM_NAMES[card.team], teamId: card.team, knows };
 }
 
 export interface DeckLine {

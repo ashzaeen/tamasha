@@ -15,7 +15,11 @@ export type Headline =
 
 /** This morning's news, from public events after the last nightfall (Day step 1). Doctor saves say only that nobody died. Empty before any night. */
 export function morningNews(state: MafiaState): Headline[] {
-  const view = mafiaEngine.view(state, { kind: 'public' }) as MafiaPublicView;
+  return newsFromView(mafiaEngine.view(state, { kind: 'public' }) as MafiaPublicView);
+}
+
+/** The same news from any view a screen holds (the table's, or a player's own phone). Public events only. */
+export function newsFromView(view: Pick<MafiaPublicView, 'events' | 'players'>): Headline[] {
   let start = -1;
   view.events.forEach((e, i) => {
     if (e.kind === 'phase' && e.phase === 'night') start = i;

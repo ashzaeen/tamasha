@@ -1,0 +1,68 @@
+import { playerId } from '@tamasha/core';
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_SETTINGS, mafiaEngine, newGame, type BuiltRoleId, type MafiaPlayerView, type MafiaSettings, type MafiaState } from '../engine';
+import { act } from './game';
+import { aliveList, phoneStage, voteTargets } from './phone';
+
+const id = (n: number) => playerId(`p${n}`);
+const ROLES: BuiltRoleId[] = ['goon', 'detective', 'vanilla-townie', 'doctor', 'vanilla-townie', 'vanilla-townie'];
+
+function dealt(): MafiaState {
+  const deck: Partial<Record<BuiltRoleId, number>> = {};
+  for (const r of ROLES) deck[r] = (deck[r] ?? 0) + 1;
+  const settings: MafiaSettings = { ...DEFAULT_SETTINGS, setup: { kind: 'custom', roles: deck } };
+  return newGame(settings, ROLES.map((_, i) => ({ id: id(i + 1), name: `P${i + 1}` })), deck, ROLES);
+}
+const run = (s: MafiaState, a: Parameters<typeof act>[1]) => act(s, a, 1, 0);
+const viewOf = (s: MafiaState, n: number) => mafiaEngine.view(s, { kind: 'player', playerId: id(n) }) as MafiaPlayerView;
+
+describe("A player's own phone (spec: Player screens; Dealing on everyone's phones)", () => {
+  it('after the deal, the phone holds only its own card', () => {
+    const s = dealt();
+    expect(phoneStage(viewOf(s, 3))).toEqual({ kind: 'deal' });
+    const json = JSON.stringify(viewOf(s, 3));
+    for (const r of ['goon', 'detective', 'doctor']) expect(json).not.toContain(`"${r}"`);
+  });
+
+  it('at night each phone has a turn: a power, a Mafia pick or a decoy; it shows sent once the engine has it', () => {
+    let s = run(dealt(), { type: 'start' });
+    const det = phoneStage(viewOf(s, 2));
+    expect(det).toMatchObject({ kind: 'night', sent: false });
+    expect(det.kind === 'night' && det.turn?.power?.kind).toBe('act');
+    const townie = phoneStage(viewOf(s, 3));
+    expect(townie.kind === 'night' && townie.turn?.power?.kind).toBe('fake');
+    expect(townie).toMatchObject({ sent: false });
+    s = run(s, { type: 'phone-night-action', from: id(2), target: id(1) });
+    expect(phoneStage(viewOf(s, 2))).toMatchObject({ kind: 'night', sent: true });
+    s = run(s, { type: 'phone-mafia-pick', from: id(1), target: id(3) });
+    expect(phoneStage(viewOf(s, 1))).toMatchObject({ kind: 'night', sent: true });
+  });
+
+  it('a Townie phone never sees the Mafia\'s live picks', () => {
+    const s = run(run(dealt(), { type: 'start' }), { type: 'phone-mafia-pick', from: id(1), target: id(3) });
+    const st = phoneStage(viewOf(s, 3));
+    expect(st.kind === 'night' && st.turn?.livePicks).toEqual([]);
+    expect(JSON.stringify(viewOf(s, 3))).not.toContain('mafiaPicks');
+  });
+
+  it('by day the phone shows the morning news and, while the vote is open, whom it voted for (Voting)', () => {
+    let s = run(dealt(), { type: 'start' });
+    s = run(s, { type: 'mafia-kill', target: id(6) });
+    s = run(s, { type: 'resolve-night' });
+    const day = phoneStage(viewOf(s, 3));
+    expect(day).toMatchObject({ kind: 'day', voting: false, news: [{ kind: 'death', player: id(6) }] });
+    expect(aliveList(viewOf(s, 3)).map((p) => p.id)).not.toContain(id(6));
+    s = run(s, { type: 'start-vote' });
+    expect(voteTargets(viewOf(s, 3))).toEqual([id(1), id(2), id(3), id(4), id(5)]);
+    s = run(s, { type: 'cast-vote', from: id(3), choice: id(1) });
+    expect(phoneStage(viewOf(s, 3))).toMatchObject({ kind: 'day', voting: true, myVote: id(1) });
+    expect(phoneStage(viewOf(s, 4))).toMatchObject({ myVote: undefined });
+  });
+
+  it('a dead player waits at night', () => {
+    let s = run(dealt(), { type: 'start' });
+    s = run(run(s, { type: 'mafia-kill', target: id(6) }), { type: 'resolve-night' });
+    s = run(s, { type: 'end-day' });
+    expect(phoneStage(viewOf(s, 6))).toEqual({ kind: 'night', turn: null, sent: true });
+  });
+});

@@ -1,7 +1,7 @@
 import { createRng, HostRoom, MemoryHub, PlayerSession, playerId, type PlayerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, mafiaEngine, type MafiaAction, type MafiaPlayerView, type MafiaSettings, type MafiaState, type MafiaView } from '../engine';
-import { endNightAction, hostStage, lobbyCheck, phoneSettings, seatsIn } from './lobby';
+import { endNightAction, hostStage, lobbyCheck, phoneSettings, readyGate, seatsIn } from './lobby';
 import { authorizeFor } from './rooms';
 
 const bytes = (seed: number) => {
@@ -101,6 +101,21 @@ describe('everyone\'s phones lobby (spec "Dealing on everyone\'s phones")', () =
     await hub.settle();
     expect(room.snapshot().state!.phase.kind).toBe('deal');
     expect(phones[0]!.getState().lastError).toBeDefined();
+  });
+
+  it('the first phase waits for every Ready, sent from each phone as itself (Dealing on everyone\'s phones 4)', async () => {
+    const { hub, room, hostId, phones } = await table(5);
+    room.start(phoneSettings(DEFAULT_SETTINGS, hostId));
+    await hub.settle();
+    expect(readyGate(room.snapshot().state!)).toMatchObject({ all: false });
+    for (const phone of phones) await phone.dispatch({ type: 'phone-ready', from: phone.getState().sync!.you!.playerId });
+    await hub.settle();
+    expect(readyGate(room.snapshot().state!)).toMatchObject({ all: true, waiting: [] });
+    // One phone cannot tap Ready for another.
+    const first = phones[0]!.getState().sync!.you!.playerId;
+    await phones[1]!.dispatch({ type: 'phone-ready', from: first });
+    await hub.settle();
+    expect(phones[1]!.getState().lastError).toBeDefined();
   });
 
   it('every choice in resolves the night at once', () => {

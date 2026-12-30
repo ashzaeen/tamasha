@@ -290,6 +290,8 @@ export interface MafiaState {
   readonly lounge?: Lounge;
   /** Live votes on everyone's phones while a vote is open: voter to choice. */
   readonly liveVotes?: Readonly<Record<string, PlayerId | null>>;
+  /** Everyone's phones: who has seen their card and tapped Ready while dealing (spec, "Dealing on everyone's phones" 4). */
+  readonly ready?: readonly PlayerId[];
   readonly dayMarks?: Readonly<Record<string, DayMark>>;
   readonly outcome: Outcome | null;
   readonly events: readonly GameEvent[];
@@ -326,6 +328,8 @@ export type MafiaAction =
   | { readonly type: 'phone-peek'; readonly from: PlayerId; readonly seconds: number }
   /** A warned Mafia member's one guess at who peeked. */
   | { readonly type: 'phone-mafia-guess'; readonly from: PlayerId; readonly guess: PlayerId }
+  /** A phone saw its card and is ready for the first phase (spec, "Dealing on everyone's phones" 4). */
+  | { readonly type: 'phone-ready'; readonly from: PlayerId }
   /** The night timer ran out: resolve with whatever was sent (spec, "Everyone's phones": forced end of night). */
   | { readonly type: 'force-end-night' }
   /** A chat message from a phone. Exactly one of `text` or `preset`. Chats close when night ends. */

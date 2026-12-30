@@ -1,8 +1,8 @@
 import type { GameRooms, Locale, PlayerId, RoomInfo } from '@tamasha/core';
 import { Key, minTap, PlayerCup, PlayerCups, radius, Sky, SKY_SIZE, space, stroke, type, Wall } from '@tamasha/ui';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { endNightAction, lobbyCheck, seatsIn } from '../flow/lobby';
+import { endNightAction, lobbyCheck, readyGate, seatsIn } from '../flow/lobby';
 import type { MafiaAction, MafiaState } from '../engine';
 import { num, s } from '../strings';
 import type { MafiaRoom } from './useHostRoom';
@@ -114,16 +114,44 @@ export function LobbyScreen({
   );
 }
 
-/** After the deal (spec "Dealing on everyone's phones" 3-4): each phone holds its own card; the host starts. */
-export function CardsOutScreen({ locale, onStart }: { locale: Locale; onStart: () => void }) {
+/**
+ * After the deal (spec "Dealing on everyone's phones" 3-4): each phone holds its own card and taps
+ * Ready. The first phase starts by itself once everyone is ready, or the host skips the wait.
+ */
+export function CardsOutScreen({ locale, game, onStart }: { locale: Locale; game: MafiaState; onStart: () => void }) {
+  const gate = readyGate(game);
+  const name = (id: PlayerId) => game.players.find((p) => p.id === id)?.name ?? '';
+  const started = useRef(false);
+  useEffect(() => {
+    if (!gate.all || started.current) return;
+    started.current = true;
+    onStart();
+  }, [gate.all, onStart]);
   return (
-    <View style={[styles.wall, styles.centre]}>
+    <ScrollView style={styles.wall} contentContainerStyle={styles.content}>
       <Text accessibilityRole="header" style={[type.title, styles.paper]}>
         {s.cardsOut[locale]}
       </Text>
       <Text style={[type.body, styles.muted]}>{s.cardsOutHint[locale]}</Text>
-      <Key label={s.startPlay[locale]} variant="start" onPress={onStart} />
-    </View>
+      <View style={styles.panel} accessibilityLiveRegion="polite">
+        <Text style={[type.label, styles.paper]}>{`${s.readyCount[locale]}: ${num(gate.ready.length, locale)}/${num(game.players.length, locale)}`}</Text>
+        {gate.waiting.length > 0 ? (
+          <>
+            <Text style={[type.label, styles.warn]}>{s.notReady[locale]}</Text>
+            <View style={styles.chips}>
+              {gate.waiting.map((id) => (
+                <View key={id} style={styles.chip}>
+                  <Text style={[type.body, styles.paper]}>{name(id)}</Text>
+                </View>
+              ))}
+            </View>
+          </>
+        ) : (
+          <Text style={[type.body, styles.paper]}>{s.allReady[locale]}</Text>
+        )}
+      </View>
+      <Key label={gate.all ? s.startPlay[locale] : s.skipWait[locale]} variant={gate.all ? 'start' : 'quiet'} onPress={onStart} />
+    </ScrollView>
   );
 }
 

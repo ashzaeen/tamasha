@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 4: ready gate before the first phase, then disconnect pause and rejoin approval, then save and resume a room
+Now: Phase 4: disconnect pause and rejoin approval in a running game, then save and resume a room
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -26,7 +26,7 @@ Now: Phase 4: ready gate before the first phase, then disconnect pause and rejoi
 - [x] Held card shows who it knows (Cupid's lovers, Masons, assigned player, Mafia teammates)
 - [x] Setup library: make your own, edit, copy, delete, share as a file, import by paste with preview, checks
 - [x] Everyone's phones, player side: RemoteScreen with card, night turn (shared TurnForm), news, live vote; host seat (engine hostId) and phone permissions
-- [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen
+- [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen; ready gate (phones tap Ready after holding their card, host can skip)
 - [ ] Phase 2: stage 1 polish (sounds, Ghost Lounge QR, shareable newspaper)
 - [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
 - [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)
@@ -58,6 +58,7 @@ Now: Phase 4: ready gate before the first phase, then disconnect pause and rejoi
 - Q: Mode step: everyone's phones with the app narrating stays "coming soon" (Phase 5). | Chose: yes
 
 ## Questions for the Mafia Engineer
+- I added a `phone-ready` action (deal phase only, idempotent, cleared by a redeal) with `state.ready` and a public `ready` list in every view, tested in engine/ready.test.ts, for the spec's ready gate. Shout if you want it shaped differently.
 - I added an optional `hostId` to MafiaSettings (setup leaves that seat out of the deal), with engine/hostSeat.test.ts. It lets a human host sit in the room on everyone's phones without playing, like Murubbi's host-only game master. Shout if you want it shaped differently.
 - Tracker and Lookout results are shown to the host right after their pick, from a dry run of resolveNight with tonight's seed. A Lookout woken before a later visitor is recorded would miss that visit; today Lookout wakes last, so it is fine. Tell me if the script order changes.
 - Party presets from 13 players up (Silencer, Old Hag, Cupid, Masons, Hammerer, Executioner) and Balanced from 13 (Masons) include roles not built yet, so those tables cannot be dealt; the Roles screen lists the missing cards and blocks Next. Fine for now, flagging in case a stage-1 fallback is wanted.

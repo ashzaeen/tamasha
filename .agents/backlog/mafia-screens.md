@@ -74,7 +74,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 
 - [x] Lobby: QR join through the joining API (HostRoom), approve or keep out joiners, who is in, 5-20 gate, host seat with no card, then Roles and House rules for the joined count and start (Dealing on everyone's phones; DECISIONS #1)
 - [x] Player phone home: hold to see my card (with who it knows), alive list, today's news; renders only engine.view for that player (RemoteScreen)
-- [ ] Ready gate before the first phase; host can skip the wait
+- [x] Ready gate before the first phase; host can skip the wait (engine `phone-ready`, Ready waits until the card was held, auto-start when all are ready)
 - [x] Player night task: same layout and length for every role, no sounds or vibration (Player screens: Night); shared TurnForm with the narrated night
 - [ ] Mafia live picks and agreement; forced end picks randomly (Night: Mafia kill)
 - [x] Public live vote with voters per name; host starts and ends the vote (Voting): host day screen shows counts, voters, who has not voted, End the vote

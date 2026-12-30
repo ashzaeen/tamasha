@@ -3,6 +3,7 @@ import { drop, Key, radius, space, stroke, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { currentIndex, done, markSeen, redeal, type DealState } from '../flow/deal';
+import type { SeatCard } from '../flow/game';
 import type { RoleId } from '../engine';
 import { s } from '../strings';
 import { RoleCard } from './RoleCard';
@@ -11,6 +12,8 @@ import { c } from './parts';
 /** What a held card shows. Comes from the engine's view for that one player. */
 export interface CardFace {
   readonly roleId: RoleId;
+  /** Who this card knows from the start (Cupid's lovers, Masons, Mafia teammates), by name. */
+  readonly knows?: SeatCard['knows'];
 }
 
 export interface DealScreenProps {
@@ -77,7 +80,10 @@ export function DealScreen({ locale, names, deal, cardFor, onChange, onRedeal, o
         {holding ? (
           // Held: the full card, with its description (spec "Beginners": each card explains how to play it).
           face ? (
-            <RoleCard role={face.roleId} locale={locale} />
+            <View style={styles.held}>
+              <RoleCard role={face.roleId} locale={locale} />
+              {face.knows && <Knows locale={locale} knows={face.knows} />}
+            </View>
           ) : (
             <Text style={[type.title, styles.paper]}>{s.noCardYet[locale]}</Text>
           )
@@ -115,7 +121,27 @@ export function DealScreen({ locale, names, deal, cardFor, onChange, onRedeal, o
   );
 }
 
+/** The names a card knows, under the held card. Shown only while held, like the card itself. */
+function Knows({ locale, knows }: { locale: Locale; knows: SeatCard['knows'] }) {
+  const lines: [string, readonly string[]][] = [
+    [s.teammates[locale], knows.teammates],
+    [s.yourLovers[locale], knows.lovers],
+    [s.yourPartners[locale], knows.partners],
+    [s.yourPerson[locale], knows.assigned ? [knows.assigned] : []],
+  ];
+  return (
+    <>
+      {lines
+        .filter(([, names]) => names.length > 0)
+        .map(([label, names]) => (
+          <Text key={label} style={[type.key, styles.paper]}>{`${label}: ${names.join(', ')}`}</Text>
+        ))}
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
+  held: { gap: space[3] },
   screen: { flex: 1, backgroundColor: c.skyNear, padding: space[4], gap: space[4], justifyContent: 'space-between' },
   head: { alignItems: 'center', gap: space[1], paddingTop: space[5] },
   middle: { flex: 1, justifyContent: 'center' },

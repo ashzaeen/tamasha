@@ -1,6 +1,6 @@
 import { playerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, ROLE_CATALOG, type MafiaSettings } from '../engine';
+import { DEFAULT_SETTINGS, newGame, ROLE_CATALOG, type MafiaSettings } from '../engine';
 import { act, deckByTeam, isLopsided, presetDeck, seatCard, setupProblems, startGame } from './game';
 
 const players = (n: number) => Array.from({ length: n }, (_, i) => ({ id: playerId(`p${i + 1}`), name: `P${i + 1}` }));
@@ -17,10 +17,29 @@ describe('game bridge', () => {
     expect(seatCard(state, 99)).toBeNull();
   });
 
-  it('a seat card carries only role and team, nothing about other seats', () => {
+  it('a seat card carries only role, team and who that card knows (hidden information)', () => {
     const state = startGame(DEFAULT_SETTINGS, players(9), 3, 0);
     const card = seatCard(state, 0)!;
-    expect(Object.keys(card).sort()).toEqual(['role', 'roleId', 'team', 'teamId']);
+    expect(Object.keys(card).sort()).toEqual(['knows', 'role', 'roleId', 'team', 'teamId']);
+  });
+
+  it('Cupid sees the lovers, a Mason the partner, the Mafia each other; plain Town nobody (Roles: Cupid, Masons; House rules: Mafia know teammates)', () => {
+    const roles = ['goon', 'goon', 'cupid', 'mason', 'mason', 'vanilla-townie', 'vanilla-townie'] as const;
+    const deck = { goon: 2, cupid: 1, mason: 2, 'vanilla-townie': 2 };
+    const settings: MafiaSettings = { ...DEFAULT_SETTINGS, setup: { kind: 'custom', roles: deck } };
+    const state = act(newGame(settings, players(7), deck, [...roles]), { type: 'redeal' }, 5, 0);
+    const seatOf = (role: string) => state.players.findIndex((p) => p.role === role);
+    const cupid = seatCard(state, seatOf('cupid'))!;
+    expect(cupid.knows.lovers).toHaveLength(2);
+    expect(cupid.knows.lovers).toEqual((state.lovers ?? []).map((id) => state.players.find((p) => p.id === id)!.name));
+    const mason = state.players.findIndex((p) => p.role === 'mason');
+    expect(seatCard(state, mason)!.knows.partners).toHaveLength(1);
+    const goon = seatCard(state, seatOf('goon'))!;
+    expect(goon.knows.teammates).toHaveLength(1);
+    const townie = seatCard(state, seatOf('vanilla-townie'))!;
+    expect(townie.knows).toEqual({ teammates: [], lovers: [], partners: [], assigned: null });
+    const blind = { ...state, settings: { ...state.settings, houseRules: { ...state.settings.houseRules, mafiaKnowTeammates: false } } };
+    expect(seatCard(blind, seatOf('goon'))!.knows.teammates).toEqual([]);
   });
 
   it('redeal reshuffles through the engine (Dealing on one phone, step 4)', () => {

@@ -2,7 +2,7 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { freeTextTasks, ROLE_CATALOG, TEAM_NAMES, type MafiaState, type NightResult, type PowerMode } from '../engine';
+import { freeTextTasks, ROLE_CATALOG, WILL_MAX, TEAM_NAMES, type MafiaState, type NightResult, type PowerMode } from '../engine';
 import {
   callShape,
   canExecute,
@@ -111,7 +111,7 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools, r
             second: target === null ? undefined : second,
             execute: execute && (shape === 'arson' || target !== null),
             mode: target === null ? undefined : (mode ?? modesLeft(game, c0)[0]),
-            text: shape === 'note' ? note : undefined,
+            text: shape === 'note' || (shape === 'forge' && target !== null) ? note : undefined,
           },
           seed,
         );
@@ -196,7 +196,7 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools, r
   const igniting = shape === 'arson' && execute;
   const targets = call.kind === 'act' && !igniting ? legalTargets(game, call, { mode: useMode }) : [];
   const seconds = two && pick ? legalTargets(game, call, { first: pick }) : [];
-  const ready = shape === 'note' || igniting || pick === null || (pick !== undefined && (!two || second !== undefined));
+  const ready = shape === 'note' || igniting || pick === null || (pick !== undefined && (!two || second !== undefined) && (shape !== 'forge' || note.trim() !== ''));
 
   return (
     <View style={styles.screen}>
@@ -289,6 +289,18 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools, r
             />
           )}
           {two && <Text style={[type.label, styles.muted, styles.full]}>{s.pickTwo[locale]}</Text>}
+          {shape === 'forge' && pick != null && (
+            <TextInput
+              value={note}
+              onChangeText={setNote}
+              maxLength={WILL_MAX}
+              multiline
+              placeholder={s.forgedWill[locale]}
+              placeholderTextColor={c.textMuted}
+              accessibilityLabel={s.forgedWill[locale]}
+              style={[type.body, styles.note]}
+            />
+          )}
         </ScrollView>
       )}
 

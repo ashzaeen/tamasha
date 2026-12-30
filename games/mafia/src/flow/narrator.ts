@@ -123,6 +123,8 @@ export function turnActions(who: PlayerId, turn: ActTurn, choice: TurnChoice): M
       ...(choice.execute ? { execute: true } : {}),
       ...(target !== null && choice.mode ? { mode: choice.mode } : {}),
       ...(power.text === 'note' ? { text: choice.note ?? '' } : {}),
+      // The Forger's new will goes with the pick (Mafia table: Forger).
+      ...(power.text === 'will' && target !== null ? { text: choice.note ?? '' } : {}),
     });
   }
   if (turn.mafia && choice.teamPick !== undefined) out.push({ type: 'phone-mafia-pick', from: who, target: choice.teamPick });
@@ -138,7 +140,7 @@ export function turnReady(turn: ActTurn, choice: TurnChoice): boolean {
     power.text === 'note' ||
     igniting ||
     (power.kind === 'act' && choice.pick === null) ||
-    (choice.pick != null && (!power.needsSecond || choice.second !== undefined));
+    (choice.pick != null && (!power.needsSecond || choice.second !== undefined) && (power.text !== 'will' || (choice.note ?? '').trim() !== ''));
   return powerReady && (!turn.mafia || choice.teamPick !== undefined);
 }
 

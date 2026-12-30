@@ -34,11 +34,22 @@ describe('Day on one phone (spec: Day, Voting, Screen flows 6-8)', () => {
 
   it('majority is more than half the votes that can be cast; a revealed Mayor counts 2 (Voting)', () => {
     let s = run(table(['goon', 'mayor', 'vanilla-townie', 'vanilla-townie', 'vanilla-townie', 'vanilla-townie']), { type: 'mafia-kill', target: null }, { type: 'resolve-night' });
-    expect(voteFacts(s)).toEqual({ total: 6, majority: 4, extra: [] });
+    expect(voteFacts(s)).toEqual({ total: 6, majority: 4, extra: [], barred: [] });
     expect(unrevealedMayors(s)).toEqual([id(2)]);
     s = run(s, { type: 'reveal-mayor', player: id(2) });
-    expect(voteFacts(s)).toEqual({ total: 7, majority: 4, extra: [{ player: id(2), weight: 2 }] });
+    expect(voteFacts(s)).toEqual({ total: 7, majority: 4, extra: [{ player: id(2), weight: 2, secret: false }], barred: [] });
     expect(unrevealedMayors(s)).toEqual([]);
+  });
+
+  it('reminds the host who cannot vote and of a secret Hammerer vote (Screen flows: Vote; Mafia table: Hammerer)', () => {
+    let s = table(['silencer', 'hammerer', 'vanilla-townie', 'vanilla-townie', 'vanilla-townie', 'vanilla-townie']);
+    s = run(s, { type: 'night-action', actor: id(1), target: id(3) }, { type: 'mafia-kill', target: null }, { type: 'resolve-night' });
+    const f = voteFacts(s);
+    expect(f.barred).toEqual([{ player: id(3), mark: 'silenced' }]);
+    expect(f.extra).toEqual([{ player: id(2), weight: 2, secret: true }]);
+    // 6 alive, one silenced; the Hammerer counts two: 1 + 2 + 3 = 6 votes, majority 4.
+    expect(f.total).toBe(6);
+    expect(f.majority).toBe(4);
   });
 
   it('offers the Proxy only when one is alive with a use left (Day step 5)', () => {

@@ -1,8 +1,10 @@
 # Integrator
 Status: working
-Now: 2026-12-30 17:55 UTC: main green (18/18 tasks) at 19f4ed2; nothing to merge (every roster branch is on main); 105 questions in docs/OPEN-QUESTIONS.md, 96 open, 9 answered (DECISIONS #3, #25-31).
+Now: 2026-12-30 19:55 UTC: main green (18/18 tasks) at 8b27f00; nothing to merge (core/joining is 1 status-only commit ahead but Status: working); 108 questions in docs/OPEN-QUESTIONS.md, 99 open, 9 answered (DECISIONS #3, #25-31).
 
 ## Progress
+- [x] Run 2026-12-30 19:55: main green at 8b27f00, no fix needed. Merged nothing: core/joining is 1 commit ahead (networker status line only) with Status: working; home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. No Core or app changes since the last run
+- [x] docs/OPEN-QUESTIONS.md: added rows 106-108 (Mafia Screens 3). No new DECISIONS since #31
 - [x] Run 2026-12-30 17:55: main green at 19f4ed2, no fix needed. core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. No Core or app changes since the last run
 - [x] docs/OPEN-QUESTIONS.md: added rows 98-105 (Mafia Engineer 1, Mafia Screens 6, Murubbi Screens 1). No new DECISIONS since #31
 - [x] Run 2026-12-30 15:55: main green at 69c4cf5, no fix needed. home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens, core/joining have no commits off main
@@ -20,7 +22,8 @@ Now: 2026-12-30 17:55 UTC: main green (18/18 tasks) at 19f4ed2; nothing to merge
 ## Questions for the product manager
 
 - Resolved: Mafia now has the late-join hook (DECISIONS #30; newcomers join as dead Vanilla ghosts, row 98), so the Networker's last view test is unblocked.
-- Watch: Mafia Screens' next phase is the host lobby on everyone's phones (open room, QR, approve joiners), the same ground as the Networker's join page and Murubbi Screens' room work. Both games now carry a `hostId` setting (rows 22, 104); if a third game needs it, it belongs in Core.
+- Watch: Mafia Screens built the host lobby on everyone's phones on top of Core's `HostRoom`/`GameRooms` (no second room layer, good). Both games now carry a `hostId` setting (rows 22, 104); if a third game needs it, it belongs in Core. Mafia Screens wants a same-room restart in Core (row 107), which is the Networker's ground.
+- Overlap: Mafia Screens added a `phone-ready` action and `state.ready` to the Mafia engine (games/mafia/src/engine/types.ts, view.ts; tested in engine/ready.test.ts), the Mafia Engineer's area. Additive and green; flagged to the Mafia Engineer in mafia-screens.md, no reply yet.
 - Overlap: Murubbi Screens keeps editing other areas: the Murubbi engine (late-join hook, `setAvatar`, `heckle`), Core's `packages/core/src/game-module.ts` (`RemoteScreenProps.invite`, row 97) and the Networker's join page `apps/mobile/src/app/join/[code].tsx`. All additive, tested and green; nobody else reviews them.
 - Duplicate need: both games want sounds and there is no audio player (row 31 Murubbi, row 95 Mafia). Mafia Screens says it may add a `playSound` helper to @tamasha/ui; one shared helper (with an expo-audio dependency, PM approval) would stop two copies. Suggest: decide once for both.
 - Overlap: Murubbi Screens imports `@tamasha/ui/src/lib/avatar` (a deep path, not the package index) in 3 files. Works, but a `@tamasha/ui/avatar` subpath export would be cleaner (Core change).

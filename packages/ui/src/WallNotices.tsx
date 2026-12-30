@@ -16,7 +16,7 @@ import { Halftone, Tape } from './art/Paper';
 import { art } from './art/palette';
 import { spring, timing } from './motion';
 import { fitFont } from './lib/fit';
-import { a11yPress, usePress } from './press';
+import { a11yPress, PRESS_TOUCH_ACTION, usePress } from './press';
 import { colors, fonts, pressSink, type } from './tokens';
 
 const c = colors('blackout');
@@ -202,7 +202,7 @@ export function ToLetPoster({ title, note, stripLabel, tearLabel, tilt = 4, ente
   const { gesture, progress } = usePress({ onPress: tear });
   const press = useAnimatedStyle(() => ({ transform: [{ translateY: progress.value * (pressSink - 2) }] }));
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={PRESS_TOUCH_ACTION}>
       <Animated.View {...a11yPress({ label: `${title}. ${note}`, hint: tearLabel, onPress: tear })} style={[styles.tolet, anim, style]}>
         <Animated.View style={press}>
           <View {...hidden}>

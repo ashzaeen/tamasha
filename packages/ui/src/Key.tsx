@@ -14,7 +14,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { KeyIcon, type KeyIconName } from './art/KeyIcon';
 import { fireHaptic } from './haptics';
 import { spring } from './motion';
-import { a11yPress, usePress } from './press';
+import { a11yPress, PRESS_TOUCH_ACTION, usePress } from './press';
 import { colors, drop, minTap, pressSink, radius, space, stroke, type } from './tokens';
 
 export type KeyVariant = 'primary' | 'start' | 'ready' | 'quiet';
@@ -61,7 +61,7 @@ export function Key({
     opacity: quiet ? 1 - progress.value * 0.35 : 1,
   }));
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={PRESS_TOUCH_ACTION}>
       <Animated.View
         {...a11yPress({ label: accessibilityLabel ?? label, hint: accessibilityHint, disabled, onPress })}
         style={[styles.hit, disabled && styles.disabled, style]}
@@ -101,7 +101,7 @@ export function IconKey({ icon, accessibilityLabel, onPress, tone = 'paper', dis
   const dark = tone === 'dark';
   const face = useAnimatedStyle(() => ({ transform: [{ translateY: progress.value * pressSink }] }));
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={PRESS_TOUCH_ACTION}>
       <Animated.View
         {...a11yPress({ label: accessibilityLabel, disabled, onPress })}
         style={[styles.iconHit, disabled && styles.disabled, style]}
@@ -169,6 +169,9 @@ export function HoldKey({
     enabled: !disabled,
     minDuration: holdMs,
     maxDistance: 60,
+    // Web: a hold that starts on the key still lets the page scroll (see usePress).
+    // @ts-expect-error touchAction is an internal gesture config key
+    touchAction: PRESS_TOUCH_ACTION,
     onBegin: () => {
       'worklet';
       pressed.value = withSpring(1, spring.press);
@@ -195,7 +198,7 @@ export function HoldKey({
   // Screen readers cannot hold: "activate" toggles the secret open and shut.
   const toggle = () => (open ? hide() : reveal());
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={PRESS_TOUCH_ACTION}>
       <Animated.View
         {...a11yPress({
           label: accessibilityLabel ?? label,

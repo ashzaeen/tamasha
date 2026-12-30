@@ -20,7 +20,7 @@ import {
 import { router, useFocusEffect } from 'expo-router';
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { GestureHandlerRootView, ScrollView as GestureScrollView } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedReaction,
   useAnimatedScrollHandler,
@@ -47,6 +47,13 @@ import { a11y, backLines, eventLines, homeText, introLine, seasonNames } from '.
 import { useHomeScene } from './useHomeScene';
 
 const c = colors('blackout');
+
+/**
+ * The gesture-handler scroll view: on Android its native scroll gesture and the
+ * cards' and keys' taps negotiate, so a drag that starts on a card scrolls and
+ * cancels the tap instead of being swallowed by it.
+ */
+const HomeScroll = Animated.createAnimatedComponent(GestureScrollView);
 
 /** Home is laid out on the mock's 390-wide board and scaled to the phone. */
 const STAGE = { width: 390, height: 1884 } as const;
@@ -234,7 +241,7 @@ export function HomeScreen() {
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      <Animated.ScrollView
+      <HomeScroll
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
@@ -345,7 +352,7 @@ export function HomeScreen() {
             <SpeechBubble key={s(scene.shopLine)} text={s(scene.shopLine)} />
           </View>
         </View>
-      </Animated.ScrollView>
+      </HomeScroll>
 
       {/* Screen overlays: weather and light. */}
       {scene.season === 'borsha' ? <Rain paused={!active || reduced} /> : null}

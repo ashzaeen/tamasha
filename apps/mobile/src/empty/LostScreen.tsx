@@ -1,7 +1,9 @@
 import { colors, Key, space, SpeechBubble, StreetCat, type, Wall } from '@tamasha/ui';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+// Gesture-handler scroll view: a drag that starts on a key scrolls instead of being swallowed.
+import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSettings } from '../state/settings';
 import { lostText as l } from './strings';

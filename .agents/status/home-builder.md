@@ -24,6 +24,8 @@ Now: waiting on two items that need the product manager: approval of the `family
 - [x] Phase 4-5 from .agents/backlog/home-builder.md, except the two items below
 - [ ] Family setting reaches games (waits on the PM approving the Core prop)
 
+- [x] Scroll vs tap (PM request): drags that start on cards, keys or switches scroll; presses wait 60ms to sink, cancel past 10px, haptic only on a real tap; web touch-action fixed in @tamasha/ui usePress
+
 ## Questions for the product manager
 - Q: Home is drawn on a 390 board scaled to the phone, so 44-unit controls are 41px on a 360-wide phone | Options: hitSlop (touch grows, look unchanged) / draw controls bigger than the mock | Chose: hitSlop via a new optional `hitSlop` on @tamasha/ui usePress (additive Core change) and 48-unit invisible tap zones
 - Q: Offline state for home | Options: a crow line when offline (needs a network-info package) / none, home needs no network | Chose: none for home, since every home feature works offline; joining by phone is the Networker's and shows its own error

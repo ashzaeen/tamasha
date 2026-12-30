@@ -17,7 +17,7 @@ import Animated, {
 import Svg, { Ellipse, Path } from 'react-native-svg';
 import { art } from './art/palette';
 import { ambient, spring, timing } from './motion';
-import { a11yPress, usePress } from './press';
+import { a11yPress, PRESS_TOUCH_ACTION, usePress } from './press';
 import { colors, pressSink, space, stroke, type } from './tokens';
 
 const c = colors('blackout');
@@ -160,7 +160,7 @@ export function PlayerCup({ name, fill, status, onPress, selected = false, disab
     );
   }
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={PRESS_TOUCH_ACTION}>
       <Animated.View {...a11yPress({ label, selected, disabled, onPress })} style={[styles.cup, disabled && styles.disabled, outer, style]}>
         {body}
       </Animated.View>
@@ -195,7 +195,7 @@ export function AddCup({ label, onPress, accessibilityLabel, style }: AddCupProp
   const { gesture, progress } = usePress({ onPress });
   const glass = useAnimatedStyle(() => ({ transform: [{ translateY: progress.value * pressSink }] }));
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={PRESS_TOUCH_ACTION}>
       <Animated.View {...a11yPress({ label: accessibilityLabel ?? label, onPress })} style={[styles.cup, style]}>
         <View style={styles.glassBox}>
           <Animated.View style={glass}>

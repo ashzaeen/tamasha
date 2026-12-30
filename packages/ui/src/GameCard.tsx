@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { spring, timing } from './motion';
-import { a11yPress, usePress } from './press';
+import { a11yPress, PRESS_TOUCH_ACTION, usePress } from './press';
 import { colors, drop, fonts, pressSink, radius, space, stroke, type } from './tokens';
 
 const c = colors('blackout');
@@ -93,7 +93,7 @@ export function GameCard({
   const shortTitle = title.length <= 8;
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={PRESS_TOUCH_ACTION}>
       <Animated.View
         {...a11yPress({ label: accessibilityLabel ?? title, onPress })}
         style={[large ? styles.large : styles.small, styles.hit, outer, style]}

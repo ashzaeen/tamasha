@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { spring, timing } from './motion';
-import { a11yPress, usePress } from './press';
+import { a11yPress, PRESS_TOUCH_ACTION, usePress } from './press';
 import { colors, drop, minTap, pressSink, radius, space, stroke, type } from './tokens';
 
 const c = colors('blackout');
@@ -51,7 +51,7 @@ export function SwitchPlate({ value, onValueChange, labelOn, labelOff, disabled,
   }));
   const label = value ? labelOn : labelOff;
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={PRESS_TOUCH_ACTION}>
       <Animated.View
         {...a11yPress({ label: accessibilityLabel ?? label, role: 'switch', checked: value, disabled, onPress: toggle })}
         style={[styles.plateHit, disabled && styles.disabled, style]}
@@ -110,7 +110,7 @@ export function Chip({ label, onPress, selected = true, disabled, accessibilityL
     );
   }
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={PRESS_TOUCH_ACTION}>
       <Animated.View
         {...a11yPress({ label: accessibilityLabel ?? label, selected, disabled, onPress })}
         style={[styles.chipHit, disabled && styles.disabled, style]}

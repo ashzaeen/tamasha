@@ -21,6 +21,7 @@ import { DEFAULT_MODE, type ModeChoice } from './flow/mode';
 import { dawn } from './flow/night';
 import { EMPTY_NOTES, parseNotes, type HostNotes } from './flow/notes';
 import { dayPlaceFor, nightPlaceFor, parsePlace, type Place } from './flow/place';
+import { canDealSameSetup } from './flow/quickStart';
 import { isResumable, SAVE_VERSION, type SavedGame } from './flow/save';
 import { DayScreen } from './screens/DayScreen';
 import { DealScreen } from './screens/DealScreen';
@@ -35,7 +36,7 @@ import { RolesScreen } from './screens/RolesScreen';
 import { c } from './screens/parts';
 import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
 import { clearSave, loadHangout, loadLastSetup, loadSave, writeHangout, writeLastSetup, writeSave } from './screens/useSave';
-import { numberedName, s } from './strings';
+import { numberedName, playerCountLabel, s } from './strings';
 
 type Step =
   | { kind: 'loading' }
@@ -226,6 +227,15 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
           onBack={onExit}
           onHowToPlay={() => setHelp('how')}
           onNext={() => setStep({ kind: 'players' })}
+          onSameTable={
+            canDealSameSetup({ draft, preset, customDeck, rules })
+              ? () => {
+                  if (customDeck && deckSize(customDeck) !== players.length) setCustomDeck(null);
+                  setStep({ kind: 'rules' });
+                }
+              : undefined
+          }
+          sameTableNote={`${playerCountLabel(players.length, locale)} · ${s[preset][locale]}${customDeck && deckSize(customDeck) === players.length ? ` (${s.swapped[locale]})` : ''}`}
         />
       );
     case 'players':

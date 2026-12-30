@@ -52,7 +52,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [ ] Sounds board and night ambient track (Host screens: Sounds; Table rulings: Night sound)
 - [ ] Ghost Lounge QR on the morning screen after a death; ghost view (public only / all cards) (Ghost Lounge) [needs joining API]
 - [ ] Shareable newspaper image (Drama: Morning newspaper)
-- [ ] 10-player deal and start within two minutes: measure and trim taps (Done when)
+- [x] 10-player deal and start within two minutes: measure and trim taps (Done when); "Same table again" skips to the PIN, time model test
 
 ## Phase 3: stage 2 (one phone, all roles, app narrator)
 

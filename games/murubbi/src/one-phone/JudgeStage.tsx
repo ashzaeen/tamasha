@@ -28,10 +28,11 @@ export interface JudgeStageProps {
 export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick }: JudgeStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const [chosen, setChosen] = useState<string | null>(null);
+  const group = judge.murubbiId === null;
   const murubbi = nameIn(judge, judge.murubbiId);
   const prompt = judge.prompt;
   if (!prompt) return null;
-  const eyebrow = `${L(copy.round(judge.roundNumber))} · ${L(copy.murubbiIs(murubbi))}`;
+  const eyebrow = `${L(copy.round(judge.roundNumber))} · ${group ? L(copy.groupJudge) : L(copy.murubbiIs(murubbi))}`;
 
   if (judge.phase === 'reveal') {
     const shown = judge.answers.length;
@@ -46,13 +47,13 @@ export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick }:
           // The last player hands the phone back before anything shows.
           <>
             <Text accessibilityRole="header" style={styles.big}>
-              {L(copy.handBack(murubbi))}
+              {group ? L(copy.groupGather) : L(copy.handBack(murubbi))}
             </Text>
             <Text style={styles.muted}>{L(copy.answersIn(judge.answerCount))}</Text>
           </>
         ) : (
           <Text style={styles.muted} accessibilityLiveRegion="polite">
-            {L(copy.answerOf(shown, judge.answerCount))} · {L(copy.readAloud(murubbi))}
+            {L(copy.answerOf(shown, judge.answerCount))} · {group ? L(copy.groupRead) : L(copy.readAloud(murubbi))}
           </Text>
         )}
         <PromptCard key={current?.id ?? 'none'} text={prompt.text} {...(current ? { fill: current.parts } : {})} size="big" />

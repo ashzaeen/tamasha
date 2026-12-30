@@ -1,5 +1,5 @@
 import { hasUniqueNames, playerId, type Locale, type Player } from '@tamasha/core';
-import { applyPreset, makeSettings, validateSettings, type MurubbiSettings, type PresetId } from '../engine';
+import { applyPreset, makeSettings, mergeSettings, validateSettings, type DeepPartial, type MurubbiSettings, type PresetId } from '../engine';
 
 /** Spec, "Overview": 3-10 players. */
 export const MIN_PLAYERS = 3;
@@ -15,6 +15,8 @@ export interface SetupDraft {
   readonly preset: PresetId;
   readonly names: readonly string[];
   readonly familyFriendly: boolean;
+  /** Changes made in the settings sheet on top of the preset. Choosing a preset clears them. */
+  readonly changes: DeepPartial<MurubbiSettings>;
 }
 
 export const EMPTY_DRAFT: SetupDraft = {
@@ -23,6 +25,7 @@ export const EMPTY_DRAFT: SetupDraft = {
   preset: 'classic',
   names: ['', '', ''],
   familyFriendly: true,
+  changes: {},
 };
 
 export type SetupProblem = 'language' | 'few' | 'many' | 'duplicate';
@@ -53,13 +56,26 @@ export function draftPlayers(draft: SetupDraft): Player[] {
   return filledNames(draft).map((name, i) => ({ id: playerId(`p${i + 1}`), name }));
 }
 
-/** Full engine settings from the draft: defaults, then the preset, then the room. */
+/** Full engine settings from the draft: defaults, then the preset, then the room, then the sheet's changes. */
 export function draftSettings(draft: SetupDraft): MurubbiSettings {
-  const base = makeSettings({ mode: draft.mode, deckLanguage: draft.deckLanguage, familyFriendly: draft.familyFriendly });
-  const withPreset = applyPreset(base, draft.preset);
-  // Presets keep the room and language. Family friendly follows the draft, except Dawat Safe forces it on.
-  const settings = { ...withPreset, familyFriendly: draft.preset === 'dawat-safe' || draft.familyFriendly };
+  const settings = previewSettings(draft);
   const errors = validateSettings(settings);
   if (errors.length > 0) throw new Error(errors[0]);
   return settings;
+}
+
+/** The settings the sheet shows, without validating (the language may still be unset). */
+export function previewSettings(draft: SetupDraft): MurubbiSettings {
+  const base = makeSettings({ mode: draft.mode, deckLanguage: draft.deckLanguage, familyFriendly: draft.familyFriendly });
+  const withPreset = applyPreset(base, draft.preset);
+  return mergeSettings({ ...withPreset, familyFriendly: draft.preset === 'dawat-safe' || draft.familyFriendly }, draft.changes);
+}
+
+/** Merge two partial changes: objects merge, arrays and values replace. */
+export function mergeChanges<T>(a: DeepPartial<T>, b: DeepPartial<T>): DeepPartial<T> {
+  if (b === null || typeof b !== 'object' || Array.isArray(b)) return b;
+  if (a === null || typeof a !== 'object' || Array.isArray(a)) return b;
+  const out: Record<string, unknown> = { ...(a as object) };
+  for (const [k, v] of Object.entries(b as object)) out[k] = mergeChanges((a as Record<string, unknown>)[k] as never, v as never);
+  return out as DeepPartial<T>;
 }

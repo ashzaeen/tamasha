@@ -1,10 +1,10 @@
 # Murubbi Screens
 Status: working
-Now: Phase 2, the rest of one phone (group vote, settings sheet, custom cards, game master controls)
+Now: Phase 2, custom cards, saved setups and game master controls
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
-- [ ] Phase 2: the rest of one phone (group vote, settings, custom cards, game master)
+- [ ] Phase 2: the rest of one phone. Done: group vote on one phone, the settings sheet (setup and mid-game). Next: custom cards, saved setups, game master controls, tutorial
 - [ ] Phase 3: twists
 - [ ] Phase 4: everyone's phones
 - [ ] Phase 5: finish
@@ -16,4 +16,5 @@ Now: Phase 2, the rest of one phone (group vote, settings sheet, custom cards, g
 - Q: Two-finger use for hold-to-see: the thumb holds the key and another finger taps a card | Options: keep (spec: "hold to see the hand, tap a card") / tap to toggle | Chose: keep, as the spec says; screen readers get a toggle
 
 ## Questions for the Murubbi Engineer
+- Q: One-phone group vote: tapping a voter's own card is refused with "You cannot vote for your own card", which tells the room whose card it is | Options: accept (the voter gave it away by pointing at it) / the engine ignores own-card votes quietly | Chose: accept for now
 - Q: In the Nalish window no view says which answer won (the view test forbids `winner` before the writer reveal), but the pick is public and own-phones Nalish needs it | Options: set `winner: true` from the Nalish window on / keep it hidden | For now one phone remembers the pick on screen; own phones will need the view change

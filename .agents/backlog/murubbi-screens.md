@@ -21,9 +21,10 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 ## Phase 2: the rest of one phone
 - [ ] Result: the Rishta Uncle phase currently only shows the question and waits for the timer (thumbs vote is in Phase 3)
 - [ ] Best answers: show the answer inside the prompt instead of the raw blank
-- [ ] Group vote on one phone: count of three, host taps the result per player
+- [x] Group vote on one phone: count of three, host taps the result per player; result shows vote counts
 - [ ] Sudden death round (tied leaders, non-tied Murubbi): the result screen announces it and the next round starts; check the round screens in a real tie
-- [ ] Settings sheet: Cards, Rounds, Twists, Room sections; every setting from the spec table; mid-game changes apply next round, mode and language locked
+- [x] Settings sheet: Cards, Rounds, Twists, Room sections; every setting from the spec table; mid-game changes apply next round, mode and language locked
+- [ ] Settings: twist points (adjustable) and presets inside the mid-game sheet; TV screen switch with everyone's phones
 - [ ] Saved setups and saved groups (on the device)
 - [ ] Custom cards: add prompts and answers before a game
 - [ ] Remove a card (game master)

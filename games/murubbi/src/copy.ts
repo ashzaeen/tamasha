@@ -37,6 +37,8 @@ export const copy = {
   deckBn: { bn: 'বাংলা ডেক', en: 'Bangla deck' },
   deckEn: { bn: 'ইংরেজি ডেক', en: 'English deck' },
   presetLabel: { bn: 'কেমন গেম?', en: 'What kind of game?' },
+  moreSettings: { bn: 'সব সেটিংস', en: 'All settings' },
+  settingsNextRound: { bn: 'সেটিংস (পরের রাউন্ড থেকে)', en: 'Settings (from next round)' },
   playersLabel: { bn: 'কে কে আছে?', en: "Who's playing?" },
   playersHint: { bn: 'যে ক্রমে লিখবে, সেই ক্রমে মুরুব্বি হবে।', en: 'The Murubbi role goes round in this order.' },
   namePlaceholder: ((n: number) => ({ bn: `খেলোয়াড় ${num(n, 'bn')}`, en: `Player ${n}` })) as Fn<[number]>,
@@ -110,6 +112,17 @@ export const copy = {
     { bn: 'এত ভাবলে তো বিয়ের তারিখও পার হয়ে যাবে।', en: 'At this rate the wedding date will pass.' },
     { bn: 'একটা বাছেন, সবাই অপেক্ষায়।', en: 'Pick one, the whole room is waiting.' },
   ] satisfies L[],
+
+  // Group vote
+  groupGather: { bn: 'সবাই কাছে আসো। একসাথে পড়ো।', en: 'Everyone gather round. Read them together.' },
+  groupRead: { bn: 'জোরে পড়ো, সবাই শুনুক।', en: 'Read it out loud for the room.' },
+  voteCount: { bn: 'এক, দুই, তিন… সবাই একটাতে আঙুল তোলো!', en: 'One, two, three… everyone point at one!' },
+  voteFor: ((name: string) => ({ bn: `${name} কোনটায় আঙুল তুলল?`, en: `Where did ${name} point?` })) as Fn<[string]>,
+  voteDone: ((n: number, of: number) => ({ bn: `${num(n, 'bn')}/${num(of, 'bn')} ভোট`, en: `${n}/${of} votes` })) as Fn<[number, number]>,
+  voteClose: { bn: 'ভোট শেষ', en: 'Close voting' },
+  voteSkip: { bn: 'ও ভোট দেয়নি', en: "They didn't vote" },
+  votesTag: ((n: number) => ({ bn: `${num(n, 'bn')} ভোট`, en: n === 1 ? '1 vote' : `${n} votes` })) as Fn<[number]>,
+  groupJudge: { bn: 'সবাই বিচারক', en: 'Everyone judges' },
 
   // Nalish
   nalishTitle: { bn: 'নালিশ আছে?', en: 'Any Nalish?' },

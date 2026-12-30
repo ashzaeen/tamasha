@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { copy, joinNames, num, signed } from '../copy';
 import type { MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
-import { PromptCard } from '../ui/Cards';
+import { AnswerCard, PromptCard } from '../ui/Cards';
 import { Stage } from '../ui/Stage';
 
 const c = colors('blackout');
@@ -84,6 +84,20 @@ export function ResultStage({ locale, table, corner, onNext }: ResultStageProps)
           ))}
         </View>
       ) : null}
+
+      {table.murubbiId === null
+        ? [...table.answers]
+            .filter((a) => a.votes !== undefined && !a.winner)
+            .sort((a, b) => (b.votes ?? 0) - (a.votes ?? 0))
+            .map((a) => (
+              <AnswerCard
+                key={a.id}
+                text={a.parts.join(' / ')}
+                tag={`${name(a.writer)} · ${L(copy.votesTag(a.votes ?? 0))}`}
+                tagTone="teal"
+              />
+            ))
+        : null}
 
       {waitingOnRishta && table.twist?.rishta ? (
         <Text style={styles.line}>

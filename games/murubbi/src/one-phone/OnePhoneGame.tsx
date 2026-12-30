@@ -3,7 +3,9 @@ import { colors, IconKey, Key, Sheet, space, SpeechBubble, type } from '@tamasha
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { copy } from '../copy';
+import { mergeSettings, type DeepPartial, type MurubbiSettings } from '../engine';
 import { playerView, viewFor, type HostGame } from '../flow/game';
+import { SettingsPanel } from '../screens/SettingsPanel';
 import { useHostGame } from '../flow/useHostGame';
 import { Stage } from '../ui/Stage';
 import { EndStage } from './EndStage';
@@ -11,6 +13,7 @@ import { JudgeStage } from './JudgeStage';
 import { NalishStage } from './NalishStage';
 import { ResultStage } from './ResultStage';
 import { TurnStage } from './TurnStage';
+import { VoteStage } from './VoteStage';
 
 const c = colors('blackout');
 
@@ -32,6 +35,7 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
   const { game, dispatch, dispatchAll, error, clearError, now } = useHostGame(initial);
   const [menu, setMenu] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [nalishHold, setNalishHold] = useState(false);
   const table = viewFor(game, { kind: 'host' });
@@ -81,20 +85,33 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
         onGhush={() => dispatch({ type: 'ghush', playerId: turn })}
       />
     ) : null;
-  } else if ((table.phase === 'reveal' || table.phase === 'pick') && table.murubbiId) {
+  } else if (table.phase === 'reveal' || table.phase === 'pick') {
     const judge = table.murubbiId;
     body = (
       <JudgeStage
         key={`${round}-judge`}
         locale={locale}
-        judge={playerView(game, judge)}
+        judge={judge ? playerView(game, judge) : table}
         now={now}
         corner={corner}
-        onRevealNext={() => dispatch({ type: 'revealNext', by: judge })}
+        onRevealNext={() => dispatch(judge ? { type: 'revealNext', by: judge } : { type: 'revealNext' })}
         onPick={(answerId) => {
+          if (!judge) return;
           setPickedId(answerId);
           dispatch({ type: 'pick', playerId: judge, answerId });
         }}
+      />
+    );
+  } else if (table.phase === 'vote') {
+    body = (
+      <VoteStage
+        key={`${round}-vote`}
+        locale={locale}
+        table={table}
+        voters={game.state.round?.participants.filter((id) => table.players.some((p) => p.id === id && p.status === 'active')) ?? []}
+        corner={corner}
+        onVote={(playerId, answerId) => dispatch({ type: 'vote', playerId, answerId })}
+        onClose={() => dispatch({ type: 'closeVoting' })}
       />
     );
   } else if (table.phase === 'nalish') {
@@ -141,17 +158,6 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
         onExit={onExit}
       />
     );
-  } else {
-    // Group vote on one phone lands in Phase 2 of the backlog; until then the host closes voting.
-    body = (
-      <Stage
-        eyebrow={L(copy.round(round))}
-        corner={corner}
-        footer={<Key label={L(copy.nextRoundPlain)} variant="primary" size="wide" onPress={() => dispatch({ type: 'closeVoting' })} />}
-      >
-        <Text style={styles.big}>{L(copy.answersIn(table.answerCount))}</Text>
-      </Stage>
-    );
   }
 
   return (
@@ -192,6 +198,16 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
             />
           ) : null
         ) : null}
+        {table.phase !== 'over' ? (
+          <Key
+            label={L(copy.settingsNextRound)}
+            variant="ready"
+            onPress={() => {
+              setMenu(false);
+              setSettingsOpen(true);
+            }}
+          />
+        ) : null}
         {leaving ? (
           <>
             <Text style={styles.sheetText}>{L(copy.leaveSure)}</Text>
@@ -200,6 +216,15 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
         ) : (
           <Key label={L(copy.leave)} variant="ready" onPress={() => setLeaving(true)} />
         )}
+      </Sheet>
+      <Sheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} title={L(copy.settingsNextRound)} closeLabel={L(copy.done)}>
+        <SettingsPanel
+          locale={locale}
+          midGame
+          settings={mergeSettings(game.state.settings, (game.state.pendingSettings ?? {}) as DeepPartial<MurubbiSettings>)}
+          onChange={(patch) => dispatch({ type: 'updateSettings', changes: patch })}
+        />
+        <Key label={L(copy.done)} variant="primary" onPress={() => setSettingsOpen(false)} />
       </Sheet>
     </View>
   );

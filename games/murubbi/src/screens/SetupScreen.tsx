@@ -1,9 +1,11 @@
 import type { Locale } from '@tamasha/core';
-import { Chip, ChipRow, colors, IconKey, Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
+import { Chip, ChipRow, colors, IconKey, Key, minTap, radius, Sheet, space, stroke, type } from '@tamasha/ui';
+import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { copy } from '../copy';
 import { PRESETS } from '../engine';
-import { MAX_NAME, MAX_PLAYERS, setupProblems, type SetupDraft } from '../flow/setup';
+import { MAX_NAME, MAX_PLAYERS, mergeChanges, previewSettings, setupProblems, type SetupDraft } from '../flow/setup';
+import { SettingsPanel } from './SettingsPanel';
 import { Stage } from '../ui/Stage';
 
 const c = colors('blackout');
@@ -29,6 +31,7 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }:
   const setName = (i: number, name: string) => set({ names: draft.names.map((n, j) => (j === i ? name : n)) });
   const removeName = (i: number) => set({ names: draft.names.filter((_, j) => j !== i) });
   const first = problems[0];
+  const [sheet, setSheet] = useState(false);
 
   return (
     <Stage
@@ -71,11 +74,12 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }:
               label={L(copy.presets[p.id])}
               accessibilityLabel={`${L(copy.presets[p.id])}: ${L(p.summary)}`}
               selected={draft.preset === p.id}
-              onPress={() => set({ preset: p.id })}
+              onPress={() => set({ preset: p.id, changes: {} })}
             />
           ))}
         </ChipRow>
         <Text style={styles.hint}>{L(PRESETS.find((p) => p.id === draft.preset)?.summary ?? PRESETS[0]!.summary)}</Text>
+        <Key label={L(copy.moreSettings)} variant="quiet" onPress={() => setSheet(true)} />
       </Section>
 
       <Section label={L(copy.playersLabel)} hint={L(copy.playersHint)}>
@@ -102,6 +106,15 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }:
           <Key label={`+ ${L(copy.addPlayer)}`} variant="quiet" onPress={() => set({ names: [...draft.names, ''] })} />
         ) : null}
       </Section>
+      <Sheet visible={sheet} onClose={() => setSheet(false)} title={L(copy.moreSettings)} closeLabel={L(copy.done)}>
+        <SettingsPanel
+          locale={locale}
+          settings={previewSettings(draft)}
+          hide={['deckLanguage']}
+          onChange={(patch) => set({ changes: mergeChanges(draft.changes, patch) })}
+        />
+        <Key label={L(copy.done)} variant="ready" onPress={() => setSheet(false)} />
+      </Sheet>
     </Stage>
   );
 }

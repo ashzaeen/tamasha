@@ -5,6 +5,9 @@ import { makeSettings, type DeepPartial, type MurubbiSettings } from './settings
 import type { MurubbiState } from './state';
 import type { MurubbiView } from './view';
 
+/** A list of ids that can be destructured up to five without undefined. */
+export type Ids = PlayerId[] & { 0: PlayerId; 1: PlayerId; 2: PlayerId; 3: PlayerId; 4: PlayerId };
+
 export const NAMES = ['Anika', 'Bashir', 'Chitra', 'Dipu', 'Eshita', 'Farhan', 'Gul', 'Hasan', 'Ishrat', 'Jamal', 'Kabir'];
 
 export const ids = (n: number): PlayerId[] => NAMES.slice(0, n).map((x) => playerId(x.toLowerCase()));
@@ -53,8 +56,8 @@ export class Game {
   }
 
   /** Players answering this round. */
-  get answerers(): PlayerId[] {
-    return this.round.participants;
+  get answerers(): Ids {
+    return this.round.participants as Ids;
   }
 
   hand(id: PlayerId) {

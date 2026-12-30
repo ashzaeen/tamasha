@@ -55,15 +55,15 @@ describe('Player moves: Nalish', () => {
 
   it('Nalish window: a call after the window is refused', () => {
     const g = new Game({}, 4);
-    const [w, caller] = g.answerers as [string, string];
-    g.pickWinner(w as never);
+    const [w, caller] = g.answerers;
+    g.pickWinner(w);
     g.now += 5001;
     expect(() => g.do({ type: 'nalish', playerId: caller as never, accused: w as never })).toThrow(/closed/);
   });
 
   it('Nalish steal: a correct call takes the writer\'s point', () => {
     const g = new Game({}, 4);
-    const [w, caller] = g.answerers as never[];
+    const [w, caller] = g.answerers;
     g.pickWinner(w);
     g.do({ type: 'nalish', playerId: caller, accused: w });
     expect(g.state.phase).toBe('result');
@@ -74,7 +74,7 @@ describe('Player moves: Nalish', () => {
 
   it('Nalish steal: even if it wins the game', () => {
     const g = new Game({ gameEnd: { kind: 'points', target: 3 } }, 4);
-    const [w, caller] = g.answerers as never[];
+    const [w, caller] = g.answerers;
     g.setScore(caller, 2);
     g.pickWinner(w);
     g.do({ type: 'nalish', playerId: caller, accused: w });
@@ -85,7 +85,7 @@ describe('Player moves: Nalish', () => {
 
   it('Player moves: a wrong Nalish costs the caller 1', () => {
     const g = new Game({}, 4);
-    const [w, caller, other] = g.answerers as never[];
+    const [w, caller, other] = g.answerers;
     g.setScore(caller, 3);
     g.pickWinner(w);
     g.do({ type: 'nalish', playerId: caller, accused: other });
@@ -96,7 +96,7 @@ describe('Player moves: Nalish', () => {
   it('Player moves: a player on 0 can still call Nalish at no risk', () => {
     for (const allowNegativeScores of [false, true]) {
       const g = new Game({ allowNegativeScores }, 4);
-      const [w, caller, other] = g.answerers as never[];
+      const [w, caller, other] = g.answerers;
       g.pickWinner(w);
       g.do({ type: 'nalish', playerId: caller, accused: other });
       expect(g.score(caller)).toBe(0);
@@ -105,7 +105,7 @@ describe('Player moves: Nalish', () => {
 
   it('Turn rules: only the first tap counts each round', () => {
     const g = new Game({}, 5);
-    const [w, a, b] = g.answerers as never[];
+    const [w, a, b] = g.answerers;
     g.pickWinner(w);
     g.do({ type: 'nalish', playerId: a, accused: b });
     expect(() => g.do({ type: 'nalish', playerId: b, accused: w })).toThrow(/phase/);
@@ -114,7 +114,7 @@ describe('Player moves: Nalish', () => {
 
   it('Turn rules: everyone except the Murubbi and the writer can call it', () => {
     const g = new Game({}, 4);
-    const [w, caller] = g.answerers as never[];
+    const [w, caller] = g.answerers;
     g.pickWinner(w);
     expect(g.view(g.murubbi).nalish?.callers).toEqual([caller, g.answerers[2]]);
     expect(g.view(g.murubbi).you?.canNalish).toBe(false);
@@ -171,7 +171,7 @@ describe('Player moves: Ghush', () => {
 
   it('Ghush: a bribe that loses is gone', () => {
     const g = new Game({}, 4);
-    const [p, w] = g.answerers as never[];
+    const [p, w] = g.answerers;
     g.setScore(p, 2);
     g.do({ type: 'ghush', playerId: p });
     g.pickWinner(w).closeNalish();
@@ -181,7 +181,7 @@ describe('Player moves: Ghush', () => {
 
   it('Several bribes: any number of players can pay Ghush in the same round', () => {
     const g = new Game({}, 5);
-    const [a, b, c, d] = g.answerers as never[];
+    const [a, b, c, d] = g.answerers;
     for (const p of [a, b, c]) {
       g.setScore(p, 3);
       g.do({ type: 'ghush', playerId: p });
@@ -192,7 +192,7 @@ describe('Player moves: Ghush', () => {
 
   it('Ghush: one bribe per player per round, before or after answering', () => {
     const g = new Game({}, 4);
-    const [a, b] = g.answerers as never[];
+    const [a, b] = g.answerers;
     g.setScore(a, 3).setScore(b, 3);
     g.do({ type: 'ghush', playerId: a });
     expect(() => g.do({ type: 'ghush', playerId: a })).toThrow(/already bribed/);
@@ -205,7 +205,7 @@ describe('Player moves: Ghush', () => {
 
   it('Ghush: the point is paid when the writer is revealed, so scores never show who paid', () => {
     const g = new Game({}, 4);
-    const [a, b] = g.answerers as never[];
+    const [a, b] = g.answerers;
     g.setScore(a, 3);
     g.do({ type: 'ghush', playerId: a });
     expect(g.view(g.murubbi).players.find((p) => p.id === a)?.score).toBe(3);
@@ -225,7 +225,7 @@ describe('Player moves: Ghush', () => {
 
   it('Ghush: a missed timer that skips a bribing player does not charge them', () => {
     const g = new Game({ missedTimer: 'skip' }, 4);
-    const [a, b, c] = g.answerers as never[];
+    const [a, b, c] = g.answerers;
     g.setScore(a, 3);
     g.do({ type: 'ghush', playerId: a });
     g.submitFor(b).submitFor(c);

@@ -1,6 +1,6 @@
 import { playerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
-import { Game, ids, roster } from './test-kit';
+import { Game, ids, roster, type Ids } from './test-kit';
 import { murubbiEngine } from './index';
 import { makeSettings } from './settings';
 import { createRng } from '@tamasha/core';
@@ -17,11 +17,11 @@ describe('Each round', () => {
 
   it('Each round: a card must come from your own hand and you answer only once', () => {
     const g = new Game({}, 4);
-    const [a, b] = g.answerers as [string, string];
-    const foreign = g.hand(b as never)[0]!.id;
-    expect(() => g.do({ type: 'submit', playerId: a as never, plays: [{ card: foreign }] })).toThrow(/hand/);
-    g.submitFor(a as never);
-    expect(() => g.submitFor(a as never)).toThrow(/already/);
+    const [a, b] = g.answerers;
+    const foreign = g.hand(b)[0]!.id;
+    expect(() => g.do({ type: 'submit', playerId: a, plays: [{ card: foreign }] })).toThrow(/hand/);
+    g.submitFor(a);
+    expect(() => g.submitFor(a)).toThrow(/already/);
   });
 
   it('Each round step 3: answers appear shuffled and without names', () => {
@@ -309,7 +309,7 @@ describe('Screen flow (one phone)', () => {
 
   it('Screen flow (one phone): each turn has its own timer, and missing it plays a random card', () => {
     const g = new Game(one, 4);
-    const [a, b, c] = g.round.turnOrder as [string, string, string];
+    const [a, b, c] = g.round.turnOrder as Ids;
     g.advance(46_000);
     expect(g.round.missed).toEqual([a]);
     expect(g.round.submissions[a]).toBeDefined();

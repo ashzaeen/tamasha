@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 2, Family friendly awards, morning newspaper headlines, host notes and markers
+Now: Phase 2 next: 10-player deal timing; then Phase 3 load-shedding events and app narrator on one phone. Sounds wait on an audio player (see Questions)
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -37,6 +37,8 @@ Now: Phase 2, Family friendly awards, morning newspaper headlines, host notes an
 - Q: How long before the host screen locks when idle? | Options: 2 / 5 / 10 min | Chose: 5 min
 - Q: Which markers can the host set by hand? | Options: the spec's five / those plus jailed and suspect | Chose: protected, checked, silenced, doused, lover, jailed, suspect; the app also fills in the ones it knows
 - Q: How long is the hold that resets a forgotten PIN? | Options: 3 s / 5 s | Chose: 3 s
+
+- Q: Sounds (time-up alarm, sounds board, night ambient) need an audio player and sound files; none exist in the repo yet. | Options: add expo-audio with a small `playSound` helper in @tamasha/ui plus bundled sound files / leave sounds until the Artist or Core adds audio | Chose: leave for now and build the rest; will add the helper in @tamasha/ui on a later run if nobody else has
 
 ## Questions for the Mafia Engineer
 - Tracker and Lookout results are shown to the host right after their pick, from a dry run of resolveNight with tonight's seed. A Lookout woken before a later visitor is recorded would miss that visit; today Lookout wakes last, so it is fine. Tell me if the script order changes.

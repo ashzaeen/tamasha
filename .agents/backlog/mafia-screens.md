@@ -67,7 +67,11 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Balance meter on custom setups (Beginners)
 - [x] Setup library: list, make your own, edit/copy/delete, share as a file (system share sheet), import by paste with preview, checks for table and mode (Setup library)
 - [ ] Setup library: open a .json setup file from the phone (needs a document picker), and app setups from packs
-- [ ] Custom cards editor: name, art/photo, description, team, power (ready-made or free text, "Host only"), QR/file share, upload consent (Custom cards; DECISIONS #2)
+- [x] Custom cards editor: My cards (make, edit, delete on this phone): name, description, team, power (ready-made or free text, "Host only") (Custom cards)
+- [x] Custom cards in a deck: add my cards on the Roles step, checks and balance meter count them, Host-only cards blocked with the app narrating, a library setup's cards join My cards, the dealt card shows the custom face (Custom cards)
+- [ ] Custom cards: art or photo on the card (needs an image picker; DECISIONS #25 style for drawn art)
+- [ ] Custom cards: share one card by QR or file, import with a preview (Custom cards)
+- [ ] Custom cards: upload with the consent notice, review and deletion rules (DECISIONS #2) [needs the Core upload service]
 - [ ] Free-text powers as host tasks before the bulletin (Host mode)
 
 ## Phase 4: stage 3 (everyone's phones, human host)

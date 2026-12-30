@@ -89,3 +89,35 @@ export function parseBox(raw: string | null | undefined): CardBox {
     return EMPTY_BOX;
   }
 }
+
+/** My cards not in the deck yet, for "add a card" on the Roles step. */
+export function addableCards(deck: Readonly<Record<string, number | undefined>>, box: CardBox): readonly CustomCard[] {
+  return box.cards.filter((c) => !deck[c.id]);
+}
+
+/** The cards a deck uses, for MafiaSettings.customCards (only those, so nothing else leaves the setup). */
+export function cardsInDeck(deck: Readonly<Record<string, number | undefined>>, cards: readonly CustomCard[]): readonly CustomCard[] {
+  return cards.filter((c) => (deck[c.id] ?? 0) > 0);
+}
+
+/**
+ * The deck as the balance meter can score it: a custom card counts as its ready power when that
+ * role is on the card's own team, else as a plain member of its team (Vanilla Townie or Goon).
+ */
+export function meterDeck(deck: Readonly<Record<string, number | undefined>>, cards: readonly CustomCard[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [id, n] of Object.entries(deck)) {
+    if (!n) continue;
+    const card = cards.find((c) => c.id === id);
+    let as: string = id;
+    if (card) {
+      const base = card.power.kind === 'ready' ? card.power.role : null;
+      if (base && ROLES[base].team === card.team) as = base;
+      else if (card.team === 'town') as = 'vanilla-townie';
+      else if (card.team === 'mafia') as = 'goon';
+      else continue;
+    }
+    out[as] = (out[as] ?? 0) + n;
+  }
+  return out;
+}

@@ -1,6 +1,10 @@
 import { createRng, type EngineContext, type LocalizedText, type Player, type PlayerId } from '@tamasha/core';
 import {
   deckSize,
+  isCustomId,
+  isRoleId,
+  type CustomCard,
+  type CustomSeat,
   mafiaEngine,
   presetFor,
   ROLE_CATALOG,
@@ -40,6 +44,8 @@ export interface SeatCard {
   readonly role: LocalizedText;
   readonly team: LocalizedText;
   readonly teamId: Team;
+  /** A custom card's own face (spec "Custom cards"); its power plays as `roleId`. */
+  readonly custom: CustomSeat | null;
   /**
    * People this card knows from the start, by name, from the seat's own view:
    * Cupid's lovers, Mason partners, a Guardian Angel's or Executioner's player,
@@ -59,7 +65,9 @@ export function seatCard(state: MafiaState, index: number): SeatCard | null {
   if (!seat) return null;
   const view = mafiaEngine.view(state, { kind: 'player', playerId: seat.id }) as MafiaPlayerView;
   const card = ROLE_CATALOG[view.me.role];
-  return { roleId: view.me.role, role: card.name, team: TEAM_NAMES[card.team], teamId: card.team, knows: knowsFrom(view) };
+  const custom = view.me.card ?? null;
+  const teamId = custom?.team ?? card.team;
+  return { roleId: view.me.role, role: custom?.name ?? card.name, team: TEAM_NAMES[teamId], teamId, custom, knows: knowsFrom(view) };
 }
 
 /** Who a player's card knows, by name, from their own view (used by the deal and by their own phone). */
@@ -74,6 +82,7 @@ export function knowsFrom(view: MafiaPlayerView): SeatCard['knows'] {
 }
 
 export interface DeckLine {
+  /** A built role, or a custom card's `custom:` id (bump and remove work the same way). */
   readonly role: RoleId;
   readonly name: LocalizedText;
   readonly count: number;
@@ -88,13 +97,20 @@ export interface DeckByTeam {
 const TEAM_ORDER: readonly Team[] = ['mafia', 'third-party', 'town'];
 
 /** A deck grouped by team for the Roles step (Mafia first, like the spec's preset tables). */
-export function deckByTeam(roles: RoleCounts): DeckByTeam[] {
+export function deckByTeam(roles: RoleCounts, cards: readonly CustomCard[] = []): DeckByTeam[] {
+  const info = (id: string): { team: Team; name: LocalizedText } | null => {
+    if (isCustomId(id)) {
+      const card = cards.find((c) => c.id === id);
+      return card ? { team: card.team, name: card.name } : null;
+    }
+    return isRoleId(id) ? { team: ROLE_CATALOG[id].team, name: ROLE_CATALOG[id].name } : null;
+  };
   return TEAM_ORDER.map((team) => ({
     team,
     name: TEAM_NAMES[team],
     lines: Object.entries(roles)
-      .filter(([id, n]) => (n ?? 0) > 0 && ROLE_CATALOG[id as RoleId].team === team)
-      .map(([id, n]) => ({ role: id as RoleId, name: ROLE_CATALOG[id as RoleId].name, count: n ?? 0 })),
+      .filter(([id, n]) => (n ?? 0) > 0 && info(id)?.team === team)
+      .map(([id, n]) => ({ role: id as RoleId, name: info(id)!.name, count: n ?? 0 })),
   })).filter((g) => g.lines.length > 0);
 }
 
@@ -107,16 +123,19 @@ export function presetDeck(preset: PresetId, playerCount: number): RoleCounts | 
   }
 }
 
-export function setupProblems(roles: RoleCounts, playerCount: number): readonly SetupProblem[] {
-  return validateSetup(roles, playerCount).problems;
+export function setupProblems(roles: RoleCounts, playerCount: number, cards: readonly CustomCard[] = []): readonly SetupProblem[] {
+  return validateSetup(roles, playerCount, cards).problems;
 }
 
 /** Spec, "Default setups": the app warns about a lopsided deck but lets the host keep it. */
-export function isLopsided(roles: RoleCounts): boolean {
+export function isLopsided(roles: RoleCounts, cards: readonly CustomCard[] = []): boolean {
   const n = deckSize(roles);
   if (n === 0) return false;
   let mafia = 0;
-  for (const [id, c] of Object.entries(roles)) if (ROLE_CATALOG[id as RoleId].team === 'mafia') mafia += c ?? 0;
+  for (const [id, c] of Object.entries(roles)) {
+    const team = isCustomId(id) ? cards.find((x) => x.id === id)?.team : isRoleId(id) ? ROLE_CATALOG[id].team : undefined;
+    if (team === 'mafia') mafia += c ?? 0;
+  }
   // Party runs about 1 Mafia in 3-5; below 1 in 7 or at half or more, one side is likely to steamroll.
   return mafia * 2 >= n || mafia * 7 < n;
 }

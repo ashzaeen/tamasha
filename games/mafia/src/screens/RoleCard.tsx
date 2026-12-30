@@ -2,7 +2,8 @@ import type { Locale } from '@tamasha/core';
 import { drop, radius, space, stroke, type } from '@tamasha/ui';
 import type { ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ROLE_CATALOG, TEAM_NAMES, type RoleId, type Team } from '../engine';
+import { ROLE_CATALOG, TEAM_NAMES, type CustomSeat, type RoleId, type Team } from '../engine';
+import { s } from '../strings';
 import { ROLE_HELP } from '../lines/roles';
 import { c } from './parts';
 
@@ -28,12 +29,25 @@ export interface RoleCardProps {
   locale: Locale;
   /** Compact drops the long description, for lists. The dealt card always shows it. */
   compact?: boolean;
+  /** A custom card (spec "Custom cards"): its own name, team and words; `role` is the power it plays as. */
+  custom?: CustomSeat | null;
 }
 
-export function RoleCard({ role, locale, compact }: RoleCardProps) {
-  const card = ROLE_CATALOG[role];
-  const help = ROLE_HELP[role];
-  const Art = ROLE_ART[role];
+export function RoleCard({ role, locale, compact, custom }: RoleCardProps) {
+  const built = ROLE_CATALOG[role];
+  const builtHelp = ROLE_HELP[role];
+  const card = custom ? { name: custom.name, team: custom.team } : built;
+  const help = custom
+    ? {
+        power:
+          custom.freeText !== undefined
+            ? { bn: `${s.cardHostOnly.bn}: ${custom.freeText}`, en: `${s.cardHostOnly.en}: ${custom.freeText}` }
+            : { bn: `${s.powerLike.bn} ${built.name.bn}। ${builtHelp.power.bn}`, en: `${s.powerLike.en} ${built.name.en}. ${builtHelp.power.en}` },
+        play: custom.description,
+      }
+    : builtHelp;
+  // Custom cards keep a blank art slot (art and photos come later).
+  const Art = custom ? undefined : ROLE_ART[role];
   const teamColour = TEAM_COLOUR[card.team];
   const onTeam = card.team === 'mafia' ? c.paperBright : c.ink;
   return (

@@ -5,6 +5,7 @@ import { AppState, StyleSheet, Text, View } from 'react-native';
 import {
   deckSize,
   DEFAULT_SETTINGS,
+  hostOnlyCards,
   type HouseRules,
   type MafiaAction,
   type MafiaState,
@@ -43,7 +44,7 @@ import { clearRoomSave, clearSave, loadCards, loadHangout, writeCards, loadRoomS
 import { LibraryScreen } from './screens/LibraryScreen';
 import { CardsOutScreen, LobbyScreen, PausePanel, PhonesNightScreen, ReactionToast, RoomBanner } from './screens/PhonesHostScreens';
 import { CardsScreen } from './screens/CardsScreen';
-import { EMPTY_BOX, type CardBox } from './flow/customCards';
+import { cardsInDeck, EMPTY_BOX, saveCard, type CardBox } from './flow/customCards';
 import { useHostRoom, type RoomRestore } from './screens/useHostRoom';
 import { isRoomResumable, ROOM_SAVE_VERSION, roomSaveAction, type SavedRoom } from './flow/roomSave';
 import { hostStage, phoneSettings, seatsIn } from './flow/lobby';
@@ -226,6 +227,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
     houseRules: rules,
     limits,
     narrator: mode.narrator,
+    customCards: customDeck ? cardsInDeck(customDeck, cardBox.cards) : [],
   });
 
   const hostDispatch = host.dispatch;
@@ -247,6 +249,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
       houseRules: rules,
       limits,
       narrator: mode.narrator,
+      customCards: customDeck ? cardsInDeck(customDeck, cardBox.cards) : [],
     };
     const state = startGame(settings, players, seed(), Date.now());
     writeLastSetup({ draft, preset, customDeck, rules, mode });
@@ -407,6 +410,12 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
               setShowLibrary(false);
             }}
             onUseSetup={(setup) => {
+              // A shared setup's own cards join My cards, so its deck can be dealt.
+              if (setup.customCards.length > 0) {
+                const box = setup.customCards.reduce(saveCard, cardBox);
+                setCardBox(box);
+                writeCards(box);
+              }
               setCustomDeck(setup.roles);
               setRules(setup.rules);
               setLimits(setup.limits);
@@ -430,7 +439,15 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
           onDeck={setCustomDeck}
           onLibrary={() => setShowLibrary(true)}
           onCards={() => setShowCards(true)}
-          blocked={mode.narrator === 'app' ? appBlockedRoles(customDeck ?? presetDeck(preset, players.length) ?? {}) : []}
+          cards={cardBox.cards}
+          blocked={
+            mode.narrator === 'app'
+              ? [
+                  ...appBlockedRoles(customDeck ?? presetDeck(preset, players.length) ?? {}),
+                  ...(hostOnlyCards(cardBox.cards, customDeck ?? {}, 'app') as RoleId[]),
+                ]
+              : []
+          }
           onBack={() => setStep({ kind: onPhones ? 'lobby' : 'players' })}
           onNext={() => setStep({ kind: 'rules' })}
         />

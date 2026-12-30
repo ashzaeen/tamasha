@@ -1,6 +1,6 @@
 # Murubbi Screens
-Status: working
-Now: one-phone polish pass done and merged; the everyone's-phones polish walk waits on a live room or a dev page (see Questions). Still waiting on a camera library for selfies, audio for the sound board and a live Supabase test
+Status: blocked
+Now: idle. Every item left needs a PM call (2026-12-30 21:25 run): a Supabase project for the live test; react-native-view-shot + expo-sharing for share as an image; a Core join that carries an avatar; expo-image-picker for selfies; audio assets + expo-audio for the sound board; a dev room page in apps/mobile (or the live room) for the everyone's-phones polish walk. See Questions
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages

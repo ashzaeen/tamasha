@@ -43,6 +43,8 @@ export interface MafiaPublicView {
   readonly ready: readonly PlayerId[];
   /** Everyone's phones, "Early vote": who tapped Ready to vote today (public, like raised hands). */
   readonly voteReady: readonly PlayerId[];
+  /** Who runs the game: a human host or the app (public; reactions go to a human host only). */
+  readonly narrator: 'host' | 'app';
   /** Everyone's phones: when today's discussion ends (clock ms), so every phone shows the timer. */
   readonly dayEndsAt: number | null;
   /** A Silent Day is on: gestures only (spec, "Drama"). */
@@ -143,6 +145,7 @@ export function publicView(state: MafiaState): MafiaPublicView {
     votingAllowed: state.phase.kind === 'day' && votingAllowedToday(state),
     ready: state.phase.kind === 'deal' ? (state.ready ?? []) : [],
     voteReady: voteReadyToday(state),
+    narrator: state.settings.narrator ?? 'host',
     dayEndsAt: dayEndsAt(state),
     silentDay: state.phase.kind === 'day' && (state.silentDay ?? false),
     liveVotes: liveVoteView(state).votes,

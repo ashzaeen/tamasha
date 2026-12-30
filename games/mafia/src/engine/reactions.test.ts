@@ -39,3 +39,14 @@ describe('Reaction cooldown the host sets (house rule, everyone\'s phones)', () 
     expect(() => at(app, 0, react(2))).toThrow(/human host/);
   });
 });
+
+describe('phones know who runs the game (public)', () => {
+  it('the view says host or app, so phones offer reactions only to a human host', () => {
+    const s = dead();
+    const v = mafiaEngine.view(s, { kind: 'player', playerId: id(2) });
+    expect(v.kind === 'player' && v.narrator).toBe('host');
+    const app = { ...s, settings: { ...s.settings, narrator: 'app' as const } };
+    const pub = mafiaEngine.view(app, { kind: 'public' });
+    expect(pub.kind === 'public' && pub.narrator).toBe('app');
+  });
+});

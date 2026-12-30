@@ -15,6 +15,10 @@ export interface EndStageProps {
   onChooseDare: (by: PlayerId, dare: number) => void;
   onPlayAgain: () => void;
   onExit: () => void;
+  /** Own phones: only a winner's phone picks the dare; null hides the choices here. */
+  darePicker?: PlayerId | null;
+  /** Own phones: joined phones have no play-again or home keys. */
+  keys?: boolean;
 }
 
 /**
@@ -22,23 +26,26 @@ export interface EndStageProps {
  * winning lines and the loser's dare, picked by the winner. Each part follows
  * its End screen toggle (the view leaves it null when off).
  */
-export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit }: EndStageProps) {
+export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, darePicker, keys = true }: EndStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const end = table.end;
   if (!end) return null;
   const name = (id: PlayerId | 'aunty') => (id === 'aunty' ? L(copy.aunty) : nameIn(table, id));
   const winners = joinNames(end.winnerIds.map(name), locale);
   const picker = end.winnerIds[0];
+  const canPick = darePicker === undefined || (darePicker !== null && end.winnerIds.includes(darePicker));
   const dare = end.loserDare;
 
   return (
     <Stage
       eyebrow={L(copy.gameOver)}
       footer={
+        keys ? (
         <View style={styles.keys}>
           <Key label={L(copy.home)} variant="quiet" onPress={onExit} style={styles.key} />
           <Key label={L(copy.playAgain)} variant="primary" onPress={onPlayAgain} style={styles.key} />
         </View>
+        ) : undefined
       }
     >
       <Stamp text={L(copy.winnerIs(winners))} tone="cleared" size="large" rotate={-3} style={styles.stamp} />
@@ -87,13 +94,13 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit }: E
             {L(copy.dareHead)}
           </Text>
           <Text style={styles.muted}>{L(copy.dareFor(joinNames(end.loserIds.map(name), locale), name(picker)))}</Text>
-          {dare.chosen === null ? (
+          {dare.chosen === null && canPick ? (
             <ChipRow>
               {dare.options.map((d, i) => (
-                <Chip key={i} label={d} selected={false} onPress={() => onChooseDare(picker, i)} />
+                <Chip key={i} label={d} selected={false} onPress={() => onChooseDare(darePicker ?? picker, i)} />
               ))}
             </ChipRow>
-          ) : (
+          ) : dare.chosen === null ? null : (
             <>
               <Text style={styles.muted}>{L(copy.dareChosen)}</Text>
               <PromptCard text={dare.options[dare.chosen] ?? ''} />

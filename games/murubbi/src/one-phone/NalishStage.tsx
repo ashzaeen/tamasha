@@ -22,6 +22,8 @@ export interface NalishStageProps {
   /** Nobody after all: unfreeze. */
   onCancel: () => void;
   onAccuse: (by: PlayerId, accused: PlayerId | 'aunty') => void;
+  /** Own phones: this phone's player calls for themselves, with no pause. Absent on one phone. */
+  self?: PlayerId;
 }
 
 /**
@@ -30,7 +32,7 @@ export interface NalishStageProps {
  * picker. The window freezes while the phone changes hands, so the 5 seconds
  * are for shouting, not for passing.
  */
-export function NalishStage({ locale, table, now, corner, onShout, onCancel, onAccuse }: NalishStageProps) {
+export function NalishStage({ locale, table, now, corner, onShout, onCancel, onAccuse, self }: NalishStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const [step, setStep] = useState<'window' | 'who' | 'accuse'>('window');
   const [by, setBy] = useState<PlayerId | null>(null);
@@ -47,15 +49,22 @@ export function NalishStage({ locale, table, now, corner, onShout, onCancel, onA
         eyebrow={eyebrow}
         corner={corner}
         footer={
-          <Key
-            label={L(copy.nalishShout)}
-            variant="start"
-            size="wide"
-            onPress={() => {
-              onShout();
-              setStep('who');
-            }}
-          />
+          self && !callers.includes(self) ? undefined : (
+            <Key
+              label={L(copy.nalishShout)}
+              variant="start"
+              size="wide"
+              onPress={() => {
+                if (self) {
+                  setBy(self);
+                  setStep('accuse');
+                  return;
+                }
+                onShout();
+                setStep('who');
+              }}
+            />
+          )
         }
       >
         <View style={styles.row}>
@@ -73,7 +82,7 @@ export function NalishStage({ locale, table, now, corner, onShout, onCancel, onA
   }
 
   const cancel = () => {
-    onCancel();
+    if (!self) onCancel();
     setStep('window');
     setBy(null);
   };

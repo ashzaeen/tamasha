@@ -1,0 +1,85 @@
+import { createRng, HostRoom, MemoryHub, PlayerSession, type SecureRandom } from '@tamasha/core';
+import { describe, expect, it } from 'vitest';
+import { makeSettings, murubbiEngine, type MurubbiAction, type MurubbiView } from '../engine';
+import { authorizeFor } from '../flow/own-phones';
+
+const random = (seed: number): SecureRandom => {
+  const rng = createRng(seed);
+  return (n) => Uint8Array.from({ length: n }, () => rng.int(256));
+};
+
+/** A real room on the in-memory transport: the host plays on the host phone, two friends join from browsers. */
+async function table() {
+  const hub = new MemoryHub();
+  let hostId: string | null = null;
+  const room = await HostRoom.open({
+    transport: hub.transport('host'),
+    engine: murubbiEngine,
+    gameId: 'murubbi',
+    maxPlayers: 10,
+    random: random(7),
+    createContext: () => ({ rng: createRng(3), now: 1_000 }),
+    authorize: authorizeFor(() => hostId as never),
+  });
+  hostId = room.addLocalPlayer('Host').id;
+  const join = async (name: string, seed: number) => {
+    const s = new PlayerSession({
+      transport: hub.transport(name),
+      code: room.code,
+      roomKey: room.roomKey,
+      name,
+      deviceId: `dev-${name}`,
+      random: random(seed),
+      schedule: () => () => {},
+      onSave: () => {},
+    });
+    await s.start();
+    await hub.settle();
+    return s;
+  };
+  const ana = await join('Ana', 11);
+  const bob = await join('Bob', 12);
+  room.start(makeSettings({ deckLanguage: 'en', hostId: hostId as never }));
+  await hub.settle();
+  return { hub, room, ana, bob, hostId: hostId as unknown as string };
+}
+
+const received = (hub: MemoryHub, label: string) => JSON.stringify(hub.deliveries.filter((d) => d.to === label).map((d) => d.message));
+
+describe("Screen flow (own phones): each phone gets only engine.view for that player", () => {
+  it('a joined phone receives its own hand and never another player\'s', async () => {
+    const { hub, room, ana, bob } = await table();
+    const anaView = ana.getState().sync?.view as MurubbiView;
+    const bobView = bob.getState().sync?.view as MurubbiView;
+    expect(anaView.you?.hand.length).toBe(7);
+    const state = (room as unknown as { state: { players: { name: string; hand: { id: string; text: string }[] }[] } }).state;
+    for (const p of state.players) {
+      const toAna = received(hub, 'Ana');
+      for (const card of p.hand) {
+        if (p.name === 'Ana') continue;
+        expect(toAna).not.toContain(`"${card.id}"`);
+      }
+    }
+    expect(bobView.you?.hand.map((c) => c.id)).toEqual(state.players.find((p) => p.name === 'Bob')!.hand.map((c) => c.id));
+  });
+
+  it('a joined phone cannot act for someone else or as the game master', async () => {
+    const { hub, room, ana, hostId } = await table();
+    const before = room.viewFor({ kind: 'host' });
+    await ana.dispatch({ type: 'adjustScore', playerId: (ana.getState().sync?.you?.playerId ?? '') as never, delta: 5 } satisfies MurubbiAction);
+    await ana.dispatch({ type: 'endGame' } satisfies MurubbiAction);
+    await ana.dispatch({ type: 'submit', playerId: hostId as never, plays: [] } satisfies MurubbiAction);
+    await hub.settle();
+    expect(room.viewFor({ kind: 'host' })).toEqual(before);
+  });
+
+  it('a joined phone can answer for itself', async () => {
+    const { hub, room, ana } = await table();
+    const v = ana.getState().sync?.view as MurubbiView;
+    if (v.you?.isMurubbi) return;
+    const me = ana.getState().sync!.you!.playerId;
+    await ana.dispatch({ type: 'submit', playerId: me, plays: v.you!.hand.slice(0, v.prompt!.blanks).map((c) => ({ card: c.id })) });
+    await hub.settle();
+    expect((room.viewFor({ kind: 'player', playerId: me }) as MurubbiView).you?.answer).not.toBeNull();
+  });
+});

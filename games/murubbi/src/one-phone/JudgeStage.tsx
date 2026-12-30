@@ -18,6 +18,8 @@ export interface JudgeStageProps {
   corner: ReactNode;
   onRevealNext: () => void;
   onPick: (answerId: string) => void;
+  /** Own phones: everyone else watches the Murubbi's phone. */
+  readOnly?: boolean;
 }
 
 /**
@@ -25,7 +27,7 @@ export interface JudgeStageProps {
  * goes back to the Murubbi, who taps through the answers one by one, then
  * picks a winner. After 30 seconds a heckle plays; the pick is never forced.
  */
-export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick }: JudgeStageProps) {
+export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick, readOnly = false }: JudgeStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const [chosen, setChosen] = useState<string | null>(null);
   const group = judge.murubbiId === null;
@@ -41,7 +43,7 @@ export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick }:
       <Stage
         eyebrow={eyebrow}
         corner={corner}
-        footer={<Key label={L(shown === 0 ? copy.showFirst : copy.showNext)} variant="primary" size="wide" onPress={onRevealNext} />}
+        footer={readOnly ? undefined : <Key label={L(shown === 0 ? copy.showFirst : copy.showNext)} variant="primary" size="wide" onPress={onRevealNext} />}
       >
         {shown === 0 ? (
           // The last player hands the phone back before anything shows.
@@ -72,7 +74,9 @@ export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick }:
       eyebrow={eyebrow}
       corner={corner}
       footer={
-        <Key label={L(copy.pickConfirm)} variant="ready" size="wide" disabled={chosen === null} onPress={() => chosen && onPick(chosen)} />
+        readOnly ? undefined : (
+          <Key label={L(copy.pickConfirm)} variant="ready" size="wide" disabled={chosen === null} onPress={() => chosen && onPick(chosen)} />
+        )
       }
     >
       <Text accessibilityRole="header" style={styles.big}>
@@ -89,7 +93,7 @@ export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick }:
           accessibilityLabel={blackout ? L(copy.answerOf(i + 1, judge.answers.length)) : a.parts.join(', ')}
           selected={chosen === a.id}
           {...(a.bribed ? { tag: L(copy.bribeTag), tagTone: 'marigold' as const } : {})}
-          onPress={() => setChosen(a.id)}
+          {...(readOnly ? {} : { onPress: () => setChosen(a.id) })}
           enterDelay={i * 60}
         />
       ))}

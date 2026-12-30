@@ -1,0 +1,182 @@
+import type { Locale, PlayerId } from '@tamasha/core';
+import { colors, space, SpeechBubble, type } from '@tamasha/ui';
+import { useEffect, useState, type ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { copy, joinNames } from '../copy';
+import type { MurubbiAction, MurubbiView } from '../engine';
+import { nameIn } from '../flow/game';
+import { canStartNext } from '../flow/own-phones';
+import { EndStage } from '../one-phone/EndStage';
+import { JudgeStage } from '../one-phone/JudgeStage';
+import { NalishStage } from '../one-phone/NalishStage';
+import { ResultStage } from '../one-phone/ResultStage';
+import { TurnStage } from '../one-phone/TurnStage';
+import { AnswerCard, PromptCard } from '../ui/Cards';
+import { Stage } from '../ui/Stage';
+
+const c = colors('blackout');
+
+/** A clock for countdowns on a phone that does not run the game. */
+export function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
+export interface PlayerPhoneProps {
+  locale: Locale;
+  /** This player's own view: engine.view(state, { kind: 'player', playerId: me }). */
+  view: MurubbiView;
+  me: PlayerId;
+  /** Resolves when sent. */
+  send: (action: MurubbiAction) => Promise<unknown> | void;
+  corner?: ReactNode;
+  /** Host phone only: the end screen's keys. */
+  endKeys?: { onPlayAgain: () => void; onExit: () => void };
+}
+
+/**
+ * Spec, "Screen flow (own phones)": one player's own phone, the same on the
+ * host phone and in a joined browser. It only ever sees this player's view.
+ */
+export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerPhoneProps) {
+  const L = (t: { bn: string; en: string }) => t[locale];
+  const now = useNow();
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!error) return;
+    const id = setTimeout(() => setError(null), 3500);
+    return () => clearTimeout(id);
+  }, [error]);
+  const go = (a: MurubbiAction) => {
+    Promise.resolve(send(a)).catch(() => setError(L(copy.sendFailed)));
+  };
+  const you = view.you;
+  const eyebrow = L(copy.round(view.roundNumber));
+  const key = `${view.roundNumber}`;
+
+  let body: ReactNode;
+  if (view.paused) {
+    body = (
+      <Stage eyebrow={eyebrow} corner={corner}>
+        <Text style={styles.big}>{L(view.paused === 'host' ? copy.paused : copy.pausedFew)}</Text>
+      </Stage>
+    );
+  } else if (view.phase === 'submitting' || view.phase === 'ashche') {
+    const innocent = view.phase === 'ashche';
+    if (!you || you.isMurubbi || (you.answer && !innocent) || (innocent && !you.answer)) {
+      body = (
+        <Stage eyebrow={eyebrow} corner={corner}>
+          <Text style={styles.big}>{you?.isMurubbi ? L(copy.youAreMurubbi) : you?.answer ? L(copy.answerIn) : L(copy.murubbiIs(nameIn(view, view.murubbiId)))}</Text>
+          {view.prompt ? <PromptCard text={view.prompt.text} {...(you?.answer ? { fill: you.answer } : {})} size="big" /> : null}
+          {view.pending.length > 0 ? (
+            <Text style={styles.muted} accessibilityLiveRegion="polite">
+              {L(copy.stillChoosing)} {joinNames(view.pending.map((id) => nameIn(view, id)), locale)}
+            </Text>
+          ) : null}
+        </Stage>
+      );
+    } else {
+      body = (
+        <TurnStage
+          key={`${key}-${view.phase}`}
+          locale={locale}
+          table={view}
+          mine={view}
+          turn={me}
+          now={now}
+          totalSeconds={null}
+          corner={corner}
+          holdToSee={false}
+          {...(innocent ? { headline: L(copy.ashcheTitle), playLabel: L(copy.ashcheSwap) } : {})}
+          onSubmit={(plays) => go(innocent ? { type: 'innocentSwap', playerId: me, plays } : { type: 'submit', playerId: me, plays })}
+          onSwap={(cardIds) => go({ type: 'swap', playerId: me, cardIds })}
+          onGhush={() => go({ type: 'ghush', playerId: me })}
+        />
+      );
+    }
+  } else if (view.phase === 'reveal' || view.phase === 'pick') {
+    body = (
+      <JudgeStage
+        key={`${key}-judge`}
+        locale={locale}
+        judge={view}
+        now={now}
+        corner={corner}
+        readOnly={view.murubbiId !== me}
+        onRevealNext={() => go({ type: 'revealNext', by: me })}
+        onPick={(answerId) => go({ type: 'pick', playerId: me, answerId })}
+      />
+    );
+  } else if (view.phase === 'vote') {
+    const voted = view.voted.includes(me);
+    body = (
+      <Stage eyebrow={`${eyebrow} · ${L(copy.groupJudge)}`} corner={corner}>
+        <Text style={styles.big}>{voted ? L(copy.voted) : L(copy.yourVote)}</Text>
+        {view.prompt ? <PromptCard text={view.prompt.text} /> : null}
+        {view.answers.map((a, i) => (
+          <AnswerCard key={a.id} text={a.parts.join(' / ')} onPress={() => go({ type: 'vote', playerId: me, answerId: a.id })} enterDelay={i * 50} />
+        ))}
+      </Stage>
+    );
+  } else if (view.phase === 'nalish') {
+    body = (
+      <NalishStage
+        key={`${key}-nalish`}
+        locale={locale}
+        table={view}
+        now={now}
+        corner={corner}
+        self={me}
+        onShout={() => {}}
+        onCancel={() => {}}
+        onAccuse={(by, accused) => go({ type: 'nalish', playerId: by, accused })}
+      />
+    );
+  } else if (view.phase === 'result' || view.phase === 'rishta') {
+    body = (
+      <ResultStage
+        locale={locale}
+        table={view}
+        corner={corner}
+        canNext={canStartNext(view, me)}
+        rishtaVoters={[me]}
+        onRishtaVote={(playerId, vote) => go({ type: 'rishtaVote', playerId, vote })}
+        onNext={() => go({ type: 'nextRound', by: me })}
+      />
+    );
+  } else {
+    body = (
+      <EndStage
+        locale={locale}
+        table={view}
+        darePicker={me}
+        keys={!!endKeys}
+        onChooseDare={(by, dare) => go({ type: 'chooseDare', playerId: by, dare })}
+        onPlayAgain={endKeys?.onPlayAgain ?? (() => {})}
+        onExit={endKeys?.onExit ?? (() => {})}
+      />
+    );
+  }
+
+  return (
+    <View style={styles.fill}>
+      {body}
+      {error ? (
+        <View style={styles.toast} pointerEvents="none">
+          <SpeechBubble text={error} tail="top-right" live />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  big: { ...type.title, color: c.paper },
+  muted: { ...type.body, color: c.textMuted },
+  toast: { position: 'absolute', top: space[6] + space[5], right: space[4], left: space[6] },
+});

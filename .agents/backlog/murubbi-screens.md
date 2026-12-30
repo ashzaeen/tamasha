@@ -42,15 +42,21 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [x] Fire a twist from the game master controls
 
 ## Phase 4: everyone's phones
-- [ ] Host room from `@tamasha/core` net: lobby with QR and join list, approvals
-- [ ] Player phone: prompt, hand, blank card, swap and Ghush, waiting with heckle reactions
-- [ ] Murubbi phone: who is still choosing, reveal one by one, pick
-- [ ] Nalish button and name picker on each phone
-- [ ] Result and next-round on each phone
-- [ ] Group vote on each phone
-- [ ] TV page: prompt, timer, pending, one answer at a time, scoreboard strip, small QR, Murubbi character
-- [ ] Joining mid-game, disconnect and rejoin, fewer than 3 pauses
-- [ ] Hidden-information tests: each phone receives only its own view
+- [x] Host room from `@tamasha/core` net: lobby with QR and join list, approvals
+- [x] Player phone: prompt, hand, write your own, swap and Ghush, waiting with who is still choosing
+- [ ] Waiting: heckle reactions; the answer timer coil on own phones
+- [x] Murubbi phone: who is still choosing, reveal one by one, pick
+- [x] Nalish button and name picker on each phone
+- [x] Result and next-round on each phone (only the next Murubbi starts)
+- [x] Group vote on each phone
+- [x] TV page (first pass): prompt, pending, one answer at a time, winner, scoreboard strip
+- [ ] TV page: timer, small QR for late joiners, animated Murubbi character, TV switch in settings
+- [x] Disconnect and rejoin follow the room's presence; fewer than 3 pauses (engine)
+- [ ] Joining mid-game (the room refuses joins after the start; needs a Core hook)
+- [x] Hidden-information tests: each phone receives only its own view (in-memory room test)
+- [ ] Live test of everyone's phones on a real Supabase project (none exists yet)
+- [ ] Host-only game master on everyone's phones (HostRoom has no non-player dispatch)
+- [ ] Murubbi Ashche! 5-second innocent swap: built on the player phone, check live
 
 ## Phase 5: finish
 - [ ] Shareable image of the top answer (names off by default)

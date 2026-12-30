@@ -61,8 +61,11 @@ export interface GameScreenProps {
 export interface GameRooms {
   /** False when no server is configured: the room works on this phone only and nobody else can join. */
   readonly online: boolean;
-  /** Open a room for this game. The host phone keeps the full state; others get engine.view only. */
-  open(): Promise<HostRoom<any, any, any, any>>;
+  /**
+   * Open a room for this game. The host phone keeps the full state; others get engine.view only.
+   * `authorize` decides which actions a phone may send (default: actions carrying its own playerId).
+   */
+  open(options?: { readonly authorize?: (action: any, sender: PlayerId) => boolean }): Promise<HostRoom<any, any, any, any>>;
   /** The link for the QR code, or undefined when the app has no address to point at. */
   joinLink(room: HostRoom<any, any, any, any>): string | undefined;
   /** Draws a QR code for a link, with the room code under it. */

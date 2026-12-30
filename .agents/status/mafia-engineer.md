@@ -1,6 +1,6 @@
 # Mafia Engineer
-Status: working
-Now: Merging main and running pnpm check
+Status: done
+Now: Stage 1 engine finished; PR open for review
 
 ## Progress
 - [x] Roles, setup presets and house rules as data
@@ -9,7 +9,7 @@ Now: Merging main and running pnpm check
 - [x] Day: voting, Proxy, Mayor, last words, reveal
 - [x] Host tools, undo, views and engine wiring
 - [x] Tests for every rule, clash ruling and view
-- [ ] Merge main, pnpm check green, open PR
+- [x] Merge main, pnpm check green, open PR
 
 ## Questions for the product manager
 - Q: If the Godfather (who carries out the kill) is blocked, does the kill happen? | Options: kill cancelled / another Mafia member kills | Chose: kill cancelled; the killer is the one who visits

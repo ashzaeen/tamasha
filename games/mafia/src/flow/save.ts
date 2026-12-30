@@ -1,5 +1,6 @@
 import type { HouseRules, MafiaState, PresetId } from '../engine';
 import type { DealState } from './deal';
+import type { HostNotes } from './notes';
 import type { PlayersDraft } from './players';
 
 /**
@@ -22,6 +23,8 @@ export interface SavedGame {
   readonly nightSeed: number;
   /** Set when the PIN was reset by a long hold; the table sees a warning (Host mode). */
   readonly pinWasReset?: boolean;
+  /** The host's notes and markers (Host screens: Notes, Markers). */
+  readonly hostNotes?: HostNotes;
 }
 
 export function serialize(save: SavedGame): string {

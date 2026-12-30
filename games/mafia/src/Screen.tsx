@@ -19,6 +19,7 @@ import { addGame, EMPTY_HANGOUT, type Hangout } from './flow/hangout';
 import { IDLE_LOCK_MS, shouldLock } from './flow/lock';
 import { DEFAULT_MODE, type ModeChoice } from './flow/mode';
 import { dawn } from './flow/night';
+import { EMPTY_NOTES, parseNotes, type HostNotes } from './flow/notes';
 import { isResumable, SAVE_VERSION, type SavedGame } from './flow/save';
 import { DayScreen } from './screens/DayScreen';
 import { DealScreen } from './screens/DealScreen';
@@ -67,6 +68,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
   // One seed per night: the host's result signals and the dawn resolution must agree.
   const [nightSeed, setNightSeed] = useState(seed);
   const [hostTools, setHostTools] = useState(false);
+  const [hostNotes, setHostNotes] = useState<HostNotes>(EMPTY_NOTES);
   const [help, setHelp] = useState<'how' | 'roles' | null>(null);
   // Host lock (spec "Host mode"): closed or idle locks the host screen; a reset PIN warns the table.
   const [locked, setLocked] = useState(false);
@@ -117,9 +119,10 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
       pin,
       game,
       nightSeed,
+      hostNotes,
       step: step.kind === 'deal' ? { kind: 'deal', deal: step.deal } : { kind: 'play' },
     });
-  }, [game, step, pin, nightSeed, draft, preset, rules]);
+  }, [game, step, pin, nightSeed, draft, preset, rules, hostNotes]);
 
   const playing = step.kind === 'play';
   useEffect(() => {
@@ -143,6 +146,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
     setPin(save.pin);
     setGame(save.game);
     setNightSeed(save.nightSeed);
+    setHostNotes(parseNotes(save.hostNotes));
     setStep(save.step.kind === 'deal' ? { kind: 'deal', deal: save.step.deal } : { kind: 'unlock' });
   };
   const players = toPlayers(draft, (i) => numberedName(i, locale));
@@ -156,6 +160,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
     const state = startGame(settings, players, seed(), Date.now());
     writeLastSetup({ draft, preset, customDeck, rules });
     setGame(state);
+    setHostNotes(EMPTY_NOTES);
     setStep({ kind: 'deal', deal: startDeal(state.players.length) });
   };
 
@@ -315,6 +320,8 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
                   dispatch={dispatch}
                   onClose={() => setHostTools(false)}
                   onRoleHelp={() => setHelp('roles')}
+                  notes={hostNotes}
+                  onNotes={setHostNotes}
                 />
               </View>
             )}

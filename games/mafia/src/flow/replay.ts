@@ -16,13 +16,27 @@ export interface ReplayPage {
 
 export function replayPages(state: MafiaState, locale: Locale, familyFriendly = true): ReplayPage[] {
   if (state.phase.kind !== 'over') return [];
+  return buildReplay(state).map(pager(state, locale, familyFriendly));
+}
+
+/**
+ * The host's automatic night-by-night log (spec "Host screens": Notes): every
+ * finished night so far, as the story replay tells it. Host only: holds secrets.
+ */
+export function nightLog(state: MafiaState, locale: Locale): ReplayPage[] {
+  return buildReplay(state)
+    .filter((f) => f.kind === 'night')
+    .map(pager(state, locale, true));
+}
+
+function pager(state: MafiaState, locale: Locale, familyFriendly: boolean): (f: ReplayFrame) => ReplayPage {
   const name = (id: PlayerId) => state.players.find((p) => p.id === id)?.name ?? '';
   const roleOf = (id: PlayerId) => {
     const p = state.players.find((x) => x.id === id);
     return p ? ROLE_CATALOG[p.role].name[locale] : '';
   };
   const list = (ids: readonly PlayerId[]) => ids.map(name).join(', ');
-  return buildReplay(state).map((f) => page(f));
+  return page;
 
   function page(f: ReplayFrame): ReplayPage {
     switch (f.kind) {

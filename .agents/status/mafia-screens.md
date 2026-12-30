@@ -16,6 +16,7 @@ Now: Phase 2, Family friendly awards, morning newspaper headlines, host notes an
 - [ ] Phase 1 remaining (polish): mode step
 - [x] Story replay with awards; hangout scoreboard
 - [x] Morning newspaper with para headlines; awards on the end screen; both follow Family friendly from home (DECISIONS #27)
+- [x] Host Notes (note per player, night-by-night log) and Markers (auto from the game plus host tags), saved with the game
 - [ ] Phase 2: stage 1 polish (scoreboard, notes, sounds, ghosts, newspaper)
 - [ ] Phase 3: stage 2 (all roles, app narrator on one phone, custom cards)
 - [ ] Phase 4: everyone's phones, human host
@@ -31,6 +32,7 @@ Now: Phase 2, Family friendly awards, morning newspaper headlines, host notes an
 - Q: Must Done wait until the player has held their card at least once? | Options: yes / no | Chose: yes, so a stray tap cannot skip someone
 
 - Q: How long before the host screen locks when idle? | Options: 2 / 5 / 10 min | Chose: 5 min
+- Q: Which markers can the host set by hand? | Options: the spec's five / those plus jailed and suspect | Chose: protected, checked, silenced, doused, lover, jailed, suspect; the app also fills in the ones it knows
 - Q: How long is the hold that resets a forgotten PIN? | Options: 3 s / 5 s | Chose: 3 s
 
 ## Questions for the Mafia Engineer

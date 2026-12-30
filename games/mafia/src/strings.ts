@@ -357,6 +357,8 @@ export const s = {
   readyToVote: { bn: 'ভোটে যাই', en: 'Ready to vote' },
   readyToVoteCount: { bn: 'ভোটে যেতে রাজি', en: 'Ready to vote' },
   youAreReadyToVote: { bn: 'তুমি রাজি। বাকিদের অপেক্ষা।', en: "You're ready. Waiting for the rest." },
+  votedOut: { bn: 'ভোটে বের', en: 'Voted out' },
+  stepInForThem: { bn: 'আমি প্রক্সি: ওর জায়গায় আমি যাব', en: "I'm the Proxy: I'll go in their place" },
   myCards: { bn: 'আমার কার্ড', en: 'My cards' },
   myCardsHint: { bn: 'নিজের কার্ড বানাও। এই ফোনেই থাকবে।', en: 'Make your own cards. They stay on this phone.' },
   noCardsYet: { bn: 'এখনো কোনো কার্ড নাই।', en: 'No cards yet.' },

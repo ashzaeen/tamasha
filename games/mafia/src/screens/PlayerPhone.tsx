@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import type { MafiaAction, MafiaPlayerView, MafiaPublicView } from '../engine';
 import { knowsFrom } from '../flow/game';
 import { headlineText } from '../flow/news';
-import { aliveList, canPeek, canWriteWill, dayWills, guessTargets, phoneStage, voteTargets } from '../flow/phone';
+import { aliveList, canPeek, canStepIn, canWriteWill, dayWills, guessTargets, phoneStage, voteTargets } from '../flow/phone';
 import { NARRATOR } from '../lines/narrator';
 import { REACTION_FACES } from '../lines/reactions';
 import { REACTIONS, WILL_MAX } from '../engine';
@@ -117,6 +117,14 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
             </PaperCard>
           ))}
           {view.silentDay && <Text style={[type.key, styles.warn]}>{s.silentDay[locale]}</Text>}
+          {view.phase.kind === 'day' && view.phase.step.kind === 'verdict' && (
+            <View style={styles.block} accessibilityLiveRegion="polite">
+              <Text accessibilityRole="header" style={[type.title, styles.paper]}>{`${s.votedOut[locale]}: ${name(view.phase.step.accused)}`}</Text>
+              {canStepIn(view) && (
+                <Key label={s.stepInForThem[locale]} variant="ready" onPress={() => send({ type: 'proxy-step-in', proxy: me.id }).then(() => setFailed(false), () => setFailed(true))} />
+              )}
+            </View>
+          )}
           {dayWills(view).length > 0 && (
             <PaperCard>
               <Text style={[type.label, styles.ink]}>{s.todaysWills[locale]}</Text>

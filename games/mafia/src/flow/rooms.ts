@@ -15,6 +15,7 @@ const PLAYER_ACTIONS = new Set<MafiaAction['type']>([
   'ghost-react',
   'ghost-bet',
   'set-will',
+  'proxy-step-in',
 ]);
 
 /**
@@ -29,6 +30,8 @@ export function authorizeFor(hostId: () => PlayerId | null) {
     const a = action as MafiaAction;
     if (!PLAYER_ACTIONS.has(a.type)) return false;
     if (a.type === 'set-will') return a.player === sender;
+    // Table rulings: the Proxy steps in openly, from their own phone (app narrator on phones).
+    if (a.type === 'proxy-step-in') return a.proxy === sender;
     return 'from' in a && a.from === sender;
   };
 }

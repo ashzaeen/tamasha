@@ -39,16 +39,19 @@ import { PracticeScreen } from './screens/PracticeScreen';
 import { RolesScreen } from './screens/RolesScreen';
 import { c } from './screens/parts';
 import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
-import { clearSave, loadHangout, loadLastSetup, loadLibrary, loadSave, writeHangout, writeLastSetup, writeLibrary, writeSave } from './screens/useSave';
+import { clearRoomSave, clearSave, loadHangout, loadRoomSave, writeRoomSave, loadLastSetup, loadLibrary, loadSave, writeHangout, writeLastSetup, writeLibrary, writeSave } from './screens/useSave';
 import { LibraryScreen } from './screens/LibraryScreen';
 import { CardsOutScreen, LobbyScreen, PhonesNightScreen, RoomBanner } from './screens/PhonesHostScreens';
-import { useHostRoom } from './screens/useHostRoom';
+import { useHostRoom, type RoomRestore } from './screens/useHostRoom';
+import { isRoomResumable, ROOM_SAVE_VERSION, roomSaveAction, type SavedRoom } from './flow/roomSave';
 import { hostStage, phoneSettings, seatsIn } from './flow/lobby';
 import { numberedName, playerCountLabel, s } from './strings';
 
 type Step =
   | { kind: 'loading' }
   | { kind: 'resume'; save: SavedGame }
+  /** Everyone's phones: a room the host app was closed on. */
+  | { kind: 'resume-room'; save: SavedRoom }
   | { kind: 'mode' }
   | { kind: 'players' }
   /** Everyone's phones: the room's lobby, in place of typing names. */
@@ -99,7 +102,16 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
   // Everyone's phones (DECISIONS #1): the room stays open from the lobby through the end of the game.
   const onPhones = mode.phones === 'own-phones';
   const roomOpen = onPhones && (step.kind === 'lobby' || step.kind === 'roles' || step.kind === 'rules' || step.kind === 'phones');
-  const host = useHostRoom(rooms, roomOpen, s.hostSeat[locale]);
+  // A room reopened from its save: same code and players; phones with their token come straight back.
+  const [restore, setRestore] = useState<RoomRestore | null>(null);
+  const notesRef = useRef(hostNotes);
+  notesRef.current = hostNotes;
+  const saveRoom = useCallback((snapshot: SavedRoom['snapshot'], hostId: string) => {
+    const todo = roomSaveAction(snapshot);
+    if (todo === 'write') writeRoomSave({ version: ROOM_SAVE_VERSION, snapshot, hostId, hostNotes: notesRef.current });
+    else if (todo === 'clear') clearRoomSave();
+  }, []);
+  const host = useHostRoom(rooms, roomOpen, s.hostSeat[locale], restore, saveRoom);
   const phonesGame = step.kind === 'phones' ? host.game : null;
   // Hangout scoreboard: each finished game scores once.
   const [hangout, setHangout] = useState<Hangout>(EMPTY_HANGOUT);
@@ -122,14 +134,15 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
   // Resume a game the app was closed on (spec "Saving and reconnecting").
   useEffect(() => {
     let live = true;
-    Promise.all([loadSave(), loadLastSetup()]).then(([save, last]) => {
+    Promise.all([loadSave(), loadLastSetup(), loadRoomSave()]).then(([save, last, room]) => {
       if (!live) return;
       setDraft(last.draft);
       setPreset(last.preset);
       setCustomDeck(last.customDeck);
       setRules(last.rules);
       setMode(last.mode);
-      setStep(isResumable(save) ? { kind: 'resume', save } : { kind: 'mode' });
+      // A room needs the joining services; without them it cannot come back.
+      setStep(isResumable(save) ? { kind: 'resume', save } : isRoomResumable(room) && rooms ? { kind: 'resume-room', save: room } : { kind: 'mode' });
     });
     return () => {
       live = false;
@@ -171,6 +184,20 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
       clearInterval(idle);
     };
   }, [playing]);
+
+  // The host's notes change without a room change; save them too.
+  useEffect(() => {
+    if (step.kind !== 'phones' || !host.room || !host.hostId) return;
+    saveRoom(host.room.snapshot(), host.hostId);
+  }, [hostNotes, step.kind, host.room, host.hostId, saveRoom]);
+
+  const resumeRoom = (save: SavedRoom) => {
+    setMode({ ...mode, phones: 'own-phones', narrator: 'host' });
+    setHostNotes(parseNotes(save.hostNotes));
+    setPlace(null);
+    setRestore({ snapshot: save.snapshot, hostId: save.hostId });
+    setStep({ kind: 'phones' });
+  };
 
   const resume = (save: SavedGame) => {
     setDraft(save.draft);
@@ -266,6 +293,24 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
             variant="quiet"
             onPress={() => {
               clearSave();
+              setStep({ kind: 'mode' });
+            }}
+          />
+        </View>
+      );
+    case 'resume-room':
+      return (
+        <View style={[styles.wall, styles.centre]}>
+          <Text accessibilityRole="header" style={[type.title, styles.paper]}>
+            {s.resumeRoomTitle[locale]}
+          </Text>
+          <Text style={[type.body, styles.muted]}>{s.resumeRoomHint[locale]}</Text>
+          <Key label={s.resume[locale]} onPress={() => resumeRoom(step.save)} />
+          <Key
+            label={s.newGame[locale]}
+            variant="quiet"
+            onPress={() => {
+              clearRoomSave();
               setStep({ kind: 'mode' });
             }}
           />
@@ -426,7 +471,24 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
         />
       );
     case 'phones': {
-      if (!phonesGame) return <View style={styles.wall} />;
+      if (!phonesGame)
+        return (
+          <View style={[styles.wall, styles.centre]}>
+            <Text style={[type.body, styles.muted]}>{host.failed ? s.lobbyFailed[locale] : s.lobbyOpening[locale]}</Text>
+            {host.failed && <Key label={s.tryAgain[locale]} onPress={host.retry} />}
+            {host.failed && (
+              <Key
+                label={s.newGame[locale]}
+                variant="quiet"
+                onPress={() => {
+                  clearRoomSave();
+                  setRestore(null);
+                  setStep({ kind: 'mode' });
+                }}
+              />
+            )}
+          </View>
+        );
       const pg = phonesGame;
       const stage = hostStage(pg);
       const banner = host.room && host.info ? <RoomBanner locale={locale} room={host.room} info={host.info} hostId={host.hostId} /> : null;
@@ -484,11 +546,13 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
           // A room deals once: the next game opens a fresh room, and the table scans in again.
           onAgain={() => {
             setHostTools(false);
+            setRestore(null);
             host.retry();
             setStep({ kind: 'lobby' });
           }}
           onPlayers={() => {
             setHostTools(false);
+            setRestore(null);
             setStep({ kind: 'mode' });
           }}
         />

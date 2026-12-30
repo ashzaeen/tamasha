@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import type { Locale, LocalizedText } from './i18n';
 import type { Player, PlayerId } from './players';
-import type { HostRoom } from './net/host-room';
+import type { HostRoom, HostSnapshot } from './net/host-room';
 import type { Rng } from './rng';
 
 export type GameId = 'mafia' | 'murubbi' | 'ashtesi';
@@ -72,8 +72,13 @@ export interface GameRooms {
   /**
    * Open a room for this game. The host phone keeps the full state; others get engine.view only.
    * `authorize` decides which actions a phone may send (default: actions carrying its own playerId).
+   * `restore` reopens a room from `room.snapshot()` after the host app was closed: same code, same
+   * players, and phones that still hold their token come back without asking.
    */
-  open(options?: { readonly authorize?: (action: any, sender: PlayerId) => boolean }): Promise<HostRoom<any, any, any, any>>;
+  open(options?: {
+    readonly authorize?: (action: any, sender: PlayerId) => boolean;
+    readonly restore?: HostSnapshot<any>;
+  }): Promise<HostRoom<any, any, any, any>>;
   /** The link for the QR code, or undefined when the app has no address to point at. */
   joinLink(room: HostRoom<any, any, any, any>): string | undefined;
   /** Draws a QR code for a link, with the room code under it. */

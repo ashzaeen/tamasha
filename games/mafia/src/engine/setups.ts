@@ -1,3 +1,4 @@
+import { isCustomId, type CustomCard } from './cards';
 import { isRoleId, isBuiltRole, ROLE_CATALOG, type RoleId } from './roles';
 
 /** How many of each role a game deals. The Mason pair counts as two players. */
@@ -136,7 +137,11 @@ export interface SetupValidation {
  * member. Stage 1 can only deal the 13 core roles; any other role is reported
  * rather than swapped for a substitute.
  */
-export function validateSetup(roles: Readonly<Record<string, number | undefined>>, playerCount: number): SetupValidation {
+export function validateSetup(
+  roles: Readonly<Record<string, number | undefined>>,
+  playerCount: number,
+  customCards: readonly CustomCard[] = [],
+): SetupValidation {
   const problems: SetupProblem[] = [];
   if (!Number.isInteger(playerCount) || playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) {
     problems.push({ code: 'player-count-out-of-range', playerCount, min: MIN_PLAYERS, max: MAX_PLAYERS });
@@ -155,6 +160,13 @@ export function validateSetup(roles: Readonly<Record<string, number | undefined>
       continue;
     }
     cards += n;
+    if (isCustomId(id)) {
+      const custom = customCards.find((c) => c.id === id);
+      if (!custom) unknown.push(id);
+      else if (custom.team === 'mafia') mafia += n;
+      else if (custom.team === 'town') town += n;
+      continue;
+    }
     if (!isRoleId(id)) {
       unknown.push(id);
       continue;

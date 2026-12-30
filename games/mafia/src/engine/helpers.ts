@@ -15,7 +15,7 @@ export function requireAlive(state: Pick<MafiaState, 'players'>, id: PlayerId): 
 }
 
 export function teamOfPlayer(p: PlayerState): Team {
-  return ROLES[p.role].team;
+  return p.custom?.team ?? ROLES[p.role].team;
 }
 
 /**
@@ -64,7 +64,7 @@ export function applyDeaths(
     const show = !cleaned && (state.settings.houseRules.revealDeadCard || revealed[id] !== undefined);
     if (show) revealed = { ...revealed, [id]: p.role };
     const will = show && state.settings.houseRules.wills ? (state.wills?.[id] ?? null) : null;
-    events.push({ kind: 'death', visibility: 'public', player: id, when, revealedRole: show ? p.role : null, will });
+    events.push({ kind: 'death', visibility: 'public', player: id, when, revealedRole: show ? p.role : null, will, revealedCustom: show ? (p.custom ?? null) : null });
     if (lovers && lovers.includes(id)) {
       const other = lovers[0] === id ? lovers[1] : lovers[0];
       if (findPlayer({ players }, other).alive && !queue.includes(other)) {

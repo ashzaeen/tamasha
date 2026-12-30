@@ -1,6 +1,6 @@
 # Mafia Engineer
 Status: working
-Now: Custom cards (rules side)
+Now: final review of the whole area against the spec
 
 ## Progress
 - [x] Stage 1 engine (13 roles) with DECISIONS #8-24
@@ -36,6 +36,8 @@ Now: Custom cards (rules side)
 
 - Replay API: `buildReplay(state)` and public view `replay` (only when over); `scoreFor`, `addScores`, `awards`, `balanceMeter`, `setupWarnings`.
 
+- Custom cards API: `CustomCard` (`id` `custom:<x>`, name, description, team, power `ready` role or `free-text`), `validateCustomCard`, `isHostOnly`, `hostOnlyCards`; `MafiaSettings.customCards` and `narrator`; deck counts may name `custom:` ids; `PlayerState.custom`; view `me.card`, `revealedCustom`, `CardReveal.custom`; host view `freeText` tasks; action `rule-free-text` (the night will not resolve until ruled); `validateSetup(roles, n, customCards)`.
+
 ## Questions for the product manager
 - Q: Does the Strongman's kill replace the Mafia's team kill that night or add to it? | Options: adds a second kill / replaces the team kill | Chose: adds a second kill, spent once
 - Q: Does a Bodyguard intercepting a Strongman attack still absorb it? | Options: yes / no, it pierces | Chose: yes, redirects are not protection
@@ -54,3 +56,4 @@ Now: Custom cards (rules side)
 - Q: Reaction cooldown | Options: fixed 3 s / host setting | Chose: fixed 3 s constant for now (host setting can wrap it)
 - Q: Tough Guy: when exactly does the delayed death land? | Options: end of the next day / start of next night | Chose: when the day after the attack ends
 - Q: Does the Prince reveal themselves when spared? | Options: public event / stay hidden | Chose: public event (everyone sees nobody left)
+- Q: Free-text power rule: any player or nobody as the target, and does the card count as a visit? | Options: host rules everything / automatic visit | Chose: host rules everything, no automatic visit

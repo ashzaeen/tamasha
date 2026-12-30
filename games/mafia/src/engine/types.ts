@@ -1,4 +1,5 @@
 import type { PlayerId } from '@tamasha/core';
+import type { CustomSeat } from './cards';
 import type { BuiltRoleId, PowerMode, Reading, RoleId } from './roles';
 import type { MafiaSettings } from './settings';
 import type { RoleCounts } from './setups';
@@ -19,6 +20,8 @@ export interface PlayerState {
   readonly assigned?: PlayerId;
   /** Single-use powers already spent (Jack of All Trades, Jack of All Scums, Witch potions). */
   readonly used?: readonly PowerMode[];
+  /** Set when the seat holds a custom card (spec, "Custom cards"); the built-in `role` is the power it plays as. */
+  readonly custom?: CustomSeat;
 }
 
 export type DayStep =
@@ -94,6 +97,8 @@ export interface NightChoices {
   readonly textByActor?: Readonly<Record<string, string>>;
   /** The one power that failed in tonight's load-shedding blackout (spec, "Drama"). */
   readonly blackout?: BuiltRoleId | 'mafia';
+  /** The host's rulings on free-text powers, by player, before the morning bulletin (spec, "Host screens"). */
+  readonly rulings?: Readonly<Record<string, string>>;
   readonly executeByActor?: Readonly<Record<string, true>>;
   readonly secondByActor?: Readonly<Record<string, PlayerId>>;
   /** The Mafia's agreed target, or null for no kill. Undefined until recorded. */
@@ -217,7 +222,7 @@ export interface DayRecord {
  */
 export type GameEvent =
   | { readonly kind: 'phase'; readonly visibility: 'public'; readonly phase: 'night' | 'day'; readonly number: number }
-  | { readonly kind: 'death'; readonly visibility: 'public'; readonly player: PlayerId; readonly when: 'night' | 'day'; readonly revealedRole: RoleId | null; readonly will?: string | null }
+  | { readonly kind: 'death'; readonly visibility: 'public'; readonly player: PlayerId; readonly when: 'night' | 'day'; readonly revealedRole: RoleId | null; readonly will?: string | null; readonly revealedCustom?: CustomSeat | null }
   /** Spec, Announcer: a note read out, with no name on it. */
   | { readonly kind: 'announcement'; readonly visibility: 'public'; readonly night: number; readonly text: string }
   | { readonly kind: 'nobody-died'; readonly visibility: 'public'; readonly night: number }
@@ -236,6 +241,7 @@ export type GameEvent =
   | { readonly kind: 'prince-survived'; readonly visibility: 'public'; readonly player: PlayerId }
   | { readonly kind: 'blackout'; readonly visibility: 'public'; readonly night: number }
   | { readonly kind: 'silent-day'; readonly visibility: 'public'; readonly day: number }
+  | { readonly kind: 'free-text-ruling'; readonly visibility: 'host'; readonly night: number; readonly player: PlayerId; readonly target: PlayerId | null; readonly ruling: string }
   | { readonly kind: 'jester-win'; readonly visibility: 'host'; readonly player: PlayerId }
   | { readonly kind: 'game-over'; readonly visibility: 'public'; readonly outcome: Outcome };
 
@@ -336,6 +342,8 @@ export type MafiaAction =
   | { readonly type: 'trigger-blackout'; readonly random?: boolean }
   /** Load-shedding (house rule): a Silent Day, gestures only for one round. */
   | { readonly type: 'trigger-silent-day' }
+  /** The host rules on a free-text power before the morning bulletin. */
+  | { readonly type: 'rule-free-text'; readonly player: PlayerId; readonly ruling: string }
   | { readonly type: 'set-will'; readonly player: PlayerId; readonly text: string }
   /** Host records the Mafia's agreed kill. */
   | { readonly type: 'mafia-kill'; readonly target: PlayerId | null }

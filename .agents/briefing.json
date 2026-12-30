@@ -1,9 +1,10 @@
 {
-  "updatedAt": "2026-12-30T20:51:54Z",
+  "updatedAt": "2026-12-30T20:52:06Z",
   "author": "Manager",
-  "headline": "Mafia rooms on everyone's phones now survive the host app closing: the host reopens the same room and code.",
-  "summary": "Mafia Screens made the host phone save the room after every change, so if the app closes the host can reopen the same room with the same code. Murubbi Screens finished a polish pass on one phone: a bigger read-aloud cue and dares shown as full cards so long ones are not cut off. Next for Mafia: pausing when a phone drops, then live picks and reactions. Main is green; Home is done except a real-phone check, Murubbi Shune Felbe about 80%, Mafia about 84%.",
+  "headline": "Mafia on everyone's phones now copes with dropouts: the game pauses for a dropped phone, and the host can reopen the room after the app closes.",
+  "summary": "Mafia Screens made the host phone save the room after every change, so if the app closes the host can reopen the same room with the same code. Murubbi Screens finished a polish pass on one phone: a bigger read-aloud cue and dares shown as full cards so long ones are not cut off. Mafia also now pauses when a phone drops, and the host can Skip it after 30 seconds. Next for Mafia: live picks and reactions. Main is green; Home is done except a real-phone check, Murubbi Shune Felbe about 80%, Mafia about 84%.",
   "highlights": [
+    "Mafia: when a phone drops mid-game the game pauses for it; after 30 seconds the host can Skip it.",
     "Mafia: on everyone's phones the host phone saves the room and can reopen it with the same code after the app closes.",
     "Murubbi Shune Felbe: one-phone polish pass, played to Game over in both languages; bigger read-aloud cue, long dares no longer cut off.",
     "Main stayed green all hour (18 of 18 checks pass)."

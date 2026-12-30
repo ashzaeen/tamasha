@@ -1,6 +1,6 @@
 import { playerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
-import { BUILT_ROLE_IDS, DEFAULT_SETTINGS, MODAL_ROLES, newGame, ROLES, type BuiltRoleId, type PowerMode } from '../engine';
+import { BUILT_ROLE_IDS, DEFAULT_SETTINGS, MODAL_ROLES, newGame, nightTask, ROLES, type BuiltRoleId, type PowerMode } from '../engine';
 import { act } from './game';
 import { callShape, legalTargets, nightCalls } from './night';
 
@@ -35,4 +35,17 @@ describe('one phone: every night role gets something to pick (spec "Night"; role
       expect(legalTargets(s, call)).toEqual([playerId('p7')]);
     }
   });
+});
+
+describe("everyone's phones: every night role's own phone has something to pick (spec \"Player screens\": Night)", () => {
+  for (const role of BUILT_ROLE_IDS.filter((r) => ROLES[r].timing === 'night' && r !== 'goon')) {
+    it(role, () => {
+      const s = nightWith(role);
+      const holder = s.players.find((p) => p.role === role)!;
+      const task = nightTask(s, holder.id)!;
+      expect(task.kind).toBe('act');
+      if (task.text === 'note') return;
+      expect(task.targets.length).toBeGreaterThan(0);
+    });
+  }
 });

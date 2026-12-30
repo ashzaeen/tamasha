@@ -113,9 +113,8 @@ describe('Role clashes and edge cases (spec)', () => {
 
   // Strongman, Bodyguard+Doctor and Veteran rulings are tested in stage2a.test.ts.
   // Rulings for roles that arrive in later stage 2 batches.
-  it.todo('Escort or Jailor targets the Witch or a Transporter: no effect, since redirects happen first');
+  // Escort vs Witch/Transporter and the swapped Detective are tested in stage2b.test.ts (Jailor lands in batch C).
   it.todo('Arsonist ignites a protected player: fire ignores protection');
-  it.todo('Detective\'s target was swapped: result is about the new target; the Detective is not told');
   it.todo('Both lovers, one protected: if one dies, both die');
   it.todo('Voted-out lover: the other dies at once');
   it.todo('Proxy replaces a voted-out Executioner target: no win');

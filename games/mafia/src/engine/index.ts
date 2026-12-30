@@ -19,7 +19,7 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
       if (state.phase.kind !== 'deal') throw new Error('The game has already started');
       return state.settings.houseRules.startsWith === 'night' ? startNight(state) : startDay(state);
     case 'night-action':
-      return recordNightAction(state, action.actor, action.target);
+      return recordNightAction(state, action.actor, action.target, action.second);
     case 'mafia-kill':
       return recordMafiaKill(state, action.target);
     case 'resolve-night':

@@ -1,6 +1,6 @@
 # Home Builder
 Status: working
-Now: packs key opens the shutted shop "coming soon" screen
+Now: first run (crow introduces itself once), then the crow teasing the game just played
 
 ## Progress
 - [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing
@@ -14,6 +14,7 @@ Now: packs key opens the shutted shop "coming soon" screen
 - [x] Merged main and moved home onto @tamasha/ui: GameCard, SpeechBubble, usePress, a11yPress, spring, timing, haptics, card art
 
 - [x] Settings screen with the Family friendly mirror and the language switch (DECISIONS #3); the settings key opens it
+- [x] Packs key opens the shut shop as the pack library's coming-soon and empty state
 - [ ] Phase 4-5 from .agents/backlog/home-builder.md: Settings mirror, packs screen, first run, empty states, polish
 
 ## Questions for the product manager

@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ROLE_CATALOG, votingAllowedToday, type MafiaAction, type MafiaState, type RoleId } from '../engine';
 import { clock, dayMarks, morningNews, proxyFor, revealedCard, secondsLeft, unrevealedMayors, voteFacts } from '../flow/day';
+import { headlineText } from '../flow/news';
+import { MASTHEAD } from '../lines/news';
 import { num, s } from '../strings';
 import { c, PaperCard } from './parts';
 
@@ -16,6 +18,8 @@ export interface DayScreenProps {
   dispatch: (action: MafiaAction) => void;
   /** Opens the host's Players tool. */
   onHostTools?: () => void;
+  /** Starting Family friendly value from home (DECISIONS #27); headlines follow it. */
+  familyFriendly?: boolean;
 }
 
 /** Ticks once a second while mounted; the clock is read here, never inside the engine. */
@@ -34,7 +38,7 @@ function useNow(active: boolean): number {
  * morning news one headline at a time, then a table-safe discussion screen,
  * then the host taps who is out.
  */
-export function DayScreen({ locale, game, dispatch, onHostTools }: DayScreenProps) {
+export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly = true }: DayScreenProps) {
   const [headline, setHeadline] = useState(0);
   const news = morningNews(game);
   const step = game.phase.kind === 'day' ? game.phase.step : null;
@@ -54,17 +58,14 @@ export function DayScreen({ locale, game, dispatch, onHostTools }: DayScreenProp
         <Text style={[type.label, styles.muted]}>{s.morning[locale]}</Text>
         <View style={styles.middle}>
           <PaperCard>
-            {h.kind === 'death' ? (
-              <>
-                <Text accessibilityRole="header" style={[type.headline, styles.ink]}>{h.name}</Text>
-                <Text style={[type.title, styles.ink]}>{s.died[locale]}</Text>
-                {h.revealed && <Text style={[type.body, styles.ink]}>{`${s.wasCard[locale]} ${roleName(h.revealed)}`}</Text>}
-              </>
-            ) : (
-              <Text accessibilityRole="header" style={[type.title, styles.ink]}>
-                {(h.kind === 'nobody-died' ? s.nobodyDied : s.quietNight)[locale]}
-              </Text>
-            )}
+            <View style={styles.masthead}>
+              <Text style={[type.title, styles.ink]}>{MASTHEAD[locale]}</Text>
+              <Text style={[type.label, styles.ink]}>{`${s.edition[locale]} ${num(game.nightCount, locale)} · ${num(headline + 1, locale)}/${num(news.length, locale)}`}</Text>
+            </View>
+            <Text accessibilityRole="header" style={[type.title, styles.ink]}>
+              {headlineText(h, headline, game.nightCount, familyFriendly, locale)}
+            </Text>
+            {h.kind === 'death' && h.revealed && <Text style={[type.body, styles.ink]}>{`${s.wasCard[locale]} ${roleName(h.revealed)}`}</Text>}
           </PaperCard>
         </View>
         <Key label={last ? s.toDay[locale] : s.nextHeadline[locale]} onPress={() => setHeadline(headline + 1)} />
@@ -234,4 +235,5 @@ const styles = StyleSheet.create({
   aliveChip: { minHeight: minTap, paddingHorizontal: space[3], borderRadius: radius.round, borderWidth: stroke.detail, borderColor: c.paper, justifyContent: 'center' },
   tap: { minHeight: minTap + space[3], minWidth: minTap * 2, paddingHorizontal: space[4], borderRadius: radius.switch, borderWidth: stroke.control, borderColor: c.paper, justifyContent: 'center', alignItems: 'center' },
   dashed: { borderStyle: 'dashed' },
+  masthead: { borderBottomWidth: stroke.control, borderColor: c.ink, paddingBottom: space[2], gap: space[1] },
 });

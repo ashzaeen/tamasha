@@ -1,6 +1,7 @@
 import type { Locale, PlayerId } from '@tamasha/core';
 import { awards, buildReplay, ROLE_CATALOG, TEAM_NAMES, type MafiaState, type NightResult, type ReplayFrame } from '../engine';
 import { num, s } from '../strings';
+import { awardTitle } from './news';
 
 /**
  * Story replay (spec "Drama": after the game every night is replayed in order,
@@ -13,7 +14,7 @@ export interface ReplayPage {
   readonly lines: readonly string[];
 }
 
-export function replayPages(state: MafiaState, locale: Locale): ReplayPage[] {
+export function replayPages(state: MafiaState, locale: Locale, familyFriendly = true): ReplayPage[] {
   if (state.phase.kind !== 'over') return [];
   const name = (id: PlayerId) => state.players.find((p) => p.id === id)?.name ?? '';
   const roleOf = (id: PlayerId) => {
@@ -84,7 +85,7 @@ export function replayPages(state: MafiaState, locale: Locale): ReplayPage[] {
       }
       case 'end': {
         const title = { town: s.winTown, mafia: s.winMafia, 'third-party': s.winThird, draw: s.winDraw }[f.outcome.result][locale];
-        const lines = [`${s.winners[locale]}: ${list(f.outcome.winners)}`, ...awards(state).map((a) => `${a.title[locale]}: ${name(a.player)}`)];
+        const lines = [`${s.winners[locale]}: ${list(f.outcome.winners)}`, ...awards(state).map((a) => `${awardTitle(a.id, familyFriendly, locale)}: ${name(a.player)}`)];
         return { title, lines };
       }
     }

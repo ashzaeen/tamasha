@@ -23,7 +23,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Night script: one role per screen, large script line, tap a target, Record; dead roles still called with a fake pause (Screen flows 5, Table rulings)
 - [x] Detective/Lookout/Tracker/Consigliere result shown to the host right after the pick, with the thumbs gesture (Table rulings: Detective result)
 - [x] Morning news: one headline at a time, deaths, Doctor save says nobody died (Screen flows 6)
-- [ ] Morning newspaper styling and cheeky para headlines from a pack, Family friendly aware (Drama: Morning newspaper)
+- [x] Morning newspaper styling and cheeky para headlines from a pack, Family friendly aware (Drama: Morning newspaper)
 - [x] Day screen: timer from house rules, +1 min, time's up, who is alive, talk-only day one (Screen flows 7)
 - [ ] Day: alarm sound at time up; host tools behind the PIN on the table-safe screen (Screen flows 7; Table rulings: Discussion timer)
 - [x] Vote: host taps who is out or nobody; votes needed for majority; revealed Mayor counts extra; revote candidates (Voting, Screen flows 8)
@@ -46,7 +46,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 
 - [x] Story replay: tap through the deal, each night and day, then the end with awards (Drama: Story replay; Screen flows 9)
 - [x] Night scoreboard across a hangout (by name, on this device; reset key); awards in the replay (Across a hangout)
-- [ ] Awards follow the Family friendly switch (DECISIONS #27 prop); awards on the end screen itself
+- [x] Awards follow the Family friendly switch (DECISIONS #27 prop); awards on the end screen itself
 - [ ] Host Notes (per player + auto night log) and Markers (Host screens)
 - [ ] Sounds board and night ambient track (Host screens: Sounds; Table rulings: Night sound)
 - [ ] Ghost Lounge QR on the morning screen after a death; ghost view (public only / all cards) (Ghost Lounge) [needs joining API]

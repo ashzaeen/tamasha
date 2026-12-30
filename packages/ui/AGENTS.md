@@ -18,7 +18,8 @@ Art-only shades used inside drawn SVG live in `src/art/palette.ts`; they are nev
 The product manager wants this to feel premium and fluid, like a top-tier game, while looking like the Home - Alive mock. Treat these as requirements, not polish for later.
 
 - **Motion runs on the UI thread.** Use `react-native-reanimated` (worklets) for every animation and `react-native-gesture-handler` for presses, holds and drags. No `Animated` from react-native, no JS-thread timers driving visuals. Target 60fps on a low-cost Android phone.
-- **Press feel:** the key sinks 5px under the finger on touch-down, within a frame, and springs back on release (spring, not linear). Hold-to-reveal shows progress and releases instantly.
+- **Press feel:** the key sinks 5px under the finger once it rests 60ms without moving (`PRESS_DELAY_MS`), and springs back on release (spring, not linear). A quicker tap still shows a full sink. Moving past 10px (`PRESS_SLOP`) is a scroll: the press cancels with no sink and no haptic. Hold-to-reveal shows progress and releases instantly.
+- **Scroll over anything:** a drag that starts on a key, card or switch must scroll the screen. Every press goes through `usePress` (which sets the web `touchAction`), every `GestureDetector` around a press gets `touchAction={PRESS_TOUCH_ACTION}`, and scrolling screens use the gesture-handler `ScrollView`.
 - **Springs over durations** for anything that moves in response to a finger. Keep one shared set of motion presets in `src/motion.ts` (press, pop-in, sheet, stamp, page) and reuse them everywhere.
 - **Haptics** (`expo-haptics`): a light tick on key press, a firmer one on stamps and reveals. Never the only signal: browsers and iPhones may lack it.
 - **Arrivals:** cards and stamps land with a little overshoot; sheets slide and settle; nothing just appears. Ambient scene motion stays slow (wheel 40s a turn, bulbs 2.3s, tail 3.2s).

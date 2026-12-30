@@ -6,7 +6,7 @@
  */
 import type { AccessibilityActionEvent, AccessibilityRole, AccessibilityState } from 'react-native';
 import { useTapGesture } from 'react-native-gesture-handler';
-import { useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
+import { useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { fireHaptic, type HapticKind } from './haptics';
 import { spring } from './motion';
@@ -36,26 +36,52 @@ export interface A11yPressProps {
   onAccessibilityAction: (e: AccessibilityActionEvent) => void;
 }
 
+/**
+ * Scroll or tap: a finger that lands on a key and moves is scrolling, so the
+ * surface waits this long before it sinks. A scroll declares itself first and
+ * the key never flinches; a real press still sinks well inside a blink.
+ */
+export const PRESS_DELAY_MS = 60;
+/** Movement past this many px turns a press into a scroll (about the platform touch slop). */
+export const PRESS_SLOP = 10;
+/**
+ * Web: pass as `touchAction` on every GestureDetector around a press, so the
+ * browser still pans the page when a finger starts on a key (the default,
+ * 'none', froze scrolling over every card and key).
+ */
+export const PRESS_TOUCH_ACTION = 'manipulation' as const;
+/** A tap shorter than PRESS_DELAY_MS still shows a full sink before it springs back. */
+const QUICK_SINK_MS = 70;
+
 export function usePress({ onPress, disabled, haptic = 'tap', hitSlop }: PressOptions) {
   const progress = useSharedValue(0);
   const gesture = useTapGesture({
     enabled: !disabled && !!onPress,
-    // A slow, deliberate press still counts; moving away cancels.
+    // A slow, deliberate press still counts; moving past the slop is a scroll and cancels.
     maxDuration: 30_000,
-    maxDistance: 24,
+    maxDistance: PRESS_SLOP,
     hitSlop,
+    // Web: also in the config, because gesture handler 3 resets a handler's config
+    // (and the detector's touchAction with it) whenever the config changes. An
+    // internal key the public types leave out. No spread: the worklets plugin forbids it.
+    // @ts-expect-error touchAction is an internal gesture config key
+    touchAction: PRESS_TOUCH_ACTION,
     onBegin: () => {
       'worklet';
-      progress.value = withSpring(1, spring.press);
-      if (haptic !== 'none') scheduleOnRN(fireHaptic, haptic);
+      progress.value = withDelay(PRESS_DELAY_MS, withSpring(1, spring.press));
     },
     onActivate: () => {
       'worklet';
+      // The tick confirms a press, so a scroll that starts on a key stays silent.
+      if (haptic !== 'none') scheduleOnRN(fireHaptic, haptic);
       if (onPress) scheduleOnRN(onPress);
     },
-    onFinalize: () => {
+    onFinalize: (e) => {
       'worklet';
-      progress.value = withSpring(0, spring.release);
+      progress.value =
+        !e.canceled && progress.value < 0.5
+          ? withSequence(withTiming(1, { duration: QUICK_SINK_MS }), withSpring(0, spring.release))
+          : withSpring(0, spring.release);
     },
   });
   return { gesture, progress };

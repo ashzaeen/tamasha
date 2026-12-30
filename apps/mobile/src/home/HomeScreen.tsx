@@ -1,4 +1,4 @@
-import type { GameId, LocalizedText } from '@tamasha/core';
+import type { GameId, Locale, LocalizedText } from '@tamasha/core';
 import {
   BrickPhone,
   Cassette,
@@ -18,7 +18,7 @@ import {
   Wall,
 } from '@tamasha/ui';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
@@ -60,6 +60,38 @@ function meta(id: GameId) {
   if (!g) throw new Error(`Game ${id} is not registered in src/games.ts`);
   return g.meta;
 }
+
+/** The three game cards' meta, looked up once: a stable prop keeps GameCards from redrawing. */
+const GAMES = { ashtesi: meta('ashtesi'), murubbi: meta('murubbi'), mafia: meta('mafia') };
+
+/**
+ * The shelf and its objects, redrawn only when the set or the language changes
+ * (the cassette label is in words), not on every bubble line or blackout.
+ */
+const HomeShelf = memo(function HomeShelf({ set, locale }: { set: readonly ShelfObject[]; locale: Locale }) {
+  return (
+    <Shelf>
+      {set.map((o) =>
+        o === 'tv' ? (
+          <ShelfSpot key="tv" x={SHELF_SPOTS.left}>
+            <OldTv />
+          </ShelfSpot>
+        ) : o === 'cassette' ? (
+          <ShelfSpot key="cassette" x={SHELF_SPOTS.right}>
+            <Cassette label={homeText.nineties[locale]} />
+          </ShelfSpot>
+        ) : (
+          <ShelfSpot key="phone" x={SHELF_SPOTS.middle}>
+            <BrickPhone />
+          </ShelfSpot>
+        ),
+      )}
+    </Shelf>
+  );
+});
+
+const openPacks = () => router.push('/packs');
+const openSettings = () => router.push('/settings');
 
 /** A spot on the stage, in board units. */
 function At({ x, y, children, z }: { x: number; y: number; children: ReactNode; z?: number }) {
@@ -168,30 +200,23 @@ export function HomeScreen() {
   }));
 
   const skyPaused = !active || !skyOnScreen;
-  const open = (id: GameId) => {
-    scene.say(id === 'ashtesi' ? 'ras' : id === 'murubbi' ? 'mur' : 'maf');
-    lastGame.current = id;
-    router.push(`/game/${id}`);
-  };
-  const toggleFamily = () => {
-    setFamilyFriendly(!familyFriendly);
-    scene.setLine(familyFriendly ? eventLines.familyOff : eventLines.familyOn);
-  };
-
-  const shelfObject = (o: ShelfObject) =>
-    o === 'tv' ? (
-      <ShelfSpot key="tv" x={SHELF_SPOTS.left}>
-        <OldTv />
-      </ShelfSpot>
-    ) : o === 'cassette' ? (
-      <ShelfSpot key="cassette" x={SHELF_SPOTS.right}>
-        <Cassette label={s(homeText.nineties)} />
-      </ShelfSpot>
-    ) : (
-      <ShelfSpot key="phone" x={SHELF_SPOTS.middle}>
-        <BrickPhone />
-      </ShelfSpot>
-    );
+  // Stable handlers, so the memoised cards and switches skip redraws on every new line.
+  const { say } = scene;
+  const open = useCallback(
+    (id: GameId) => {
+      say(id === 'ashtesi' ? 'ras' : id === 'murubbi' ? 'mur' : 'maf');
+      lastGame.current = id;
+      router.push(`/game/${id}`);
+    },
+    [say],
+  );
+  const toggleFamily = useCallback(
+    (next: boolean) => {
+      setFamilyFriendly(next);
+      setLine(next ? eventLines.familyOn : eventLines.familyOff);
+    },
+    [setLine],
+  );
 
   return (
     <GestureHandlerRootView style={styles.root}>
@@ -259,8 +284,8 @@ export function HomeScreen() {
             <Logo locale={locale} />
           </At>
           <View style={[styles.at, styles.keys, { right: 16, top: 16 }]}>
-            <IconKey icon="packs" label={a11y.packs[locale]} onPress={() => router.push('/packs')} />
-            <IconKey icon="settings" label={a11y.settings[locale]} onPress={() => router.push('/settings')} />
+            <IconKey icon="packs" label={a11y.packs[locale]} onPress={openPacks} />
+            <IconKey icon="settings" label={a11y.settings[locale]} onPress={openSettings} />
           </View>
           <View style={[styles.at, { right: 16, top: 68 }]}>
             <LangSwitch locale={locale} onChange={setLocale} />
@@ -276,14 +301,14 @@ export function HomeScreen() {
           </View>
 
           {/* Games. */}
-          <GameCards locale={locale} games={{ ashtesi: meta('ashtesi'), murubbi: meta('murubbi'), mafia: meta('mafia') }} onOpen={open} />
+          <GameCards locale={locale} games={GAMES} onOpen={open} />
 
           {/* Notices, shelf, shop. */}
           <At x={0} y={730}>
             <Notices locale={locale} />
           </At>
           <At x={0} y={1250}>
-            <Shelf>{scene.shelf.map(shelfObject)}</Shelf>
+            <HomeShelf set={scene.shelf} locale={locale} />
           </At>
           <TapZone x={20} y={1252} w={350} h={130} label={a11y.shelf[locale]} onPress={scene.swapShelf} />
           <At x={0} y={1456}>

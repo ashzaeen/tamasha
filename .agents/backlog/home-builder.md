@@ -35,7 +35,7 @@ from what is on main. A duplicate port from this session was reverted on `home/a
 - [x] Coming back from a game, the crow teases the game just played
 - [x] Offline / empty states use the shop or the sleeping cat with one line (packs: the shut shop; unknown link or game: the sleeping cat; home itself needs no network)
 - [x] Paper-grain overlay from the mock (a 128px tileable noise image, static, no blend mode)
-- [ ] Performance pass: static art memoised, loops paused off screen, scroll at 60fps on a low-cost Android
+- [x] Performance pass: static art memoised (cards, header, shelf, overlays, stable handlers), loops paused off screen and in the background; the 60fps measurement waits on the real-device item
 - [ ] Accessibility pass: scenery hidden from screen readers, tappable scenery labelled, 44px targets, focus order
 - [ ] Web build screenshots of home and settings in both languages, reduced motion on and off
 - [ ] Check on a real Android device or emulator (needs a person)

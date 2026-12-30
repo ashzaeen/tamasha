@@ -1,6 +1,6 @@
 import type { Locale, LocalizedText } from '@tamasha/core';
 import { colors, fonts, radius, spring, stroke, timing, type } from '@tamasha/ui';
-import { useEffect } from 'react';
+import { memo, useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -38,7 +38,7 @@ export function DropText({
 }
 
 /** তামাশা in marigold with a sindoor and an ink drop, and the small paper tag under it. */
-export function Logo({ locale }: { locale: Locale }) {
+export const Logo = memo(function Logo({ locale }: { locale: Locale }) {
   return (
     <View style={styles.logoWrap} accessibilityRole="header">
       <DropText
@@ -56,10 +56,10 @@ export function Logo({ locale }: { locale: Locale }) {
       </View>
     </View>
   );
-}
+});
 
 /** The বাং | EN switch: a paper pill with a sindoor knob that springs to the chosen side. */
-export function LangSwitch({ locale, onChange }: { locale: Locale; onChange: (l: Locale) => void }) {
+export const LangSwitch = memo(function LangSwitch({ locale, onChange }: { locale: Locale; onChange: (l: Locale) => void }) {
   const reduced = useReducedMotion();
   const x = useSharedValue(locale === 'bn' ? 0 : 1);
   useEffect(() => {
@@ -92,7 +92,7 @@ export function LangSwitch({ locale, onChange }: { locale: Locale; onChange: (l:
       </View>
     </View>
   );
-}
+});
 
 /**
  * Family friendly, as a little Dhaka switch plate: the rocker's position and the
@@ -100,7 +100,7 @@ export function LangSwitch({ locale, onChange }: { locale: Locale; onChange: (l:
  * A compact, sideways take on @tamasha/ui SwitchPlate: the full plate is too tall
  * for the header (it would cover the crow and the wheel). TODO(ui): a compact SwitchPlate variant.
  */
-export function FamilySwitch({ on, locale, onChange }: { on: boolean; locale: Locale; onChange: (on: boolean) => void }) {
+export const FamilySwitch = memo(function FamilySwitch({ on, locale, onChange }: { on: boolean; locale: Locale; onChange: (on: boolean) => void }) {
   const reduced = useReducedMotion();
   const p = useSharedValue(on ? 0 : 1);
   useEffect(() => {
@@ -135,10 +135,10 @@ export function FamilySwitch({ on, locale, onChange }: { on: boolean; locale: Lo
       </View>
     </Press>
   );
-}
+});
 
 /** The teal season chip: shows this season, a tap previews the next. The arrow spins a turn. */
-export function SeasonChip({ name, locale, onPress }: { name: string; locale: Locale; onPress: () => void }) {
+export const SeasonChip = memo(function SeasonChip({ name, locale, onPress }: { name: string; locale: Locale; onPress: () => void }) {
   const reduced = useReducedMotion();
   const turn = useSharedValue(0);
   const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value * 360}deg` }] }));
@@ -163,10 +163,10 @@ export function SeasonChip({ name, locale, onPress }: { name: string; locale: Lo
       </View>
     </Press>
   );
-}
+});
 
 /** The two square keys top right: packs and settings. */
-export function IconKey({ icon, label, onPress }: { icon: 'packs' | 'settings'; label: string; onPress: () => void }) {
+export const IconKey = memo(function IconKey({ icon, label, onPress }: { icon: 'packs' | 'settings'; label: string; onPress: () => void }) {
   return (
     <Press onPress={onPress} label={label}>
       <View style={styles.iconKey}>
@@ -185,7 +185,7 @@ export function IconKey({ icon, label, onPress }: { icon: 'packs' | 'settings'; 
       </View>
     </Press>
   );
-}
+});
 
 const SEG_W = 40;
 const ROCKER_TRAVEL = 11;

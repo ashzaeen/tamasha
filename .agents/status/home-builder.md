@@ -1,6 +1,6 @@
 # Home Builder
 Status: working
-Now: performance pass, then the accessibility pass
+Now: accessibility pass, then web screenshots in both languages
 
 ## Progress
 - [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing
@@ -18,6 +18,7 @@ Now: performance pass, then the accessibility pass
 - [x] First run: the crow introduces itself once (remembered); coming back from a game it teases the game just played
 - [x] Empty states: an unknown link or game id lands on the sleeping cat with one line and a key home (was a silent redirect during render)
 - [x] Paper grain over home: a bundled tileable noise image at 10%, static, so it costs no frames
+- [x] Performance: a new bubble line, blackout or season no longer redraws the cards, header, shelf or overlays (memo + stable handlers)
 - [ ] Phase 4-5 from .agents/backlog/home-builder.md: Settings mirror, packs screen, first run, empty states, polish
 
 ## Questions for the product manager

@@ -1,6 +1,6 @@
 # Artist
-Status: done
-Now: Style guide v1 written and pushed; no test images (no GEMINI_API_KEY)
+Status: blocked
+Now: Blocked on test images: GEMINI_API_KEY is not set in this session (checked without printing)
 
 ## Progress
 - [x] Read AGENTS.md, DECISIONS.md, docs README, design system, PRD, specs, previews
@@ -15,3 +15,4 @@ Now: Style guide v1 written and pushed; no test images (no GEMINI_API_KEY)
 - Q: Crow outline colour? | Options: tin-light outline as in the Cast preview / ink outline like everything else | Chose: tin-light, to follow the design system, so it reads on the dark sky.
 - Q: Formats? | Options: PNG small and WebP large / all PNG / all WebP | Chose: PNG up to 128pt, WebP above, 3x file under 150 KB.
 - Q: Role art subjects (13) and twist characters (7)? | Options: my ideas / wait for the Mafia and Murubbi owners | Chose: my ideas, as suggestions only; owners can change them.
+- Q: GEMINI_API_KEY missing again on run 2 | Options: add it to the routine's environment secrets / skip images | Chose: stop with Status: blocked; no images generated. Add the key to the environment and re-run.

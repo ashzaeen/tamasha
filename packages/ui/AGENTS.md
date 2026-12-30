@@ -2,7 +2,9 @@
 
 Owner: the product manager (OWNERS.md, "Core").
 
-The design system in React Native: tokens (`tokens.ts`) and shared components (`Key.tsx` so far).
+The design system in React Native: tokens (`tokens.ts`), motion presets (`motion.ts`), haptics (`haptics.ts`), the shared press hook (`press.tsx`) and the components: Key, IconKey, HoldKey, SwitchPlate, Chip, Sheet, SpeechBubble, GameCard, CoilTimer, PlayerCup, ScoreBoard, ShopSign, Stamp, PaintedWarning, Poster, ToLetPoster. Scene pieces (Backgrounds, Cast, Objects, Shelf, ShuttedShop) live in `src/scene/`. See every component and state at the `/dev/ui` route.
+
+Art-only shades used inside drawn SVG live in `src/art/palette.ts`; they are never for controls or text on screens.
 
 ## Rules
 

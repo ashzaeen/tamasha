@@ -24,6 +24,8 @@ export const art = {
   plaster: '#4a3a68',
   /** Ash on a burnt coil. */
   ash: '#8a8496',
+  /** The shadowed half of a face. */
+  shadow: '#1a0f1e',
   /** Chalk on the wall (paper, slightly see-through). */
   chalkOpacity: 0.92,
 } as const;

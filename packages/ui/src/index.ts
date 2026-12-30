@@ -8,3 +8,6 @@ export * from './Controls';
 export * from './Sheet';
 export * from './SpeechBubble';
 export { Tape, Halftone } from './art/Paper';
+export * from './GameCard';
+export { RickshawArt, MurubbiArt, MafiaArt } from './art/GameArt';
+export * from './CoilTimer';

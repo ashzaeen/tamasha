@@ -1,6 +1,6 @@
 # Designer
 Status: working
-Now: GameCard and the three game arts
+Now: gallery route, then PlayerCups, ScoreBoard, ShopSign, Verdicts, WallNotices
 
 ## Progress
 - [x] motion.ts spring presets (press, release, popIn, sheet, stamp, page), timings, ambient
@@ -10,8 +10,8 @@ Now: GameCard and the three game arts
 - [x] Controls: SwitchPlate (rocker + words), Chip (tag or selectable), ChipRow
 - [x] Sheet: taped cream paper, slides and settles, drag down to dismiss, fades under reduced motion
 - [x] SpeechBubble: four tail corners, pops from the corner, live region for toasts
-- [ ] GameCard
-- [ ] CoilTimer
+- [x] GameCard: large and small, three tones, ported card art, sinks and straightens on press, staggered landing
+- [x] CoilTimer: spiral coil burns outside-in between ticks, ember glows and smokes, sindoor + pulse in the last 10s
 - [ ] PlayerCups
 - [ ] ScoreBoard
 - [ ] ShopSign

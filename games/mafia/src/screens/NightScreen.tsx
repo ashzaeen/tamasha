@@ -3,7 +3,7 @@ import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ROLE_CATALOG, TEAM_NAMES, type MafiaState, type NightResult } from '../engine';
-import { FAKE_PAUSE_MS, informResult, legalTargets, nightCalls, recordCall, type NightCall } from '../flow/night';
+import { FAKE_PAUSE_MS, informResult, legalTargets, needsTwo, nightCalls, recordCall, type NightCall } from '../flow/night';
 import { CLOSE_EYES, DAWN, GO_BACK_TO_SLEEP, WAKE_LINES, WHO_DEFAULT } from '../lines/night';
 import { num, s } from '../strings';
 import { c } from './parts';
@@ -27,6 +27,8 @@ export function NightScreen({ locale, game, seed, onGame, onDawn }: NightScreenP
   const [calls] = useState<NightCall[]>(() => nightCalls(game));
   const [stage, setStage] = useState<Stage>({ kind: 'intro' });
   const [pick, setPick] = useState<PlayerId | null | undefined>(undefined);
+  // Second player for two-target roles (Transporter, Mafia Driver, Witch).
+  const [second, setSecond] = useState<PlayerId | undefined>(undefined);
   const [fakeReady, setFakeReady] = useState(false);
   const nightNo = game.phase.kind === 'night' ? game.phase.night : game.nightCount;
   const name = (id: PlayerId) => game.players.find((p) => p.id === id)?.name ?? '';
@@ -41,13 +43,14 @@ export function NightScreen({ locale, game, seed, onGame, onDawn }: NightScreenP
 
   const goTo = (index: number) => {
     setPick(undefined);
+    setSecond(undefined);
     setStage(index < calls.length ? { kind: 'call', index } : { kind: 'dawn' });
   };
 
   const record = (index: number, c0: NightCall) => {
     let next = game;
     if (c0.kind === 'act' && pick !== undefined) {
-      next = recordCall(game, c0, pick, seed);
+      next = recordCall(game, c0, pick, seed, pick === null ? undefined : second);
       onGame(next);
     }
     const result = pick ? informResult(next, c0, seed) : null;
@@ -98,7 +101,10 @@ export function NightScreen({ locale, game, seed, onGame, onDawn }: NightScreenP
   if (!call) return null;
   const roleName = call.role === 'mafia' ? TEAM_NAMES.mafia : ROLE_CATALOG[call.role].name;
   const line = WAKE_LINES[call.role] ?? WHO_DEFAULT;
+  const two = needsTwo(call);
   const targets = call.kind === 'act' ? legalTargets(game, call) : [];
+  const seconds = two && pick ? legalTargets(game, call, pick) : [];
+  const ready = pick === null || (pick !== undefined && (!two || second !== undefined));
 
   return (
     <View style={styles.screen}>
@@ -118,16 +124,38 @@ export function NightScreen({ locale, game, seed, onGame, onDawn }: NightScreenP
       ) : (
         <ScrollView style={styles.list} contentContainerStyle={styles.grid}>
           {targets.map((id) => (
-            <Chip key={id} label={name(id)} picked={pick === id} onPress={() => setPick(id)} />
+            <Chip
+              key={id}
+              label={name(id)}
+              picked={pick === id || second === id}
+              onPress={() => {
+                if (!two || pick === undefined || pick === null) {
+                  setPick(id);
+                  setSecond(undefined);
+                } else if (id === pick) {
+                  setPick(second);
+                  setSecond(undefined);
+                } else if (seconds.includes(id)) setSecond(id);
+              }}
+            />
           ))}
-          <Chip label={s.nobody[locale]} picked={pick === null} onPress={() => setPick(null)} dashed />
+          <Chip
+            label={s.nobody[locale]}
+            picked={pick === null}
+            onPress={() => {
+              setPick(null);
+              setSecond(undefined);
+            }}
+            dashed
+          />
+          {two && <Text style={[type.label, styles.muted, styles.full]}>{s.pickTwo[locale]}</Text>}
         </ScrollView>
       )}
 
       {call.kind === 'fake' ? (
         <Key label={fakeReady ? s.next[locale] : s.waitALittle[locale]} onPress={() => goTo(stage.index + 1)} disabled={!fakeReady} />
       ) : (
-        <Key label={s.recordPick[locale]} onPress={() => record(stage.index, call)} disabled={pick === undefined} />
+        <Key label={s.recordPick[locale]} onPress={() => record(stage.index, call)} disabled={!ready} />
       )}
     </View>
   );
@@ -176,4 +204,5 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: c.marigold, borderColor: c.ink },
   chipOff: { borderColor: c.paper },
   dashed: { borderStyle: 'dashed' },
+  full: { width: '100%' },
 });

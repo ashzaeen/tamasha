@@ -90,7 +90,8 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
 
 export const mafiaEngine: GameEngine<MafiaState, MafiaAction, MafiaSettings, MafiaView> = {
   setup(settings: MafiaSettings, players: readonly Player[], ctx: EngineContext): MafiaState {
-    return setupGame(settings, players, ctx);
+    // A human host on everyone's phones sits in the room but is not dealt in (spec "Modes": the host does not play).
+    return setupGame(settings, settings.hostId === undefined ? players : players.filter((p) => p.id !== settings.hostId), ctx);
   },
   reduce(state: MafiaState, action: MafiaAction, ctx: EngineContext): MafiaState {
     if (state.phase.kind === 'over' && action.type !== 'undo') throw new Error('The game is over');

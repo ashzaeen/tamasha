@@ -1,3 +1,4 @@
+import type { PlayerId } from '@tamasha/core';
 import { DEFAULT_LIMITS, type RoleLimits } from './roles';
 import type { CustomCard, NarratorMode } from './cards';
 import type { PresetId, RoleCounts } from './setups';
@@ -73,6 +74,11 @@ export interface MafiaSettings {
   readonly customCards?: readonly CustomCard[];
   /** Who narrates: a human host, or the app. Free-text cards need a human host. Default: host. */
   readonly narrator?: NarratorMode;
+  /**
+   * Everyone's phones with a human host: the host's own seat in the room. The
+   * host runs the game and does not play, so this seat is never dealt a card.
+   */
+  readonly hostId?: PlayerId;
 }
 
 /** Party is the default setup (spec, "Default setups"). */

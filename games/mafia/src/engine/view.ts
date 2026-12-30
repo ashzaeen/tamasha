@@ -183,7 +183,15 @@ export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerVi
           : [],
       warned: countsAsMafia(me) && me.alive && (state.choices.peek?.warned ?? false) && state.choices.peek?.guess === undefined,
       peekSeconds: me.role === 'little-girl' ? (state.choices.peek?.seconds ?? 0) : 0,
-      results: state.nights.flatMap((n) => n.results).filter((r) => r.player === me.id),
+      // Spec, "Role clashes": a swapped target is not told, so a result names the player the viewer picked.
+      results: state.nights.flatMap((n) =>
+        n.results
+          .filter((r) => r.player === me.id)
+          .map((r) => {
+            const picked = n.choices.byActor[me.id];
+            return 'target' in r && picked ? { ...r, target: picked } : r;
+          }),
+      ),
     },
     ghostCards: ghost ? allCards(state) : null,
   };

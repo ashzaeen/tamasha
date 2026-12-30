@@ -121,8 +121,11 @@ function eliminateByVote(state: MafiaState, accused: PlayerId): MafiaState {
     jesterWins: [...next.jesterWins, ...hunters.map((h) => h.id)],
     events: [...next.events, ...hunters.map((h) => ({ kind: 'executioner-win', visibility: 'host', player: h.id }) as const)],
   };
+  // A lover who dies with the voted-out player may have been someone's Executioner target.
+  const partner = state.players.filter((p) => p.alive && p.id !== accused && !won.players.find((x) => x.id === p.id)?.alive).map((p) => p.id);
+  const converted = convertExecutioners(won, partner);
   const lastWords = state.settings.houseRules.lastWords ? accused : null;
-  return settleWin(withStep(won, { kind: 'after-vote', eliminated: accused, lastWords }));
+  return settleWin(withStep(converted, { kind: 'after-vote', eliminated: accused, lastWords }));
 }
 
 /** No Proxy steps in: the voted-out player leaves. */
@@ -185,12 +188,12 @@ export function endDay(state: MafiaState): MafiaState {
   const doomed = (state.doomed ?? []).filter((id) => state.players.find((p) => p.id === id)?.alive);
   if (doomed.length > 0) {
     const dead = applyDeaths(state, doomed, 'day');
-    const hit = settleWin({
+    const hit = settleWin(convertExecutioners({
       ...state,
       ...dead,
       doomed: [],
       events: [...dead.events, ...doomed.map((player) => ({ kind: 'cause-of-death', visibility: 'host', player, causes: ['tough-guy'] }) as const)],
-    });
+    }, doomed));
     return hit.phase.kind === 'over' ? hit : startNight(hit);
   }
   return startNight({ ...state, doomed: [] });

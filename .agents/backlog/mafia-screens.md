@@ -83,7 +83,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Everyone's phones: save the room (HostSnapshot) after every change and resume after the host app closes (same code; phones with their token come back on their own)
 - [ ] Everyone's phones: same players deal again without rescanning [needs a same-room restart in Core]
 - [x] Rejoin by name, host approves the new device from a banner over every host screen; who is away shown (Saving and reconnecting)
-- [ ] Disconnect pause for the player with a skip button after a short wait (Everyone's phones: Disconnects)
+- [x] Disconnect pause for the player with a skip button after a short wait (Everyone's phones: Disconnects): host sees who the game is paused for during the deal and night; Skip after 30 s sends nobody (or Ready) for them
 - [ ] Out-of-game reactions to the host with cooldown (Player screens)
 
 ## Phase 5: stage 4 (app narrator on phones, chats, wills)

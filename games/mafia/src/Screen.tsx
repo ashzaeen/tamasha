@@ -41,7 +41,7 @@ import { c } from './screens/parts';
 import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
 import { clearRoomSave, clearSave, loadHangout, loadRoomSave, writeRoomSave, loadLastSetup, loadLibrary, loadSave, writeHangout, writeLastSetup, writeLibrary, writeSave } from './screens/useSave';
 import { LibraryScreen } from './screens/LibraryScreen';
-import { CardsOutScreen, LobbyScreen, PhonesNightScreen, RoomBanner } from './screens/PhonesHostScreens';
+import { CardsOutScreen, LobbyScreen, PausePanel, PhonesNightScreen, RoomBanner } from './screens/PhonesHostScreens';
 import { useHostRoom, type RoomRestore } from './screens/useHostRoom';
 import { isRoomResumable, ROOM_SAVE_VERSION, roomSaveAction, type SavedRoom } from './flow/roomSave';
 import { hostStage, phoneSettings, seatsIn } from './flow/lobby';
@@ -491,7 +491,13 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
         );
       const pg = phonesGame;
       const stage = hostStage(pg);
-      const banner = host.room && host.info ? <RoomBanner locale={locale} room={host.room} info={host.info} hostId={host.hostId} /> : null;
+      const banner =
+        host.room && host.info ? (
+          <>
+            <RoomBanner locale={locale} room={host.room} info={host.info} hostId={host.hostId} />
+            <PausePanel locale={locale} game={pg} info={host.info} hostId={host.hostId} dispatch={host.dispatch} />
+          </>
+        ) : null;
       const tools = (
         <>
           {hostTools && (

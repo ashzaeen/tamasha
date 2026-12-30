@@ -54,7 +54,7 @@ const seed = () => Math.floor(Math.random() * 2 ** 31);
  * One phone, human host: Players -> Roles -> House rules + PIN -> Deal -> PIN unlock
  * -> night and day until someone wins -> End.
  */
-export function MafiaScreen({ locale, onExit }: GameScreenProps) {
+export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScreenProps) {
   const [mode, setMode] = useState<ModeChoice>(DEFAULT_MODE);
   const [draft, setDraft] = useState<PlayersDraft>(emptyDraft);
   const [preset, setPreset] = useState<PresetId>('party');
@@ -362,13 +362,14 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
       );
     }
     if (game.phase.kind === 'day')
-      return <DayScreen key={`day-${game.phase.day}`} locale={locale} game={game} dispatch={dispatch} onHostTools={() => setHostTools(true)} />;
+      return <DayScreen key={`day-${game.phase.day}`} locale={locale} game={game} familyFriendly={familyFriendly} dispatch={dispatch} onHostTools={() => setHostTools(true)} />;
     if (game.phase.kind === 'over') {
       return (
         <EndScreen
           locale={locale}
           game={game}
           hangout={hangout}
+          familyFriendly={familyFriendly}
           onNewHangout={() => {
             setHangout(EMPTY_HANGOUT);
             writeHangout(EMPTY_HANGOUT);

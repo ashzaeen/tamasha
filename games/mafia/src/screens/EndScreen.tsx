@@ -2,22 +2,23 @@ import type { Locale } from '@tamasha/core';
 import { Key, ScoreBoard, space, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { mafiaEngine, ROLE_CATALOG, TEAM_NAMES, type MafiaPublicView, type MafiaState } from '../engine';
+import { awards, mafiaEngine, ROLE_CATALOG, TEAM_NAMES, type MafiaPublicView, type MafiaState } from '../engine';
 import { standings, type Hangout } from '../flow/hangout';
+import { awardTitle } from '../flow/news';
 import { num, s } from '../strings';
 import { c, PaperCard } from './parts';
 import { ReplayScreen } from './ReplayScreen';
 
 /**
  * End of the game (spec "Winning"; "Screen flows: stage 1" step 9): the winner,
- * every card, and the two next-game keys. An arrival screen; the full scene
- * and story replay arrive in later slices.
+ * awards, every card, the scoreboard, story replay and the two next-game keys.
  */
 export function EndScreen({
   locale,
   game,
   hangout,
   onNewHangout,
+  familyFriendly = true,
   onAgain,
   onPlayers,
 }: {
@@ -26,15 +27,19 @@ export function EndScreen({
   /** Running scoreboard across games (spec "Across a hangout"). */
   hangout?: Hangout;
   onNewHangout?: () => void;
+  /** Awards follow the Family friendly switch (Table rulings). */
+  familyFriendly?: boolean;
   onAgain: () => void;
   onPlayers: () => void;
 }) {
   const [replaying, setReplaying] = useState(false);
   const view = mafiaEngine.view(game, { kind: 'public' }) as MafiaPublicView;
-  if (replaying) return <ReplayScreen locale={locale} game={game} onClose={() => setReplaying(false)} />;
+  if (replaying) return <ReplayScreen locale={locale} game={game} familyFriendly={familyFriendly} onClose={() => setReplaying(false)} />;
   const outcome = view.outcome;
   const title = !outcome ? s.winTitle : { town: s.winTown, mafia: s.winMafia, 'third-party': s.winThird, draw: s.winDraw }[outcome.result];
   const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? '';
+  // Awards read the whole game; the end screen is shown once it is over and every card is public.
+  const gameAwards = game.phase.kind === 'over' ? awards(game) : [];
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={[type.label, styles.muted]}>{s.winTitle[locale]}</Text>
@@ -43,6 +48,17 @@ export function EndScreen({
       </Text>
       {outcome && outcome.winners.length > 0 && (
         <Text style={[type.body, styles.paper]}>{`${s.winners[locale]}: ${outcome.winners.map(name).join(', ')}`}</Text>
+      )}
+      {gameAwards.length > 0 && (
+        <PaperCard tone="marigold">
+          <Text style={[type.label, styles.ink]}>{s.awards[locale]}</Text>
+          {gameAwards.map((a) => (
+            <View key={a.id} style={styles.row}>
+              <Text style={[type.body, styles.ink, styles.grow]}>{awardTitle(a.id, familyFriendly, locale)}</Text>
+              <Text style={[type.body, styles.ink]}>{name(a.player)}</Text>
+            </View>
+          ))}
+        </PaperCard>
       )}
       <PaperCard>
         <Text style={[type.label, styles.ink]}>{s.allCards[locale]}</Text>

@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 2, host notes and markers, newspaper headlines, Family friendly
+Now: Phase 2, Family friendly awards, morning newspaper headlines, host notes and markers
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -15,6 +15,7 @@ Now: Phase 2, host notes and markers, newspaper headlines, Family friendly
 - [x] Mode step
 - [ ] Phase 1 remaining (polish): mode step
 - [x] Story replay with awards; hangout scoreboard
+- [x] Morning newspaper with para headlines; awards on the end screen; both follow Family friendly from home (DECISIONS #27)
 - [ ] Phase 2: stage 1 polish (scoreboard, notes, sounds, ghosts, newspaper)
 - [ ] Phase 3: stage 2 (all roles, app narrator on one phone, custom cards)
 - [ ] Phase 4: everyone's phones, human host

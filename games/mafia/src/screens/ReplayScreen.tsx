@@ -8,8 +8,8 @@ import { num, s } from '../strings';
 import { c, PaperCard } from './parts';
 
 /** Story replay: the host taps through each night, pausing to argue (spec "Screen flows: stage 1", End). */
-export function ReplayScreen({ locale, game, onClose }: { locale: Locale; game: MafiaState; onClose: () => void }) {
-  const pages = replayPages(game, locale);
+export function ReplayScreen({ locale, game, familyFriendly = true, onClose }: { locale: Locale; game: MafiaState; familyFriendly?: boolean; onClose: () => void }) {
+  const pages = replayPages(game, locale, familyFriendly);
   const [i, setI] = useState(0);
   const page = pages[i];
   if (!page) return null;

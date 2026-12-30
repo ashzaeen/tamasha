@@ -102,6 +102,8 @@ export const s = {
   nobodyDied: { bn: 'গত রাতে কেউ মরে নাই!', en: 'Nobody died last night!' },
   quietNight: { bn: 'চুপচাপ রাত। কিছুই হয় নাই।', en: 'A quiet night. Nothing happened.' },
   wasCard: { bn: 'কার্ড ছিল:', en: 'Card was:' },
+  awards: { bn: 'পুরস্কার', en: 'Awards' },
+  edition: { bn: 'রাতের পরের সকাল', en: 'Morning after night' },
   nextHeadline: { bn: 'পরের খবর', en: 'Next headline' },
   toDay: { bn: 'আলোচনা শুরু', en: 'Start talking' },
   day: { bn: 'দিন', en: 'Day' },

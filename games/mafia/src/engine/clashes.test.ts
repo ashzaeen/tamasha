@@ -115,9 +115,4 @@ describe('Role clashes and edge cases (spec)', () => {
   // Rulings for roles that arrive in later stage 2 batches.
   // Escort vs Witch/Transporter and the swapped Detective are tested in stage2b.test.ts (Jailor lands in batch C).
   // Arsonist vs protection is tested in stage2e.test.ts.
-  it.todo('Both lovers, one protected: if one dies, both die');
-  it.todo('Voted-out lover: the other dies at once');
-  it.todo('Proxy replaces a voted-out Executioner target: no win');
-  it.todo('Janitor cleans a body: card and will stay hidden until the recap');
-  it.todo('Cult Leader dies: no new recruits, and the cult win is off');
 });

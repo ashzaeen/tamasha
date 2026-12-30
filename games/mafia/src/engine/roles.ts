@@ -61,6 +61,15 @@ export const STAGE2_BUILT_ROLE_IDS = [
   'jack-of-all-trades',
   'jack-of-all-scums',
   'witch-potions',
+  'cupid',
+  'janitor',
+  'forger',
+  'retributionist',
+  'medium',
+  'cult-leader',
+  'announcer',
+  'little-girl',
+  'mason',
 ] as const;
 export type Stage2BuiltRoleId = (typeof STAGE2_BUILT_ROLE_IDS)[number];
 
@@ -152,7 +161,16 @@ export type Power =
   | 'serve-mafia'
   | 'douse-ignite'
   | 'secret-double-vote'
-  | 'one-of-each';
+  | 'one-of-each'
+  | 'link-lovers'
+  | 'recruit'
+  | 'clean'
+  | 'forge'
+  | 'revive'
+  | 'seance'
+  | 'announce'
+  | 'peek'
+  | 'masons';
 
 export type Timing = 'night' | 'day' | 'passive' | 'none';
 
@@ -179,8 +197,6 @@ export interface RoleDef extends RoleCard {
   readonly canTargetSelf: boolean;
   readonly detectiveReads: Reading;
 }
-
-const card = (id: LaterRoleId, team: Team, en: string, bn: string): RoleCard => ({ id, team, name: { bn, en }, stage: 2 });
 
 /** Spec, "Town", "Mafia" and "Third Party" tables plus "Names". */
 export const ROLES: Readonly<Record<BuiltRoleId, RoleDef>> = {
@@ -336,6 +352,42 @@ export const ROLES: Readonly<Record<BuiltRoleId, RoleDef>> = {
     id: 'witch-potions', team: 'town', name: { bn: 'কবিরাজ', en: 'Witch potions' }, stage: 2,
     power: 'one-of-each', timing: 'night', nightStep: 'kill', canTargetSelf: false, detectiveReads: 'town',
   },
+  'cupid': {
+    id: 'cupid', team: 'town', name: { bn: 'ঘটক', en: 'Cupid' }, stage: 2,
+    power: 'link-lovers', timing: 'passive', nightStep: null, canTargetSelf: false, detectiveReads: 'town',
+  },
+  'janitor': {
+    id: 'janitor', team: 'mafia', name: { bn: 'ক্লিনার', en: 'Janitor' }, stage: 2,
+    power: 'clean', timing: 'night', nightStep: 'aftermath', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'forger': {
+    id: 'forger', team: 'mafia', name: { bn: 'নকলবাজ', en: 'Forger' }, stage: 2,
+    power: 'forge', timing: 'night', nightStep: 'aftermath', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'retributionist': {
+    id: 'retributionist', team: 'town', name: { bn: 'সেকেন্ড চান্স', en: 'Retributionist' }, stage: 2,
+    power: 'revive', timing: 'night', nightStep: 'aftermath', canTargetSelf: false, detectiveReads: 'town',
+  },
+  'medium': {
+    id: 'medium', team: 'town', name: { bn: 'ওঝা', en: 'Medium' }, stage: 2,
+    power: 'seance', timing: 'passive', nightStep: null, canTargetSelf: false, detectiveReads: 'town',
+  },
+  'cult-leader': {
+    id: 'cult-leader', team: 'third-party', name: { bn: 'লিডার', en: 'Cult Leader' }, stage: 2,
+    power: 'recruit', timing: 'night', nightStep: 'aftermath', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'announcer': {
+    id: 'announcer', team: 'town', name: { bn: 'মাইকম্যান', en: 'Announcer' }, stage: 2,
+    power: 'announce', timing: 'night', nightStep: 'aftermath', canTargetSelf: false, detectiveReads: 'town',
+  },
+  'little-girl': {
+    id: 'little-girl', team: 'town', name: { bn: 'পিচ্চি', en: 'Little Girl' }, stage: 2,
+    power: 'peek', timing: 'passive', nightStep: null, canTargetSelf: false, detectiveReads: 'town',
+  },
+  'mason': {
+    id: 'mason', team: 'town', name: { bn: 'জিগরি দোস্ত', en: 'Masons' }, stage: 2,
+    power: 'masons', timing: 'passive', nightStep: null, canTargetSelf: false, detectiveReads: 'town',
+  },
 };
 
 /** Roles whose night action names two players: a swap, or "this player, now aim at that one" (spec, "Night resolution order": redirect). */
@@ -344,15 +396,6 @@ export const TWO_TARGET_ROLES: readonly BuiltRoleId[] = ['transporter', 'mafia-d
 /** Every role in the spec, so presets and imported setups can name roles that are not built yet. */
 export const ROLE_CATALOG: Readonly<Record<RoleId, RoleCard>> = {
   ...ROLES,
-  mason: card('mason', 'town', 'Masons', 'জিগরি দোস্ত'),
-  announcer: card('announcer', 'town', 'Announcer', 'মাইকম্যান'),
-  retributionist: card('retributionist', 'town', 'Retributionist', 'সেকেন্ড চান্স'),
-  medium: card('medium', 'town', 'Medium', 'ওঝা'),
-  'little-girl': card('little-girl', 'town', 'Little Girl', 'পিচ্চি'),
-  cupid: card('cupid', 'town', 'Cupid', 'ঘটক'),
-  janitor: card('janitor', 'mafia', 'Janitor', 'ক্লিনার'),
-  forger: card('forger', 'mafia', 'Forger', 'নকলবাজ'),
-  'cult-leader': card('cult-leader', 'third-party', 'Cult Leader', 'লিডার'),
 };
 
 export function isRoleId(id: string): id is RoleId {
@@ -402,6 +445,12 @@ export interface RoleLimits {
   readonly guardianAngel: { readonly protections: number };
   /** Spec, Mafia table, Hammerer: the vote secretly counts as two. */
   readonly hammerer: { readonly votes: number };
+  /** Spec, Mafia table: Janitor and Forger, 1 time each. */
+  readonly janitor: { readonly uses: number };
+  readonly forger: { readonly uses: number };
+  /** Spec, Town table, Retributionist: once, from night 3. */
+  readonly retributionist: { readonly uses: number; readonly fromNight: number };
+  /** Spec, Cult Leader: 1 recruit a night. */
 }
 
 export const DEFAULT_LIMITS: RoleLimits = {
@@ -420,6 +469,9 @@ export const DEFAULT_LIMITS: RoleLimits = {
   oldHag: { noSameTargetTwice: true },
   guardianAngel: { protections: 2 },
   hammerer: { votes: 2 },
+  janitor: { uses: 1 },
+  forger: { uses: 1 },
+  retributionist: { uses: 1, fromNight: 3 },
 };
 
 export function teamOf(role: RoleId): Team {
@@ -441,3 +493,8 @@ export const MODAL_ROLES: Readonly<Partial<Record<BuiltRoleId, Readonly<Partial<
   'jack-of-all-scums': { block: 'chatterbox', frame: 'framer', read: 'consigliere', kill: 'strongman' },
   'witch-potions': { save: 'doctor', poison: 'vigilante' },
 };
+
+/** Spec, "Wills": a short note of up to 280 characters. */
+export const WILL_MAX = 280;
+/** An Announcer note stays short enough to read out. */
+export const NOTE_MAX = 140;

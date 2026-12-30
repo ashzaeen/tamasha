@@ -21,6 +21,9 @@ export function initialPlayer(player: Player, role: BuiltRoleId, limits: RoleLim
   if (role === 'veteran') charges = limits.veteran.alerts;
   if (role === 'strongman') charges = limits.strongman.uses;
   if (role === 'jailor') charges = limits.jailor.executions;
+  if (role === 'janitor') charges = limits.janitor.uses;
+  if (role === 'forger') charges = limits.forger.uses;
+  if (role === 'retributionist') charges = limits.retributionist.uses;
   if (role === 'guardian-angel') charges = limits.guardianAngel.protections;
   return { id: player.id, name: player.name, role, alive: true, extraLives, charges, lastTarget: null };
 }
@@ -43,6 +46,24 @@ export function assignGoals(players: readonly PlayerState[], ctx?: EngineContext
   });
 }
 
+/**
+ * Spec, Town table, Cupid: the app picks two Town lovers at random, not
+ * counting Cupid. Spec, Cult Leader: the cult starts with its leaders.
+ */
+export function startingExtras(players: readonly PlayerState[], ctx?: EngineContext): Pick<MafiaState, 'lovers' | 'cult'> {
+  const extras: { lovers?: readonly [PlayerId, PlayerId]; cult?: readonly PlayerId[] } = {};
+  if (players.some((p) => p.role === 'cupid')) {
+    const pool = players.filter((p) => ROLES[p.role].team === 'town' && p.role !== 'cupid');
+    if (pool.length >= 2) {
+      const order = ctx ? ctx.rng.shuffle([...pool]) : pool;
+      extras.lovers = [(order[0] as PlayerState).id, (order[1] as PlayerState).id];
+    }
+  }
+  const leaders = players.filter((p) => p.role === 'cult-leader').map((p) => p.id);
+  if (leaders.length > 0) extras.cult = leaders;
+  return extras;
+}
+
 /** Shuffles the deck with ctx.rng and gives one card to each player in seat order. */
 export function dealRoles(deck: RoleCounts, count: number, ctx: EngineContext): BuiltRoleId[] {
   const cards = ctx.rng.shuffle(expandDeck(deck));
@@ -55,11 +76,13 @@ export function dealRoles(deck: RoleCounts, count: number, ctx: EngineContext): 
 
 /** A fresh game in the deal phase with the given cards (seat order). */
 export function newGame(settings: MafiaSettings, players: readonly Player[], deck: RoleCounts, roles: readonly BuiltRoleId[], ctx?: EngineContext): MafiaState {
+  const dealt = assignGoals(players.map((p, i) => initialPlayer(p, roles[i] as BuiltRoleId, settings.limits, players.length)), ctx);
   return {
+    ...startingExtras(dealt, ctx),
     settings,
     deck,
     startingPlayers: players.length,
-    players: assignGoals(players.map((p, i) => initialPlayer(p, roles[i] as BuiltRoleId, settings.limits, players.length)), ctx),
+    players: dealt,
     phase: { kind: 'deal' },
     nightCount: 0,
     dayCount: 0,
@@ -107,5 +130,6 @@ export function redeal(state: MafiaState, ctx: EngineContext): MafiaState {
     state.players.map((p, i) => initialPlayer(p, roles[i] as BuiltRoleId, state.settings.limits, state.startingPlayers)),
     ctx,
   );
-  return { ...state, players };
+  const { lovers: _l, cult: _c, ...rest } = state;
+  return { ...rest, ...startingExtras(players, ctx), players };
 }

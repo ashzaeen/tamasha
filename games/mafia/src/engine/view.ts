@@ -34,6 +34,8 @@ export interface MafiaPublicView {
   readonly outcome: Outcome | null;
   /** Every card, only once the game is over (spec, "Winning": recap of all cards). */
   readonly recap: readonly CardReveal[] | null;
+  /** Every will, only once the game is over (a Janitor's hidden wills come out with the recap). */
+  readonly recapWills: Readonly<Record<string, string>> | null;
 }
 
 export interface MafiaPlayerView extends Omit<MafiaPublicView, 'kind'> {
@@ -46,6 +48,14 @@ export interface MafiaPlayerView extends Omit<MafiaPublicView, 'kind'> {
     readonly teammates: readonly PlayerId[];
     /** A Guardian Angel's or Executioner's own assigned player; null for everyone else. */
     readonly assigned: PlayerId | null;
+    /** Cupid's two lovers (only Cupid is told). */
+    readonly lovers: readonly PlayerId[];
+    /** The other Masons, for a Mason. */
+    readonly partners: readonly PlayerId[];
+    /** The cult, for its members. */
+    readonly cult: readonly PlayerId[];
+    /** The player's own will. */
+    readonly will: string | null;
     /** The player's own Detective or Lookout results. */
     readonly results: readonly NightResult[];
   };
@@ -84,6 +94,7 @@ export function publicView(state: MafiaState): MafiaPublicView {
     dayMarks: state.phase.kind === 'day' ? (state.dayMarks ?? {}) : {},
     outcome: state.outcome,
     recap: over ? allCards(state) : null,
+    recapWills: over ? (state.wills ?? {}) : null,
   };
 }
 
@@ -110,6 +121,10 @@ export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerVi
       alive: me.alive,
       teammates,
       assigned: me.assigned ?? null,
+      lovers: me.role === 'cupid' ? [...(state.lovers ?? [])] : [],
+      partners: me.role === 'mason' ? state.players.filter((p) => p.role === 'mason' && p.id !== me.id).map((p) => p.id) : [],
+      cult: state.cult?.includes(me.id) ? [...state.cult] : [],
+      will: state.wills?.[me.id] ?? null,
       results: state.nights.flatMap((n) => n.results).filter((r) => r.player === me.id),
     },
     ghostCards: ghost ? allCards(state) : null,

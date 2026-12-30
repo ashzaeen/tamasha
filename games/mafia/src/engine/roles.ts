@@ -56,6 +56,11 @@ export const STAGE2_BUILT_ROLE_IDS = [
   'amnesiac',
   'lone-wolf',
   'minion',
+  'arsonist',
+  'hammerer',
+  'jack-of-all-trades',
+  'jack-of-all-scums',
+  'witch-potions',
 ] as const;
 export type Stage2BuiltRoleId = (typeof STAGE2_BUILT_ROLE_IDS)[number];
 
@@ -144,7 +149,10 @@ export type Power =
   | 'survive'
   | 'remember'
   | 'last-standing'
-  | 'serve-mafia';
+  | 'serve-mafia'
+  | 'douse-ignite'
+  | 'secret-double-vote'
+  | 'one-of-each';
 
 export type Timing = 'night' | 'day' | 'passive' | 'none';
 
@@ -308,6 +316,26 @@ export const ROLES: Readonly<Record<BuiltRoleId, RoleDef>> = {
     id: 'minion', team: 'mafia', name: { bn: 'চামচা', en: 'Minion' }, stage: 2,
     power: 'serve-mafia', timing: 'none', nightStep: null, canTargetSelf: false, detectiveReads: 'town',
   },
+  'arsonist': {
+    id: 'arsonist', team: 'third-party', name: { bn: 'আগুনবাজ', en: 'Arsonist' }, stage: 2,
+    power: 'douse-ignite', timing: 'night', nightStep: 'kill', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'hammerer': {
+    id: 'hammerer', team: 'mafia', name: { bn: 'হাতুড়ি', en: 'Hammerer' }, stage: 2,
+    power: 'secret-double-vote', timing: 'passive', nightStep: null, canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'jack-of-all-trades': {
+    id: 'jack-of-all-trades', team: 'town', name: { bn: 'অলরাউন্ডার', en: 'Jack of All Trades' }, stage: 2,
+    power: 'one-of-each', timing: 'night', nightStep: 'kill', canTargetSelf: false, detectiveReads: 'town',
+  },
+  'jack-of-all-scums': {
+    id: 'jack-of-all-scums', team: 'mafia', name: { bn: 'ধান্দাবাজ', en: 'Jack of All Scums' }, stage: 2,
+    power: 'one-of-each', timing: 'night', nightStep: 'kill', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'witch-potions': {
+    id: 'witch-potions', team: 'town', name: { bn: 'কবিরাজ', en: 'Witch potions' }, stage: 2,
+    power: 'one-of-each', timing: 'night', nightStep: 'kill', canTargetSelf: false, detectiveReads: 'town',
+  },
 };
 
 /** Roles whose night action names two players: a swap, or "this player, now aim at that one" (spec, "Night resolution order": redirect). */
@@ -318,17 +346,12 @@ export const ROLE_CATALOG: Readonly<Record<RoleId, RoleCard>> = {
   ...ROLES,
   mason: card('mason', 'town', 'Masons', 'জিগরি দোস্ত'),
   announcer: card('announcer', 'town', 'Announcer', 'মাইকম্যান'),
-  'jack-of-all-trades': card('jack-of-all-trades', 'town', 'Jack of All Trades', 'অলরাউন্ডার'),
   retributionist: card('retributionist', 'town', 'Retributionist', 'সেকেন্ড চান্স'),
   medium: card('medium', 'town', 'Medium', 'ওঝা'),
-  'witch-potions': card('witch-potions', 'town', 'Witch potions', 'কবিরাজ'),
   'little-girl': card('little-girl', 'town', 'Little Girl', 'পিচ্চি'),
   cupid: card('cupid', 'town', 'Cupid', 'ঘটক'),
-  hammerer: card('hammerer', 'mafia', 'Hammerer', 'হাতুড়ি'),
-  'jack-of-all-scums': card('jack-of-all-scums', 'mafia', 'Jack of All Scums', 'ধান্দাবাজ'),
   janitor: card('janitor', 'mafia', 'Janitor', 'ক্লিনার'),
   forger: card('forger', 'mafia', 'Forger', 'নকলবাজ'),
-  arsonist: card('arsonist', 'third-party', 'Arsonist', 'আগুনবাজ'),
   'cult-leader': card('cult-leader', 'third-party', 'Cult Leader', 'লিডার'),
 };
 
@@ -377,6 +400,8 @@ export interface RoleLimits {
   readonly oldHag: { readonly noSameTargetTwice: boolean };
   /** Spec, Third Party table, Guardian Angel: 2 protections. */
   readonly guardianAngel: { readonly protections: number };
+  /** Spec, Mafia table, Hammerer: the vote secretly counts as two. */
+  readonly hammerer: { readonly votes: number };
 }
 
 export const DEFAULT_LIMITS: RoleLimits = {
@@ -394,6 +419,7 @@ export const DEFAULT_LIMITS: RoleLimits = {
   silencer: { speakButNotVote: false },
   oldHag: { noSameTargetTwice: true },
   guardianAngel: { protections: 2 },
+  hammerer: { votes: 2 },
 };
 
 export function teamOf(role: RoleId): Team {
@@ -402,3 +428,16 @@ export function teamOf(role: RoleId): Team {
 
 /** Spec, Third Party table, Amnesiac: may not take these cards. */
 export const AMNESIAC_FORBIDDEN: readonly BuiltRoleId[] = ['godfather', 'mayor', 'jailor'];
+
+/**
+ * Roles that pick one of several single-use powers each night (spec: Jack of
+ * All Trades, Jack of All Scums, Witch potions: "each once; one a night").
+ * Each mode resolves exactly like the role it names.
+ */
+export type PowerMode = 'heal' | 'kill' | 'block' | 'investigate' | 'frame' | 'read' | 'save' | 'poison';
+export const MODAL_ROLES: Readonly<Partial<Record<BuiltRoleId, Readonly<Partial<Record<PowerMode, BuiltRoleId>>>>>> = {
+  'jack-of-all-trades': { heal: 'doctor', kill: 'vigilante', block: 'escort', investigate: 'detective' },
+  // Spec, Mafia table: "single-use mix of Mafia powers": block, frame, read a role, one strong kill.
+  'jack-of-all-scums': { block: 'chatterbox', frame: 'framer', read: 'consigliere', kill: 'strongman' },
+  'witch-potions': { save: 'doctor', poison: 'vigilante' },
+};

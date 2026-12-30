@@ -12,7 +12,13 @@ export type Revealed = Readonly<Record<string, unknown>>;
  * once the Mayor has revealed (DECISIONS #16).
  */
 export function voteWeight(player: PlayerState, limits: RoleLimits, revealed: Revealed): number {
+  if (player.role === 'hammerer') return limits.hammerer.votes;
   return player.role === 'mayor' && revealed[player.id] !== undefined ? limits.mayor.votes : 1;
+}
+
+/** What the table sees: like voteWeight, but a Hammerer's vote shows as one (spec: "secretly"). */
+export function shownWeight(player: PlayerState, limits: RoleLimits, revealed: Revealed): number {
+  return player.role === 'hammerer' ? 1 : voteWeight(player, limits, revealed);
 }
 
 /** Every vote the living players could cast, weighted ("Majority": more than half of the votes that can be cast). */
@@ -32,6 +38,8 @@ const NOBODY = '__nobody__';
 export interface Tally {
   /** Weighted votes per player id; votes for nobody are under `nobody`. */
   readonly counts: Readonly<Record<string, number>>;
+  /** Counts as shown publicly (a Hammerer counts once). */
+  readonly shown: Readonly<Record<string, number>>;
   readonly nobody: number;
   readonly outcome: VoteOutcome;
 }
@@ -59,6 +67,7 @@ export function tallyVotes(
 ): Tally {
   const seen = new Set<PlayerId>();
   const counts = new Map<string, number>();
+  const shownCounts: Record<string, number> = {};
   for (const v of votes) {
     const voter = requireAlive({ players }, v.voter);
     if (seen.has(v.voter)) throw new Error(`${voter.name} voted twice`);
@@ -72,6 +81,7 @@ export function tallyVotes(
     }
     const key = v.choice ?? NOBODY;
     counts.set(key, (counts.get(key) ?? 0) + voteWeight(voter, limits, revealed));
+    if (key !== NOBODY) shownCounts[key] = (shownCounts[key] ?? 0) + shownWeight(voter, limits, revealed);
   }
 
   const nobody = counts.get(NOBODY) ?? 0;
@@ -80,7 +90,7 @@ export function tallyVotes(
 
   const top = Math.max(0, ...counts.values());
   const leaders = [...counts.entries()].filter(([, n]) => n === top && top > 0).map(([k]) => k);
-  const done = (outcome: VoteOutcome): Tally => ({ counts: playerCounts, nobody, outcome });
+  const done = (outcome: VoteOutcome): Tally => ({ counts: playerCounts, shown: shownCounts, nobody, outcome });
 
   if (leaders.length === 0) return done({ kind: 'nobody' });
   if (leaders.length === 1) {

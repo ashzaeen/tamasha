@@ -19,7 +19,7 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
       if (state.phase.kind !== 'deal') throw new Error('The game has already started');
       return state.settings.houseRules.startsWith === 'night' ? startNight(state) : startDay(state);
     case 'night-action':
-      return recordNightAction(state, action.actor, action.target, action.second, action.execute);
+      return recordNightAction(state, action.actor, action.target, action.second, action.execute, action.mode);
     case 'mafia-kill':
       return recordMafiaKill(state, action.target);
     case 'resolve-night':
@@ -67,7 +67,7 @@ export const mafiaEngine: GameEngine<MafiaState, MafiaAction, MafiaSettings, Maf
 export { checkWin } from './win';
 export { chooseKiller, detectiveReading, mafiaMayKill, nightScript, resolveNight, type NightResolution, type ScriptStep } from './night';
 export { proxyCanStepIn, votingAllowedToday } from './day';
-export { tallyVotes, voteWeight, votesThatCanBeCast, type Revealed, type Tally } from './voting';
+export { tallyVotes, shownWeight, voteWeight, votesThatCanBeCast, type Revealed, type Tally } from './voting';
 export { dealRoles, initialPlayer, newGame, resolveDeck } from './deal';
 export { UNDO_LIMIT } from './host';
 export * from './roles';

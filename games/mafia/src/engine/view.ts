@@ -79,7 +79,7 @@ export function publicView(state: MafiaState): MafiaPublicView {
       revealedRole: over ? p.role : (state.revealed[p.id] ?? null),
     })),
     events: state.events.filter((e) => e.visibility === 'public'),
-    days: state.days,
+    days: state.days.map((d) => ({ ...d, rounds: d.rounds.map((r) => ({ ...r, tally: r.shown ?? r.tally, shown: undefined })) })),
     votingAllowed: state.phase.kind === 'day' && votingAllowedToday(state),
     dayMarks: state.phase.kind === 'day' ? (state.dayMarks ?? {}) : {},
     outcome: state.outcome,

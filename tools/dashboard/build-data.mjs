@@ -25,9 +25,17 @@ const pulls = ((await api('/pulls?state=all&per_page=50')) || []).map((p) => ({
 }));
 const run = (await api('/actions/runs?branch=main&event=push&per_page=10'))?.workflow_runs?.find((r) => r.name === 'CI');
 const ci = run ? { status: run.status, conclusion: run.conclusion, html_url: run.html_url } : null;
-const events = ((await api('/events?per_page=100')) || [])
-  .filter((e) => e.type === 'PushEvent')
-  .map((e) => ({ t: e.created_at, branch: e.payload.ref.replace('refs/heads/', ''), msg: e.payload.commits?.at(-1)?.message?.split('\n')[0] || '' }));
+// Activity feed: the latest commits on main and every agent branch, newest first.
+const branches = [...new Set(['main', ...roster.agents.map((a) => a.branch)])];
+const events = [];
+for (const branch of branches) {
+  for (const c of (await api(`/commits?sha=${encodeURIComponent(branch)}&per_page=8`)) || []) {
+    events.push({ t: c.commit.committer.date, branch, sha: c.sha, msg: c.commit.message.split('\n')[0] });
+  }
+}
+const seen = new Set();
+events.sort((a, b) => b.t.localeCompare(a.t));
+const feed = events.filter((e) => !seen.has(e.sha) && seen.add(e.sha));
 
-await writeFile('tools/dashboard/data.json', JSON.stringify({ generatedAt: new Date().toISOString(), roster, statuses, pulls, ci, events, questionsMd }));
-console.log(`data.json: ${roster.agents.length} agents, ${pulls.length} PRs, ${events.length} pushes`);
+await writeFile('tools/dashboard/data.json', JSON.stringify({ generatedAt: new Date().toISOString(), roster, statuses, pulls, ci, events: feed.slice(0, 40), questionsMd }));
+console.log(`data.json: ${roster.agents.length} agents, ${pulls.length} PRs, ${feed.length} commits`);

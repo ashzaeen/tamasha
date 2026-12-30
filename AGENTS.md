@@ -83,7 +83,7 @@ Rules live in a pure engine: `setup`, `reduce`, `view`, `isOver`.
 - Player names stay on the device and never go into analytics.
 - Selfies never leave the phones in the room and are never uploaded.
 - No secrets in the repo: it is public. Keys go in `.env` (gitignored) or GitHub/EAS secrets. Agents do not read `.env` files.
-- Environment keys (list every new one here): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`. `EXPO_PUBLIC_` values are bundled into the app and visible to anyone, so only public keys get that prefix.
+- Environment keys (list every new one here): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_JOIN_BASE_URL`. `EXPO_PUBLIC_` values are bundled into the app and visible to anyone, so only public keys get that prefix.
 
 ## How we work: fast, light process
 

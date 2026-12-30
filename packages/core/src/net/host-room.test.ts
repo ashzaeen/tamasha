@@ -355,6 +355,35 @@ describe('dropped connections and rejoin', () => {
     expect(hub.errors).toEqual([]);
   });
 
+  it('restart deals a fresh game to the same room: same code and players, no new approvals', async () => {
+    const { hub, room, ann, bob } = await twoPlayers();
+    expect(() => room.restart(null)).toThrow(/not started/);
+    room.start(null);
+    await hub.settle();
+    await ann.session.dispatch({ type: 'say', playerId: ann.session.getState().sync!.you!.playerId, text: 'game one' });
+    await hub.settle();
+    await bob.session.dispatch({ type: 'finish' });
+    await hub.settle();
+    expect(room.info().phase).toBe('over');
+    let told = 0;
+    room.subscribe(() => told++);
+    room.restart(null);
+    await hub.settle();
+    expect(told).toBeGreaterThan(0);
+    expect(room.info().phase).toBe('playing');
+    expect(room.info().pending).toEqual([]);
+    for (const p of [ann, bob]) {
+      const st = p.session.getState();
+      expect(st.status).toBe('joined');
+      expect(st.sync?.phase).toBe('playing');
+      expect((st.sync!.view as ToyView).log).toEqual([]);
+    }
+    // Still private: each phone holds only its own secret.
+    expect((ann.session.getState().sync!.view as ToyView).mySecret).toBe('secret-of-Ann');
+    expect(receivedBy(hub, 'Ann')).not.toContain('secret-of-Bob');
+    expect(hub.errors).toEqual([]);
+  });
+
   it('kicking a player in the lobby frees the name and cuts the phone off', async () => {
     const { hub, room, ann } = await twoPlayers();
     await room.kick(ann.session.getState().sync!.you!.playerId);

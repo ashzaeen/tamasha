@@ -23,6 +23,8 @@ export interface HostRoomHandle {
   readonly dispatch: (action: MafiaAction) => void;
   /** Deals to everyone in the room; false if the room refused (already started, say). */
   readonly start: (settings: MafiaSettings) => boolean;
+  /** Same table again: a fresh deal to everyone in the room, nobody scans in again. */
+  readonly restart: (settings: MafiaSettings) => boolean;
 }
 
 /**
@@ -111,6 +113,15 @@ export function useHostRoom(
     game,
     retry: () => setAttempt((n) => n + 1),
     dispatch,
+    restart: (settings) => {
+      if (!room) return false;
+      try {
+        room.restart(settings);
+      } catch {
+        return false;
+      }
+      return true;
+    },
     start: (settings) => {
       if (!room) return false;
       try {

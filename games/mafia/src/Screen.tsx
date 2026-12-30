@@ -550,9 +550,12 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
             setHangout(EMPTY_HANGOUT);
             writeHangout(EMPTY_HANGOUT);
           }}
-          // A room deals once: the next game opens a fresh room, and the table scans in again.
+          // Same table again: the room deals afresh with the same setup; nobody scans in again.
+          // If the room cannot (it closed), open a fresh one and the table scans in.
           onAgain={() => {
             setHostTools(false);
+            setHostNotes(EMPTY_NOTES);
+            if (host.restart(pg.settings)) return;
             setRestore(null);
             host.retry();
             setStep({ kind: 'lobby' });

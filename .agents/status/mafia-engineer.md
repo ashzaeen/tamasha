@@ -1,12 +1,12 @@
 # Mafia Engineer
 Status: working
-Now: Building the day: voting and Proxy
+Now: Wiring host tools and views
 
 ## Progress
 - [x] Roles, setup presets and house rules as data
 - [x] Game state, dealing, redeal and win checks
 - [x] Night resolution in spec order
-- [ ] Day: voting, Proxy, Mayor, last words, reveal
+- [x] Day: voting, Proxy, Mayor, last words, reveal
 - [ ] Host tools, undo, views and engine wiring
 - [ ] Tests for every rule, clash ruling and view
 - [ ] Merge main, pnpm check green, open PR

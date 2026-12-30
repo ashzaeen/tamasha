@@ -41,7 +41,7 @@ async function table() {
   const bob = await join('Bob', 12);
   room.start(makeSettings({ deckLanguage: 'en', hostId: hostId as never }));
   await hub.settle();
-  return { hub, room, ana, bob, hostId: hostId as unknown as string };
+  return { hub, room, ana, bob, join, hostId: hostId as unknown as string };
 }
 
 const received = (hub: MemoryHub, label: string) => JSON.stringify(hub.deliveries.filter((d) => d.to === label).map((d) => d.message));
@@ -81,5 +81,18 @@ describe("Screen flow (own phones): each phone gets only engine.view for that pl
     await ana.dispatch({ type: 'submit', playerId: me, plays: v.you!.hand.slice(0, v.prompt!.blanks).map((c) => ({ card: c.id })) });
     await hub.settle();
     expect((room.viewFor({ kind: 'player', playerId: me }) as MurubbiView).you?.answer).not.toBeNull();
+  });
+
+  it('DECISIONS #30: someone joins mid-game and gets only their own view, with a hand next round', async () => {
+    const { hub, room, ana, join } = await table();
+    const cy = await join('Cy', 13);
+    expect(cy.getState().status).not.toBe('denied');
+    const cyView = cy.getState().sync?.view as MurubbiView;
+    expect(cyView.you?.hand).toEqual([]);
+    expect(cyView.players.map((p) => p.name)).toContain('Cy');
+    const anaHand = (ana.getState().sync?.view as MurubbiView).you!.hand;
+    const toCy = received(hub, 'Cy');
+    for (const card of anaHand) expect(toCy).not.toContain(`"${card.id}"`);
+    expect((room.viewFor({ kind: 'public' }) as MurubbiView).players.map((p) => p.name)).toContain('Cy');
   });
 });

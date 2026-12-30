@@ -94,6 +94,11 @@ export interface RemoteScreenProps {
   readonly you?: { readonly playerId: PlayerId; readonly name: string };
   /** Send an action to the host. Rejects if it could not be sent; the host may still refuse it. */
   readonly send: (action: unknown) => Promise<void>;
+  /**
+   * TV only, when the app knows its address: how someone joins a game in progress (DECISIONS #30).
+   * The link carries no room key, so the host phone lets each late joiner in.
+   */
+  readonly invite?: { readonly link: string; readonly code: string; readonly QrCode: GameRooms['QrCode'] };
 }
 
 /** Everything the app shell needs to list, start and render a game. */

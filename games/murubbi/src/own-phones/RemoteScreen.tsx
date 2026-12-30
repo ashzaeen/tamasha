@@ -17,7 +17,7 @@ const c = colors('blackout');
  * What a joined browser shows (GameModule.RemoteScreen): a player's own
  * phone, or the TV with the public view (spec, "Screen flow (own phones)", TV column).
  */
-export function MurubbiRemoteScreen({ locale, viewer, view, you, send }: RemoteScreenProps) {
+export function MurubbiRemoteScreen({ locale, viewer, view, you, send, invite }: RemoteScreenProps) {
   const v = view as MurubbiView;
   if (viewer === 'player' && you) {
     return <PlayerPhone locale={locale} view={v} me={you.playerId} send={(a: MurubbiAction) => send(a)} />;
@@ -25,7 +25,7 @@ export function MurubbiRemoteScreen({ locale, viewer, view, you, send }: RemoteS
   return (
     <View style={styles.fill}>
       <AvatarsFromView players={v.players}>
-        <TvScreen locale={locale} view={v} />
+        <TvScreen locale={locale} view={v} {...(invite ? { invite } : {})} />
       </AvatarsFromView>
       <HeckleFeed locale={locale} view={v} />
     </View>
@@ -33,7 +33,7 @@ export function MurubbiRemoteScreen({ locale, viewer, view, you, send }: RemoteS
 }
 
 /** Spec, TV column: the prompt, one answer at a time, the winner, and a scoreboard strip always on. */
-export function TvScreen({ locale, view }: { locale: RemoteScreenProps['locale']; view: MurubbiView }) {
+export function TvScreen({ locale, view, invite }: { locale: RemoteScreenProps['locale']; view: MurubbiView; invite?: RemoteScreenProps['invite'] }) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const avatarOf = useAvatarOf();
   const latest = view.answers[view.answers.length - 1];
@@ -84,6 +84,13 @@ export function TvScreen({ locale, view }: { locale: RemoteScreenProps['locale']
         rowLabel={(r) => L(copy.scoreRow(r.name, r.score))}
         style={styles.strip}
       />
+      {/* Spec, TV: "a small QR code for late joiners" (DECISIONS #30). */}
+      {invite && view.phase !== 'over' ? (
+        <View style={styles.invite}>
+          <Text style={styles.muted}>{L(copy.lateScan)}</Text>
+          <invite.QrCode link={invite.link} code={invite.code} size={96} locale={locale} />
+        </View>
+      ) : null}
     </Stage>
   );
 }
@@ -94,4 +101,5 @@ const styles = StyleSheet.create({
   muted: { ...type.body, color: c.textMuted },
   strip: { marginTop: space[4] },
   coil: { alignItems: 'center' },
+  invite: { alignItems: 'center', gap: space[2], marginTop: space[3] },
 });

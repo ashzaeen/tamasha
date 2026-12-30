@@ -99,10 +99,14 @@ export function PlayerPhone({ locale, view, me, send, corner: extra, endKeys }: 
     );
   } else if (view.phase === 'submitting' || view.phase === 'ashche') {
     const innocent = view.phase === 'ashche';
-    if (!you || you.isMurubbi || (you.answer && !innocent) || (innocent && !you.answer)) {
+    // DECISIONS #30: someone who joined mid-round sits this one out and gets a hand next round.
+    const sittingOut = !innocent && !!you && !you.isMurubbi && !you.answer && you.hand.length === 0 && !view.pending.includes(me);
+    if (!you || you.isMurubbi || sittingOut || (you.answer && !innocent) || (innocent && !you.answer)) {
       body = (
         <Stage eyebrow={eyebrow} corner={corner}>
-          <Text style={styles.big}>{you?.isMurubbi ? L(copy.youAreMurubbi) : you?.answer ? L(copy.answerIn) : L(copy.murubbiIs(nameIn(view, view.murubbiId)))}</Text>
+          <Text style={styles.big}>
+            {you?.isMurubbi ? L(copy.youAreMurubbi) : you?.answer ? L(copy.answerIn) : sittingOut ? L(copy.lateJoined) : L(copy.murubbiIs(nameIn(view, view.murubbiId)))}
+          </Text>
           {view.prompt ? <PromptCard text={view.prompt.text} {...(you?.answer ? { fill: you.answer } : {})} size="big" /> : null}
           {view.pending.length > 0 ? (
             <Text style={styles.muted} accessibilityLiveRegion="polite">

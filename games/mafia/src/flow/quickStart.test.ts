@@ -10,6 +10,10 @@ describe('Deal and start quickly (spec: Done when, "a 10-player group can deal a
     expect(canDealSameSetup(ten)).toBe(true);
     expect(canDealSameSetup({ ...ten, draft: { names: names(10), numbered: false, count: 5 } })).toBe(true);
     expect(canDealSameSetup(DEFAULT_SETUP)).toBe(false); // nobody listed yet
+    // The app narrating cannot run a Jailor on one phone (What works where).
+    const jailed: LastSetup = { ...ten, draft: { names: [], numbered: true, count: 5 }, customDeck: { goon: 1, jailor: 1, 'vanilla-townie': 3 } };
+    expect(canDealSameSetup(jailed)).toBe(true);
+    expect(canDealSameSetup({ ...jailed, mode: { phones: 'one-phone', narrator: 'app' } })).toBe(false);
     expect(canDealSameSetup({ ...ten, draft: { names: ['A', 'A', 'B', 'C', 'D'], numbered: false, count: 5 } })).toBe(false);
   });
 

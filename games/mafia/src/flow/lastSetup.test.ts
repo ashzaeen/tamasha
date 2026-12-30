@@ -9,6 +9,7 @@ describe("Last game's choices are remembered (spec: Setup and dealing)", () => {
       preset: 'balanced' as const,
       customDeck: { goon: 1, doctor: 1 },
       rules: { ...DEFAULT_HOUSE_RULES, lastWords: false },
+      mode: { phones: 'one-phone', narrator: 'host' } as const,
     };
     expect(parseLastSetup(JSON.stringify(setup))).toEqual(setup);
   });
@@ -23,5 +24,11 @@ describe("Last game's choices are remembered (spec: Setup and dealing)", () => {
   });
   it('never stores the PIN', () => {
     expect(Object.keys(DEFAULT_SETUP)).not.toContain('pin');
+  });
+  it('remembers the mode, and an older save without one gets one phone with a host (Setup step 1)', () => {
+    const setup = { ...DEFAULT_SETUP, mode: { phones: 'one-phone', narrator: 'app' } as const };
+    expect(parseLastSetup(JSON.stringify(setup)).mode).toEqual({ phones: 'one-phone', narrator: 'app' });
+    expect(parseLastSetup(JSON.stringify({ preset: 'party' })).mode).toEqual({ phones: 'one-phone', narrator: 'host' });
+    expect(parseLastSetup(JSON.stringify({ mode: { phones: 'x', narrator: 'app' } })).mode.phones).toBe('one-phone');
   });
 });

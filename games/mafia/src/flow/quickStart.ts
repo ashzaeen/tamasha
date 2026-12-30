@@ -1,6 +1,7 @@
 import { deckSize, type RoleCounts } from '../engine';
 import { presetDeck, setupProblems } from './game';
 import type { LastSetup } from './lastSetup';
+import { appBlockedRoles } from './narrator';
 import { PIN_LENGTH } from './pin';
 import { issues, playerCount } from './players';
 
@@ -22,7 +23,9 @@ export function rememberedDeck(last: LastSetup): RoleCounts | null {
 export function canDealSameSetup(last: LastSetup): boolean {
   if (issues(last.draft).length > 0) return false;
   const deck = rememberedDeck(last);
-  return deck !== null && setupProblems(deck, playerCount(last.draft)).length === 0;
+  if (deck === null || setupProblems(deck, playerCount(last.draft)).length > 0) return false;
+  // With the app narrating, a card it cannot run sends the host back to the Roles step.
+  return last.mode.narrator !== 'app' || appBlockedRoles(deck).length === 0;
 }
 
 /**

@@ -108,6 +108,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
       setPreset(last.preset);
       setCustomDeck(last.customDeck);
       setRules(last.rules);
+      setMode(last.mode);
       setStep(isResumable(save) ? { kind: 'resume', save } : { kind: 'mode' });
     });
     return () => {
@@ -172,7 +173,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
       narrator: mode.narrator,
     };
     const state = startGame(settings, players, seed(), Date.now());
-    writeLastSetup({ draft, preset, customDeck, rules });
+    writeLastSetup({ draft, preset, customDeck, rules, mode });
     setGame(state);
     setHostNotes(EMPTY_NOTES);
     setPlace(null);
@@ -236,7 +237,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
           onPractice={() => setHelp('practice')}
           onNext={() => setStep({ kind: 'players' })}
           onSameTable={
-            canDealSameSetup({ draft, preset, customDeck, rules })
+            canDealSameSetup({ draft, preset, customDeck, rules, mode })
               ? () => {
                   if (customDeck && deckSize(customDeck) !== players.length) setCustomDeck(null);
                   setStep({ kind: 'rules' });

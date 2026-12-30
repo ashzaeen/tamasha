@@ -108,6 +108,13 @@ export const s = {
   sameAgain: { bn: 'একই প্লেয়ার, আবার বাটো', en: 'Same players, deal again' },
   backToPlayers: { bn: 'প্লেয়ারে ফিরে যাও', en: 'Back to players' },
   undo: { bn: 'আগের ধাপে', en: 'Undo' },
+  hostPlayers: { bn: 'প্লেয়ার লিস্ট', en: 'Players' },
+  hostOnly: { bn: 'শুধু হোস্ট দেখবে', en: 'Host eyes only' },
+  eliminate: { bn: 'গেম থেকে বের করো', en: 'Eliminate' },
+  revive: { bn: 'আবার জীবিত করো', en: 'Revive' },
+  sureEliminate: { bn: 'নিশ্চিত? পরে আগের ধাপে ফেরা যাবে।', en: 'Sure? You can undo it.' },
+  dead: { bn: 'মৃত', en: 'Dead' },
+  close: { bn: 'বন্ধ করো', en: 'Close' },
 } satisfies Record<string, LocalizedText>;
 
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';

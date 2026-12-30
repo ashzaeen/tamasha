@@ -15,6 +15,8 @@ export interface NightScreenProps {
   seed: number;
   onGame: (game: MafiaState) => void;
   onDawn: () => void;
+  /** Opens the host's Players tool (between calls only). */
+  onHostTools?: () => void;
 }
 
 type Stage = { kind: 'intro' } | { kind: 'call'; index: number } | { kind: 'result'; index: number; result: NightResult } | { kind: 'dawn' };
@@ -23,7 +25,7 @@ type Stage = { kind: 'intro' } | { kind: 'call'; index: number } | { kind: 'resu
  * The host's night (spec "Screen flows: stage 1" step 5): one role per screen,
  * a large script line, tap a target, Next. A working screen: wall, calm.
  */
-export function NightScreen({ locale, game, seed, onGame, onDawn }: NightScreenProps) {
+export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools }: NightScreenProps) {
   const [calls] = useState<NightCall[]>(() => nightCalls(game));
   const [stage, setStage] = useState<Stage>({ kind: 'intro' });
   const [pick, setPick] = useState<PlayerId | null | undefined>(undefined);
@@ -50,8 +52,12 @@ export function NightScreen({ locale, game, seed, onGame, onDawn }: NightScreenP
   const record = (index: number, c0: NightCall) => {
     let next = game;
     if (c0.kind === 'act' && pick !== undefined) {
-      next = recordCall(game, c0, pick, seed, pick === null ? undefined : second);
-      onGame(next);
+      try {
+        next = recordCall(game, c0, pick, seed, pick === null ? undefined : second);
+        onGame(next);
+      } catch {
+        // The actor left mid-night (host tools): nothing to record.
+      }
     }
     const result = pick ? informResult(next, c0, seed) : null;
     if (result) {
@@ -78,6 +84,7 @@ export function NightScreen({ locale, game, seed, onGame, onDawn }: NightScreenP
           {!intro && <Text style={[type.body, styles.muted]}>{s.sureDawn[locale]}</Text>}
         </View>
         <Key label={intro ? s.next[locale] : s.toDawn[locale]} variant={intro ? 'primary' : 'start'} onPress={intro ? () => goTo(0) : onDawn} />
+        {onHostTools && <Key label={s.hostPlayers[locale]} variant="quiet" onPress={onHostTools} />}
       </View>
     );
   }

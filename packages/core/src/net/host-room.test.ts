@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MemoryHub } from './memory-transport';
 import { buildJoinLink } from './protocol';
-import { makePlayer, openRoom, type ToyView } from './test-helpers';
+import { makePlayer, openRoom, toyEngine, type ToyState, type ToyView } from './test-helpers';
 
 /** Everything a phone ever received, so a test can prove what it never saw. */
 function receivedBy(hub: MemoryHub, label: string): string {
@@ -93,6 +93,45 @@ describe('joining', () => {
     expect(stats.browserPlayers).toBe(2);
     expect(new Set(stats.deviceIds).size).toBe(2);
     expect(JSON.stringify(stats)).not.toMatch(/Ann|Bob|Host/);
+  });
+});
+
+describe('late join (DECISIONS #30)', () => {
+  const lateEngine = {
+    ...toyEngine,
+    join: (state: ToyState, player: { id: unknown; name: string }) => ({
+      ...state,
+      secrets: { ...state.secrets, [player.id as string]: `secret-of-${player.name}` },
+    }),
+  };
+
+  it('adds a late joiner through the engine hook and sends them only their own view', async () => {
+    const hub = new MemoryHub();
+    const room = await openRoom(hub, { engine: lateEngine });
+    const a = makePlayer(hub, room, 'A');
+    await a.session.start();
+    await hub.settle();
+    room.start(null);
+    const b = makePlayer(hub, room, 'B');
+    await b.session.start();
+    await hub.settle();
+    expect(b.session.getState().status).not.toBe('denied');
+    expect(room.info().players.map((p) => p.name)).toContain('B');
+    expect(JSON.stringify(b.session.getState())).toContain('secret-of-B');
+    expect(JSON.stringify(b.session.getState())).not.toContain('secret-of-A');
+    expect(JSON.stringify(a.session.getState())).not.toContain('secret-of-B');
+  });
+
+  it('refuses when the hook throws', async () => {
+    const hub = new MemoryHub();
+    const room = await openRoom(hub, {
+      engine: { ...toyEngine, join: () => { throw new Error('no'); } },
+    });
+    room.start(null);
+    const c = makePlayer(hub, room, 'C');
+    await c.session.start();
+    await hub.settle();
+    expect(c.session.getState()).toMatchObject({ status: 'denied', denyReason: 'started' });
   });
 });
 

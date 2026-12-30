@@ -18,9 +18,10 @@ export const netConfig: NetConfig = {
 /** False means the app runs on the in-memory transport: fine for one device, no other phone can join. */
 export const isOnline = (c: NetConfig = netConfig): boolean => Boolean(c.supabaseUrl && c.supabaseAnonKey);
 
-/** The base address for join links: the configured one, else the page we are on (web), else none. */
+/** Where the join page is hosted for now (DECISIONS #31): GitHub Pages, next to the web build. */
+export const DEFAULT_JOIN_BASE_URL = 'https://ashzaeen.github.io/tamasha/app';
+
+/** The base address for join links: the configured one, else the default GitHub Pages address (DECISIONS #31). */
 export function joinBaseUrl(c: NetConfig = netConfig): string | undefined {
-  if (c.joinBaseUrl) return c.joinBaseUrl;
-  const loc = (globalThis as { location?: { origin?: string } }).location;
-  return loc?.origin && loc.origin !== 'null' ? loc.origin : undefined;
+  return c.joinBaseUrl || DEFAULT_JOIN_BASE_URL;
 }

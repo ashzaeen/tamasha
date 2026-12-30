@@ -213,7 +213,9 @@ export class HostRoom<State, Action, Settings, View> {
     } else {
       const refusal = this.refusal();
       if (refusal) return void this.reply(req.inbox, { t: 'deny', reason: refusal }, true);
-      void this.issue(this.makeRecord(req.name, false, req.deviceId), req.inbox, req.deviceId, false);
+      const rec = this.admitNew(req.name, req.deviceId);
+      if (typeof rec === 'string') return void this.reply(req.inbox, { t: 'deny', reason: rec }, true);
+      void this.issue(rec, req.inbox, req.deviceId, false).then(() => (this.phase === 'lobby' ? undefined : this.broadcast(rec.id)));
     }
     this.changed();
   }
@@ -303,7 +305,10 @@ export class HostRoom<State, Action, Settings, View> {
     const refusal = this.refusal();
     if (refusal) return void (await this.reply(inbox, { t: 'deny', reason: refusal }, true));
     if (viaKey && this.o.autoAdmit !== false) {
-      await this.issue(this.makeRecord(name, false, deviceId), inbox, deviceId, false);
+      const rec = this.admitNew(name, deviceId);
+      if (typeof rec === 'string') return void (await this.reply(inbox, { t: 'deny', reason: rec }, true));
+      await this.issue(rec, inbox, deviceId, false);
+      if (this.phase !== 'lobby') await this.broadcast(rec.id);
       return this.changed();
     }
     this.queue({ name, deviceId, inbox, kind: 'join' });
@@ -311,7 +316,7 @@ export class HostRoom<State, Action, Settings, View> {
   }
 
   private refusal(): DenyReason | null {
-    if (this.phase !== 'lobby') return 'started';
+    if (this.phase !== 'lobby' && !(this.phase === 'playing' && this.o.engine.join)) return 'started';
     if (this.players.size >= this.o.maxPlayers) return 'full';
     return null;
   }
@@ -327,6 +332,22 @@ export class HostRoom<State, Action, Settings, View> {
     const id = `r${this.nextRequest++}`;
     this.pendingReqs.set(id, { id, ...p });
     this.changed();
+  }
+
+  /** A new remote player. In a running game the engine's join hook adds them, or refuses (DECISIONS #30). */
+  private admitNew(name: string, deviceId: string): PlayerRec | DenyReason {
+    if (this.phase === 'lobby') return this.makeRecord(name, false, deviceId);
+    const hook = this.o.engine.join;
+    if (!hook || this.state === null) return 'started';
+    const id = brandPlayerId(`p${this.nextId}`);
+    let next: State;
+    try {
+      next = hook.call(this.o.engine, this.state, { id, name }, this.context());
+    } catch {
+      return 'started';
+    }
+    this.state = next;
+    return this.makeRecord(name, false, deviceId);
   }
 
   private makeRecord(name: string, local: boolean, deviceId: string | null): PlayerRec {

@@ -12,6 +12,6 @@ Now: 2026-12-30 09:55 UTC: main green (18/18 tasks); merged docs/art-style-guide
 ## Questions for the product manager
 - Overlap: two art-only palettes in @tamasha/ui, `src/art/palette.ts` (Designer) and `src/scene/art.ts` (Home Builder). Options: fold into one art palette / keep both | Suggest: one palette module, next time someone touches either.
 - Overlap: Home Builder and Murubbi Screens both need Family friendly passed to games and both propose an optional `familyFriendly` on GameScreenProps (Core contract). Needs your ruling (OPEN-QUESTIONS row 1).
-- Overlap: Murubbi Screens is changing the Murubbi engine view on its branch (`MurubbiView.picked`, not on main yet) and asks the Murubbi Engineer to review. Same area, but two builders editing engine.ts.
+- Overlap: Murubbi Screens is changing the Murubbi engine view (`MurubbiView.picked`, merged to main at fabf134 with a view test) and asks the Murubbi Engineer to review. Same area, but two builders editing engine.ts. The same merge added a Core change (games draw their own browser screens and open rooms), marked additive; worth a look since Networker owns joining.
 - Mafia: no mafia/engine or mafia/screens branch on origin and no mafia-screens status file; Mafia last changed 2 hours ago (stage 1 engine). Murubbi Engineer and Networker branches are also gone from origin (work already on main).
 - Artist is blocked: the Gemini key is on the free tier (HTTP 429). Enable billing on the key's Google project to unblock test images.

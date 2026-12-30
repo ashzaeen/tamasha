@@ -1,0 +1,81 @@
+import type { Locale, PlayerId } from '@tamasha/core';
+import { Chip, colors, Key, space, type } from '@tamasha/ui';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { copy, num } from '../copy';
+import type { MurubbiAction, MurubbiView } from '../engine';
+
+const c = colors('blackout');
+
+export interface GameMasterPanelProps {
+  locale: Locale;
+  table: MurubbiView;
+  /** Returns whether the engine took it. */
+  dispatch: (action: MurubbiAction) => boolean;
+  onDone: () => void;
+}
+
+const EXTEND_MS = 30_000;
+
+/**
+ * Spec, "Play modes and round flow": the game master can skip prompts, extend
+ * the timer, restart a round, adjust scores and end the game. Sits on a paper Sheet.
+ */
+export function GameMasterPanel({ locale, table, dispatch, onDone }: GameMasterPanelProps) {
+  const L = (t: { bn: string; en: string }) => t[locale];
+  const [ending, setEnding] = useState(false);
+  const inRound = table.phase !== 'result' && table.phase !== 'rishta' && table.phase !== 'over';
+  const act = (a: MurubbiAction) => {
+    if (dispatch(a)) onDone();
+  };
+  return (
+    <View style={styles.panel}>
+      <Text accessibilityRole="header" style={styles.head}>
+        {L(copy.gmHead)}
+      </Text>
+      <View style={styles.keys}>
+        {inRound ? <Key label={L(copy.skipPrompt)} variant="primary" onPress={() => act({ type: 'skipPrompt' })} style={styles.key} /> : null}
+        {table.deadline !== null ? (
+          <Key label={L(copy.extendTimer)} variant="primary" onPress={() => act({ type: 'extendTimer', ms: EXTEND_MS })} style={styles.key} />
+        ) : null}
+        {inRound ? <Key label={L(copy.restartRound)} variant="primary" onPress={() => act({ type: 'restartRound' })} style={styles.key} /> : null}
+      </View>
+
+      <Text accessibilityRole="header" style={styles.head}>
+        {L(copy.adjustHead)}
+      </Text>
+      {table.players
+        .filter((p) => p.status !== 'left')
+        .map((p) => (
+          <View key={p.id} style={styles.row}>
+            <Text style={styles.name} numberOfLines={1}>
+              {p.name}
+            </Text>
+            <Chip label="−" accessibilityLabel={L(copy.minusOne(p.name))} selected={false} onPress={() => dispatch({ type: 'adjustScore', playerId: p.id as PlayerId, delta: -1 })} />
+            <Text style={styles.score}>{num(p.score, locale)}</Text>
+            <Chip label="+" accessibilityLabel={L(copy.plusOne(p.name))} selected onPress={() => dispatch({ type: 'adjustScore', playerId: p.id as PlayerId, delta: 1 })} />
+          </View>
+        ))}
+
+      {ending ? (
+        <>
+          <Text style={styles.body}>{L(copy.endGameSure)}</Text>
+          <Key label={L(copy.endGameYes)} variant="start" onPress={() => act({ type: 'endGame' })} />
+        </>
+      ) : (
+        <Key label={L(copy.endGame)} variant="start" onPress={() => setEnding(true)} />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  panel: { gap: space[3] },
+  head: { ...type.title, color: c.sindoor },
+  keys: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  key: { flexGrow: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  name: { ...type.title, color: c.ink, flex: 1 },
+  score: { ...type.title, color: c.ink, minWidth: 28, textAlign: 'center' },
+  body: { ...type.body, color: c.ink },
+});

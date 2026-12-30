@@ -5,6 +5,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { copy } from '../copy';
 import { PRESETS } from '../engine';
 import { MAX_NAME, MAX_PLAYERS, mergeChanges, previewSettings, setupProblems, type SetupDraft } from '../flow/setup';
+import { CustomCards } from './CustomCards';
 import { SettingsPanel } from './SettingsPanel';
 import { Stage } from '../ui/Stage';
 
@@ -32,6 +33,7 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }:
   const removeName = (i: number) => set({ names: draft.names.filter((_, j) => j !== i) });
   const first = problems[0];
   const [sheet, setSheet] = useState(false);
+  const [cards, setCards] = useState(false);
 
   return (
     <Stage
@@ -80,6 +82,11 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }:
         </ChipRow>
         <Text style={styles.hint}>{L(PRESETS.find((p) => p.id === draft.preset)?.summary ?? PRESETS[0]!.summary)}</Text>
         <Key label={L(copy.moreSettings)} variant="quiet" onPress={() => setSheet(true)} />
+        <Key
+          label={`${L(copy.customCards)} · ${L(copy.customCount(draft.customPrompts.length, draft.customAnswers.length))}`}
+          variant="quiet"
+          onPress={() => setCards(true)}
+        />
       </Section>
 
       <Section label={L(copy.playersLabel)} hint={L(copy.playersHint)}>
@@ -106,6 +113,15 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }:
           <Key label={`+ ${L(copy.addPlayer)}`} variant="quiet" onPress={() => set({ names: [...draft.names, ''] })} />
         ) : null}
       </Section>
+      <Sheet visible={cards} onClose={() => setCards(false)} title={L(copy.customCards)} closeLabel={L(copy.done)}>
+        <CustomCards
+          locale={locale}
+          prompts={draft.customPrompts}
+          answers={draft.customAnswers}
+          onChange={({ prompts, answers }) => set({ customPrompts: prompts, customAnswers: answers })}
+        />
+        <Key label={L(copy.done)} variant="ready" onPress={() => setCards(false)} />
+      </Sheet>
       <Sheet visible={sheet} onClose={() => setSheet(false)} title={L(copy.moreSettings)} closeLabel={L(copy.done)}>
         <SettingsPanel
           locale={locale}

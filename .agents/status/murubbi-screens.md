@@ -1,10 +1,10 @@
 # Murubbi Screens
 Status: working
-Now: Phase 2, custom cards, saved setups and game master controls
+Now: Phase 2, saved setups and groups, remove a card, host-only, tutorial
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
-- [ ] Phase 2: the rest of one phone. Done: group vote on one phone, the settings sheet (setup and mid-game). Next: custom cards, saved setups, game master controls, tutorial
+- [ ] Phase 2: the rest of one phone. Done: group vote on one phone, the settings sheet (setup and mid-game), custom cards, game master controls. Next: saved setups and groups, remove a card, host-only, tutorial
 - [ ] Phase 3: twists
 - [ ] Phase 4: everyone's phones
 - [ ] Phase 5: finish
@@ -14,6 +14,8 @@ Now: Phase 2, custom cards, saved setups and game master controls
 - Q: The game's English name: meta and the design system say "Uncle Heard That", but this builder's brief says the game is never called by any other name | Options: "Murubbi Shune Felbe" in both languages / keep "Uncle Heard That" in English | Chose: the game's own screens say "Murubbi Shune Felbe" in English; meta.ts (shown on home) is unchanged until you rule
 - Q: The Family friendly switch lives on home (DECISIONS #3), but GameScreenProps does not pass it to games | Options: add `familyFriendly` to GameScreenProps (Core change) / games read it some other way | Chose: the game starts with Family friendly on (the default) until Core passes it in
 - Q: Two-finger use for hold-to-see: the thumb holds the key and another finger taps a card | Options: keep (spec: "hold to see the hand, tap a card") / tap to toggle | Chose: keep, as the spec says; screen readers get a toggle
+
+- Q: DECISIONS #2 says custom cards are uploaded with a consent notice, but no upload service exists yet | Options: keep them on the device until Core ships uploads / block custom cards | Chose: on the device, with a line saying so; the upload hooks in when Core has it
 
 ## Questions for the Murubbi Engineer
 - Q: One-phone group vote: tapping a voter's own card is refused with "You cannot vote for your own card", which tells the room whose card it is | Options: accept (the voter gave it away by pointing at it) / the engine ignores own-card votes quietly | Chose: accept for now

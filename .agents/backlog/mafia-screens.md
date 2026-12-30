@@ -33,7 +33,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Last words timer for the voted-out player, 30 s (Table rulings: Last words)
 - [x] Reveal / hide dead card per house rule (House rules)
 - [x] End screen: winner, winners, every card, "Same players, deal again" / "Back to players" (Winning, Screen flows 9)
-- [ ] End screen as a full arrival scene; win alert before the recap (Winning; design system)
+- [x] End screen as a full arrival scene; win alert before the recap (Winning; design system)
 - [x] Host Players grid: tap to see card, eliminate / revive with confirm and undo, as an overlay from night and day (Host screens: Players)
 - [x] Two-target night picks for Transporter, Mafia Driver and Witch (Night resolution order: Redirect)
 - [x] Role card placeholder face for all 47 roles: team colour, art slot (ROLE_ART), name, power line and full description (PM order #chat-1, DECISIONS #25)

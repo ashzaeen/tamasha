@@ -162,6 +162,7 @@ export const s = {
   newHangout: { bn: 'স্কোর শূন্য করো', en: 'New hangout, scores to zero' },
   points: { bn: 'পয়েন্ট', en: 'points' },
   awardsTitle: { bn: 'পুরস্কার', en: 'Awards' },
+  seeCards: { bn: 'সবার কার্ড দেখো', en: 'See everyone’s cards' },
   winTitle: { bn: 'গেম শেষ!', en: 'Game over!' },
   winTown: { bn: 'পাড়া জিতছে!', en: 'Town wins!' },
   winMafia: { bn: 'মাফিয়া জিতছে!', en: 'Mafia wins!' },

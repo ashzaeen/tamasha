@@ -12,9 +12,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { CONFETTI, RAIN_PATHS } from './art/SceneDecor';
-import { timing } from './motion';
+import { timing } from '@tamasha/ui';
 
 const c = colors('blackout');
+
+/** Load-shedding dims over 350 ms, as in the mock. */
+const DIM = { duration: 350, easing: Easing.inOut(Easing.quad) };
 
 /** The screen board these overlays are drawn on (the mock's phone). */
 const BOARD = '0 0 390 844';
@@ -26,7 +29,7 @@ const BOARD = '0 0 390 844';
 export function Blackout({ dark }: { dark: boolean }) {
   const o = useSharedValue(0);
   useEffect(() => {
-    o.value = withTiming(dark ? 1 : 0, timing.dim);
+    o.value = withTiming(dark ? 1 : 0, DIM);
   }, [dark, o]);
   const style = useAnimatedStyle(() => ({ opacity: o.value }));
   return (

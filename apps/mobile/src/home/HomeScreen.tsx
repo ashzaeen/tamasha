@@ -12,6 +12,8 @@ import {
   ShelfSpot,
   ShuttedShop,
   Sky,
+  SpeechBubble,
+  spring,
   StreetCat,
   Wall,
 } from '@tamasha/ui';
@@ -35,11 +37,9 @@ import { findGame } from '../games';
 import { setFamilyFriendly, setLocale, useSettings } from '../state/settings';
 import { Notices } from './art/Notices';
 import { SeasonDecor, WallDecor } from './art/SceneDecor';
-import { Bubble } from './Bubble';
 import { GameCards } from './GameCards';
 import { FamilySwitch, IconKey, LangSwitch, Logo, SeasonChip } from './Header';
 import type { ShelfObject } from './logic';
-import { spring } from './motion';
 import { Blackout, Confetti, Rain } from './Overlays';
 import { Press } from './press';
 import { a11y, eventLines, homeText, seasonNames } from './strings';
@@ -249,7 +249,7 @@ export function HomeScreen() {
             <SeasonChip name={s(seasonNames[['poush', 'borsha', 'boishakh', 'eid'].indexOf(scene.season)]!)} locale={locale} onPress={scene.previewSeason} />
           </At>
           <View style={[styles.at, styles.bubbleSlot]}>
-            <Bubble text={s(scene.line)} />
+            <SpeechBubble key={s(scene.line)} text={s(scene.line)} live />
           </View>
 
           {/* Games. */}
@@ -274,7 +274,7 @@ export function HomeScreen() {
           </At>
           <TapZone x={30} y={1528} w={330} h={320} label={a11y.shop[locale]} onPress={scene.tapShop} />
           <View style={[styles.at, { left: 28, top: 1466 }]} pointerEvents="none">
-            <Bubble text={s(scene.shopLine)} size="small" />
+            <SpeechBubble key={s(scene.shopLine)} text={s(scene.shopLine)} />
           </View>
         </View>
       </Animated.ScrollView>

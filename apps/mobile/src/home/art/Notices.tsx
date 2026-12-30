@@ -12,7 +12,8 @@ export const NOTICES_BOX = { width: 390, height: 480 } as const;
 /**
  * The painted "no posters" warning, the coaching-centre and to-let posters, the
  * gully cricket chalk scoreboard, bat and ball.
- * TODO(ui): replace with @tamasha/ui <WallNotices> when it lands.
+ * Drawn as one piece to match the mock exactly, gully cricket chalk included;
+ * @tamasha/ui WallNotices (Poster, ToLetPoster, PaintedWarning) suits other screens.
  */
 export const Notices = memo(function Notices({ locale }: { locale: Locale }) {
   const s = (t: LocalizedText) => t[locale];

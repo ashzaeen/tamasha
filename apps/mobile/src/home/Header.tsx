@@ -1,11 +1,10 @@
 import type { Locale, LocalizedText } from '@tamasha/core';
-import { colors, fonts, radius, stroke, type } from '@tamasha/ui';
+import { colors, fonts, radius, spring, stroke, timing, type } from '@tamasha/ui';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { a11y, homeText } from './strings';
-import { spring, timing } from './motion';
 import { Press } from './press';
 
 const c = colors('blackout');
@@ -28,8 +27,6 @@ export function DropText({
         <Text
           key={`${d.dx}-${d.dy}`}
           aria-hidden
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
           style={[style, styles.dropLayer, { color: d.color, transform: [{ translateX: d.dx }, { translateY: d.dy }] }]}
         >
           {children}
@@ -67,7 +64,7 @@ export function LangSwitch({ locale, onChange }: { locale: Locale; onChange: (l:
   const x = useSharedValue(locale === 'bn' ? 0 : 1);
   useEffect(() => {
     const to = locale === 'bn' ? 0 : 1;
-    x.value = reduced ? withTiming(to, timing.fade) : withSpring(to, spring.toggle);
+    x.value = reduced ? withTiming(to, timing.fade) : withSpring(to, spring.release);
   }, [locale, reduced, x]);
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * (SEG_W + 2) }] }));
   const option = (l: Locale, label: string, spoken: LocalizedText) => (
@@ -76,10 +73,10 @@ export function LangSwitch({ locale, onChange }: { locale: Locale; onChange: (l:
       onPress={() => onChange(l)}
       label={spoken[locale]}
       role="radio"
-      state={{ selected: locale === l, checked: locale === l }}
+      selected={locale === l}
+      checked={locale === l}
       sink={0}
       haptic="select"
-      hitSlop={9}
       style={styles.langHit}
     >
       <Text style={[styles.langText, { color: locale === l ? c.paperBright : c.ink }]}>{label}</Text>
@@ -100,13 +97,14 @@ export function LangSwitch({ locale, onChange }: { locale: Locale; onChange: (l:
 /**
  * Family friendly, as a little Dhaka switch plate: the rocker's position and the
  * word both show the state, never colour alone (design system, Controls).
- * TODO(ui): replace with @tamasha/ui <SwitchPlate> when it lands.
+ * A compact, sideways take on @tamasha/ui SwitchPlate: the full plate is too tall
+ * for the header (it would cover the crow and the wheel). TODO(ui): a compact SwitchPlate variant.
  */
 export function FamilySwitch({ on, locale, onChange }: { on: boolean; locale: Locale; onChange: (on: boolean) => void }) {
   const reduced = useReducedMotion();
   const p = useSharedValue(on ? 0 : 1);
   useEffect(() => {
-    p.value = reduced ? withTiming(on ? 0 : 1, timing.fade) : withSpring(on ? 0 : 1, spring.toggle);
+    p.value = reduced ? withTiming(on ? 0 : 1, timing.fade) : withSpring(on ? 0 : 1, spring.release);
   }, [on, p, reduced]);
   const rocker = useAnimatedStyle(() => ({ transform: [{ translateY: p.value * ROCKER_TRAVEL }] }));
   const onStyle = useAnimatedStyle(() => ({ opacity: 1 - p.value }));
@@ -116,7 +114,7 @@ export function FamilySwitch({ on, locale, onChange }: { on: boolean; locale: Lo
       onPress={() => onChange(!on)}
       label={a11y.family[locale]}
       role="switch"
-      state={{ checked: on }}
+      checked={on}
       haptic="select"
       style={styles.dropWrap}
     >
@@ -152,8 +150,7 @@ export function SeasonChip({ name, locale, onPress }: { name: string; locale: Lo
       }}
       label={`${a11y.nextSeason[locale]}: ${name}`}
       haptic="select"
-      hitSlop={8}
-      style={styles.dropWrap}
+      style={[styles.dropWrap, styles.chipHit]}
     >
       <View style={styles.chip}>
         <Text style={styles.chipText}>{name}</Text>
@@ -227,7 +224,9 @@ const styles = StyleSheet.create({
     backgroundColor: c.sindoor,
   },
   // The visible pill is 26px tall; the hit area grows to 44px without moving anything.
-  langHit: { width: SEG_W, height: 26, alignItems: 'center', justifyContent: 'center' },
+  // The visible pill is 26px tall; padding grows the touch area to 44px without moving anything.
+  langHit: { width: SEG_W, height: 44, marginVertical: -9, alignItems: 'center', justifyContent: 'center' },
+  chipHit: { paddingVertical: 8, marginVertical: -8 },
   langText: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17 },
   plate: {
     flexDirection: 'row',

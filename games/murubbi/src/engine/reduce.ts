@@ -1,5 +1,6 @@
 import type { EngineContext } from '@tamasha/core';
 import type { MurubbiAction } from './actions';
+import { heckle } from './heckles';
 import * as host from './host';
 import { callNalish, closeNalish, closeRishta, closeVoting, evaluateEnd, endConditionMet, pick, revealNext, rishtaVote, vote } from './judging';
 import { approve, join, pauseGame, resumeGame, setPresence } from './membership';
@@ -34,6 +35,9 @@ export function reduce(state: MurubbiState, action: MurubbiAction, ctx: EngineCo
       break;
     case 'vote':
       vote(s, ctx, action.playerId, action.answerId);
+      break;
+    case 'heckle':
+      heckle(s, ctx, action.playerId, action.heckle);
       break;
     case 'closeVoting':
       requireNotPaused(s);

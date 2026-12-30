@@ -128,6 +128,8 @@ export interface RoundState {
   /** The one deadline of the current timed phase; null when untimed. */
   deadline: number | null;
   heckleAt: number | null;
+  /** Waiting players' heckle reactions, newest last (spec, "Screen flow (own phones)": Waiting). Absent until the first. */
+  heckles?: Heckle[];
   twist: TwistId | null;
   aunty: Slot[] | null;
   blackout: boolean;
@@ -179,3 +181,10 @@ export interface GameResult {
 }
 
 export type { Locale, LocalizedText };
+
+/** A waiting player's reaction: an index into the screens' fixed heckle list. Public, like a shout across the room. */
+export interface Heckle {
+  by: PlayerId;
+  heckle: number;
+  at: number;
+}

@@ -77,6 +77,8 @@ export interface MurubbiView {
   readonly deadline: number | null;
   /** After this time the heckle plays. The pick is never forced. */
   readonly heckleAt: number | null;
+  /** Waiting players' heckle reactions this round, newest last. Public. */
+  readonly heckles: readonly { readonly by: PlayerId; readonly heckle: number; readonly at: number }[];
   readonly twist: {
     readonly id: TwistId;
     /** Current Gese: show the cards once, then go dark. */
@@ -234,6 +236,7 @@ export function view(s: MurubbiState, viewer: Viewer): MurubbiView {
     turn: round && submitting && s.settings.mode === 'one-phone' ? currentTurn(s) : null,
     deadline: round?.deadline ?? null,
     heckleAt: s.phase === 'pick' ? (round?.heckleAt ?? null) : null,
+    heckles: round && s.phase !== 'result' && s.phase !== 'over' ? (round.heckles ?? []) : [],
     twist,
     answerCount: round?.answers?.length ?? 0,
     answers,

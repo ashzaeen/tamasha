@@ -20,6 +20,8 @@ export interface JudgeStageProps {
   onPick: (answerId: string) => void;
   /** Own phones: everyone else watches the Murubbi's phone. */
   readOnly?: boolean;
+  /** Own phones: anything under the answers for a waiting player (the heckle keys). */
+  extra?: ReactNode;
 }
 
 /**
@@ -27,7 +29,7 @@ export interface JudgeStageProps {
  * goes back to the Murubbi, who taps through the answers one by one, then
  * picks a winner. After 30 seconds a heckle plays; the pick is never forced.
  */
-export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick, readOnly = false }: JudgeStageProps) {
+export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick, readOnly = false, extra }: JudgeStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const [chosen, setChosen] = useState<string | null>(null);
   const group = judge.murubbiId === null;
@@ -61,6 +63,7 @@ export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick, r
         <PromptCard key={current?.id ?? 'none'} text={prompt.text} {...(current ? { fill: current.parts } : {})} size="big" />
         {current?.bribed ? <Text style={styles.bribe}>{L(copy.bribeTag)}</Text> : null}
         {judge.twist?.blackout ? <Text style={styles.muted}>{L(copy.geseNotice)}</Text> : null}
+        {extra}
       </Stage>
     );
   }
@@ -97,6 +100,7 @@ export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick, r
           enterDelay={i * 60}
         />
       ))}
+      {extra}
     </Stage>
   );
 }

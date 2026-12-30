@@ -5,13 +5,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import { copy, joinNames, num, roundLabel } from '../copy';
 import type { MurubbiAction, MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
-import { canStartNext } from '../flow/own-phones';
+import { canHeckle, canStartNext } from '../flow/own-phones';
 import { EndStage } from '../one-phone/EndStage';
 import { JudgeStage } from '../one-phone/JudgeStage';
 import { NalishStage } from '../one-phone/NalishStage';
 import { ResultStage } from '../one-phone/ResultStage';
 import { TurnStage } from '../one-phone/TurnStage';
 import { AnswerCard, PromptCard } from '../ui/Cards';
+import { HeckleFeed, HeckleKeys } from '../ui/Heckles';
 import { Stage } from '../ui/Stage';
 
 const c = colors('blackout');
@@ -68,6 +69,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
   const you = view.you;
   const eyebrow = roundLabel(view, locale);
   const key = `${view.roundNumber}`;
+  const heckleKeys = canHeckle(view, me) ? <HeckleKeys locale={locale} onHeckle={(id) => go({ type: 'heckle', playerId: me, heckle: id })} /> : null;
 
   let body: ReactNode;
   if (view.paused) {
@@ -88,6 +90,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
               {L(copy.stillChoosing)} {joinNames(view.pending.map((id) => nameIn(view, id)), locale)}
             </Text>
           ) : null}
+          {heckleKeys}
         </Stage>
       );
     } else {
@@ -118,6 +121,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
         now={now}
         corner={corner}
         readOnly={view.murubbiId !== me}
+        extra={heckleKeys}
         onRevealNext={() => go({ type: 'revealNext', by: me })}
         onPick={(answerId) => go({ type: 'pick', playerId: me, answerId })}
       />
@@ -145,6 +149,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
               enterDelay={i * 50}
             />
           ))}
+        {heckleKeys}
       </Stage>
     );
   } else if (view.phase === 'nalish') {
@@ -190,6 +195,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
   return (
     <View style={styles.fill}>
       {body}
+      <HeckleFeed locale={locale} view={view} me={me} />
       {error ? (
         <View style={styles.toast} pointerEvents="none">
           <SpeechBubble text={error} tail="top-right" live />

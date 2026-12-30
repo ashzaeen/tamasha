@@ -165,12 +165,15 @@ export function PhonesNightScreen({
   locale,
   game,
   waiting,
+  mafiaAgreed = true,
   dispatch,
   onHostTools,
 }: {
   locale: Locale;
   game: MafiaState;
   waiting: readonly PlayerId[];
+  /** Spec "Night": the Mafia must agree on one pick. */
+  mafiaAgreed?: boolean;
   dispatch: (action: MafiaAction) => void;
   onHostTools: () => void;
 }) {
@@ -188,6 +191,7 @@ export function PhonesNightScreen({
         ) : (
           <>
             <Text style={[type.label, styles.warn]}>{`${s.stillChoosing[locale]} (${num(waiting.length, locale)})`}</Text>
+            {!mafiaAgreed && <Text style={[type.label, styles.muted]}>{s.mafiaNotAgreed[locale]}</Text>}
             <View style={styles.chips}>
               {waiting.map((id) => (
                 <View key={id} style={styles.chip}>

@@ -7,7 +7,7 @@ import { triggerBlackout, triggerSilentDay } from './events';
 import { sendChat } from './chats';
 import { ghostBet, ghostChat, ghostReact } from './lounge';
 import { castVote, closeVote } from './phoneVotes';
-import { phoneMafiaGuess, phoneMafiaPick, phoneNightAction, phonePeek, pendingActors } from './phones';
+import { forcedMafiaKill, phoneMafiaGuess, phoneMafiaPick, phoneNightAction, phonePeek, pendingActors } from './phones';
 import { hostEliminate, hostRevive, remember, undo } from './host';
 import { finishNight, recordMafiaKill, recordNightAction, ruleFreeText } from './night';
 import type { MafiaSettings } from './settings';
@@ -62,7 +62,7 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
     case 'force-end-night': {
       const missing = pendingActors(state);
       const night = state.nightCount;
-      const resolved = finishNight(state, ctx);
+      const resolved = finishNight(forcedMafiaKill(state, ctx), ctx);
       return { ...resolved, events: [...resolved.events, { kind: 'night-forced', visibility: 'host', night, missing }] };
     }
     case 'chat':

@@ -37,6 +37,32 @@ export interface NightTask {
 export interface MafiaTask {
   readonly targets: readonly PlayerId[];
   readonly myPick: PlayerId | null | undefined;
+  /** Every living Mafia member has picked, and all picks are the same (spec, "Night": Mafia kill, "must agree"). */
+  readonly agreed: boolean;
+}
+
+/**
+ * Spec, "Night": Mafia kill: members see each other's picks live and must agree. Agreed means every
+ * living member has picked and every pick is the same (nobody counts as a pick).
+ */
+export function mafiaAgreement(state: MafiaState): { readonly members: readonly PlayerId[]; readonly agreed: boolean } {
+  if (state.phase.kind !== 'night' || !mafiaMayKill(state)) return { members: [], agreed: true };
+  const members = living(state.players).filter(countsAsMafia).map((p) => p.id);
+  const picks = state.choices.mafiaPicks ?? {};
+  const agreed = members.every((m) => picks[m] !== undefined) && new Set(members.map((m) => picks[m])).size <= 1;
+  return { members, agreed };
+}
+
+/**
+ * Spec, "Night": if the night is forced before the Mafia agree, one of their picks is chosen at random.
+ * Without picks from phones (one phone, the host records the kill) nothing changes.
+ */
+export function forcedMafiaKill(state: MafiaState, ctx: EngineContext): MafiaState {
+  const picks = state.choices.mafiaPicks;
+  if (!picks || Object.keys(picks).length === 0 || mafiaAgreement(state).agreed) return state;
+  const made = Object.values(picks).filter((t): t is PlayerId => t !== null);
+  const kill = made.length === 0 ? null : made[ctx.rng.int(made.length)]!;
+  return { ...state, choices: { ...state.choices, mafiaKill: kill } };
 }
 
 function tryAction(state: MafiaState, actor: PlayerId, target: PlayerId | null, extra: { second?: PlayerId; execute?: boolean; mode?: PowerMode; text?: string }): boolean {
@@ -103,7 +129,7 @@ export function mafiaTask(state: MafiaState, playerId: PlayerId): MafiaTask | nu
   const me = findPlayer(state, playerId);
   if (!me.alive || !countsAsMafia(me) || !mafiaMayKill(state)) return null;
   const targets = living(state.players).filter((p) => !countsAsMafia(p)).map((p) => p.id);
-  return { targets, myPick: state.choices.mafiaPicks?.[me.id] };
+  return { targets, myPick: state.choices.mafiaPicks?.[me.id], agreed: mafiaAgreement(state).agreed };
 }
 
 /** Spec, "Everyone's phones": a role with no night power may tap anything; it is ignored. */

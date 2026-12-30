@@ -1,0 +1,121 @@
+import type { PlayerId, Viewer } from '@tamasha/core';
+import { votingAllowedToday } from './day';
+import { findPlayer, teamOfPlayer } from './helpers';
+import { snapshot } from './host';
+import { nightScript, type ScriptStep } from './night';
+import type { RoleId, Stage1RoleId } from './roles';
+import type { DayRecord, GameEvent, MafiaSnapshot, MafiaState, NightResult, Outcome, Phase } from './types';
+
+export interface PublicPlayer {
+  readonly id: PlayerId;
+  readonly name: string;
+  readonly alive: boolean;
+  /** Only set for cards shown to everyone. */
+  readonly revealedRole: RoleId | null;
+}
+
+export interface CardReveal {
+  readonly id: PlayerId;
+  readonly role: Stage1RoleId;
+}
+
+/** What is safe on the table: the phase, who is alive, the news and the votes. */
+export interface MafiaPublicView {
+  readonly kind: 'public';
+  readonly phase: Phase;
+  readonly nightCount: number;
+  readonly dayCount: number;
+  readonly players: readonly PublicPlayer[];
+  readonly events: readonly GameEvent[];
+  readonly days: readonly DayRecord[];
+  readonly votingAllowed: boolean;
+  readonly outcome: Outcome | null;
+  /** Every card, only once the game is over (spec, "Winning": recap of all cards). */
+  readonly recap: readonly CardReveal[] | null;
+}
+
+export interface MafiaPlayerView extends Omit<MafiaPublicView, 'kind'> {
+  readonly kind: 'player';
+  readonly me: {
+    readonly id: PlayerId;
+    readonly role: Stage1RoleId;
+    readonly alive: boolean;
+    /** Fellow Mafia, without their roles, if the house rule says Mafia know their teammates. */
+    readonly teammates: readonly PlayerId[];
+    /** The player's own Detective or Lookout results. */
+    readonly results: readonly NightResult[];
+  };
+  /** Ghosts see all cards only if the host allows it (spec, "Ghost Lounge"). */
+  readonly ghostCards: readonly CardReveal[] | null;
+}
+
+export interface MafiaHostView {
+  readonly kind: 'host';
+  readonly state: MafiaSnapshot;
+  readonly script: readonly ScriptStep[];
+}
+
+export type MafiaView = MafiaPublicView | MafiaPlayerView | MafiaHostView;
+
+function allCards(state: MafiaState): CardReveal[] {
+  return state.players.map((p) => ({ id: p.id, role: p.role }));
+}
+
+export function publicView(state: MafiaState): MafiaPublicView {
+  const over = state.phase.kind === 'over';
+  return {
+    kind: 'public',
+    phase: state.phase,
+    nightCount: state.nightCount,
+    dayCount: state.dayCount,
+    players: state.players.map((p) => ({
+      id: p.id,
+      name: p.name,
+      alive: p.alive,
+      revealedRole: over ? p.role : (state.revealed[p.id] ?? null),
+    })),
+    events: state.events.filter((e) => e.visibility === 'public'),
+    days: state.days,
+    votingAllowed: state.phase.kind === 'day' && votingAllowedToday(state),
+    outcome: state.outcome,
+    recap: over ? allCards(state) : null,
+  };
+}
+
+/**
+ * Spec, "Done when": no phone ever receives another player's hidden
+ * information. A player sees their own card and public information only.
+ */
+export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerView {
+  const me = findPlayer(state, playerId);
+  const mafia = teamOfPlayer(me) === 'mafia';
+  const teammates =
+    mafia && state.settings.houseRules.mafiaKnowTeammates
+      ? state.players.filter((p) => p.id !== me.id && teamOfPlayer(p) === 'mafia').map((p) => p.id)
+      : [];
+  const { kind: _kind, ...pub } = publicView(state);
+  const ghost = !me.alive && state.settings.houseRules.ghostsSee === 'all-cards';
+  return {
+    ...pub,
+    kind: 'player',
+    me: {
+      id: me.id,
+      role: me.role,
+      alive: me.alive,
+      teammates,
+      results: state.nights.flatMap((n) => n.results).filter((r) => r.player === me.id),
+    },
+    ghostCards: ghost ? allCards(state) : null,
+  };
+}
+
+export function viewFor(state: MafiaState, viewer: Viewer): MafiaView {
+  switch (viewer.kind) {
+    case 'host':
+      return { kind: 'host', state: snapshot(state), script: state.phase.kind === 'night' ? nightScript(state) : [] };
+    case 'player':
+      return playerView(state, viewer.playerId);
+    case 'public':
+      return publicView(state);
+  }
+}

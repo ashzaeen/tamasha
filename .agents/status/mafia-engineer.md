@@ -1,13 +1,13 @@
 # Mafia Engineer
 Status: working
-Now: Wiring host tools and views
+Now: Writing tests
 
 ## Progress
 - [x] Roles, setup presets and house rules as data
 - [x] Game state, dealing, redeal and win checks
 - [x] Night resolution in spec order
 - [x] Day: voting, Proxy, Mayor, last words, reveal
-- [ ] Host tools, undo, views and engine wiring
+- [x] Host tools, undo, views and engine wiring
 - [ ] Tests for every rule, clash ruling and view
 - [ ] Merge main, pnpm check green, open PR
 

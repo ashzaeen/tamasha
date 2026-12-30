@@ -35,4 +35,16 @@ export const murubbiEngine: GameEngine<MurubbiState, MurubbiAction, MurubbiSetti
   reduce,
   view: (state: MurubbiState, viewer: Viewer) => view(state, viewer),
   isOver: (state: MurubbiState) => state.phase === 'over',
+  join: lateJoin,
 };
+
+/**
+ * DECISIONS #30: someone joins from their phone while the game is running.
+ * They get a hand next round (spec, "Joining mid-game"). "Lobby only" refuses.
+ * With "host approval" the room has already asked the host before calling this,
+ * so the engine's own approval step is passed straight through.
+ */
+export function lateJoin(state: MurubbiState, player: Player, ctx: EngineContext): MurubbiState {
+  const joined = reduce(state, { type: 'join', player }, ctx);
+  return joined.pendingJoins.some((p) => p.id === player.id) ? reduce(joined, { type: 'approve', playerId: player.id, accept: true }, ctx) : joined;
+}

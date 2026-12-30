@@ -1,9 +1,10 @@
-import { normalizeRoomCode, parseRoomKey, t, type Locale, type SyncMessage } from '@tamasha/core';
+import { buildJoinLink, normalizeRoomCode, parseRoomKey, t, type Locale, type SyncMessage } from '@tamasha/core';
 import { colors, minTap, radius, space, stroke, type, Key } from '@tamasha/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { isOnline } from '../../net/config';
+import { isOnline, joinBaseUrl } from '../../net/config';
+import { JoinQr } from '../../net/JoinQr';
 import { denyText, joinText } from '../../net/strings';
 import { loadName, saveName } from '../../net/storage';
 import { usePlayer, useTv } from '../../net/usePlayer';
@@ -111,14 +112,17 @@ function SyncBody({
   locale,
   send,
   viewer,
+  code,
 }: {
   sync: SyncMessage;
+  code?: string;
   locale: Locale;
   send?: (action: unknown) => Promise<void>;
   viewer: 'player' | 'tv';
 }) {
   // A game that draws its own browser screens gets the view as soon as the game starts.
   const Remote = sync.gameId ? findGame(sync.gameId)?.RemoteScreen : undefined;
+  const base = joinBaseUrl();
   if (Remote && sync.view !== undefined) {
     return (
       <Remote
@@ -126,6 +130,7 @@ function SyncBody({
         viewer={viewer}
         view={sync.view}
         {...(sync.you ? { you: sync.you } : {})}
+        {...(viewer === 'tv' && code && base ? { invite: { link: buildJoinLink(base, { code }), code, QrCode: JoinQr } } : {})}
         send={send ?? (() => Promise.reject(new Error('read-only')))}
       />
     );
@@ -154,7 +159,7 @@ function TvBody({ code, locale }: { code: string; locale: Locale }) {
   return (
     <View style={styles.stack}>
       <Text style={[type.title, styles.accent]}>{t(joinText.tvTitle, locale)} · {code}</Text>
-      {sync ? <SyncBody sync={sync} locale={locale} viewer="tv" /> : <Text style={[type.body, styles.text]}>{t(joinText.tvWaiting, locale)}</Text>}
+      {sync ? <SyncBody sync={sync} locale={locale} viewer="tv" code={code} /> : <Text style={[type.body, styles.text]}>{t(joinText.tvWaiting, locale)}</Text>}
     </View>
   );
 }

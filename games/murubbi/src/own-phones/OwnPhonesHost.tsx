@@ -36,6 +36,7 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
   const [failed, setFailed] = useState(false);
   const [menu, setMenu] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [, setVersion] = useState(0);
   const hostId = useRef<PlayerId | null>(null);
 
@@ -108,8 +109,18 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
     );
   }
 
+  const link = rooms.joinLink(room);
+  const requests = (onPaper: boolean) => info.pending.map((req) => (
+    <View key={req.id} style={styles.pending}>
+      <Text style={onPaper ? styles.inkBig : styles.big}>{L(copy.wantsIn(req.name))}</Text>
+      <View style={styles.row}>
+        <Key label={L(copy.keepOut)} variant="quiet" onPress={() => room.deny(req.id)} style={styles.half} />
+        <Key label={L(copy.letIn)} variant="ready" onPress={() => room.approve(req.id)} style={styles.half} />
+      </View>
+    </View>
+  ));
+
   if (info.phase === 'lobby') {
-    const link = rooms.joinLink(room);
     const missing = Math.max(0, MIN_PLAYERS - info.players.length);
     return (
       <Stage
@@ -142,15 +153,7 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
         {link ? <rooms.QrCode link={link} code={room.code} size={200} locale={locale} /> : <Text style={styles.muted}>{L(copy.lobbyNoLink)}</Text>}
         {!link ? <Text style={styles.code}>{room.code.split('').join(' ')}</Text> : null}
         <Text style={styles.muted}>{L(copy.lobbyScan)}</Text>
-        {info.pending.map((req) => (
-          <View key={req.id} style={styles.pending}>
-            <Text style={styles.big}>{L(copy.wantsIn(req.name))}</Text>
-            <View style={styles.row}>
-              <Key label={L(copy.keepOut)} variant="quiet" onPress={() => room.deny(req.id)} style={styles.half} />
-              <Key label={L(copy.letIn)} variant="ready" onPress={() => room.approve(req.id)} style={styles.half} />
-            </View>
-          </View>
-        ))}
+        {requests(false)}
         <PlayerCups>
           {info.players.map((p, i) => (
             <PlayerCup key={p.id} name={p.name} fill={1} {...(p.connected ? {} : { status: L(copy.away) })} enterDelay={i * 60} />
@@ -166,6 +169,8 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
   if (!view || !table) return null;
   // The host phone holds the full state; only this phone's settings sheet reads it.
   const full = settingsOpen ? room.snapshot().state : null;
+  // DECISIONS #30: late joiners scan the same code mid-game, unless the host chose "lobby only".
+  const canInvite = table.phase !== 'over' && room.snapshot().state?.settings.joinMidGame !== 'lobby-only';
   return (
     <View style={styles.fill}>
       <PlayerPhone
@@ -186,6 +191,16 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
             onPress={() => {
               act(table.paused ? { type: 'resume' } : { type: 'pause' });
               setMenu(false);
+            }}
+          />
+        ) : null}
+        {canInvite ? (
+          <Key
+            label={L(copy.invite)}
+            variant="quiet"
+            onPress={() => {
+              setMenu(false);
+              setInviteOpen(true);
             }}
           />
         ) : null}
@@ -214,6 +229,13 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
         ) : null}
         <Key label={L(copy.leave)} variant="ready" onPress={onExit} />
       </Sheet>
+      <Sheet visible={inviteOpen || info.pending.length > 0} onClose={() => setInviteOpen(false)} title={L(copy.invite)} closeLabel={L(copy.close)}>
+        {requests(true)}
+        {inviteOpen && link ? <rooms.QrCode link={link} code={room.code} size={200} locale={locale} /> : null}
+        {inviteOpen && !link ? <Text style={styles.inkCode}>{room.code.split('').join(' ')}</Text> : null}
+        {inviteOpen ? <Text style={styles.ink}>{L(copy.inviteNote)}</Text> : null}
+        <Key label={L(copy.done)} variant="primary" onPress={() => setInviteOpen(false)} />
+      </Sheet>
       <Sheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} title={L(copy.settingsNextRound)} closeLabel={L(copy.done)}>
         {full ? (
           <SettingsPanel
@@ -238,6 +260,9 @@ const styles = StyleSheet.create({
   warn: { ...type.body, color: c.marigold },
   code: { ...type.headline, color: c.marigold, textAlign: 'center' },
   pending: { gap: space[2] },
+  ink: { ...type.body, color: c.ink },
+  inkBig: { ...type.title, color: c.ink },
+  inkCode: { ...type.headline, color: c.ink, textAlign: 'center' },
   row: { flexDirection: 'row', gap: space[2] },
   half: { flex: 1 },
 });

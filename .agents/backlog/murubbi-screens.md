@@ -53,9 +53,9 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [x] Group vote on each phone
 - [x] TV page (first pass): prompt, pending, one answer at a time, winner, scoreboard strip
 - [x] TV page: timer coil, animated Murubbi character (still under reduced motion), TV switch in settings
-- [ ] TV page: small QR for late joiners (needs the late-join hook, DECISIONS #30, and the join link in RemoteScreenProps)
+- [x] TV page: small QR for late joiners (DECISIONS #30; `RemoteScreenProps.invite`, passed by the join page)
 - [x] Disconnect and rejoin follow the room's presence; fewer than 3 pauses (engine)
-- [ ] Joining mid-game (the room refuses joins after the start; needs a Core hook)
+- [x] Joining mid-game (DECISIONS #30): `murubbiEngine.join` hook, host phone shows join requests mid-game and an Invite sheet with the QR, a late joiner's phone says their hand comes next round
 - [x] Hidden-information tests: each phone receives only its own view (in-memory room test)
 - [ ] Live test of everyone's phones on a real Supabase project (none exists yet)
 - [ ] Host-only game master on everyone's phones (HostRoom has no non-player dispatch)

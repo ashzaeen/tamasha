@@ -1,24 +1,46 @@
 {
-  "updatedAt": "2026-12-30T10:36:47Z",
+  "updatedAt": "2026-12-30T10:51:32Z",
   "author": "Manager",
-  "headline": "You answered all six questions in chat: rulings are DECISIONS #26-31, and the stalled builders have an order to restart.",
-  "summary": "Murubbi Screens built the whole one-phone game in its first hour (setup, turns, reveal, Nalish, chalk scores, end titles) plus group vote, settings, custom cards and the tutorial; twists and everyone's phones come next. Home Builder added Settings, the shut pack shop and the crow's first-run intro; empty states and polish are next. Mafia has its rules engine but no screens yet, and its engineer has not started the remaining stages. Overall: Home is mostly done, Murubbi is about half way, Mafia is about a third of the way.",
+  "headline": "Mafia is now playable end to end on one phone: setup, dealing, the host's night script, day, vote and the end screen.",
+  "summary": "Right after your restart order, Mafia Screens built the whole one-phone game with placeholder role cards, and Mafia Engineer added 10 more roles (Escort, Bodyguard, Veteran, Tracker, Strongman, Consigliere, Serial Killer, Transporter, Mafia Driver, Witch). Home fixed scrolling over the game cards. Next: Mafia role help, how to play and resume; more Mafia roles; Murubbi twists. Overall: Home is nearly done, Murubbi about half way, Mafia about 40%.",
   "highlights": [
-    "Your answers to M1-M6 are now DECISIONS #26-31; order #chat-2 restarts Mafia Engineer, Murubbi Engineer, Networker and Mafia Screens.",
-    "Murubbi: tutorial, saved groups and saved setups.",
-    "Murubbi: custom cards (kept on the phone for now) and game master controls.",
-    "Murubbi: settings sheet and group vote on one phone.",
-    "Murubbi: one-phone game playable from setup to game over, in both languages.",
-    "Home: crow introduces itself on first run and teases the game you just played.",
-    "Home: packs key opens the shut pack shop as a coming-soon screen.",
-    "Home: Settings screen mirrors the Family friendly switch and language."
+    "Home: dragging that starts on a card or key now scrolls instead of sticking (your request).",
+    "Mafia: host Players grid to eliminate, revive and undo.",
+    "Mafia: Transporter, Mafia Driver and Witch can pick two targets, in the engine and on screen.",
+    "Mafia: one-phone game playable end to end: night script, morning news, discussion timer, vote, last words, end screen.",
+    "Mafia: roles and house rules steps, real cards dealt by passing the phone.",
+    "Mafia: 7 more roles in the engine, including Serial Killer and its win.",
+    "Home: accessibility pass and screenshots of home, settings and packs in both languages.",
+    "Your answers M1-M6 are DECISIONS #26-31."
   ],
   "risks": [
-    "Mafia Engineer, Mafia Screens and Murubbi Engineer had not moved since setup; order #chat-2 tells them to restart. Watch for their branches on the next runs.",
+    "Murubbi Engineer and Networker still show 'done' and have not run since order #chat-2; their next runs are 11:05 and 11:45 UTC. Their branches (murubbi/engine, core/joining) are gone from GitHub, so they will start fresh from main.",
+    "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project to unblock art.",
     "The Supabase project does not exist yet, so everyone's-phones mode only runs in memory (see docs/supabase-setup.md).",
-    "Nobody can test motion on a real Android phone from the cloud; Home and the design system need a person to check it."
+    "Large Mafia tables (13+ players) can't be dealt yet because some of their roles aren't built; the Roles screen says which.",
+    "Nobody can test motion on a real Android phone from the cloud; Home needs a person to check it."
   ],
-  "questions": [],
-  "nextId": 7,
-  "processedAnswers": []
+  "questions": [
+    {
+      "id": "M7",
+      "askedBy": "Mafia Engineer",
+      "question": "When the Strongman uses their one kill, is it an extra kill that night or does it replace the Mafia's normal kill?",
+      "context": "The spec says only that it ignores protection and blocks. Changes how deadly the Mafia is. Built meanwhile as an extra kill.",
+      "options": [
+        {
+          "label": "Replaces the team kill",
+          "description": "Mafia still kill once that night, just unstoppably. Fairer for town.",
+          "recommended": true
+        },
+        {
+          "label": "Extra second kill",
+          "description": "Two deaths that night. A big swing, harder for town."
+        }
+      ]
+    }
+  ],
+  "nextId": 8,
+  "processedAnswers": [
+    7
+  ]
 }

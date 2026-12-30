@@ -69,7 +69,7 @@ export function makePlayer(
     code: room.code,
     ...(opts.viaQr === false ? {} : { roomKey: room.roomKey }),
     name: opts.name ?? label,
-    deviceId: `device-${label}`,
+    deviceId: `dev${(label.charCodeAt(0) * 7 + label.length).toString(16)}`,
     ...(opts.saved ? { saved: opts.saved } : {}),
     random: testRandom(100 + (opts.seed ?? label.length * 31)),
     schedule: () => () => {},

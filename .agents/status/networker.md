@@ -1,12 +1,12 @@
 # Networker
 Status: working
-Now: Writing host/player tests with the in-memory transport
+Now: Installing QR library and building the join page
 
 ## Progress
 - [x] Transport interface, in-memory transport, Supabase Realtime transport
 - [x] Room codes, tokens, join links, protocol
 - [x] HostRoom (host-authoritative sync, approvals, rejoin, snapshot) and PlayerSession/TvSession
-- [ ] Tests: view isolation, rejoin, host approval, dropped connections
+- [x] Tests: view isolation, rejoin, host approval, dropped connections, host restart
 - [ ] docs/supabase-setup.md
 - [ ] Join page, QR component, app config with in-memory fallback
 

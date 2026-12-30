@@ -27,7 +27,7 @@ describe('join links', () => {
   it('carry the room key in the fragment, never the query', () => {
     const link = buildJoinLink('https://example.test/', { code: 'K7M2', roomKey: 'ab'.repeat(16) });
     expect(link).toBe(`https://example.test/join/K7M2#k=${'ab'.repeat(16)}`);
-    expect(parseRoomKey(new URL(link).hash)).toBe('ab'.repeat(16));
+    expect(parseRoomKey(link.slice(link.indexOf('#')))).toBe('ab'.repeat(16));
   });
   it('work without a key', () => {
     expect(buildJoinLink('https://x.test', { code: 'K7M2' })).toBe('https://x.test/join/K7M2');

@@ -16,10 +16,11 @@ Area: games/mafia/src/engine. Public API stays additive. Spec: docs/games/mafia/
 - [x] Setups: all presets playable at 5-20 once every role is built
 
 ## Everyone's phones
-- [ ] Per-phone views: what each role may see and do at night
-- [ ] Secret night actions submitted from phones (actor-checked, no leaks)
-- [ ] Mafia live picks without names; Little Girl peek
-- [ ] Wills (280 chars), Ghost Lounge data, forced end of night
+- [x] Per-phone views: what each role may see and do at night
+- [x] Secret night actions submitted from phones (actor-checked, no leaks)
+- [x] Mafia live picks without names; Little Girl peek
+- [x] Wills (280 chars) and forced end of night
+- [ ] Ghost Lounge data (chat, bets, reactions), role chats (Jailor, Medium, Masons, Mafia), live phone voting
 
 ## Later
 - [ ] Custom cards (rules side)

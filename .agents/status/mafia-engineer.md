@@ -28,6 +28,8 @@ Now: Everyone's phones rules (per-phone views, secret night actions, Little Girl
 
 - Batch F API: `set-will` action and `wills`; `night-action.text` (Forger new will, Announcer note); `lovers`, `cult`, `cleaned` on state; view `me.lovers/partners/cult/will`, public `recapWills`; death event `will`; events `announcement`; cause `lover`; NightResult `recruited`; limits `janitor`, `forger`, `retributionist`. All roles in the spec are now built: `LATER_ROLE_IDS` is empty.
 
+- Phones API: actions `phone-night-action` (sender is `from`; no-power roles are ignored silently), `phone-mafia-pick`, `phone-peek`, `phone-mafia-guess`, `force-end-night`. View `me.night` (a `NightTask`; `kind: 'fake'` for roles with nothing to do, same shape), `me.mafia`, `me.livePicks` (no names), `me.warned`; host view `pending`. Transport must forward `phone-*` actions only with `from` set to the authenticated sender.
+
 ## Questions for the product manager
 - Q: Does the Strongman's kill replace the Mafia's team kill that night or add to it? | Options: adds a second kill / replaces the team kill | Chose: adds a second kill, spent once
 - Q: Does a Bodyguard intercepting a Strongman attack still absorb it? | Options: yes / no, it pierces | Chose: yes, redirects are not protection
@@ -41,3 +43,5 @@ Now: Everyone's phones rules (per-phone views, secret night actions, Little Girl
 - Q: Does the Bodyguard intercept Arsonist fire? | Options: yes / no | Chose: no (fire ignores protection)
 - Q: Are Cupid's lovers told who each other is? | Options: only Cupid / lovers too | Chose: only Cupid (spec: "Cupid is told")
 - Q: Can the Cult Leader recruit Mafia or Third Party players? | Options: anyone / Town only | Chose: anyone not already in the cult
+- Q: How does the Mafia's team target follow their phone picks? | Options: most picks, first pick breaks ties / Godfather decides / must agree | Chose: most picks, first pick breaks ties
+- Q: Peek warning chance | Options: 10% per second held, capped 90% / other | Chose: 10% per second, cap 90%

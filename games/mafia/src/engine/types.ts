@@ -47,6 +47,17 @@ export interface NightChoices {
   /** Jailors who chose to execute their prisoner tonight (spec, Town table, Jailor). */
   /** Which single-use power a Jack or potion-maker picked tonight. */
   readonly modeByActor?: Readonly<Record<string, PowerMode>>;
+  /** Each living Mafia member's own pick on their phone, in the order they were made (spec, "Everyone's phones"). */
+  readonly mafiaPicks?: Readonly<Record<string, PlayerId | null>>;
+  /** The Little Girl's peek tonight (spec, "Little Girl on phones"). */
+  readonly peek?: {
+    readonly girl: PlayerId;
+    readonly seconds: number;
+    /** The Mafia were warned that someone peeks. */
+    readonly warned: boolean;
+    /** The Mafia's one guess at who peeked, once warned. */
+    readonly guess?: PlayerId;
+  };
   /** Free text: a Forger's new will, an Announcer's note. */
   readonly textByActor?: Readonly<Record<string, string>>;
   readonly executeByActor?: Readonly<Record<string, true>>;
@@ -111,6 +122,8 @@ export interface NightRecord {
   /** Newly doused tonight, and who burned. */
   readonly doused: readonly PlayerId[];
   readonly ignited: readonly PlayerId[];
+  /** The Little Girl who was caught by a right guess and died with the Mafia's target. */
+  readonly caught: PlayerId | null;
   readonly recruited: readonly PlayerId[];
   readonly cleaned: readonly PlayerId[];
   readonly forged: readonly PlayerId[];
@@ -178,6 +191,8 @@ export type GameEvent =
   | { readonly kind: 'executioner-became-jester'; readonly visibility: 'host'; readonly player: PlayerId }
   /** Spec, Third Party table, Amnesiac: announced to all. */
   | { readonly kind: 'amnesiac-remembered'; readonly visibility: 'public'; readonly player: PlayerId; readonly as: BuiltRoleId; readonly from: PlayerId }
+  | { readonly kind: 'night-forced'; readonly visibility: 'host'; readonly night: number; readonly missing: readonly PlayerId[] }
+  | { readonly kind: 'little-girl-caught'; readonly visibility: 'host'; readonly player: PlayerId }
   | { readonly kind: 'jester-win'; readonly visibility: 'host'; readonly player: PlayerId }
   | { readonly kind: 'game-over'; readonly visibility: 'public'; readonly outcome: Outcome };
 
@@ -231,6 +246,27 @@ export type MafiaAction =
   /** Host records one role's night choice. */
   | { readonly type: 'night-action'; readonly actor: PlayerId; readonly target: PlayerId | null; readonly second?: PlayerId; readonly execute?: boolean; readonly mode?: PowerMode; readonly text?: string }
   /** A living player writes or edits their will (spec, "Wills"). */
+  /**
+   * From a player's own phone: the sender is `from`, so nobody can act for someone else. A role with no
+   * night power may still send one; it is ignored, so tapping reveals nothing (spec, "Player screens": Night).
+   */
+  | {
+      readonly type: 'phone-night-action';
+      readonly from: PlayerId;
+      readonly target: PlayerId | null;
+      readonly second?: PlayerId;
+      readonly execute?: boolean;
+      readonly mode?: PowerMode;
+      readonly text?: string;
+    }
+  /** A living Mafia member's own pick for the team kill. The team's target follows the picks. */
+  | { readonly type: 'phone-mafia-pick'; readonly from: PlayerId; readonly target: PlayerId | null }
+  /** The Little Girl holds the peek button for this many seconds (spec, "Little Girl on phones"). */
+  | { readonly type: 'phone-peek'; readonly from: PlayerId; readonly seconds: number }
+  /** A warned Mafia member's one guess at who peeked. */
+  | { readonly type: 'phone-mafia-guess'; readonly from: PlayerId; readonly guess: PlayerId }
+  /** The night timer ran out: resolve with whatever was sent (spec, "Everyone's phones": forced end of night). */
+  | { readonly type: 'force-end-night' }
   | { readonly type: 'set-will'; readonly player: PlayerId; readonly text: string }
   /** Host records the Mafia's agreed kill. */
   | { readonly type: 'mafia-kill'; readonly target: PlayerId | null }

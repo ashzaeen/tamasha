@@ -329,6 +329,16 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     attackMap.set(target, entry);
   };
   if (killLands && killer && killTarget) addAttack(killTarget, killer.id, 'mafia');
+  // Spec, "Little Girl on phones" step 3: a right guess kills her tonight, in addition to the Mafia's target.
+  let caught: PlayerId | null = null;
+  const peek = state.choices.peek;
+  if (peek && peek.guess === peek.girl && get(peek.girl).alive) {
+    const by = living(state.players).find(countsAsMafia);
+    if (by) {
+      caught = peek.girl;
+      addAttack(peek.girl, by.id, 'mafia');
+    }
+  }
   for (const a of actsBy('vigilante').filter(carriedOut)) {
     addAttack(a.target.id, a.actor.id, a.actor.role === 'jack-of-all-trades' ? 'jack' : a.actor.role === 'witch-potions' ? 'poison' : 'vigilante');
     const v = get(a.actor.id);
@@ -564,6 +574,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     doused: newlyDoused,
     ignited,
     marks,
+    caught,
     recruited,
     cleaned,
     forged,
@@ -598,6 +609,7 @@ export function finishNight(state: MafiaState, ctx: EngineContext): MafiaState {
   const { record, players, doused, cult, wills, cleaned } = resolveNight(state, ctx);
   const withLives: MafiaState = { ...state, players, doused, ...(state.cult ? { cult } : {}), wills, cleaned };
   const dead = applyDeaths(withLives, record.deaths, 'night');
+  const caughtEvent: GameEvent[] = record.caught ? [{ kind: 'little-girl-caught', visibility: 'host', player: record.caught }] : [];
   const hostEvents: GameEvent[] = record.attacks
     .filter((a) => a.outcome === 'died')
     .map((a) => ({ kind: 'cause-of-death', visibility: 'host', player: a.target, causes: a.causes }));
@@ -609,7 +621,7 @@ export function finishNight(state: MafiaState, ctx: EngineContext): MafiaState {
   const next0: MafiaState = {
     ...withLives,
     ...dead,
-    events: [...dead.events, ...hostEvents, ...revivedEvents, ...remembered, ...notes, ...news, { kind: 'phase', visibility: 'public', phase: 'day', number: day }],
+    events: [...dead.events, ...hostEvents, ...caughtEvent, ...revivedEvents, ...remembered, ...notes, ...news, { kind: 'phase', visibility: 'public', phase: 'day', number: day }],
     nights: [...state.nights, record],
     dayMarks: Object.fromEntries(record.marks.filter((m) => !record.deaths.includes(m.player)).map((m) => [m.player, m.mark])),
     choices: { byActor: {} },

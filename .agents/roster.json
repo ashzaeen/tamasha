@@ -8,7 +8,8 @@
       "area": "mafia",
       "branch": "mafia/engine-stage1",
       "model": "Opus 5.5",
-      "where": "This PC"
+      "where": "This PC",
+      "slug": "mafia-engineer"
     },
     {
       "name": "Designer",
@@ -17,7 +18,9 @@
       "area": "core",
       "branch": "core/design-system",
       "model": "Opus 5.5",
-      "where": "Cloud"
+      "where": "Cloud",
+      "slug": "designer",
+      "routine": "https://claude.ai/code/routines/trig_01U3QMKvK9op8zQ7NwhUU2HM"
     },
     {
       "name": "Home Builder",
@@ -26,7 +29,9 @@
       "area": "home",
       "branch": "home/alive",
       "model": "Opus 5.5",
-      "where": "Cloud"
+      "where": "Cloud",
+      "slug": "home-builder",
+      "routine": "https://claude.ai/code/routines/trig_01EqeshrR2qX42e9QXDuQBAd"
     },
     {
       "name": "Networker",
@@ -35,7 +40,9 @@
       "area": "core",
       "branch": "core/joining",
       "model": "Sonnet 5.5",
-      "where": "Cloud"
+      "where": "Cloud",
+      "slug": "networker",
+      "routine": "https://claude.ai/code/routines/trig_013KqphB72uSXDanccP7JCm4"
     },
     {
       "name": "Murubbi Engineer",
@@ -44,7 +51,9 @@
       "area": "murubbi",
       "branch": "murubbi/engine",
       "model": "Sonnet 5.5",
-      "where": "Cloud"
+      "where": "Cloud",
+      "slug": "murubbi-engineer",
+      "routine": "https://claude.ai/code/routines/trig_01AZvzYBvfDRMsxbBd1UTFMz"
     },
     {
       "name": "Artist",
@@ -53,7 +62,9 @@
       "area": "docs",
       "branch": "docs/art-style-guide",
       "model": "Sonnet 5.5",
-      "where": "Cloud"
+      "where": "Cloud",
+      "slug": "artist",
+      "routine": "https://claude.ai/code/routines/trig_01WmDqoJiz2k72uhP2WrkVQW"
     },
     {
       "name": "Integrator",
@@ -62,7 +73,9 @@
       "area": "core",
       "branch": "main",
       "model": "Opus 5.5",
-      "where": "Cloud, every 3 hours"
+      "where": "Cloud, every 3 hours",
+      "slug": "integrator",
+      "routine": "https://claude.ai/code/routines/trig_01HHn3FdJZTTQ5P1cRruo6w7"
     }
   ]
 }

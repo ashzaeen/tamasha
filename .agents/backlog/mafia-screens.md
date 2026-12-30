@@ -65,7 +65,8 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Load-shedding events: blackout night and Silent Day, random or host button (Drama); morning paper headline, power-cut note on the call, replay names the failed power
 - [x] Practice game: two-minute guided round (Beginners), scripted through the real engine, from the Mode step
 - [x] Balance meter on custom setups (Beginners)
-- [ ] Setup library: list, make your own, edit/copy/delete, export/import file with preview (Setup library)
+- [x] Setup library: list, make your own, edit/copy/delete, share as a file (system share sheet), import by paste with preview, checks for table and mode (Setup library)
+- [ ] Setup library: open a .json setup file from the phone (needs a document picker), and app setups from packs
 - [ ] Custom cards editor: name, art/photo, description, team, power (ready-made or free text, "Host only"), QR/file share, upload consent (Custom cards; DECISIONS #2)
 - [ ] Free-text powers as host tasks before the bulletin (Host mode)
 

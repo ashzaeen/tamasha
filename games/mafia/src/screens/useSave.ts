@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { parseHangout, type Hangout } from '../flow/hangout';
+import { parseLibrary, type Library } from '../flow/library';
 import { parseLastSetup, type LastSetup } from '../flow/lastSetup';
 import { parseSave, serialize, type SavedGame } from '../flow/save';
 
@@ -50,4 +51,19 @@ export async function loadHangout(): Promise<Hangout> {
 
 export function writeHangout(h: Hangout): void {
   AsyncStorage.setItem(HANGOUT_KEY, JSON.stringify(h)).catch(() => {});
+}
+
+const LIBRARY_KEY = 'tamasha.mafia.library.v1';
+
+/** The host's own setups (spec "Setup library": saved on the phone). */
+export async function loadLibrary(): Promise<Library> {
+  try {
+    return parseLibrary(await AsyncStorage.getItem(LIBRARY_KEY));
+  } catch {
+    return parseLibrary(null);
+  }
+}
+
+export function writeLibrary(lib: Library): void {
+  AsyncStorage.setItem(LIBRARY_KEY, JSON.stringify(lib)).catch(() => {});
 }

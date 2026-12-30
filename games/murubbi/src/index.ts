@@ -1,13 +1,14 @@
 import { defineGame } from '@tamasha/core';
-import { murubbiEngine } from './engine';
+import { DEFAULT_SETTINGS, murubbiEngine } from './engine';
 import { meta } from './meta';
 import { MurubbiScreen } from './Screen';
 
 export const murubbiGame = defineGame({
   meta,
   engine: murubbiEngine,
-  defaultSettings: {},
+  defaultSettings: DEFAULT_SETTINGS,
   Screen: MurubbiScreen,
 });
 
 export type { MurubbiAction, MurubbiSettings, MurubbiState, MurubbiView } from './engine';
+export { PRESETS, TEST_DECKS, TITLES, TWISTS, makeSettings } from './engine';

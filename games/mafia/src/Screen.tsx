@@ -21,6 +21,7 @@ import { DEFAULT_MODE, type ModeChoice } from './flow/mode';
 import { dawn } from './flow/night';
 import { EMPTY_NOTES, parseNotes, type HostNotes } from './flow/notes';
 import { dayPlaceFor, narratedPlaceFor, nightPlaceFor, parsePlace, type Place } from './flow/place';
+import { EMPTY_LIBRARY, type Library } from './flow/library';
 import { appBlockedRoles } from './flow/narrator';
 import { canDealSameSetup } from './flow/quickStart';
 import { isResumable, SAVE_VERSION, type SavedGame } from './flow/save';
@@ -38,7 +39,8 @@ import { PracticeScreen } from './screens/PracticeScreen';
 import { RolesScreen } from './screens/RolesScreen';
 import { c } from './screens/parts';
 import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
-import { clearSave, loadHangout, loadLastSetup, loadSave, writeHangout, writeLastSetup, writeSave } from './screens/useSave';
+import { clearSave, loadHangout, loadLastSetup, loadLibrary, loadSave, writeHangout, writeLastSetup, writeLibrary, writeSave } from './screens/useSave';
+import { LibraryScreen } from './screens/LibraryScreen';
 import { numberedName, playerCountLabel, s } from './strings';
 
 type Step =
@@ -67,6 +69,10 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
   // The host's swapped deck, or null for the preset as it stands.
   const [customDeck, setCustomDeck] = useState<RoleCounts | null>(null);
   const [rules, setRules] = useState<HouseRules>(DEFAULT_SETTINGS.houseRules);
+  // Role limits from a library setup (spec "Setup library": a file holds role limits); defaults otherwise.
+  const [limits, setLimits] = useState(DEFAULT_SETTINGS.limits);
+  const [library, setLibrary] = useState<Library>(EMPTY_LIBRARY);
+  const [showLibrary, setShowLibrary] = useState(false);
   const [pin, setPin] = useState('');
   const [game, setGame] = useState<MafiaState | null>(null);
   const [step, setStep] = useState<Step>({ kind: 'loading' });
@@ -88,6 +94,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
   const scored = useRef<MafiaState | null>(null);
   useEffect(() => {
     loadHangout().then(setHangout);
+    loadLibrary().then(setLibrary);
   }, []);
   useEffect(() => {
     if (!game || game.phase.kind !== 'over' || scored.current === game) return;
@@ -170,6 +177,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
       ...DEFAULT_SETTINGS,
       setup: customDeck ? ({ kind: 'custom', roles: customDeck } as const) : ({ kind: 'preset', preset } as const),
       houseRules: rules,
+      limits,
       narrator: mode.narrator,
     };
     const state = startGame(settings, players, seed(), Date.now());
@@ -262,6 +270,32 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
         />
       );
     case 'roles':
+      if (showLibrary)
+        return (
+          <LibraryScreen
+            locale={locale}
+            library={library}
+            onLibrary={(lib) => {
+              setLibrary(lib);
+              writeLibrary(lib);
+            }}
+            table={players.length}
+            mode={mode}
+            onUsePreset={(p) => {
+              setPreset(p);
+              setCustomDeck(null);
+              setLimits(DEFAULT_SETTINGS.limits);
+              setShowLibrary(false);
+            }}
+            onUseSetup={(setup) => {
+              setCustomDeck(setup.roles);
+              setRules(setup.rules);
+              setLimits(setup.limits);
+              setShowLibrary(false);
+            }}
+            onClose={() => setShowLibrary(false)}
+          />
+        );
       return (
         <RolesScreen
           onRoleHelp={() => setHelp('roles')}
@@ -275,6 +309,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
             setCustomDeck(null);
           }}
           onDeck={setCustomDeck}
+          onLibrary={() => setShowLibrary(true)}
           blocked={mode.narrator === 'app' ? appBlockedRoles(customDeck ?? presetDeck(preset, players.length) ?? {}) : []}
           onBack={() => setStep({ kind: 'players' })}
           onNext={() => setStep({ kind: 'rules' })}

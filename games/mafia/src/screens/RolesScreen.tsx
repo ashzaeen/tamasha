@@ -21,12 +21,16 @@ export interface RolesScreenProps {
   onDeck: (deck: RoleCounts) => void;
   /** Cards this mode cannot run (spec "What works where"); Next stays off while any are in the deck. */
   blocked?: readonly RoleId[];
+  /** Label for the forward key; the setup editor says Save. */
+  nextLabel?: string;
+  /** Opens the setup library (spec "Setup library"). */
+  onLibrary?: () => void;
   onNext: () => void;
   onBack: () => void;
   onRoleHelp?: () => void;
 }
 
-function problemText(p: SetupProblem, locale: Locale): string {
+export function problemText(p: SetupProblem, locale: Locale): string {
   switch (p.code) {
     case 'not-in-stage-1':
       return `${s.notBuiltYet[locale]} ${p.roles.map((r) => ROLE_CATALOG[r].name[locale]).join(', ')}`;
@@ -43,7 +47,7 @@ function problemText(p: SetupProblem, locale: Locale): string {
 }
 
 /** Setup step 3 / Screen flows 2: Party (default) or Balanced, sized to the table. */
-export function RolesScreen({ locale, playerCount, preset, deck, edited, onPreset, onDeck, onNext, onBack, onRoleHelp, blocked = [] }: RolesScreenProps) {
+export function RolesScreen({ locale, playerCount, preset, deck, edited, onPreset, onDeck, onNext, onBack, onRoleHelp, blocked = [], nextLabel, onLibrary }: RolesScreenProps) {
   const [editing, setEditing] = useState(false);
   const problems = setupProblems(deck, playerCount);
   const choices: { id: PresetId; label: typeof s.party; hint: typeof s.party }[] = [
@@ -145,7 +149,8 @@ export function RolesScreen({ locale, playerCount, preset, deck, edited, onPrese
       {blocked.length > 0 && (
         <Text style={[type.label, styles.warn]}>{`${s.notWithApp[locale]} ${blocked.map((r) => ROLE_CATALOG[r].name[locale]).join(', ')}`}</Text>
       )}
-      <Key label={s.next[locale]} onPress={onNext} disabled={problems.length > 0 || blocked.length > 0} />
+      <Key label={nextLabel ?? s.next[locale]} onPress={onNext} disabled={problems.length > 0 || blocked.length > 0} />
+      {onLibrary && <Key label={s.library[locale]} variant="quiet" onPress={onLibrary} />}
       {onRoleHelp && <Key label={s.roleHelp[locale]} variant="quiet" onPress={onRoleHelp} />}
       <Key label={s.back[locale]} variant="quiet" onPress={onBack} />
     </ScrollView>

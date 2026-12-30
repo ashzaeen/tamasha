@@ -10,7 +10,7 @@ Area: games/mafia/src/engine. Public API stays additive. Spec: docs/games/mafia/
 - [x] Batch B (redirects): Transporter, Mafia Driver, Witch (control); clash: Escort/Jailor on Witch or Transporter; Detective's target swapped
 - [x] Batch C (block/protect): Jailor (block + protect + chat + execute), Town Silencer, Silencer, Old Hag (silenced/sent-away marks, vote ban)
 - [x] Batch D (third party goals): Guardian Angel, Executioner (+ Jester conversion), Survivor, Amnesiac, Lone Wolf, Minion
-- [ ] Batch E (kill variants): Arsonist (douse/ignite, ignores protection), Hammerer (secret double vote), Jack of All Trades, Jack of All Scums, Witch potions
+- [x] Batch E (kill variants): Arsonist (douse/ignite, ignores protection), Hammerer (secret double vote), Jack of All Trades, Jack of All Scums, Witch potions
 - [ ] Batch F (aftermath): Cupid + lovers (both die; voted-out lover), Janitor, Forger, Retributionist, Medium, Cult Leader (recruits, win, leader death), Announcer, Little Girl, Masons
 - [ ] Clash table: turn each remaining it.todo into a real test as its roles land
 - [ ] Setups: all presets playable at 5-20 once every role is built

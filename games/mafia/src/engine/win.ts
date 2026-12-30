@@ -2,8 +2,8 @@ import type { PlayerId } from '@tamasha/core';
 import { countsAsMafia, living, teamOfPlayer } from './helpers';
 import type { MafiaState, Outcome, PlayerState } from './types';
 
-/** Third Party roles that win by being last (spec, "Winning"). Arsonist joins later. */
-const SOLO_KILLERS: readonly string[] = ['serial-killer'];
+/** Third Party roles that win by being last (spec, "Winning"). */
+const SOLO_KILLERS: readonly string[] = ['serial-killer', 'arsonist'];
 
 /**
  * Spec, "Winning":

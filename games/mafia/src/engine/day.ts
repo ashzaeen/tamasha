@@ -47,7 +47,7 @@ export function submitVotes(state: MafiaState, votes: readonly Vote[]): MafiaSta
   const { step } = requireDay(state);
   if (step.kind !== 'voting') throw new Error('No vote is open');
   const tally = tallyVotes(state.players, votes, state.settings.houseRules, state.settings.limits, step.round, step.candidates, state.revealed, Object.keys(state.dayMarks ?? {}) as PlayerId[]);
-  const round: VoteRound = { round: step.round, votes, tally: tally.counts, outcome: tally.outcome };
+  const round: VoteRound = { round: step.round, votes, tally: tally.counts, shown: tally.shown, outcome: tally.outcome };
   const logged = updateDay(state, (d) => ({ ...d, rounds: [...d.rounds, round] }));
   return applyOutcome(logged, tally.outcome);
 }

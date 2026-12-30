@@ -110,6 +110,7 @@ describe('Roles (spec, "Roles")', () => {
       silencer: { speakButNotVote: false },
       oldHag: { noSameTargetTwice: true },
       guardianAngel: { protections: 2 },
+      hammerer: { votes: 2 },
     });
   });
 

@@ -1,5 +1,5 @@
 import type { PlayerId } from '@tamasha/core';
-import type { BuiltRoleId, Reading, RoleId } from './roles';
+import type { BuiltRoleId, PowerMode, Reading, RoleId } from './roles';
 import type { MafiaSettings } from './settings';
 import type { RoleCounts } from './setups';
 
@@ -17,6 +17,8 @@ export interface PlayerState {
   readonly lastTarget: PlayerId | null;
   /** The assigned player for a Guardian Angel (keep alive) or Executioner (get voted out). */
   readonly assigned?: PlayerId;
+  /** Single-use powers already spent (Jack of All Trades, Jack of All Scums, Witch potions). */
+  readonly used?: readonly PowerMode[];
 }
 
 export type DayStep =
@@ -43,13 +45,15 @@ export interface NightChoices {
    * Absent for everyone else.
    */
   /** Jailors who chose to execute their prisoner tonight (spec, Town table, Jailor). */
+  /** Which single-use power a Jack or potion-maker picked tonight. */
+  readonly modeByActor?: Readonly<Record<string, PowerMode>>;
   readonly executeByActor?: Readonly<Record<string, true>>;
   readonly secondByActor?: Readonly<Record<string, PlayerId>>;
   /** The Mafia's agreed target, or null for no kill. Undefined until recorded. */
   readonly mafiaKill?: PlayerId | null;
 }
 
-export type DeathCause = 'mafia' | 'vigilante' | 'vote' | 'proxy' | 'host' | 'veteran' | 'serial-killer' | 'strongman' | 'bodyguard' | 'jailor';
+export type DeathCause = 'mafia' | 'vigilante' | 'vote' | 'proxy' | 'host' | 'veteran' | 'serial-killer' | 'strongman' | 'bodyguard' | 'jailor' | 'arsonist' | 'jack' | 'poison';
 
 export type NightResult =
   | { readonly kind: 'detective'; readonly player: PlayerId; readonly target: PlayerId; readonly reads: Reading }
@@ -100,6 +104,9 @@ export interface NightRecord {
   readonly redirects: readonly Redirect[];
   /** Prisoners the Jailor locked up tonight. */
   readonly jailed: readonly PlayerId[];
+  /** Newly doused tonight, and who burned. */
+  readonly doused: readonly PlayerId[];
+  readonly ignited: readonly PlayerId[];
   /** Amnesiacs who took a dead player's role tonight. */
   readonly remembered: readonly { readonly player: PlayerId; readonly from: PlayerId; readonly as: BuiltRoleId }[];
   /** Marks for the coming day. */
@@ -129,6 +136,8 @@ export interface VoteRound {
   readonly round: 1 | 2;
   readonly votes: readonly Vote[] | null;
   readonly tally: Readonly<Record<string, number>>;
+  /** The counts everyone sees: a Hammerer's vote shows as one (spec, Mafia table, Hammerer: secret). */
+  readonly shown?: Readonly<Record<string, number>>;
   readonly outcome: VoteOutcome;
 }
 
@@ -184,6 +193,8 @@ export interface MafiaState {
   readonly revealed: Readonly<Record<string, RoleId>>;
   readonly jesterWins: readonly PlayerId[];
   /** Today's silenced and sent-away players; cleared when night falls. */
+  /** Players an Arsonist has doused, still alive. */
+  readonly doused?: readonly PlayerId[];
   readonly dayMarks?: Readonly<Record<string, DayMark>>;
   readonly outcome: Outcome | null;
   readonly events: readonly GameEvent[];
@@ -199,7 +210,7 @@ export type MafiaAction =
   /** Dealing done: begin with night or day per the house rules. */
   | { readonly type: 'start' }
   /** Host records one role's night choice. */
-  | { readonly type: 'night-action'; readonly actor: PlayerId; readonly target: PlayerId | null; readonly second?: PlayerId; readonly execute?: boolean }
+  | { readonly type: 'night-action'; readonly actor: PlayerId; readonly target: PlayerId | null; readonly second?: PlayerId; readonly execute?: boolean; readonly mode?: PowerMode }
   /** Host records the Mafia's agreed kill. */
   | { readonly type: 'mafia-kill'; readonly target: PlayerId | null }
   /** Resolve the night in spec order and move to the morning. */

@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 2 next: 10-player deal timing; then Phase 3 load-shedding events and app narrator on one phone. Sounds wait on an audio player (see Questions)
+Now: Phase 4 next: host lobby on everyone's phones (open room, QR, approve joiners, start with hostId), then the host's live night and vote controls. Sounds wait on an audio player (see Questions)
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -13,16 +13,22 @@ Now: Phase 2 next: 10-player deal timing; then Phase 3 load-shedding events and 
 - [x] Night controls for every built role (power choice, execute, ignite, Announcer note); save and resume; host lock and PIN reset
 - [x] Swap roles in a preset; remember the last setup; who-cannot-vote and Hammerer reminders
 - [x] Mode step
-- [ ] Phase 1 remaining (polish): mode step
 - [x] Story replay with awards; hangout scoreboard
 - [x] Morning newspaper with para headlines; awards on the end screen; both follow Family friendly from home (DECISIONS #27)
 - [x] Host Notes (note per player, night-by-night log) and Markers (auto from the game plus host tags), saved with the game
 - [x] Host tools from the day screen ask for the PIN first
 - [x] End: win alert on the full scene (sky, wall, crow), then the recap with awards, cards, scoreboard
 - [x] Resume lands on the exact night call (results worked out again) and keeps the headline and discussion timer
-- [ ] Phase 2: stage 1 polish (scoreboard, notes, sounds, ghosts, newspaper)
-- [ ] Phase 3: stage 2 (all roles, app narrator on one phone, custom cards)
-- [ ] Phase 4: everyone's phones, human host
+- [x] Load-shedding: blackout night (roll or cut, host sees the failed power, paper says only "lights out", replay names it) and Silent Day
+- [x] Same table again: a ready remembered setup skips to the PIN; 10 players deal and start within two minutes (time model test)
+- [x] Balance meter on a swapped setup; practice game (two-minute guided round through the real engine)
+- [x] One phone with the app narrating, end to end: private turns with decoys, a results round, no PIN, nothing host-only on the day screen; resume at the same player; mode remembered
+- [x] Held card shows who it knows (Cupid's lovers, Masons, assigned player, Mafia teammates)
+- [x] Setup library: make your own, edit, copy, delete, share as a file, import by paste with preview, checks
+- [x] Everyone's phones, player side: RemoteScreen with card, night turn (shared TurnForm), news, live vote; host seat (engine hostId) and phone permissions
+- [ ] Phase 2: stage 1 polish (sounds, Ghost Lounge QR, shareable newspaper)
+- [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
+- [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)
 - [ ] Phase 5: app narrator on phones, chats, wills
 
 - Order #chat-1: role cards use a plain placeholder face (team colour, name, power, description) with an empty art slot; art drops into ROLE_ART per role later
@@ -40,6 +46,13 @@ Now: Phase 2 next: 10-player deal timing; then Phase 3 load-shedding events and 
 
 - Q: Sounds (time-up alarm, sounds board, night ambient) need an audio player and sound files; none exist in the repo yet. | Options: add expo-audio with a small `playSound` helper in @tamasha/ui plus bundled sound files / leave sounds until the Artist or Core adds audio | Chose: leave for now and build the rest; will add the helper in @tamasha/ui on a later run if nobody else has
 
+- Q: With the app narrating on one phone, when does a Detective (or Lookout, Tracker) see their result? | Options: a second pass of the phone after the night resolves, everyone gets a same-looking results turn / at their own turn from a dry run (a Framer later in the order would be missed) / at their next night's turn | Chose: a second pass (results round), so results are right and nobody can tell who had news
+- Q: With the app narrating, the Proxy and Mayor keys are seen by the whole table. | Options: show them whenever the deck has that card, naming nobody / show only when one can act | Chose: whenever the deck has it, naming nobody, so the key itself leaks nothing
+- Q: On a player's turn, a Mafia member with their own power (Framer, Chatterbox) sees two lists; everyone else sees one. | Options: keep (the screen is private and every turn lasts at least 7 s) / give everyone a second decoy list | Chose: keep for now
+- Q: Importing a setup file: the phone has no file picker yet. | Options: add expo-document-picker to open .json files / paste the file's text for now | Chose: paste for now; sharing uses the system share sheet. Will add the picker if you approve the dependency
+- Q: Can a player vote for themselves on their own phone? | Options: yes (the engine allows it; a Jester may want to) / no | Chose: yes
+
 ## Questions for the Mafia Engineer
+- I added an optional `hostId` to MafiaSettings (setup leaves that seat out of the deal), with engine/hostSeat.test.ts. It lets a human host sit in the room on everyone's phones without playing, like Murubbi's host-only game master. Shout if you want it shaped differently.
 - Tracker and Lookout results are shown to the host right after their pick, from a dry run of resolveNight with tonight's seed. A Lookout woken before a later visitor is recorded would miss that visit; today Lookout wakes last, so it is fine. Tell me if the script order changes.
 - Party presets from 13 players up (Silencer, Old Hag, Cupid, Masons, Hammerer, Executioner) and Balanced from 13 (Masons) include roles not built yet, so those tables cannot be dealt; the Roles screen lists the missing cards and blocks Next. Fine for now, flagging in case a stage-1 fallback is wanted.

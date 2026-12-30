@@ -15,7 +15,8 @@ export function PaperCard({ children, tone = 'paper' }: { children: ReactNode; t
 }
 
 /** Small square control for lists (remove, minus, plus). Always at least 44px. */
-export function IconTap({ glyph, label, onPress, disabled }: { glyph: string; label: string; onPress: () => void; disabled?: boolean }) {
+export function IconTap({ glyph, label, onPress, disabled, tone = 'paper' }: { glyph: string; label: string; onPress: () => void; disabled?: boolean; tone?: 'paper' | 'ink' }) {
+  const fg = tone === 'paper' ? c.paper : c.ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -24,9 +25,9 @@ export function IconTap({ glyph, label, onPress, disabled }: { glyph: string; la
       disabled={disabled}
       onPress={onPress}
       hitSlop={space[1]}
-      style={({ pressed }) => [styles.iconTap, { opacity: disabled ? 0.4 : 1, transform: [{ translateY: pressed ? 2 : 0 }] }]}
+      style={({ pressed }) => [styles.iconTap, { borderColor: fg, opacity: disabled ? 0.4 : 1, transform: [{ translateY: pressed ? 2 : 0 }] }]}
     >
-      <Text style={[type.key, { color: c.paper }]}>{glyph}</Text>
+      <Text style={[type.key, { color: fg }]}>{glyph}</Text>
     </Pressable>
   );
 }

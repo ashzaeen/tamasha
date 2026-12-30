@@ -2,7 +2,16 @@ import type { GameScreenProps } from '@tamasha/core';
 import { Key, space, type } from '@tamasha/ui';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
-import { DEFAULT_SETTINGS, type HouseRules, type MafiaAction, type MafiaState, type PresetId, type RoleId } from './engine';
+import {
+  deckSize,
+  DEFAULT_SETTINGS,
+  type HouseRules,
+  type MafiaAction,
+  type MafiaState,
+  type PresetId,
+  type RoleCounts,
+  type RoleId,
+} from './engine';
 import { startDeal, type DealState } from './flow/deal';
 import { act, presetDeck, seatCard, startGame } from './flow/game';
 import { emptyDraft, toPlayers, type PlayersDraft } from './flow/players';
@@ -44,6 +53,8 @@ const seed = () => Math.floor(Math.random() * 2 ** 31);
 export function MafiaScreen({ locale, onExit }: GameScreenProps) {
   const [draft, setDraft] = useState<PlayersDraft>(emptyDraft);
   const [preset, setPreset] = useState<PresetId>('party');
+  // The host's swapped deck, or null for the preset as it stands.
+  const [customDeck, setCustomDeck] = useState<RoleCounts | null>(null);
   const [rules, setRules] = useState<HouseRules>(DEFAULT_SETTINGS.houseRules);
   const [pin, setPin] = useState('');
   const [game, setGame] = useState<MafiaState | null>(null);
@@ -114,7 +125,7 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
   const deal = () => {
     const settings = {
       ...DEFAULT_SETTINGS,
-      setup: { kind: 'preset', preset } as const,
+      setup: customDeck ? ({ kind: 'custom', roles: customDeck } as const) : ({ kind: 'preset', preset } as const),
       houseRules: rules,
     };
     const state = startGame(settings, players, seed(), Date.now());
@@ -139,7 +150,7 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
     const roles: RoleId[] =
       game && step.kind === 'play'
         ? [...new Set(game.players.map((p) => p.role))]
-        : (Object.keys(presetDeck(preset, players.length) ?? {}) as RoleId[]);
+        : (Object.keys(customDeck ?? presetDeck(preset, players.length) ?? {}) as RoleId[]);
     return <RoleHelpScreen locale={locale} roles={roles} onClose={() => setHelp(null)} />;
   })();
   if (helpScreen && step.kind !== 'play') return helpScreen;
@@ -175,7 +186,11 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
           onChange={setDraft}
           onBack={onExit}
           onHowToPlay={() => setHelp('how')}
-          onNext={() => setStep({ kind: 'roles' })}
+          onNext={() => {
+            // A swapped deck sized for another table no longer fits: start again from the preset.
+            if (customDeck && deckSize(customDeck) !== players.length) setCustomDeck(null);
+            setStep({ kind: 'roles' });
+          }}
         />
       );
     case 'roles':
@@ -185,7 +200,13 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
           locale={locale}
           playerCount={players.length}
           preset={preset}
-          onPreset={setPreset}
+          deck={customDeck ?? presetDeck(preset, players.length) ?? {}}
+          edited={customDeck !== null}
+          onPreset={(p) => {
+            setPreset(p);
+            setCustomDeck(null);
+          }}
+          onDeck={setCustomDeck}
           onBack={() => setStep({ kind: 'players' })}
           onNext={() => setStep({ kind: 'rules' })}
         />

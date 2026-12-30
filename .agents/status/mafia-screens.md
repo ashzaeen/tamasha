@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 1, swap roles in a preset, mode step, remember last setup
+Now: Phase 1, mode step and remembering the last setup
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -11,7 +11,8 @@ Now: Phase 1, swap roles in a preset, mode step, remember last setup
 - [x] Host Players grid (eliminate/revive/undo); two-target night picks
 - [x] Role cards with the full description on every card (placeholder face per order #chat-1), role help, how to play
 - [x] Night controls for every built role (power choice, execute, ignite, Announcer note); save and resume; host lock and PIN reset
-- [ ] Phase 1 remaining: swap roles, mode step
+- [x] Swap roles in a preset
+- [ ] Phase 1 remaining: mode step
 - [ ] Phase 2: stage 1 polish (replay, scoreboard, ghosts)
 - [ ] Phase 3: stage 2 (all roles, app narrator on one phone, custom cards)
 - [ ] Phase 4: everyone's phones, human host

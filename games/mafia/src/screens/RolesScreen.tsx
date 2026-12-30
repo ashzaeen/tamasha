@@ -1,16 +1,23 @@
 import type { Locale } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ROLE_CATALOG, type PresetId, type SetupProblem } from '../engine';
-import { deckByTeam, isLopsided, presetDeck, setupProblems } from '../flow/game';
+import { ROLE_CATALOG, TEAM_NAMES, type PresetId, type RoleCounts, type SetupProblem, type Team, type BuiltRoleId } from '../engine';
+import { addableRoles, bump } from '../flow/deck';
+import { deckByTeam, isLopsided, setupProblems } from '../flow/game';
 import { num, playerCountLabel, s } from '../strings';
-import { c, PaperCard } from './parts';
+import { c, IconTap, PaperCard } from './parts';
 
 export interface RolesScreenProps {
   locale: Locale;
   playerCount: number;
   preset: PresetId;
+  /** The deck to deal: the preset's, or the host's edited copy. */
+  deck: RoleCounts;
+  /** True once the host has swapped a role. */
+  edited: boolean;
   onPreset: (preset: PresetId) => void;
+  onDeck: (deck: RoleCounts) => void;
   onNext: () => void;
   onBack: () => void;
   onRoleHelp?: () => void;
@@ -33,8 +40,8 @@ function problemText(p: SetupProblem, locale: Locale): string {
 }
 
 /** Setup step 3 / Screen flows 2: Party (default) or Balanced, sized to the table. */
-export function RolesScreen({ locale, playerCount, preset, onPreset, onNext, onBack, onRoleHelp }: RolesScreenProps) {
-  const deck = presetDeck(preset, playerCount) ?? {};
+export function RolesScreen({ locale, playerCount, preset, deck, edited, onPreset, onDeck, onNext, onBack, onRoleHelp }: RolesScreenProps) {
+  const [editing, setEditing] = useState(false);
   const problems = setupProblems(deck, playerCount);
   const choices: { id: PresetId; label: typeof s.party; hint: typeof s.party }[] = [
     { id: 'party', label: s.party, hint: s.partyHint },
@@ -50,7 +57,7 @@ export function RolesScreen({ locale, playerCount, preset, onPreset, onNext, onB
 
       <View style={styles.choices} accessibilityRole="radiogroup">
         {choices.map((ch) => {
-          const picked = ch.id === preset;
+          const picked = ch.id === preset && !edited;
           return (
             <Pressable
               key={ch.id}
@@ -74,12 +81,55 @@ export function RolesScreen({ locale, playerCount, preset, onPreset, onNext, onB
             {group.lines.map((line) => (
               <View key={line.role} style={styles.line}>
                 <Text style={[type.body, styles.ink, styles.grow]}>{line.name[locale]}</Text>
-                {line.count > 1 && <Text style={[type.body, styles.ink]}>× {num(line.count, locale)}</Text>}
+                {(editing || line.count > 1) && <Text style={[type.body, styles.ink]}>× {num(line.count, locale)}</Text>}
+                {editing && (
+                  <>
+                    <IconTap
+                      tone="ink"
+                      glyph="−"
+                      label={`${s.fewer[locale]}: ${line.name[locale]}`}
+                      onPress={() => onDeck(bump(deck, line.role, -1))}
+                    />
+                    <IconTap
+                      tone="ink"
+                      glyph="+"
+                      label={`${s.more[locale]}: ${line.name[locale]}`}
+                      onPress={() => onDeck(bump(deck, line.role, 1))}
+                    />
+                  </>
+                )}
               </View>
             ))}
           </View>
         ))}
       </PaperCard>
+
+      {editing && (
+        <View style={styles.addBox}>
+          <Text style={[type.body, styles.paper]}>{s.addRole[locale]}</Text>
+          {(Object.entries(addableRoles(deck)) as [Team, BuiltRoleId[]][]).map(([team, ids]) =>
+            ids.length ? (
+              <View key={team} style={styles.group}>
+                <Text style={[type.label, styles.muted]}>{TEAM_NAMES[team][locale]}</Text>
+                <View style={styles.chips}>
+                  {ids.map((id) => (
+                    <Pressable
+                      key={id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${s.addRole[locale]}: ${ROLE_CATALOG[id].name[locale]}`}
+                      onPress={() => onDeck(bump(deck, id, 1))}
+                      style={styles.addChip}
+                    >
+                      <Text style={[type.label, styles.paper]}>{`+ ${ROLE_CATALOG[id].name[locale]}`}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            ) : null,
+          )}
+        </View>
+      )}
+      <Key label={editing ? s.doneEditing[locale] : s.swapRoles[locale]} variant="quiet" onPress={() => setEditing(!editing)} />
 
       {isLopsided(deck) && <Text style={[type.label, styles.warn]}>{s.lopsided[locale]}</Text>}
       {problems.map((p) => (
@@ -110,5 +160,16 @@ const styles = StyleSheet.create({
   choicePicked: { backgroundColor: c.marigold, borderColor: c.ink },
   choiceIdle: { backgroundColor: 'transparent', borderColor: c.paper, borderStyle: 'dashed' },
   group: { gap: space[1] },
-  line: { flexDirection: 'row', alignItems: 'center' },
+  line: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: minTap },
+  addBox: { gap: space[3] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  addChip: {
+    minHeight: minTap,
+    paddingHorizontal: space[3],
+    borderRadius: radius.round,
+    borderWidth: stroke.detail,
+    borderColor: c.paper,
+    borderStyle: 'dashed',
+    justifyContent: 'center',
+  },
 });

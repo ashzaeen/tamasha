@@ -39,9 +39,11 @@ import { PracticeScreen } from './screens/PracticeScreen';
 import { RolesScreen } from './screens/RolesScreen';
 import { c } from './screens/parts';
 import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
-import { clearRoomSave, clearSave, loadHangout, loadRoomSave, writeRoomSave, loadLastSetup, loadLibrary, loadSave, writeHangout, writeLastSetup, writeLibrary, writeSave } from './screens/useSave';
+import { clearRoomSave, clearSave, loadCards, loadHangout, writeCards, loadRoomSave, writeRoomSave, loadLastSetup, loadLibrary, loadSave, writeHangout, writeLastSetup, writeLibrary, writeSave } from './screens/useSave';
 import { LibraryScreen } from './screens/LibraryScreen';
 import { CardsOutScreen, LobbyScreen, PausePanel, PhonesNightScreen, ReactionToast, RoomBanner } from './screens/PhonesHostScreens';
+import { CardsScreen } from './screens/CardsScreen';
+import { EMPTY_BOX, type CardBox } from './flow/customCards';
 import { useHostRoom, type RoomRestore } from './screens/useHostRoom';
 import { isRoomResumable, ROOM_SAVE_VERSION, roomSaveAction, type SavedRoom } from './flow/roomSave';
 import { hostStage, phoneSettings, seatsIn } from './flow/lobby';
@@ -83,6 +85,9 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
   const [limits, setLimits] = useState(DEFAULT_SETTINGS.limits);
   const [library, setLibrary] = useState<Library>(EMPTY_LIBRARY);
   const [showLibrary, setShowLibrary] = useState(false);
+  // My cards (spec "Custom cards"), on this phone.
+  const [cardBox, setCardBox] = useState<CardBox>(EMPTY_BOX);
+  const [showCards, setShowCards] = useState(false);
   const [pin, setPin] = useState('');
   const [game, setGame] = useState<MafiaState | null>(null);
   const [step, setStep] = useState<Step>({ kind: 'loading' });
@@ -119,6 +124,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
   useEffect(() => {
     loadHangout().then(setHangout);
     loadLibrary().then(setLibrary);
+    loadCards().then(setCardBox);
   }, []);
   useEffect(() => {
     const done = phonesGame ?? game;
@@ -371,6 +377,18 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
         />
       );
     case 'roles':
+      if (showCards)
+        return (
+          <CardsScreen
+            locale={locale}
+            box={cardBox}
+            onBox={(box) => {
+              setCardBox(box);
+              writeCards(box);
+            }}
+            onClose={() => setShowCards(false)}
+          />
+        );
       if (showLibrary)
         return (
           <LibraryScreen
@@ -411,6 +429,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
           }}
           onDeck={setCustomDeck}
           onLibrary={() => setShowLibrary(true)}
+          onCards={() => setShowCards(true)}
           blocked={mode.narrator === 'app' ? appBlockedRoles(customDeck ?? presetDeck(preset, players.length) ?? {}) : []}
           onBack={() => setStep({ kind: onPhones ? 'lobby' : 'players' })}
           onNext={() => setStep({ kind: 'rules' })}

@@ -1,0 +1,91 @@
+import {
+  BUILT_ROLE_IDS,
+  CUSTOM_DESCRIPTION_MAX,
+  ROLES,
+  validateCustomCard,
+  WILL_MAX,
+  type BuiltRoleId,
+  type CardProblem,
+  type CustomCard,
+  type Team,
+} from '../engine';
+
+/**
+ * Custom cards (spec "Custom cards"): the host's own cards, kept on this phone. Fields: name,
+ * description, team and power; the power is a ready-made one from the role list (with its limits)
+ * or free text, which is "Host only" and blocked from app-narrator decks.
+ *
+ * Players write a card in their own words, in whichever language they like, so the editor takes one
+ * text per field and the card carries it for both languages.
+ */
+export const CARD_NAME_MAX = 30;
+export const FREE_TEXT_MAX = WILL_MAX;
+export { CUSTOM_DESCRIPTION_MAX };
+
+export interface CardDraft {
+  readonly name: string;
+  readonly description: string;
+  readonly team: Team;
+  readonly power: { readonly kind: 'ready'; readonly role: BuiltRoleId } | { readonly kind: 'free-text'; readonly text: string };
+}
+
+export const EMPTY_DRAFT: CardDraft = { name: '', description: '', team: 'town', power: { kind: 'ready', role: 'vanilla-townie' } };
+
+/** My cards: the host's saved cards, newest last. */
+export interface CardBox {
+  readonly cards: readonly CustomCard[];
+}
+
+export const EMPTY_BOX: CardBox = { cards: [] };
+
+const one = (text: string) => ({ bn: text, en: text });
+
+export function toCard(draft: CardDraft, id: string): CustomCard {
+  const name = draft.name.trim().slice(0, CARD_NAME_MAX);
+  const description = draft.description.trim().slice(0, CUSTOM_DESCRIPTION_MAX);
+  const power = draft.power.kind === 'ready' ? draft.power : { kind: 'free-text' as const, text: draft.power.text.trim() };
+  return { id: `custom:${id}`, name: one(name), description: one(description), team: draft.team, power };
+}
+
+export function toDraft(card: CustomCard): CardDraft {
+  const pick = (t: { bn: string; en: string }) => t.en || t.bn;
+  return { name: pick(card.name), description: pick(card.description), team: card.team, power: card.power };
+}
+
+/** What stops this card from saving (the engine's checks). */
+export function draftProblems(draft: CardDraft): CardProblem[] {
+  return validateCustomCard(toCard(draft, 'draft'));
+}
+
+/** Powers a card may borrow: every role the engine can deal, grouped by that role's own team. */
+export function readyPowers(): Record<Team, BuiltRoleId[]> {
+  const out: Record<Team, BuiltRoleId[]> = { town: [], mafia: [], 'third-party': [] };
+  for (const id of BUILT_ROLE_IDS) out[ROLES[id].team].push(id);
+  return out;
+}
+
+/** Adds a card, or replaces the one with the same id. */
+export function saveCard(box: CardBox, card: CustomCard): CardBox {
+  const i = box.cards.findIndex((c) => c.id === card.id);
+  if (i < 0) return { cards: [...box.cards, card] };
+  return { cards: box.cards.map((c, j) => (j === i ? card : c)) };
+}
+
+export function deleteCard(box: CardBox, id: string): CardBox {
+  return { cards: box.cards.filter((c) => c.id !== id) };
+}
+
+/** Reads the saved box; drops any card the engine would refuse, so a broken save never breaks a deal. */
+export function parseBox(raw: string | null | undefined): CardBox {
+  if (!raw) return EMPTY_BOX;
+  try {
+    const v: unknown = JSON.parse(raw);
+    if (typeof v !== 'object' || v === null || !Array.isArray((v as { cards?: unknown }).cards)) return EMPTY_BOX;
+    const cards = ((v as { cards: unknown[] }).cards as CustomCard[]).filter(
+      (c) => typeof c === 'object' && c !== null && typeof c.id === 'string' && typeof c.name === 'object' && typeof c.description === 'object' && typeof c.power === 'object' && c.power !== null && validateCustomCard(c).length === 0,
+    );
+    return { cards };
+  } catch {
+    return EMPTY_BOX;
+  }
+}

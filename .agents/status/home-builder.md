@@ -1,6 +1,6 @@
 # Home Builder
-Status: working
-Now: checking both languages, taps, blackout and reduced motion against the mock
+Status: done
+Now: done and green; ready for the Integrator (Android device check still to do, see below)
 
 ## Progress
 - [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing
@@ -8,7 +8,10 @@ Now: checking both languages, taps, blackout and reduced motion against the mock
 - [x] Home screen layout in apps/mobile/src/home with game cards opening /game/<id>
 - [x] বাং | EN switch remembered on the device, Family friendly switch in apps/mobile/src/state
 - [x] Ambient motion, load-shedding blackout and return, seasons, shelf swap, tap lines
-- [ ] Reduced motion, haptics, both languages checked against mock screenshots
+- [x] Both languages, taps, seasons, shelf swap, blackout and return, card navigation and reduced motion checked on web against mock screenshots
+- [x] Settings remembered across reloads; pnpm check green
+- [ ] Check motion on a real Android device or emulator (none available in this cloud session)
+- [ ] When core/design-system lands: swap the TODO(ui) stand-ins in apps/mobile/src/home (GameCard, SpeechBubble, SwitchPlate, usePress, motion presets, card art, WallNotices)
 
 ## Questions for the product manager
 - Q: The mock's art uses ~35 shades that are not tokens (brick shades, crow body, wheel, skin). Add them to tokens.json? | Options: keep as an art-only palette / add to tokens / recolour to nearest token | Chose: art-only palette in packages/ui/src/scene/art.ts, never used for screens, so the art matches the mock exactly
@@ -18,3 +21,4 @@ Now: checking both languages, taps, blackout and reduced motion against the mock
 - Q: Season on open | Options: always পৌষ like the mock / by calendar month | Chose: by month (Apr-May বৈশাখ, Jun-Sep বর্ষা, else পৌষ); ঈদ moves with the moon so it is only reached from the chip
 - Q: Packs and Settings keys have no screens yet | Options: hide them / show a crow line | Chose: keep them as in the mock; a tap makes the bubble say the screen is on its way (new copy in both languages)
 - Q: Remembering settings needed a storage package | Options: @react-native-async-storage/async-storage / expo-sqlite kv-store | Chose: AsyncStorage 2.2.0 (the SDK 58 version, installed with expo install), as it works on web and in Expo Go
+- Q: The mock lays a paper-grain noise filter over the whole screen; react-native-svg has no feTurbulence | Options: skip it / a bundled grain image / a dot pattern | Chose: skip for now; the art still has its drawn texture (halftone, grain strokes). A small grain PNG could be added later if wanted

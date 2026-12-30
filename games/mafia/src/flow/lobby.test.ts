@@ -180,3 +180,22 @@ describe('same players, deal again on everyone\'s phones (spec "Winning": Same p
     }
   });
 });
+
+describe("app narrator on everyone's phones: the creator plays (spec \"Modes\")", () => {
+  it('the creator seat is dealt a card and counts in the lobby; nobody is left out', async () => {
+    const { seatLeftOut } = await import('./lobby');
+    const { hub, room, hostId, phones } = await table(5);
+    expect(seatsIn(room.info(), seatLeftOut(hostId, true))).toHaveLength(6);
+    room.start(phoneSettings(DEFAULT_SETTINGS, hostId, true));
+    await hub.settle();
+    const state = room.snapshot().state!;
+    expect(state.settings.narrator).toBe('app');
+    expect(state.settings.hostId).toBeUndefined();
+    expect(state.players.map((p) => p.id)).toContain(hostId);
+    // The creator's own view is a player's view: their card only.
+    const mine = room.viewFor({ kind: 'player', playerId: hostId }) as MafiaPlayerView;
+    expect(mine.kind).toBe('player');
+    expect(JSON.stringify(mine)).not.toContain('"kind":"host"');
+    expect(phones).toHaveLength(5);
+  });
+});

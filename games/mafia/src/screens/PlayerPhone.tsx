@@ -14,6 +14,8 @@ import { Knows } from './DealScreen';
 import { c, PaperCard } from './parts';
 import { RoleCard } from './RoleCard';
 import { ChatPanel } from './ChatPanel';
+import { clockText, useNow } from './DayScreen';
+import { secondsLeft } from '../flow/day';
 import { GhostLounge } from './GhostLounge';
 import { Chip, decoyFor, TurnForm } from './TurnForm';
 
@@ -133,6 +135,7 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
               ))}
             </PaperCard>
           )}
+          {view.dayEndsAt !== null && view.phase.kind === 'day' && view.phase.step.kind === 'discussion' && <DayClock locale={locale} endsAt={view.dayEndsAt} />}
           {!stage.voting && view.phase.kind === 'day' && view.phase.step.kind === 'discussion' && me.alive && (
             // Spec "Everyone's phones": Early vote. Most of the living ready opens the vote.
             <View style={styles.block}>
@@ -259,6 +262,17 @@ function winText(view: Pick<MafiaPublicView, 'outcome'>, locale: Locale): string
   const o = view.outcome;
   if (!o) return s.winTitle[locale];
   return { town: s.winTown, mafia: s.winMafia, 'third-party': s.winThird, draw: s.winDraw }[o.result][locale];
+}
+
+/** Spec "Day": the discussion timer, the same end on every phone (set by the host phone). */
+function DayClock({ locale, endsAt }: { locale: Locale; endsAt: number }) {
+  const now = useNow(true);
+  const left = secondsLeft(endsAt, now);
+  return (
+    <View style={styles.block} accessibilityLiveRegion="polite">
+      <Text style={[type.headline, left === 0 ? styles.warn : styles.paper]}>{left === 0 ? s.timeUp[locale] : clockText(left, locale)}</Text>
+    </View>
+  );
 }
 
 /**

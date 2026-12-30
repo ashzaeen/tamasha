@@ -44,10 +44,11 @@ import { clearRoomSave, clearSave, loadCards, loadHangout, writeCards, loadRoomS
 import { LibraryScreen } from './screens/LibraryScreen';
 import { CardsOutScreen, LobbyScreen, PausePanel, PhonesNightScreen, ReactionToast, RoomBanner } from './screens/PhonesHostScreens';
 import { CardsScreen } from './screens/CardsScreen';
+import { CreatorNameScreen, CreatorScreen } from './screens/CreatorScreen';
 import { cardsInDeck, EMPTY_BOX, saveCard, type CardBox } from './flow/customCards';
 import { useHostRoom, type RoomRestore } from './screens/useHostRoom';
 import { isRoomResumable, ROOM_SAVE_VERSION, roomSaveAction, type SavedRoom } from './flow/roomSave';
-import { hostStage, phoneSettings, seatsIn } from './flow/lobby';
+import { hostStage, phoneSettings, seatLeftOut, seatsIn } from './flow/lobby';
 import { numberedName, playerCountLabel, s } from './strings';
 
 type Step =
@@ -59,6 +60,8 @@ type Step =
   | { kind: 'players' }
   /** Everyone's phones: the room's lobby, in place of typing names. */
   | { kind: 'lobby' }
+  /** Everyone's phones with the app narrating: the creator plays, so they give their name first. */
+  | { kind: 'creator' }
   | { kind: 'roles' }
   | { kind: 'rules' }
   | { kind: 'deal'; deal: DealState }
@@ -117,7 +120,11 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
     if (todo === 'write') writeRoomSave({ version: ROOM_SAVE_VERSION, snapshot, hostId, hostNotes: notesRef.current });
     else if (todo === 'clear') clearRoomSave();
   }, []);
-  const host = useHostRoom(rooms, roomOpen, s.hostSeat[locale], restore, saveRoom);
+  // With the app narrating on phones the creator plays under their own name; a human host sits as "Host".
+  const appOnPhones = onPhones && mode.narrator === 'app';
+  const [creatorName, setCreatorName] = useState('');
+  const host = useHostRoom(rooms, roomOpen, appOnPhones ? creatorName.trim() || s.hostSeat[locale] : s.hostSeat[locale], restore, saveRoom);
+  const leftOut = seatLeftOut(host.hostId, appOnPhones);
   const phonesGame = step.kind === 'phones' ? host.game : null;
   // Hangout scoreboard: each finished game scores once.
   const [hangout, setHangout] = useState<Hangout>(EMPTY_HANGOUT);
@@ -199,7 +206,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
   }, [hostNotes, step.kind, host.room, host.hostId, saveRoom]);
 
   const resumeRoom = (save: SavedRoom) => {
-    setMode({ ...mode, phones: 'own-phones', narrator: 'host' });
+    setMode({ ...mode, phones: 'own-phones', narrator: save.snapshot.state?.settings.narrator === 'app' ? 'app' : 'host' });
     setHostNotes(parseNotes(save.hostNotes));
     setPlace(null);
     setRestore({ snapshot: save.snapshot, hostId: save.hostId });
@@ -218,7 +225,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
     setStep(save.step.kind === 'deal' ? { kind: 'deal', deal: save.step.deal } : save.game.settings.narrator === 'app' ? { kind: 'play' } : { kind: 'unlock' });
   };
   const players = step.kind === 'lobby' || ((step.kind === 'roles' || step.kind === 'rules') && onPhones)
-    ? (host.info ? seatsIn(host.info, host.hostId) : []).map((p) => ({ id: p.id, name: p.name }))
+    ? (host.info ? seatsIn(host.info, leftOut) : []).map((p) => ({ id: p.id, name: p.name }))
     : toPlayers(draft, (i) => numberedName(i, locale));
 
   const chosenSettings = () => ({
@@ -239,7 +246,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
     writeLastSetup({ draft, preset, customDeck, rules, mode });
     setHostNotes(EMPTY_NOTES);
     setPlace(null);
-    if (host.start(phoneSettings(chosenSettings(), host.hostId))) setStep({ kind: 'phones' });
+    if (host.start(phoneSettings(chosenSettings(), host.hostId, appOnPhones))) setStep({ kind: 'phones' });
   };
 
   const deal = () => {
@@ -334,7 +341,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
           onBack={onExit}
           onHowToPlay={() => setHelp('how')}
           onPractice={() => setHelp('practice')}
-          onNext={() => setStep({ kind: onPhones ? 'lobby' : 'players' })}
+          onNext={() => setStep({ kind: onPhones ? (mode.narrator === 'app' ? 'creator' : 'lobby') : 'players' })}
           canJoin={!!rooms}
           onSameTable={
             canDealSameSetup({ draft, preset, customDeck, rules, mode })
@@ -347,6 +354,8 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
           sameTableNote={`${playerCountLabel(players.length, locale)} · ${s[preset][locale]}${customDeck && deckSize(customDeck) === players.length ? ` (${s.swapped[locale]})` : ''}`}
         />
       );
+    case 'creator':
+      return <CreatorNameScreen locale={locale} name={creatorName} onName={setCreatorName} onBack={() => setStep({ kind: 'mode' })} onNext={() => setStep({ kind: 'lobby' })} />;
     case 'lobby':
       if (!rooms) return null;
       return (
@@ -355,7 +364,8 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
           rooms={rooms}
           room={host.room}
           info={host.info}
-          hostId={host.hostId}
+          hostId={leftOut}
+          creatorPlays={appOnPhones}
           failed={host.failed}
           onRetry={host.retry}
           onBack={() => setStep({ kind: 'mode' })}
@@ -443,7 +453,8 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
           blocked={
             mode.narrator === 'app'
               ? [
-                  ...appBlockedRoles(customDeck ?? presetDeck(preset, players.length) ?? {}),
+                  // Jailor, Medium and Little Girl need private phones: blocked only on one phone.
+                  ...(onPhones ? [] : appBlockedRoles(customDeck ?? presetDeck(preset, players.length) ?? {})),
                   ...(hostOnlyCards(cardBox.cards, customDeck ?? {}, 'app') as RoleId[]),
                 ]
               : []
@@ -530,8 +541,8 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
       const banner =
         host.room && host.info ? (
           <>
-            <RoomBanner locale={locale} room={host.room} info={host.info} hostId={host.hostId} />
-            <PausePanel locale={locale} game={pg} info={host.info} hostId={host.hostId} dispatch={host.dispatch} />
+            <RoomBanner locale={locale} room={host.room} info={host.info} hostId={leftOut} />
+            <PausePanel locale={locale} game={pg} info={host.info} hostId={leftOut} dispatch={host.dispatch} />
           </>
         ) : null;
       const tools = (
@@ -553,6 +564,14 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
           <ReactionToast locale={locale} game={pg} />
         </>
       );
+      // The app narrates: the creator plays on this phone and it runs the game (spec "Modes").
+      if (pg.settings.narrator === 'app' && stage.kind !== 'over' && host.hostId)
+        return (
+          <View style={styles.fill}>
+            {banner}
+            <CreatorScreen locale={locale} game={pg} me={host.hostId} dispatch={host.dispatch} />
+          </View>
+        );
       if (stage.kind === 'deal')
         return (
           <View style={styles.fill}>

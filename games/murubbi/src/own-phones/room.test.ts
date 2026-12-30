@@ -9,7 +9,7 @@ const random = (seed: number): SecureRandom => {
 };
 
 /** A real room on the in-memory transport: the host plays on the host phone, two friends join from browsers. */
-async function table(hostRole: 'plays' | 'host-only' = 'plays') {
+async function table(hostRole: 'plays' | 'host-only' = 'plays', clock = { now: 1_000 }) {
   const hub = new MemoryHub();
   let hostId: string | null = null;
   const room = await HostRoom.open({
@@ -18,7 +18,7 @@ async function table(hostRole: 'plays' | 'host-only' = 'plays') {
     gameId: 'murubbi',
     maxPlayers: 10,
     random: random(7),
-    createContext: () => ({ rng: createRng(3), now: 1_000 }),
+    createContext: () => ({ rng: createRng(3), now: clock.now }),
     authorize: authorizeFor(() => hostId as never),
   });
   hostId = room.addLocalPlayer('Host').id;
@@ -126,4 +126,42 @@ describe("Screen flow (own phones): each phone gets only engine.view for that pl
     await hub.settle();
     expect((ana.getState().sync?.view as MurubbiView).paused).toBe('host');
   });
+
+  it('Murubbi Ashche! (spec, "Twists"): after the cough each phone swaps its own answer, and no phone learns who wrote what', async () => {
+    const clock = { now: 1_000 };
+    const { hub, room, ana, bob, hostId } = await table('plays', clock);
+    room.dispatch(hostId as never, { type: 'fireTwist', twist: 'murubbi-ashche' });
+    await hub.settle();
+    const host = room.viewFor({ kind: 'host' }) as MurubbiView;
+    const players = [
+      { id: hostId, act: (a: MurubbiAction) => Promise.resolve(room.dispatch(hostId as never, a)) },
+      { id: ana.getState().sync!.you!.playerId as string, act: (a: MurubbiAction) => ana.dispatch(a) },
+      { id: bob.getState().sync!.you!.playerId as string, act: (a: MurubbiAction) => bob.dispatch(a) },
+    ].filter((p) => p.id !== host.murubbiId);
+    const firstPlay = new Map<string, string>();
+    for (const p of players) {
+      const v = room.viewFor({ kind: 'player', playerId: p.id as never }) as MurubbiView;
+      const cards = v.you!.hand.slice(0, v.prompt!.blanks);
+      firstPlay.set(p.id, cards[0]!.id);
+      await p.act({ type: 'submit', playerId: p.id as never, plays: cards.map((c) => ({ card: c.id })) });
+      await hub.settle();
+    }
+    expect((room.viewFor({ kind: 'public' }) as MurubbiView).phase).toBe('ashche');
+    const swapper = players[0]!;
+    const v = room.viewFor({ kind: 'player', playerId: swapper.id as never }) as MurubbiView;
+    const innocent = v.you!.hand.filter((c) => c.id !== firstPlay.get(swapper.id)).slice(0, v.prompt!.blanks);
+    await swapper.act({ type: 'innocentSwap', playerId: swapper.id as never, plays: innocent.map((c) => ({ card: c.id })) });
+    await hub.settle();
+    const after = room.viewFor({ kind: 'player', playerId: swapper.id as never }) as MurubbiView;
+    expect(after.you!.answer).toEqual(innocent.map((c) => c.text));
+    clock.now += 6_000;
+    room.dispatch(hostId as never, { type: 'tick' });
+    await hub.settle();
+    expect((room.viewFor({ kind: 'public' }) as MurubbiView).phase).toBe('reveal');
+    for (const label of ['Ana', 'Bob']) {
+      const toPhone = received(hub, label);
+      for (const p of players) expect(toPhone).not.toContain(`"writer":"${p.id}"`);
+    }
+  });
 });
+

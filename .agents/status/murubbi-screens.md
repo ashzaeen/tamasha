@@ -1,6 +1,6 @@
 # Murubbi Screens
 Status: working
-Now: one-phone polish pass done; next the everyone's-phones polish walk. Still waiting on a camera library for selfies, audio for the sound board and a live Supabase test
+Now: one-phone polish pass done and merged; the everyone's-phones polish walk waits on a live room or a dev page (see Questions). Still waiting on a camera library for selfies, audio for the sound board and a live Supabase test
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
@@ -33,6 +33,8 @@ Now: one-phone polish pass done; next the everyone's-phones polish walk. Still w
 - Q: Avatars added to `@tamasha/ui` (`Avatar`, `AvatarButton`, `AVATAR_IDS`, and an optional `avatar` on `ScoreRow`) | Options: keep in ui so Mafia can use them / keep in the game | Chose: ui, additive only; Murubbi reads the ids from `@tamasha/ui/src/lib/avatar` so its tests avoid loading React Native
 
 - Q: The spec puts the avatar in the lobby, but the lobby is Core's join page and the join carries only a name | Options: Core adds an optional avatar to the join / players pick in the game | Chose: in the game for now (a key in each phone's corner); the join page can send `setAvatar` later
+
+- Q: The everyone's-phones polish walk needs the host phone, player phones and the TV in a browser, but there is no Supabase project yet | Options: a dev-only page in apps/mobile (`dev/room`) that runs the game over Core's MemoryHub, several phones side by side (app shell change) / wait for the live project | Chose: wait (the app shell is Core); the in-memory room tests already prove each phone gets only its own view
 
 ## Questions for the Murubbi Engineer
 - Q: One-phone group vote: tapping a voter's own card is refused with "You cannot vote for your own card", which tells the room whose card it is | Options: accept (the voter gave it away by pointing at it) / the engine ignores own-card votes quietly | Chose: accept for now

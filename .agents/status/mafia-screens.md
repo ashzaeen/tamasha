@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 2, host notes and markers, newspaper headlines, Family friendly
+Now: Phase 2, Family friendly awards, morning newspaper headlines, host notes and markers
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)

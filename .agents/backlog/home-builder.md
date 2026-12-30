@@ -6,18 +6,18 @@ plus DECISIONS #3 (Family friendly switch on home, mirrored in Settings).
 Area: `apps/mobile` shell (home, routing into games, web build) and additive `packages/ui` scene pieces.
 
 ## Phase 1: a usable home
-- [x] Backlog and status file
-- [x] Home strings: every home word and character line in one bn/en table (`apps/mobile/src/home/strings.ts`), with a test that every entry has both languages and Bangla never says খেলা
-- [x] Home layout from the mock: night sky ground, logo + TAMASHA chip, বাং | EN pill under the top keys, packs and settings icon keys, crow greeting bubble by time of day, today's game (large card) + two small cards, wall below; tap a card to open its game. Both languages
-- [x] Time-of-day greeting rule (late / morning / afternoon / evening) as a pure function with tests
-- [ ] Language choice remembered on the device (web: localStorage, done; native: a key-value store, still memory only)
+- [ ] Backlog and status file
+- [ ] Home strings: every home word and character line in one bn/en table (`apps/mobile/src/home/strings.ts`), with a test that every entry has both languages and Bangla never says খেলা
+- [ ] Home layout from the mock: night sky ground, logo + TAMASHA chip, বাং | EN pill under the top keys, packs and settings icon keys, crow greeting bubble by time of day, today's game (large card) + two small cards, wall below; tap a card to open its game. Both languages
+- [ ] Time-of-day greeting rule (late / morning / afternoon / evening) as a pure function with tests
+- [ ] Language choice remembered on the device (web: localStorage; native: a key-value store)
 
 ## Phase 2: the scene (port the mock's art to react-native-svg)
-- [x] Mock-to-SVG converter script so art is ported exactly, colours mapped to tokens or the art palette
-- [x] Sky: stars, moon, two rows of rooftops, wires with bulbs, ferris wheel (40s turn), bulbs blink 2.3s
-- [x] Cast on the sky: crow on the wire, sleeping cat on the ledge with tail flick 3.2s, clothesline, kite
+- [ ] Mock-to-SVG converter script so art is ported exactly, colours mapped to tokens or the art palette
+- [ ] Sky: stars, moon, two rows of rooftops, wires with bulbs, ferris wheel (40s turn), bulbs blink 2.3s
+- [ ] Cast on the sky: crow on the wire, sleeping cat on the ledge with tail flick 3.2s, clothesline, kite
 - [ ] Wall: bricks in four close purples, wavy ink ledge, lantern pool of light, drawn grain
-- [x] Wall notices: "NO POSTERS" painted warning, coaching poster, TO-LET poster with tear strips, gully cricket chalk tally
+- [ ] Wall notices: "NO POSTERS" painted warning, coaching poster, TO-LET poster with tear strips, gully cricket chalk tally
 - [ ] Shelf with era objects (TV, cassette, brick phone): two of three shown, tap swaps the set with a line
 - [ ] Shutted shop (তামাশা স্টোর): sign, awning, half shutter "new game soon", eyes peek, jars, cat on counter, counter joke, its own bubble and tap lines
 - [ ] Everything answers back: crow, kite, clothesline, cat, shop and shelf each cycle their lines in the speech bubble (pop from the corner)

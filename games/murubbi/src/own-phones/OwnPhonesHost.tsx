@@ -10,7 +10,11 @@ import { MIN_PLAYERS } from '../flow/setup';
 import { GameMasterPanel } from '../one-phone/GameMasterPanel';
 import { SettingsPanel } from '../screens/SettingsPanel';
 import { Stage } from '../ui/Stage';
+import { EndStage } from '../one-phone/EndStage';
+import { AvatarsFromView } from '../ui/avatars';
+import { HeckleFeed } from '../ui/Heckles';
 import { PlayerPhone } from './PlayerPhone';
+import { TvScreen } from './RemoteScreen';
 
 const c = colors('blackout');
 type Room = HostRoom<MurubbiState, MurubbiAction, MurubbiSettings, MurubbiView>;
@@ -110,6 +114,7 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
   }
 
   const link = rooms.joinLink(room);
+  const hostOnly = settings.hostRole === 'host-only';
   const requests = (onPaper: boolean) => info.pending.map((req) => (
     <View key={req.id} style={styles.pending}>
       <Text style={onPaper ? styles.inkBig : styles.big}>{L(copy.wantsIn(req.name))}</Text>
@@ -121,7 +126,8 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
   ));
 
   if (info.phase === 'lobby') {
-    const missing = Math.max(0, MIN_PLAYERS - info.players.length);
+    // A host-only game master is in the room but not in the game (spec, "Play modes").
+    const missing = Math.max(0, MIN_PLAYERS - info.players.length + (hostOnly ? 1 : 0));
     return (
       <Stage
         scene
@@ -164,25 +170,40 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
   }
 
   const me = hostId.current;
-  const view = room.viewFor({ kind: 'player', playerId: me });
   const table = room.viewFor({ kind: 'host' });
+  // Host only: no cards, no score, so no player view; the host phone shows the table like the TV does.
+  const view = hostOnly ? table : room.viewFor({ kind: 'player', playerId: me });
   if (!view || !table) return null;
+  const menuKey = <IconKey icon="settings" accessibilityLabel={L(copy.menu)} onPress={() => setMenu(true)} tone="dark" />;
   // The host phone holds the full state; only this phone's settings sheet reads it.
   const full = settingsOpen ? room.snapshot().state : null;
   // DECISIONS #30: late joiners scan the same code mid-game, unless the host chose "lobby only".
   const canInvite = table.phase !== 'over' && room.snapshot().state?.settings.joinMidGame !== 'lobby-only';
   return (
     <View style={styles.fill}>
-      <PlayerPhone
-        locale={locale}
-        view={view}
-        me={me}
-        send={(a) => {
-          if (!act(a)) throw new Error('refused');
-        }}
-        corner={<IconKey icon="settings" accessibilityLabel={L(copy.menu)} onPress={() => setMenu(true)} tone="dark" />}
-        endKeys={{ onPlayAgain, onExit }}
-      />
+      {!hostOnly ? (
+        <PlayerPhone
+          locale={locale}
+          view={view}
+          me={me}
+          send={(a) => {
+            if (!act(a)) throw new Error('refused');
+          }}
+          corner={menuKey}
+          endKeys={{ onPlayAgain, onExit }}
+        />
+      ) : table.phase === 'over' ? (
+        <AvatarsFromView players={table.players}>
+          <EndStage locale={locale} table={table} darePicker={null} onChooseDare={() => {}} onPlayAgain={onPlayAgain} onExit={onExit} />
+        </AvatarsFromView>
+      ) : (
+        <>
+          <AvatarsFromView players={table.players}>
+            <TvScreen locale={locale} view={table} corner={menuKey} />
+          </AvatarsFromView>
+          <HeckleFeed locale={locale} view={table} />
+        </>
+      )}
       <Sheet visible={menu} onClose={() => setMenu(false)} closeLabel={L(copy.close)}>
         {table.phase !== 'over' ? (
           <Key

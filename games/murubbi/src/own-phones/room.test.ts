@@ -9,7 +9,7 @@ const random = (seed: number): SecureRandom => {
 };
 
 /** A real room on the in-memory transport: the host plays on the host phone, two friends join from browsers. */
-async function table() {
+async function table(hostRole: 'plays' | 'host-only' = 'plays') {
   const hub = new MemoryHub();
   let hostId: string | null = null;
   const room = await HostRoom.open({
@@ -39,7 +39,8 @@ async function table() {
   };
   const ana = await join('Ana', 11);
   const bob = await join('Bob', 12);
-  room.start(makeSettings({ deckLanguage: 'en', hostId: hostId as never }));
+  if (hostRole === 'host-only') await join('Dee', 14);
+  room.start(makeSettings({ deckLanguage: 'en', hostId: hostId as never, hostRole }));
   await hub.settle();
   return { hub, room, ana, bob, join, hostId: hostId as unknown as string };
 }
@@ -94,5 +95,17 @@ describe("Screen flow (own phones): each phone gets only engine.view for that pl
     const toCy = received(hub, 'Cy');
     for (const card of anaHand) expect(toCy).not.toContain(`"${card.id}"`);
     expect((room.viewFor({ kind: 'public' }) as MurubbiView).players.map((p) => p.name)).toContain('Cy');
+  });
+
+  it('Host only (spec, "Play modes"): the host is in the room but not the game, and still runs it', async () => {
+    const { hub, room, ana, hostId } = await table('host-only');
+    const host = room.viewFor({ kind: 'host' }) as MurubbiView;
+    expect(host.players.map((p) => p.name).sort()).toEqual(['Ana', 'Bob', 'Dee']);
+    expect(host.you).toBeNull();
+    expect(host.murubbiId).not.toBe(hostId);
+    expect(() => room.viewFor({ kind: 'player', playerId: hostId as never })).toThrow();
+    room.dispatch(hostId as never, { type: 'pause' });
+    await hub.settle();
+    expect((ana.getState().sync?.view as MurubbiView).paused).toBe('host');
   });
 });

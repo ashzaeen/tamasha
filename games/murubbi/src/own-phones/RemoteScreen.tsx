@@ -1,5 +1,6 @@
 import type { RemoteScreenProps } from '@tamasha/core';
 import { CoilTimer, colors, ScoreBoard, space, type } from '@tamasha/ui';
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { AvatarsFromView, useAvatarOf } from '../ui/avatars';
 import { copy, joinNames, num, roundLabel } from '../copy';
@@ -33,7 +34,18 @@ export function MurubbiRemoteScreen({ locale, viewer, view, you, send, invite }:
 }
 
 /** Spec, TV column: the prompt, one answer at a time, the winner, and a scoreboard strip always on. */
-export function TvScreen({ locale, view, invite }: { locale: RemoteScreenProps['locale']; view: MurubbiView; invite?: RemoteScreenProps['invite'] }) {
+export function TvScreen({
+  locale,
+  view,
+  invite,
+  corner,
+}: {
+  locale: RemoteScreenProps['locale'];
+  view: MurubbiView;
+  invite?: RemoteScreenProps['invite'];
+  /** A host-only game master's menu key (spec, "Play modes"). */
+  corner?: ReactNode;
+}) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const avatarOf = useAvatarOf();
   const latest = view.answers[view.answers.length - 1];
@@ -43,7 +55,7 @@ export function TvScreen({ locale, view, invite }: { locale: RemoteScreenProps['
   const total = useTotalSeconds(deadline, now);
   const left = deadline === null ? null : Math.max(0, Math.ceil((deadline - now) / 1000));
   return (
-    <Stage eyebrow={`${L(copy.tvTitle)} · ${roundLabel(view, locale)}`}>
+    <Stage eyebrow={`${L(copy.tvTitle)} · ${roundLabel(view, locale)}`} corner={corner}>
       <TvMurubbi listening={view.phase === 'reveal' || view.phase === 'pick' || view.phase === 'vote'} />
       {view.murubbiId ? <Text style={styles.big}>{L(copy.murubbiIs(nameIn(view, view.murubbiId)))}</Text> : null}
       {view.prompt ? (

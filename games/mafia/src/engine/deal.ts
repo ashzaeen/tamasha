@@ -1,7 +1,9 @@
+import { baseRole, hostOnlyCards, seatFor, isCustomId } from './cards';
 import { hasUniqueNames, type EngineContext, type Player, type PlayerId } from '@tamasha/core';
 import { isBuiltRole, ROLES, type BuiltRoleId, type RoleLimits } from './roles';
 import { assertValidHouseRules, type MafiaSettings } from './settings';
 import { expandDeck, presetFor, validateSetup, type RoleCounts } from './setups';
+import type { CustomCard } from './cards';
 import type { MafiaState, PlayerState } from './types';
 
 /** The deck the settings ask for at this player count. */
@@ -65,19 +67,41 @@ export function startingExtras(players: readonly PlayerState[], ctx?: EngineCont
   return extras;
 }
 
+function withCard(p: PlayerState, card: CustomCard | undefined): PlayerState {
+  return card ? { ...p, custom: seatFor(card) } : p;
+}
+
 /** Shuffles the deck with ctx.rng and gives one card to each player in seat order. */
-export function dealRoles(deck: RoleCounts, count: number, ctx: EngineContext): BuiltRoleId[] {
-  const cards = ctx.rng.shuffle(expandDeck(deck));
+export function dealRoles(deck: RoleCounts, count: number, ctx: EngineContext, customCards: readonly CustomCard[] = []): BuiltRoleId[] {
+  return dealCards(deck, count, ctx, customCards).map((c) => c.role);
+}
+
+/** One dealt card: the built-in role it plays as, and the custom card id when it is one (spec, "Custom cards"). */
+export interface DealtCard {
+  readonly role: BuiltRoleId;
+  readonly card?: CustomCard;
+}
+
+export function dealCards(deck: RoleCounts, count: number, ctx: EngineContext, customCards: readonly CustomCard[] = []): DealtCard[] {
+  const cards = ctx.rng.shuffle(expandDeck(deck) as string[]);
   if (cards.length !== count) throw new Error(`Deck has ${cards.length} cards for ${count} players`);
   return cards.map((c) => {
+    if (isCustomId(c)) {
+      const card = customCards.find((x) => x.id === c);
+      if (!card) throw new Error(`Unknown custom card ${c}`);
+      return { role: baseRole(card), card };
+    }
     if (!isBuiltRole(c)) throw new Error(`Role ${c} is not built yet`);
-    return c;
+    return { role: c };
   });
 }
 
 /** A fresh game in the deal phase with the given cards (seat order). */
-export function newGame(settings: MafiaSettings, players: readonly Player[], deck: RoleCounts, roles: readonly BuiltRoleId[], ctx?: EngineContext): MafiaState {
-  const dealt = assignGoals(players.map((p, i) => initialPlayer(p, roles[i] as BuiltRoleId, settings.limits, players.length)), ctx);
+export function newGame(settings: MafiaSettings, players: readonly Player[], deck: RoleCounts, roles: readonly BuiltRoleId[], ctx?: EngineContext, cards: readonly (CustomCard | undefined)[] = []): MafiaState {
+  const dealt = assignGoals(
+    players.map((p, i) => withCard(initialPlayer(p, roles[i] as BuiltRoleId, settings.limits, players.length), cards[i])),
+    ctx,
+  );
   return {
     ...startingExtras(dealt, ctx),
     settings,
@@ -109,10 +133,15 @@ export function setupGame(settings: MafiaSettings, players: readonly Player[], c
   const check = validateSetup(
     settings.setup.kind === 'custom' ? settings.setup.roles : safePreset(settings, players.length),
     players.length,
+    settings.customCards,
   );
   if (!check.ok) throw new Error(`Invalid setup: ${check.problems.map((p) => p.code).join(', ')}`);
   const deck = resolveDeck(settings, players.length);
-  return newGame(settings, players, deck, dealRoles(deck, players.length, ctx), ctx);
+  // Spec, "Custom cards": a free-text card is blocked from app-narrator decks.
+  const blocked = hostOnlyCards(settings.customCards ?? [], deck as Record<string, number | undefined>, settings.narrator ?? 'host');
+  if (blocked.length > 0) throw new Error(`Invalid setup: free-text-needs-host (${blocked.join(', ')})`);
+  const dealt = dealCards(deck, players.length, ctx, settings.customCards);
+  return newGame(settings, players, deck, dealt.map((c) => c.role), ctx, dealt.map((c) => c.card));
 }
 
 function safePreset(settings: MafiaSettings, count: number): RoleCounts {
@@ -126,9 +155,12 @@ function safePreset(settings: MafiaSettings, count: number): RoleCounts {
 /** Spec, "Dealing on one phone" step 4: reshuffle everything. */
 export function redeal(state: MafiaState, ctx: EngineContext): MafiaState {
   if (state.phase.kind !== 'deal') throw new Error('Redeal is only possible while dealing');
-  const roles = dealRoles(state.deck, state.players.length, ctx);
+  const dealt = dealCards(state.deck, state.players.length, ctx, state.settings.customCards);
   const players = assignGoals(
-    state.players.map((p, i) => initialPlayer(p, roles[i] as BuiltRoleId, state.settings.limits, state.startingPlayers)),
+    state.players.map((p, i) => {
+      const { custom: _custom, ...bare } = p;
+      return withCard(initialPlayer(bare, (dealt[i] as DealtCard).role, state.settings.limits, state.startingPlayers), (dealt[i] as DealtCard).card);
+    }),
     ctx,
   );
   const { lovers: _l, cult: _c, ...rest } = state;

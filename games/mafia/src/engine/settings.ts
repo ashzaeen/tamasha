@@ -1,4 +1,5 @@
 import { DEFAULT_LIMITS, type RoleLimits } from './roles';
+import type { CustomCard, NarratorMode } from './cards';
 import type { PresetId, RoleCounts } from './setups';
 
 /** Spec, "House rules": every setting with its default. */
@@ -68,6 +69,10 @@ export interface MafiaSettings {
   readonly setup: SetupChoice;
   readonly houseRules: HouseRules;
   readonly limits: RoleLimits;
+  /** The host's own cards, available to a custom deck by `custom:` id (spec, "Custom cards"). */
+  readonly customCards?: readonly CustomCard[];
+  /** Who narrates: a human host, or the app. Free-text cards need a human host. Default: host. */
+  readonly narrator?: NarratorMode;
 }
 
 /** Party is the default setup (spec, "Default setups"). */

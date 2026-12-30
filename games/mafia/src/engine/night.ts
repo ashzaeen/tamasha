@@ -5,6 +5,7 @@ import { AMNESIAC_FORBIDDEN, MODAL_ROLES, NIGHT_ORDER, NOTE_MAX, WILL_MAX, ROLES
 import type { Attack, DeathCause, GameEvent, MafiaState, NightChoices, NightRecord, NightResult, PlayerState, Redirect, MarkEntry } from './types';
 import { settleWin } from './win';
 import { chatLog } from './chats';
+import { customReading } from './cards';
 
 function requireNight(state: MafiaState): number {
   if (state.phase.kind !== 'night') throw new Error('Not night');
@@ -24,6 +25,11 @@ export function recordNightAction(state: MafiaState, actorId: PlayerId, targetId
   requireNight(state);
   const actor = requireAlive(state, actorId);
   const def = ROLES[actor.role];
+  if (actor.custom?.freeText !== undefined) {
+    // Spec, "Custom cards": a free-text power is ruled on by the host. The choice (any living player, or nobody) is recorded for that.
+    if (targetId !== null) requireAlive(state, targetId);
+    return { ...state, choices: { ...state.choices, byActor: { ...state.choices.byActor, [actorId]: targetId } } };
+  }
   if (def.timing !== 'night') throw new Error(`${def.name.en} has no night action`);
   if (actor.role === 'amnesiac') {
     // Spec, Third Party table, Amnesiac: takes a dead player's role, once; not Godfather, Mayor or Jailor.
@@ -204,7 +210,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
   const redirectActs: { actor: PlayerState; a: PlayerState; b: PlayerState }[] = [];
   for (const p of state.players) {
     const t = state.choices.byActor[p.id];
-    if (!p.alive || t === undefined || t === null) continue;
+    if (!p.alive || t === undefined || t === null || p.custom?.freeText !== undefined) continue;
     const target = byId.get(t);
     if (p.role === 'amnesiac') {
       if (target && !target.alive) amnesiacActs.push({ actor: p, target });
@@ -614,14 +620,45 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
  */
 export function detectiveReading(target: PlayerState, framed: boolean): Reading {
   if (framed) return teamOfPlayer(target) === 'mafia' ? 'town' : 'anti-town';
+  if (target.custom) return customReading(target.custom.team);
   return ROLES[target.role].detectiveReads;
 }
 
 /** Resolves the night, applies deaths, checks for a win and moves to the morning. */
+/**
+ * Spec, "Host screens": free-text powers appear as a task for the host to rule
+ * on before the morning bulletin. These are the ones still waiting.
+ */
+export function freeTextTasks(state: MafiaState): { player: PlayerId; power: string; target: PlayerId | null }[] {
+  if (state.phase.kind !== 'night') return [];
+  return state.players
+    .filter((p) => p.alive && p.custom?.freeText !== undefined && state.choices.byActor[p.id] !== undefined && state.choices.rulings?.[p.id] === undefined)
+    .map((p) => ({ player: p.id, power: p.custom?.freeText ?? '', target: state.choices.byActor[p.id] ?? null }));
+}
+
+/** The host's ruling on one free-text power. */
+export function ruleFreeText(state: MafiaState, player: PlayerId, ruling: string): MafiaState {
+  requireNight(state);
+  const p = requireAlive(state, player);
+  if (p.custom?.freeText === undefined) throw new Error('That card has no free-text power');
+  if (state.choices.byActor[player] === undefined) throw new Error('That player has not used their power');
+  if (ruling.trim() === '') throw new Error('Write what happens');
+  return { ...state, choices: { ...state.choices, rulings: { ...(state.choices.rulings ?? {}), [player]: ruling.trim() } } };
+}
+
 export function finishNight(state: MafiaState, ctx: EngineContext): MafiaState {
+  if (freeTextTasks(state).length > 0) throw new Error('Rule on the free-text powers first');
   const { record, players, doused, doomed, cult, wills, cleaned } = resolveNight(state, ctx);
   const withLives: MafiaState = { ...state, players, doused, doomed, ...(state.cult ? { cult } : {}), wills, cleaned };
   const dead = applyDeaths(withLives, record.deaths, 'night');
+  const rulings: GameEvent[] = Object.entries(state.choices.rulings ?? {}).map(([player, ruling]) => ({
+    kind: 'free-text-ruling',
+    visibility: 'host',
+    night: record.night,
+    player: player as PlayerId,
+    target: state.choices.byActor[player] ?? null,
+    ruling,
+  }));
   const caughtEvent: GameEvent[] = record.caught ? [{ kind: 'little-girl-caught', visibility: 'host', player: record.caught }] : [];
   const hostEvents: GameEvent[] = record.attacks
     .filter((a) => a.outcome === 'died')
@@ -634,7 +671,7 @@ export function finishNight(state: MafiaState, ctx: EngineContext): MafiaState {
   const next0: MafiaState = {
     ...withLives,
     ...dead,
-    events: [...dead.events, ...hostEvents, ...caughtEvent, ...revivedEvents, ...remembered, ...notes, ...news, { kind: 'phase', visibility: 'public', phase: 'day', number: day }],
+    events: [...dead.events, ...hostEvents, ...rulings, ...caughtEvent, ...revivedEvents, ...remembered, ...notes, ...news, { kind: 'phase', visibility: 'public', phase: 'day', number: day }],
     nights: [...state.nights, record],
     dayMarks: Object.fromEntries(record.marks.filter((m) => !record.deaths.includes(m.player)).map((m) => [m.player, m.mark])),
     choices: { byActor: {} },

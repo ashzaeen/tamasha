@@ -23,6 +23,6 @@ Area: games/mafia/src/engine. Public API stays additive. Spec: docs/games/mafia/
 - [x] Ghost Lounge data (chat, bets, reactions), role chats (Jailor, Medium, Masons, Mafia), live phone voting
 
 ## Later
-- [ ] Custom cards (rules side)
+- [x] Custom cards (rules side)
 - [x] Story replay data (replay frames, scoreboard, awards, balance meter, setup warnings)
 - [x] Load-shedding events, Prince and Tough Guy (spec "Add later")

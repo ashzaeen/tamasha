@@ -2,7 +2,8 @@ import type { PlayerId, Viewer } from '@tamasha/core';
 import { votingAllowedToday } from './day';
 import { countsAsMafia, findPlayer } from './helpers';
 import { snapshot } from './host';
-import { nightScript, type ScriptStep } from './night';
+import type { CustomSeat } from './cards';
+import { freeTextTasks, nightScript, type ScriptStep } from './night';
 import { buildReplay, type ReplayFrame } from './replay';
 import { chatsFor, type ChatView } from './chats';
 import { betResults, type BetResult } from './lounge';
@@ -17,11 +18,14 @@ export interface PublicPlayer {
   readonly alive: boolean;
   /** Only set for cards shown to everyone. */
   readonly revealedRole: RoleId | null;
+  /** The custom card behind a revealed card, if it was one. */
+  readonly revealedCustom: CustomSeat | null;
 }
 
 export interface CardReveal {
   readonly id: PlayerId;
   readonly role: BuiltRoleId;
+  readonly custom: CustomSeat | null;
 }
 
 /** What is safe on the table: the phase, who is alive, the news and the votes. */
@@ -59,6 +63,8 @@ export interface MafiaPlayerView extends Omit<MafiaPublicView, 'kind'> {
   readonly me: {
     readonly id: PlayerId;
     readonly role: BuiltRoleId;
+    /** The custom card this seat holds, if any (the player's own card). */
+    readonly card: CustomSeat | null;
     readonly alive: boolean;
     /** Fellow Mafia, without their roles, if the house rule says Mafia know their teammates. */
     readonly teammates: readonly PlayerId[];
@@ -99,12 +105,14 @@ export interface MafiaHostView {
   readonly script: readonly ScriptStep[];
   /** Players who have not sent tonight's choice yet. */
   readonly pending: readonly PlayerId[];
+  /** Free-text powers waiting for the host's ruling (spec, "Host screens"). */
+  readonly freeText: readonly { readonly player: PlayerId; readonly power: string; readonly target: PlayerId | null }[];
 }
 
 export type MafiaView = MafiaPublicView | MafiaPlayerView | MafiaHostView;
 
 function allCards(state: MafiaState): CardReveal[] {
-  return state.players.map((p) => ({ id: p.id, role: p.role }));
+  return state.players.map((p) => ({ id: p.id, role: p.role, custom: p.custom ?? null }));
 }
 
 export function publicView(state: MafiaState): MafiaPublicView {
@@ -119,6 +127,7 @@ export function publicView(state: MafiaState): MafiaPublicView {
       name: p.name,
       alive: p.alive,
       revealedRole: over ? p.role : (state.revealed[p.id] ?? null),
+      revealedCustom: over || state.revealed[p.id] !== undefined ? (p.custom ?? null) : null,
     })),
     events: state.events.filter((e) => e.visibility === 'public'),
     days: state.days.map((d) => ({ ...d, rounds: d.rounds.map((r) => ({ ...r, tally: r.shown ?? r.tally, shown: undefined })) })),
@@ -156,6 +165,7 @@ export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerVi
     me: {
       id: me.id,
       role: me.role,
+      card: me.custom ?? null,
       alive: me.alive,
       teammates,
       assigned: me.assigned ?? null,
@@ -182,7 +192,7 @@ export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerVi
 export function viewFor(state: MafiaState, viewer: Viewer): MafiaView {
   switch (viewer.kind) {
     case 'host':
-      return { kind: 'host', state: snapshot(state), script: state.phase.kind === 'night' ? nightScript(state) : [], pending: pendingActors(state) };
+      return { kind: 'host', state: snapshot(state), script: state.phase.kind === 'night' ? nightScript(state) : [], pending: pendingActors(state), freeText: freeTextTasks(state) };
     case 'player':
       return playerView(state, viewer.playerId);
     case 'public':

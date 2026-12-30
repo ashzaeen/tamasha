@@ -57,6 +57,10 @@ export function nightTask(state: MafiaState, playerId: PlayerId): NightTask | nu
   const fake: NightTask = {
     kind: 'fake', role: me.role, targets: decoys, needsSecond: false, modes: [], canExecute: false, text: null, submitted: false,
   };
+  if (me.alive && me.custom?.freeText !== undefined) {
+    // Spec, "Custom cards": a free-text power picks any player, or nobody; the host rules on it.
+    return { ...fake, kind: 'act', submitted: state.choices.byActor[me.id] !== undefined };
+  }
   if (!me.alive || def.timing !== 'night') return fake;
   const modal = MODAL_ROLES[me.role];
   const modes = modal ? (Object.keys(modal) as PowerMode[]).filter((m) => !me.used?.includes(m)) : [];

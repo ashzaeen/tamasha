@@ -8,7 +8,7 @@ import { ghostBet, ghostChat, ghostReact } from './lounge';
 import { castVote, closeVote } from './phoneVotes';
 import { phoneMafiaGuess, phoneMafiaPick, phoneNightAction, phonePeek, pendingActors } from './phones';
 import { hostEliminate, hostRevive, remember, undo } from './host';
-import { finishNight, recordMafiaKill, recordNightAction } from './night';
+import { finishNight, recordMafiaKill, recordNightAction, ruleFreeText } from './night';
 import type { MafiaSettings } from './settings';
 import type { MafiaAction, MafiaState } from './types';
 import { viewFor, type MafiaView } from './view';
@@ -78,6 +78,8 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
       return triggerBlackout(state, action.random ?? false, ctx);
     case 'trigger-silent-day':
       return triggerSilentDay(state);
+    case 'rule-free-text':
+      return ruleFreeText(state, action.player, action.ruling);
     case 'set-will':
       return setWill(state, action.player, action.text);
     case 'undo':
@@ -103,7 +105,7 @@ export const mafiaEngine: GameEngine<MafiaState, MafiaAction, MafiaSettings, Maf
 };
 
 export { checkWin } from './win';
-export { chooseKiller, detectiveReading, mafiaMayKill, nightScript, resolveNight, type NightResolution, type ScriptStep } from './night';
+export { chooseKiller, detectiveReading, freeTextTasks, mafiaMayKill, nightScript, resolveNight, type NightResolution, type ScriptStep } from './night';
 export * from './phones';
 export { CHAT_MAX, CHAT_PRESETS, channelMembers, chatsFor, type ChatView } from './chats';
 export * from './lounge';
@@ -114,9 +116,10 @@ export { barredVoters, liveVoteView, type LiveVoteView } from './phoneVotes';
 export * from './wills';
 export { proxyCanStepIn, votingAllowedToday } from './day';
 export { tallyVotes, shownWeight, voteWeight, votesThatCanBeCast, type Revealed, type Tally } from './voting';
-export { dealRoles, initialPlayer, newGame, resolveDeck } from './deal';
+export { dealCards, dealRoles, type DealtCard, initialPlayer, newGame, resolveDeck } from './deal';
 export { UNDO_LIMIT } from './host';
 export * from './roles';
+export * from './cards';
 export * from './settings';
 export * from './setups';
 export * from './types';

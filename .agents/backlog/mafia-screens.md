@@ -25,7 +25,8 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Morning news: one headline at a time, deaths, Doctor save says nobody died (Screen flows 6)
 - [x] Morning newspaper styling and cheeky para headlines from a pack, Family friendly aware (Drama: Morning newspaper)
 - [x] Day screen: timer from house rules, +1 min, time's up, who is alive, talk-only day one (Screen flows 7)
-- [ ] Day: alarm sound at time up; host tools behind the PIN on the table-safe screen (Screen flows 7; Table rulings: Discussion timer)
+- [x] Day: host tools behind the PIN on the table-safe screen (Screen flows 7)
+- [ ] Day: alarm sound at time up (Table rulings: Discussion timer) [needs an audio player in @tamasha/ui and sound files]
 - [x] Vote: host taps who is out or nobody; votes needed for majority; revealed Mayor counts extra; revote candidates (Voting, Screen flows 8)
 - [x] Vote: reminders of who cannot vote (silenced, sent away) and the Hammerer's secret extra vote; marks on the day screen (Voting; Day step 2)
 - [x] Proxy step-in before the reveal (every vote-out passes the same screen); Mayor reveal (Table rulings: Proxy; Roles: Mayor)

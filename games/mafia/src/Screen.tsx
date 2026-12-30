@@ -68,6 +68,8 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
   // One seed per night: the host's result signals and the dawn resolution must agree.
   const [nightSeed, setNightSeed] = useState(seed);
   const [hostTools, setHostTools] = useState(false);
+  // Host tools opened from the table-safe day screen ask for the PIN first (Screen flows 7).
+  const [hostGate, setHostGate] = useState(false);
   const [hostNotes, setHostNotes] = useState<HostNotes>(EMPTY_NOTES);
   const [help, setHelp] = useState<'how' | 'roles' | null>(null);
   // Host lock (spec "Host mode"): closed or idle locks the host screen; a reset PIN warns the table.
@@ -325,6 +327,20 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
                 />
               </View>
             )}
+            {hostGate && !locked && (
+              <View style={StyleSheet.absoluteFill}>
+                <UnlockScreen
+                  locale={locale}
+                  pin={pin}
+                  onCancel={() => setHostGate(false)}
+                  onUnlock={() => {
+                    lastTouch.current = Date.now();
+                    setHostGate(false);
+                    setHostTools(true);
+                  }}
+                />
+              </View>
+            )}
             {helpScreen && <View style={StyleSheet.absoluteFill}>{helpScreen}</View>}
             {warning && <View style={StyleSheet.absoluteFill}>{warning}</View>}
             {locked && (
@@ -369,7 +385,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
       );
     }
     if (game.phase.kind === 'day')
-      return <DayScreen key={`day-${game.phase.day}`} locale={locale} game={game} familyFriendly={familyFriendly} dispatch={dispatch} onHostTools={() => setHostTools(true)} />;
+      return <DayScreen key={`day-${game.phase.day}`} locale={locale} game={game} familyFriendly={familyFriendly} dispatch={dispatch} onHostTools={() => setHostGate(true)} />;
     if (game.phase.kind === 'over') {
       return (
         <EndScreen

@@ -17,6 +17,7 @@ Now: Phase 2, Family friendly awards, morning newspaper headlines, host notes an
 - [x] Story replay with awards; hangout scoreboard
 - [x] Morning newspaper with para headlines; awards on the end screen; both follow Family friendly from home (DECISIONS #27)
 - [x] Host Notes (note per player, night-by-night log) and Markers (auto from the game plus host tags), saved with the game
+- [x] Host tools from the day screen ask for the PIN first
 - [ ] Phase 2: stage 1 polish (scoreboard, notes, sounds, ghosts, newspaper)
 - [ ] Phase 3: stage 2 (all roles, app narrator on one phone, custom cards)
 - [ ] Phase 4: everyone's phones, human host

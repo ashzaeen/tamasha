@@ -53,7 +53,8 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 
 ## Phase 3: stage 2 (one phone, all roles, app narrator)
 
-- [ ] Night screens for every stage-2 role with a one-phone power
+- [x] Night wake lines for every built night role; power choice (Jack of All Trades/Scums, Witch potions), Jailor execute, Arsonist ignite, Announcer note
+- [ ] Night screens for the remaining stage-2 roles as the engine adds them (Cupid lovers reveal, Forger on phones, Medium/Jailor chats on phones)
 - [ ] App narrator on one phone: pass the phone each night, decoy questions for players without powers, same layout and length for every role (Night: one phone, app narrator)
 - [ ] Load-shedding events: blackout night and Silent Day, random or host button (Drama)
 - [ ] Practice game: two-minute guided round (Beginners)

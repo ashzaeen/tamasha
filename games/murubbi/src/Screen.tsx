@@ -1,9 +1,7 @@
-import type { GameScreenProps } from '@tamasha/core';
-import type { AvatarId } from '@tamasha/ui';
+import type { GameScreenProps, PlayerId } from '@tamasha/core';
 import { useEffect, useState } from 'react';
-import { newGame, type HostGame } from './flow/game';
+import { apply, newGame, type HostGame } from './flow/game';
 import { rememberAvatars, rememberGroup } from './flow/memory';
-import { AvatarsProvider } from './ui/avatars';
 import type { MurubbiSettings } from './engine';
 import { cleanName, draftAvatars, draftPlayers, draftSettings, EMPTY_DRAFT, filledNames, type SetupDraft } from './flow/setup';
 import { useMemory } from './flow/useMemory';
@@ -21,7 +19,6 @@ export function MurubbiScreen({ locale, onExit, rooms, familyFriendly = true }: 
   const { memory, loaded, update } = useMemory();
   const [draft, setDraft] = useState<SetupDraft>(() => ({ ...EMPTY_DRAFT, familyFriendly }));
   const [game, setGame] = useState<HostGame | null>(null);
-  const [avatars, setAvatars] = useState<Record<string, AvatarId>>({});
   const [error, setError] = useState<string | null>(null);
   const [tutorial, setTutorial] = useState<'off' | 'before-start' | 'browse'>('off');
   const [hosting, setHosting] = useState<{ settings: MurubbiSettings; name: string } | null>(null);
@@ -44,8 +41,13 @@ export function MurubbiScreen({ locale, onExit, rooms, familyFriendly = true }: 
       const players = draftPlayers(draft);
       // The seed only needs to differ between games; the engine never reads the clock itself.
       const seed = (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0;
-      setGame(newGame(settings, players, seed, Date.now()));
-      setAvatars(draftAvatars(draft));
+      const at = Date.now();
+      let fresh = newGame(settings, players, seed, at);
+      // Avatars go into the game like any action, so every screen and the replay see them.
+      for (const [id, avatar] of Object.entries(draftAvatars(draft))) {
+        fresh = apply(fresh, { type: 'setAvatar', playerId: id as PlayerId, avatar }, at).game;
+      }
+      setGame(fresh);
       setError(null);
       update((m) => ({
         ...rememberAvatars(rememberGroup(m, filledNames(draft)), draft.names, draft.avatars),
@@ -90,7 +92,6 @@ export function MurubbiScreen({ locale, onExit, rooms, familyFriendly = true }: 
 
   if (game) {
     return (
-      <AvatarsProvider value={avatars}>
       <OnePhoneGame
         key={game.seed}
         locale={locale}
@@ -104,7 +105,6 @@ export function MurubbiScreen({ locale, onExit, rooms, familyFriendly = true }: 
         twistsSeen={memory.twistsSeen}
         onTwistSeen={(id) => update((m) => (m.twistsSeen.includes(id) ? m : { ...m, twistsSeen: [...m.twistsSeen, id] }))}
       />
-      </AvatarsProvider>
     );
   }
   return (

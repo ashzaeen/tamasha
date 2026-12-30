@@ -1,16 +1,19 @@
 import type { Locale, PlayerId } from '@tamasha/core';
-import { colors, space, SpeechBubble, type } from '@tamasha/ui';
+import { AvatarButton, colors, space, SpeechBubble, type } from '@tamasha/ui';
+import { isAvatarId } from '@tamasha/ui/src/lib/avatar';
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { copy, joinNames, num, roundLabel } from '../copy';
 import type { MurubbiAction, MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
+import { cycleAvatar } from '../flow/memory';
 import { canHeckle, canStartNext } from '../flow/own-phones';
 import { EndStage } from '../one-phone/EndStage';
 import { JudgeStage } from '../one-phone/JudgeStage';
 import { NalishStage } from '../one-phone/NalishStage';
 import { ResultStage } from '../one-phone/ResultStage';
 import { TurnStage } from '../one-phone/TurnStage';
+import { AvatarsFromView } from '../ui/avatars';
 import { AnswerCard, PromptCard } from '../ui/Cards';
 import { HeckleFeed, HeckleKeys } from '../ui/Heckles';
 import { Stage } from '../ui/Stage';
@@ -52,7 +55,7 @@ export interface PlayerPhoneProps {
  * Spec, "Screen flow (own phones)": one player's own phone, the same on the
  * host phone and in a joined browser. It only ever sees this player's view.
  */
-export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerPhoneProps) {
+export function PlayerPhone({ locale, view, me, send, corner: extra, endKeys }: PlayerPhoneProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const now = useNow();
   const [error, setError] = useState<string | null>(null);
@@ -65,6 +68,22 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
   const go = (a: MurubbiAction) => {
     Promise.resolve(send(a)).catch(() => setError(L(copy.sendFailed)));
   };
+  const self = view.players.find((p) => p.id === me);
+  const mine = isAvatarId(self?.avatar) ? self.avatar : null;
+  // Spec, "Screen flow (own phones)", Lobby: an optional avatar. Tap to change it any time.
+  const corner = (
+    <View style={styles.corner}>
+      <AvatarButton
+        id={mine}
+        accessibilityLabel={L(copy.avatarKey(self?.name ?? '', mine ? copy.avatars[mine] : null))}
+        onPress={() => {
+          const others = view.players.filter((p) => p.id !== me && p.status !== 'left').map((p) => (isAvatarId(p.avatar) ? p.avatar : null));
+          go({ type: 'setAvatar', playerId: me, avatar: cycleAvatar(mine, others) });
+        }}
+      />
+      {extra}
+    </View>
+  );
   const total = useTotalSeconds(view.phase === 'submitting' ? view.deadline : null, now);
   const you = view.you;
   const eyebrow = roundLabel(view, locale);
@@ -194,7 +213,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
 
   return (
     <View style={styles.fill}>
-      {body}
+      <AvatarsFromView players={view.players}>{body}</AvatarsFromView>
       <HeckleFeed locale={locale} view={view} me={me} />
       {error ? (
         <View style={styles.toast} pointerEvents="none">
@@ -207,6 +226,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  corner: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   big: { ...type.title, color: c.paper },
   muted: { ...type.body, color: c.textMuted },
   toast: { position: 'absolute', top: space[6] + space[5], right: space[4], left: space[6] },

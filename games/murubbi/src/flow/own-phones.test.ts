@@ -15,6 +15,11 @@ describe('own phones: who may send what (spec, "Play modes and round flow")', ()
     expect(auth({ type: 'revealNext' }, ana)).toBe(false);
   });
 
+  it('a joined phone picks its own avatar, never someone else\'s (spec, "Screen flow (own phones)", Lobby)', () => {
+    expect(auth({ type: 'setAvatar', playerId: ana, avatar: 'cha' }, ana)).toBe(true);
+    expect(auth({ type: 'setAvatar', playerId: host, avatar: 'cha' }, ana)).toBe(false);
+  });
+
   it('only the host phone sends game master controls, ticks and presence', () => {
     for (const a of [{ type: 'pause' }, { type: 'endGame' }, { type: 'tick' }, { type: 'adjustScore', playerId: ana, delta: 5 }, { type: 'disconnect', playerId: ana }]) {
       expect(auth(a, ana)).toBe(false);

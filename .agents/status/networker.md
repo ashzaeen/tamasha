@@ -1,6 +1,6 @@
 # Networker
 Status: working
-Now: Waiting on Mafia engine.join hook for its late-join view test; live Supabase test blocked (no project)
+Now: Idle. Remaining: Mafia late-join view test (waits on Mafia engine.join) and live Supabase test (no project). Murubbi tests flaked once under full parallel load, passed alone.
 
 ## Progress
 - [x] Transport interface, in-memory transport, Supabase Realtime transport (lazy-loaded)

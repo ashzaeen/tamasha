@@ -1,0 +1,263 @@
+import type { GameId, LocalizedText } from '@tamasha/core';
+import {
+  BrickPhone,
+  Cassette,
+  Clothesline,
+  colors,
+  Crow,
+  Kite,
+  OldTv,
+  Shelf,
+  SHELF_SPOTS,
+  ShelfSpot,
+  ShuttedShop,
+  Sky,
+  StreetCat,
+  Wall,
+} from '@tamasha/ui';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { AppState, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedReaction,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
+import { findGame } from '../games';
+import { setFamilyFriendly, setLocale, useSettings } from '../state/settings';
+import { Notices } from './art/Notices';
+import { SeasonDecor, WallDecor } from './art/SceneDecor';
+import { Bubble } from './Bubble';
+import { GameCards } from './GameCards';
+import { FamilySwitch, IconKey, LangSwitch, Logo, SeasonChip } from './Header';
+import type { ShelfObject } from './logic';
+import { Blackout, Confetti, Rain } from './Overlays';
+import { Press } from './press';
+import { a11y, eventLines, homeText, seasonNames } from './strings';
+import { useHomeScene } from './useHomeScene';
+
+const c = colors('blackout');
+
+/** Home is laid out on the mock's 390-wide board and scaled to the phone. */
+const STAGE = { width: 390, height: 1884 } as const;
+/** Wider than this (tablets, desktop web) the board stops growing and centres. */
+const MAX_STAGE_PX = 520;
+/** The sky drifts at this share of the scroll, so it feels far away. */
+const SKY_PARALLAX = 0.35;
+
+function meta(id: GameId) {
+  const g = findGame(id);
+  if (!g) throw new Error(`Game ${id} is not registered in src/games.ts`);
+  return g.meta;
+}
+
+/** A spot on the stage, in board units. */
+function At({ x, y, children, z }: { x: number; y: number; children: ReactNode; z?: number }) {
+  return <View style={[styles.at, { left: x, top: y, zIndex: z }]}>{children}</View>;
+}
+
+/** An invisible tap target over a piece of the drawing. */
+function TapZone({ x, y, w, h, label, onPress }: { x: number; y: number; w: number; h: number; label: string; onPress: () => void }) {
+  return (
+    <Press onPress={onPress} label={label} sink={0} style={[styles.at, { left: x, top: y, width: w, height: h }]}>
+      <View style={StyleSheet.absoluteFill} />
+    </Press>
+  );
+}
+
+/**
+ * Home - Alive (docs/design/mocks): a Dhaka rooftop and wall during
+ * load-shedding. Three game cards, the বাং | EN and Family friendly switches,
+ * and a scene that answers back when poked.
+ */
+export function HomeScreen() {
+  const { locale, familyFriendly } = useSettings();
+  const s = (t: LocalizedText) => t[locale];
+  const { width: winW, height: winH } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
+
+  // Pause timers and loops when home is covered by a game or the app is in the background.
+  const [focused, setFocused] = useState(true);
+  const [foreground, setForeground] = useState(AppState.currentState !== 'background');
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => setForeground(st === 'active'));
+    return () => sub.remove();
+  }, []);
+  const active = focused && foreground;
+  const scene = useHomeScene(active);
+
+  const stageW = Math.min(winW, MAX_STAGE_PX);
+  const k = stageW / STAGE.width;
+  const left = (winW - stageW) / 2;
+
+  // Scroll: parallax for the sky, and stop drawing loops that are off screen.
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
+  const [skyOnScreen, setSkyOnScreen] = useState(true);
+  const [shopOnScreen, setShopOnScreen] = useState(false);
+  const shopTop = insets.top + 1456 * k;
+  useAnimatedReaction(
+    () => [scrollY.value < insets.top + 330 * k, scrollY.value + winH > shopTop] as const,
+    (now, before) => {
+      if (!before || now[0] !== before[0]) scheduleOnRN(setSkyOnScreen, now[0]);
+      if (!before || now[1] !== before[1]) scheduleOnRN(setShopOnScreen, now[1]);
+    },
+    [insets.top, k, winH, shopTop],
+  );
+  const skyDrift = useAnimatedStyle(() => ({
+    transform: [{ translateY: reduced ? 0 : (Math.max(0, scrollY.value) * SKY_PARALLAX) / k }],
+  }));
+
+  const skyPaused = !active || !skyOnScreen;
+  const open = (id: GameId) => {
+    scene.say(id === 'ashtesi' ? 'ras' : id === 'murubbi' ? 'mur' : 'maf');
+    router.push(`/game/${id}`);
+  };
+  const toggleFamily = () => {
+    setFamilyFriendly(!familyFriendly);
+    scene.setLine(familyFriendly ? eventLines.familyOff : eventLines.familyOn);
+  };
+
+  const shelfObject = (o: ShelfObject) =>
+    o === 'tv' ? (
+      <ShelfSpot key="tv" x={SHELF_SPOTS.left}>
+        <OldTv />
+      </ShelfSpot>
+    ) : o === 'cassette' ? (
+      <ShelfSpot key="cassette" x={SHELF_SPOTS.right}>
+        <Cassette label={s(homeText.nineties)} />
+      </ShelfSpot>
+    ) : (
+      <ShelfSpot key="phone" x={SHELF_SPOTS.middle}>
+        <BrickPhone />
+      </ShelfSpot>
+    );
+
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        style={styles.root}
+        contentContainerStyle={{ height: insets.top + STAGE.height * k + insets.bottom }}
+      >
+        {/* The night above the board, under the status bar. */}
+        <View style={[styles.night, { height: insets.top + 300 * k }]} />
+        <View
+          style={[
+            styles.stage,
+            { left, top: insets.top, width: STAGE.width, height: STAGE.height, transform: [{ scale: k }] },
+          ]}
+        >
+          {/* Sky layer: drifts slower than the page. */}
+          <Animated.View style={[styles.skyLayer, skyDrift]}>
+            <Sky paused={skyPaused} />
+            <At x={192} y={130}>
+              <Crow pose="perch" width={90} />
+            </At>
+            <At x={220} y={14}>
+              <Kite />
+            </At>
+            <At x={228} y={240}>
+              <Clothesline />
+            </At>
+            <At x={0} y={0}>
+              <SeasonDecor season={scene.season} width={390} paused={skyPaused} />
+            </At>
+            <TapZone x={192} y={128} w={92} h={68} label={a11y.crow[locale]} onPress={() => scene.say('crow')} />
+            <TapZone x={232} y={20} w={44} h={84} label={a11y.kite[locale]} onPress={() => scene.say('kite')} />
+            <TapZone x={240} y={246} w={128} h={44} label={a11y.clothesline[locale]} onPress={() => scene.say('cloth')} />
+          </Animated.View>
+
+          {/* The wall, from the ledge down. */}
+          <At x={0} y={300}>
+            <Wall width={STAGE.width} height={STAGE.height - 300} ledge />
+          </At>
+          <At x={0} y={300}>
+            <WallDecor width={390} />
+          </At>
+          <At x={292} y={268}>
+            <StreetCat width={86} paused={skyPaused} />
+          </At>
+          <TapZone x={296} y={272} w={80} h={46} label={a11y.cat[locale]} onPress={() => scene.say('cat')} />
+
+          {/* Header. */}
+          <At x={18} y={20}>
+            <Logo locale={locale} />
+          </At>
+          <View style={[styles.at, styles.keys, { right: 16, top: 16 }]}>
+            <IconKey icon="packs" label={a11y.packs[locale]} onPress={() => scene.setLine(eventLines.packsSoon)} />
+            <IconKey icon="settings" label={a11y.settings[locale]} onPress={() => scene.setLine(eventLines.settingsSoon)} />
+          </View>
+          <View style={[styles.at, { right: 16, top: 68 }]}>
+            <LangSwitch locale={locale} onChange={setLocale} />
+          </View>
+          <View style={[styles.at, { right: 16, top: 110 }]}>
+            <FamilySwitch on={familyFriendly} locale={locale} onChange={toggleFamily} />
+          </View>
+          <At x={locale === 'en' ? 162 : 134} y={94}>
+            <SeasonChip name={s(seasonNames[['poush', 'borsha', 'boishakh', 'eid'].indexOf(scene.season)]!)} locale={locale} onPress={scene.previewSeason} />
+          </At>
+          <View style={[styles.at, styles.bubbleSlot]}>
+            <Bubble text={s(scene.line)} />
+          </View>
+
+          {/* Games. */}
+          <GameCards locale={locale} games={{ ashtesi: meta('ashtesi'), murubbi: meta('murubbi'), mafia: meta('mafia') }} onOpen={open} />
+
+          {/* Notices, shelf, shop. */}
+          <At x={0} y={730}>
+            <Notices locale={locale} />
+          </At>
+          <At x={0} y={1250}>
+            <Shelf>{scene.shelf.map(shelfObject)}</Shelf>
+          </At>
+          <TapZone x={20} y={1252} w={350} h={130} label={a11y.shelf[locale]} onPress={scene.swapShelf} />
+          <At x={0} y={1456}>
+            <ShuttedShop
+              name={s(homeText.shopName)}
+              owner={s(homeText.shopOwner)}
+              shutter={s(homeText.comingSoon)}
+              counter={[s(homeText.noCredit1), s(homeText.noCredit2)]}
+              paused={!active || !shopOnScreen}
+            />
+          </At>
+          <TapZone x={30} y={1528} w={330} h={320} label={a11y.shop[locale]} onPress={scene.tapShop} />
+          <View style={[styles.at, { left: 28, top: 1466 }]} pointerEvents="none">
+            <Bubble text={s(scene.shopLine)} size="small" />
+          </View>
+        </View>
+      </Animated.ScrollView>
+
+      {/* Screen overlays: weather and light. */}
+      {scene.season === 'borsha' ? <Rain paused={!active || reduced} /> : null}
+      <Blackout dark={!scene.power} />
+      <Confetti burst={scene.cheer} />
+    </GestureHandlerRootView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: c.wall },
+  night: { position: 'absolute', left: 0, right: 0, top: 0, backgroundColor: c.night },
+  stage: { position: 'absolute', overflow: 'hidden', transformOrigin: 'top left' },
+  skyLayer: { position: 'absolute', left: 0, top: 0, width: STAGE.width, height: 330 },
+  at: { position: 'absolute' },
+  keys: { flexDirection: 'row', gap: 8 },
+  bubbleSlot: { left: 18, top: 218, width: 200 },
+});

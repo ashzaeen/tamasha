@@ -15,7 +15,7 @@ export { blinkOpacity, easeInOut, frac, tailAngle } from './geometry';
  * Ambient scene motion: slow, looping, never in the way (design system, Motion).
  * Periods in ms, straight from the Home - Alive mock.
  */
-export const ambient = {
+export const scenePeriods = {
   /** Ferris wheel, one full turn. */
   wheel: 40000,
   /** Bulbs and fairy lights, one blink. */

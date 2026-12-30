@@ -6,7 +6,7 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 interface BlinkProps {
-  /** The shared bulb clock from `useLoop(ambient.bulb)`. */
+  /** The shared bulb clock from `useLoop(scenePeriods.bulb)`. */
   clock: SharedValue<number>;
   /** Head start in seconds, so a string of bulbs ripples instead of pulsing together. */
   offset?: number;

@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Circle, G, Path, Rect } from 'react-native-svg';
 import { colors } from '../tokens';
-import { ambient, useLoop } from './ambient';
+import { scenePeriods, useLoop } from './ambient';
 import { art } from './art';
 import { BlinkCircle } from './Blink';
 import { ArtFrame, SceneGroup, SceneText } from './frame';
@@ -42,7 +42,7 @@ export const ShuttedShop = memo(function ShuttedShop({
   crow = true,
   paused = false,
 }: ShuttedShopProps) {
-  const bulb = useLoop(ambient.bulb, !paused);
+  const bulb = useLoop(scenePeriods.bulb, !paused);
   return (
     <ArtFrame
       vbWidth={SHOP_BOX.width}

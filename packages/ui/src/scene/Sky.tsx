@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { colors, type Theme } from '../tokens';
-import { ambient, useLoop } from './ambient';
+import { scenePeriods, useLoop } from './ambient';
 import { art } from './art';
 import { BlinkCircle } from './Blink';
 
@@ -40,8 +40,8 @@ export interface SkyProps {
 export const Sky = memo(function Sky({ width = SKY_SIZE.width, theme = 'blackout', paused = false }: SkyProps) {
   const c = colors(theme);
   const k = width / SKY_SIZE.width;
-  const wheel = useLoop(ambient.wheel, !paused);
-  const bulb = useLoop(ambient.bulb, !paused);
+  const wheel = useLoop(scenePeriods.wheel, !paused);
+  const bulb = useLoop(scenePeriods.bulb, !paused);
   return (
     <View style={{ width, height: SKY_SIZE.height * k, overflow: 'hidden' }} pointerEvents="none">
       <View style={[styles.board, { transform: [{ scale: k }] }]}>

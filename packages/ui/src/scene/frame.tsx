@@ -73,24 +73,22 @@ export function SceneText({ x, y, anchor = 'start', size, font = 'display', colo
   const left = anchor === 'start' ? 0 : anchor === 'middle' ? -BOX / 2 : -BOX;
   return (
     <View style={[styles.anchor, { left: x, top: y, transform: rotate ? [{ rotate: `${rotate}deg` }] : undefined }]}>
-      <Text
-        allowFontScaling={false}
-        numberOfLines={1}
-        style={{
-          position: 'absolute',
-          left,
-          top,
-          width: BOX,
-          fontFamily: fonts[font],
-          fontSize: size,
-          lineHeight,
-          color,
-          textAlign: anchor === 'start' ? 'left' : anchor === 'middle' ? 'center' : 'right',
-          includeFontPadding: false,
-        }}
-      >
-        {children}
-      </Text>
+      <View style={{ position: 'absolute', left, top, width: BOX }}>
+        <Text
+          allowFontScaling={false}
+          numberOfLines={1}
+          style={{
+            fontFamily: fonts[font],
+            fontSize: size,
+            lineHeight,
+            color,
+            textAlign: anchor === 'start' ? 'left' : anchor === 'middle' ? 'center' : 'right',
+            includeFontPadding: false,
+          }}
+        >
+          {children}
+        </Text>
+      </View>
     </View>
   );
 }

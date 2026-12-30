@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { colors } from '../tokens';
-import { ambient, tailAngle, useLoop } from './ambient';
+import { scenePeriods, tailAngle, useLoop } from './ambient';
 import { art } from './art';
 
 const c = colors('blackout');
@@ -70,7 +70,7 @@ export interface StreetCatProps {
  */
 export const StreetCat = memo(function StreetCat({ width = 86, paused = false }: StreetCatProps) {
   const k = width / CAT_BOX.width;
-  const clock = useLoop(ambient.tail, !paused);
+  const clock = useLoop(scenePeriods.tail, !paused);
   const flick = useAnimatedStyle(() => ({ transform: [{ rotate: `${tailAngle(clock.value)}deg` }] }));
   return (
     <View style={{ width, height: CAT_BOX.height * k }} pointerEvents="none">

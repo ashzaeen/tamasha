@@ -3,7 +3,7 @@
  * (Crow, StreetCat), Objects, Shelf and ShuttedShop, plus the ambient clock
  * and art helpers they share.
  */
-export { ambient, blinkOpacity, tailAngle, useLoop } from './ambient';
+export { scenePeriods, blinkOpacity, tailAngle, useLoop } from './ambient';
 export { art, type ArtColor } from './art';
 export { BlinkCircle, BlinkPath } from './Blink';
 export { CAT_BOX, Crow, StreetCat, type CrowPose, type CrowProps, type StreetCatProps } from './Cast';

@@ -1,23 +1,22 @@
 {
-  "updatedAt": "2026-12-30T10:51:32Z",
+  "updatedAt": "2026-12-30T11:55:00Z",
   "author": "Manager",
-  "headline": "Mafia is now playable end to end on one phone: setup, dealing, the host's night script, day, vote and the end screen.",
-  "summary": "Right after your restart order, Mafia Screens built the whole one-phone game with placeholder role cards, and Mafia Engineer added 10 more roles (Escort, Bodyguard, Veteran, Tracker, Strongman, Consigliere, Serial Killer, Transporter, Mafia Driver, Witch). Home fixed scrolling over the game cards. Next: Mafia role help, how to play and resume; more Mafia roles; Murubbi twists. Overall: Home is nearly done, Murubbi about half way, Mafia about 40%.",
+  "headline": "Murubbi Shune Felbe's everyone's-phones mode grew fast: heckle reactions, a TV with timer and nodding Murubbi, and a share card for the best line.",
+  "summary": "In the last hour only the two Murubbi agents ran. Murubbi Screens switched the English name back to Uncle Heard That, took the home Family friendly switch, and added settings presets, removing a played answer card, heckles, the TV timer and the share card. Murubbi's rules are complete apart from launch content from you. Next: Home, Mafia Engineer and Mafia Screens run between 12:05 and 12:45. Overall: Home is nearly done, Murubbi about 65%, Mafia about 40%.",
   "highlights": [
-    "Home: dragging that starts on a card or key now scrolls instead of sticking (your request).",
-    "Mafia: host Players grid to eliminate, revive and undo.",
-    "Mafia: Transporter, Mafia Driver and Witch can pick two targets, in the engine and on screen.",
-    "Mafia: one-phone game playable end to end: night script, morning news, discussion timer, vote, last words, end screen.",
-    "Mafia: roles and house rules steps, real cards dealt by passing the phone.",
-    "Mafia: 7 more roles in the engine, including Serial Killer and its win.",
-    "Home: accessibility pass and screenshots of home, settings and packs in both languages.",
-    "Your answers M1-M6 are DECISIONS #26-31."
+    "Murubbi: waiting players can heckle from their phones.",
+    "Murubbi: the TV shows the answer timer and a nodding Murubbi.",
+    "Murubbi: share card for the line of the night on the end screen (shares as text for now).",
+    "Murubbi: the game master can remove an answer card played this round.",
+    "Murubbi: presets, twist points, move limit and TV switch in the settings sheet; best answers sit inside their prompt; sudden death round label.",
+    "Murubbi: English screens say Uncle Heard That, and the game starts from home's Family friendly setting (DECISIONS #26, #27).",
+    "Murubbi rules: the Nalish freeze on one phone is tested (DECISIONS #29); the engine is complete."
   ],
   "risks": [
-    "Murubbi Engineer and Networker still show 'done' and have not run since order #chat-2; their next runs are 11:05 and 11:45 UTC. Their branches (murubbi/engine, core/joining) are gone from GitHub, so they will start fresh from main.",
+    "Networker has not run since 07:54 UTC; its 11:45 run left no trace yet. Late joining (#30) and the host-only game master on own phones wait on it.",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project to unblock art.",
-    "The Supabase project does not exist yet, so everyone's-phones mode only runs in memory (see docs/supabase-setup.md).",
-    "Large Mafia tables (13+ players) can't be dealt yet because some of their roles aren't built; the Roles screen says which.",
+    "The Supabase project does not exist yet, so everyone's-phones mode only runs in memory and has never been tested live (see docs/supabase-setup.md).",
+    "Murubbi needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
     "Nobody can test motion on a real Android phone from the cloud; Home needs a person to check it."
   ],
   "questions": [
@@ -37,9 +36,26 @@
           "description": "Two deaths that night. A big swing, harder for town."
         }
       ]
+    },
+    {
+      "id": "M8",
+      "askedBy": "Murubbi Screens",
+      "question": "Should the best-answer share card go out as a picture, not just text?",
+      "context": "A picture needs two new app libraries (screen capture and sharing). Shares as text meanwhile.",
+      "options": [
+        {
+          "label": "Share as a picture",
+          "description": "Better for WhatsApp and Facebook; adds two standard Expo libraries to the app.",
+          "recommended": true
+        },
+        {
+          "label": "Text only",
+          "description": "No new libraries, but far less eye-catching when shared."
+        }
+      ]
     }
   ],
-  "nextId": 8,
+  "nextId": 9,
   "processedAnswers": [
     7
   ]

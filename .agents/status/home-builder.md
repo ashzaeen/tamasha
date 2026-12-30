@@ -1,6 +1,6 @@
 # Home Builder
 Status: working
-Now: paper-grain overlay, then the performance and accessibility passes
+Now: performance pass, then the accessibility pass
 
 ## Progress
 - [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing
@@ -17,6 +17,7 @@ Now: paper-grain overlay, then the performance and accessibility passes
 - [x] Packs key opens the shut shop as the pack library's coming-soon and empty state
 - [x] First run: the crow introduces itself once (remembered); coming back from a game it teases the game just played
 - [x] Empty states: an unknown link or game id lands on the sleeping cat with one line and a key home (was a silent redirect during render)
+- [x] Paper grain over home: a bundled tileable noise image at 10%, static, so it costs no frames
 - [ ] Phase 4-5 from .agents/backlog/home-builder.md: Settings mirror, packs screen, first run, empty states, polish
 
 ## Questions for the product manager
@@ -28,7 +29,7 @@ Now: paper-grain overlay, then the performance and accessibility passes
 - Q: Season on open | Options: always পৌষ like the mock / by calendar month | Chose: by month (Apr-May বৈশাখ, Jun-Sep বর্ষা, else পৌষ); ঈদ moves with the moon so it is only reached from the chip
 - Q: Packs and Settings keys have no screens yet | Options: hide them / show a crow line | Chose: keep them as in the mock; a tap makes the bubble say the screen is on its way (new copy in both languages)
 - Q: Remembering settings needed a storage package | Options: @react-native-async-storage/async-storage / expo-sqlite kv-store | Chose: AsyncStorage 2.2.0 (the SDK 58 version, installed with expo install), as it works on web and in Expo Go
-- Q: The mock lays a paper-grain noise filter over the whole screen; react-native-svg has no feTurbulence | Options: skip it / a bundled grain image / a dot pattern | Chose: skip for now; the art still has its drawn texture (halftone, grain strokes). A small grain PNG could be added later if wanted
+- Q: The mock lays a paper-grain noise filter over the whole screen; react-native-svg has no feTurbulence | Options: skip it / a bundled grain image / a dot pattern | Chose: a bundled 128px tileable noise PNG, repeated over home at 10% with no blend mode (cheap on Android)
 - Q: @tamasha/ui SwitchPlate is a tall vertical plate; in the header it would cover the crow and wheel | Options: compact local plate / move the switch down the wall / add a compact variant to SwitchPlate | Chose: a compact sideways plate in apps/mobile/src/home/Header.tsx for now; suggest a `compact` SwitchPlate variant in Core
 - Q: The setup chip has no slot in @tamasha/ui GameCard | Options: carry it in the art slot / add a prop to GameCard (Core) | Chose: carried in the art slot so it sinks with the card; a `meta` slot on GameCard would be cleaner if the PM wants it
 - Q: Settings has only Family friendly and Language so far; content deletion requests and the analytics opt-out (PRD) belong to the Settings owner and have no builder | Options: add them here later / leave for a Settings builder | Chose: leave them for the Settings owner; the screen has room for more cards

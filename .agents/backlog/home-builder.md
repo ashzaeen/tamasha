@@ -34,7 +34,7 @@ from what is on main. A duplicate port from this session was reverted on `home/a
 - [x] First run: the crow introduces itself and points at today's game once; remembered
 - [x] Coming back from a game, the crow teases the game just played
 - [x] Offline / empty states use the shop or the sleeping cat with one line (packs: the shut shop; unknown link or game: the sleeping cat; home itself needs no network)
-- [ ] Paper-grain overlay from the mock (a small bundled noise image), off if it costs frames
+- [x] Paper-grain overlay from the mock (a 128px tileable noise image, static, no blend mode)
 - [ ] Performance pass: static art memoised, loops paused off screen, scroll at 60fps on a low-cost Android
 - [ ] Accessibility pass: scenery hidden from screen readers, tappable scenery labelled, 44px targets, focus order
 - [ ] Web build screenshots of home and settings in both languages, reduced motion on and off

@@ -1,6 +1,6 @@
 # Networker
 Status: working
-Now: Waiting on Mafia engine.join hook for its late-join view test; live Supabase test blocked (no project)
+Now: Only the live Supabase test remains, blocked (no project)
 
 ## Progress
 - [x] Transport interface, in-memory transport, Supabase Realtime transport (lazy-loaded)
@@ -12,6 +12,7 @@ Now: Waiting on Mafia engine.join hook for its late-join view test; live Supabas
 - [ ] Not done: live test against a real Supabase project (none exists); Supabase docs/limits could not be read (network blocked)
 
 - Order #chat-2: backlog written; DECISIONS #30 late-join hook (engine.join) and #31 join base URL default done
+- Mafia late-join hook landed; added its room-level view test (ghost phone receives no role)
 
 ## Questions for the product manager
 - Q: How does a typed-code join stay safe, since the code is short? | Options: approve every typed-code join / trust the code / always require the QR | Chose: typed-code joins and all rejoins by name wait for host approval; only QR joins (which carry a 128-bit room key) are auto-admitted. Known residual risk is written up in docs/supabase-setup.md

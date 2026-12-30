@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ROLE_CATALOG, TEAM_NAMES, type PresetId, type RoleCounts, type SetupProblem, type Team, type BuiltRoleId } from '../engine';
 import { addableRoles, bump } from '../flow/deck';
+import { needleFor } from '../flow/balance';
 import { deckByTeam, isLopsided, setupProblems } from '../flow/game';
 import { num, playerCountLabel, s } from '../strings';
 import { c, IconTap, PaperCard } from './parts';
@@ -131,6 +132,7 @@ export function RolesScreen({ locale, playerCount, preset, deck, edited, onPrese
       )}
       <Key label={editing ? s.doneEditing[locale] : s.swapRoles[locale]} variant="quiet" onPress={() => setEditing(!editing)} />
 
+      {edited && <BalanceMeter locale={locale} deck={deck} />}
       {isLopsided(deck) && <Text style={[type.label, styles.warn]}>{s.lopsided[locale]}</Text>}
       {problems.map((p) => (
         <Text key={p.code} style={[type.label, styles.warn]}>
@@ -145,6 +147,29 @@ export function RolesScreen({ locale, playerCount, preset, deck, edited, onPrese
   );
 }
 
+/** Balance meter for a custom setup (spec "Beginners"): a bar from Town to Mafia with a needle. */
+function BalanceMeter({ locale, deck }: { locale: Locale; deck: RoleCounts }) {
+  const { position, leans } = needleFor(deck);
+  const label = { town: s.leansTown, even: s.leansEven, mafia: s.leansMafia }[leans][locale];
+  return (
+    <View style={styles.meter} accessible accessibilityRole="text" accessibilityLabel={`${s.balance[locale]}: ${label}`}>
+      <View style={styles.meterHead}>
+        <Text style={[type.label, styles.muted]}>{s.balance[locale]}</Text>
+        <Text style={[type.label, leans === 'even' ? styles.paper : styles.warn]}>{label}</Text>
+      </View>
+      <View style={styles.bar}>
+        <View style={[styles.half, styles.townHalf]}>
+          <Text style={[type.label, styles.ink]}>{TEAM_NAMES.town[locale]}</Text>
+        </View>
+        <View style={[styles.half, styles.mafiaHalf]}>
+          <Text style={[type.label, styles.onSindoor]}>{TEAM_NAMES.mafia[locale]}</Text>
+        </View>
+        <View style={[styles.needle, { left: `${position * 100}%` }]} />
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.wall },
   content: { padding: space[4], gap: space[3], paddingBottom: space[6] },
@@ -155,6 +180,14 @@ const styles = StyleSheet.create({
   inkMuted: { color: c.tin },
   sindoor: { color: c.sindoor },
   grow: { flex: 1 },
+  meter: { gap: space[1] },
+  meterHead: { flexDirection: 'row', justifyContent: 'space-between' },
+  bar: { flexDirection: 'row', height: minTap, borderWidth: stroke.control, borderColor: c.ink, borderRadius: radius.small, overflow: 'hidden' },
+  half: { flex: 1, justifyContent: 'center', paddingHorizontal: space[2] },
+  townHalf: { backgroundColor: c.teal },
+  mafiaHalf: { backgroundColor: c.sindoor, alignItems: 'flex-end' },
+  onSindoor: { color: c.paperBright },
+  needle: { position: 'absolute', top: 0, bottom: 0, width: stroke.control * 2, marginLeft: -stroke.control, backgroundColor: c.paper, borderColor: c.ink, borderWidth: stroke.detail / 2 },
   choices: { flexDirection: 'row', gap: space[3] },
   choice: { flex: 1, minHeight: minTap * 2, borderRadius: radius.switch, borderWidth: stroke.control, padding: space[3], gap: space[1] },
   choicePicked: { backgroundColor: c.marigold, borderColor: c.ink },

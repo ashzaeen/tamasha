@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_LIMITS,
   LATER_ROLE_IDS,
+  STAGE2_BUILT_ROLE_IDS,
+  isBuiltRole,
   NIGHT_ORDER,
   ROLE_CATALOG,
   ROLES,
@@ -24,7 +26,7 @@ describe('Roles (spec, "Roles")', () => {
 
   it('Names: every role in the three spec tables is in the catalog (24 Town, 13 Mafia, 10 Third Party)', () => {
     const all = Object.values(ROLE_CATALOG);
-    expect(all).toHaveLength(STAGE1_ROLE_IDS.length + LATER_ROLE_IDS.length);
+    expect(all).toHaveLength(STAGE1_ROLE_IDS.length + STAGE2_BUILT_ROLE_IDS.length + LATER_ROLE_IDS.length);
     expect(all.filter((r) => r.team === 'town')).toHaveLength(24);
     expect(all.filter((r) => r.team === 'mafia')).toHaveLength(13);
     expect(all.filter((r) => r.team === 'third-party')).toHaveLength(10);
@@ -100,6 +102,9 @@ describe('Roles (spec, "Roles")', () => {
       godfather: { extraLives: 1, minPlayersForExtraLives: 10 },
       proxy: { uses: 1 },
       mayor: { votes: 2 },
+      bodyguard: { killsAttacker: false },
+      veteran: { alerts: 3 },
+      strongman: { uses: 1 },
     });
   });
 
@@ -108,5 +113,7 @@ describe('Roles (spec, "Roles")', () => {
     expect(isRoleId('toString')).toBe(false);
     expect(isRoleId('prince')).toBe(false);
     expect(isStage1Role('escort')).toBe(false);
+    expect(isBuiltRole('escort')).toBe(true);
+    expect(isBuiltRole('jailor')).toBe(false);
   });
 });

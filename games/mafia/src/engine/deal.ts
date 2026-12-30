@@ -1,5 +1,5 @@
 import { hasUniqueNames, type EngineContext, type Player } from '@tamasha/core';
-import { isStage1Role, type RoleLimits, type Stage1RoleId } from './roles';
+import { isBuiltRole, type BuiltRoleId, type RoleLimits } from './roles';
 import { assertValidHouseRules, type MafiaSettings } from './settings';
 import { expandDeck, presetFor, validateSetup, type RoleCounts } from './setups';
 import type { MafiaState, PlayerState } from './types';
@@ -10,7 +10,7 @@ export function resolveDeck(settings: MafiaSettings, playerCount: number): RoleC
 }
 
 /** Starting lives and uses for one card (spec, role tables, "Default limits"). */
-export function initialPlayer(player: Player, role: Stage1RoleId, limits: RoleLimits, playerCount: number): PlayerState {
+export function initialPlayer(player: Player, role: BuiltRoleId, limits: RoleLimits, playerCount: number): PlayerState {
   let extraLives = 0;
   let charges = 0;
   if (role === 'bulletproof') extraLives = limits.bulletproof.lives;
@@ -18,26 +18,28 @@ export function initialPlayer(player: Player, role: Stage1RoleId, limits: RoleLi
   if (role === 'doctor') charges = limits.doctor.selfSaves;
   if (role === 'vigilante') charges = limits.vigilante.shots;
   if (role === 'proxy') charges = limits.proxy.uses;
+  if (role === 'veteran') charges = limits.veteran.alerts;
+  if (role === 'strongman') charges = limits.strongman.uses;
   return { id: player.id, name: player.name, role, alive: true, extraLives, charges, lastTarget: null };
 }
 
 /** Shuffles the deck with ctx.rng and gives one card to each player in seat order. */
-export function dealRoles(deck: RoleCounts, count: number, ctx: EngineContext): Stage1RoleId[] {
+export function dealRoles(deck: RoleCounts, count: number, ctx: EngineContext): BuiltRoleId[] {
   const cards = ctx.rng.shuffle(expandDeck(deck));
   if (cards.length !== count) throw new Error(`Deck has ${cards.length} cards for ${count} players`);
   return cards.map((c) => {
-    if (!isStage1Role(c)) throw new Error(`Role ${c} is not playable in stage 1`);
+    if (!isBuiltRole(c)) throw new Error(`Role ${c} is not built yet`);
     return c;
   });
 }
 
 /** A fresh game in the deal phase with the given cards (seat order). */
-export function newGame(settings: MafiaSettings, players: readonly Player[], deck: RoleCounts, roles: readonly Stage1RoleId[]): MafiaState {
+export function newGame(settings: MafiaSettings, players: readonly Player[], deck: RoleCounts, roles: readonly BuiltRoleId[]): MafiaState {
   return {
     settings,
     deck,
     startingPlayers: players.length,
-    players: players.map((p, i) => initialPlayer(p, roles[i] as Stage1RoleId, settings.limits, players.length)),
+    players: players.map((p, i) => initialPlayer(p, roles[i] as BuiltRoleId, settings.limits, players.length)),
     phase: { kind: 'deal' },
     nightCount: 0,
     dayCount: 0,
@@ -82,7 +84,7 @@ export function redeal(state: MafiaState, ctx: EngineContext): MafiaState {
   if (state.phase.kind !== 'deal') throw new Error('Redeal is only possible while dealing');
   const roles = dealRoles(state.deck, state.players.length, ctx);
   const players = state.players.map((p, i) =>
-    initialPlayer(p, roles[i] as Stage1RoleId, state.settings.limits, state.startingPlayers),
+    initialPlayer(p, roles[i] as BuiltRoleId, state.settings.limits, state.startingPlayers),
   );
   return { ...state, players };
 }

@@ -2,7 +2,7 @@
 import { createRng, playerId, type EngineContext, type Player, type PlayerId } from '@tamasha/core';
 import { newGame } from './deal';
 import { mafiaEngine } from './index';
-import { DEFAULT_LIMITS, type RoleLimits, type Stage1RoleId } from './roles';
+import { DEFAULT_LIMITS, type RoleLimits, type BuiltRoleId } from './roles';
 import { DEFAULT_SETTINGS, type HouseRules, type MafiaSettings } from './settings';
 import type { RoleCounts } from './setups';
 import type { MafiaAction, MafiaState, PlayerState } from './types';
@@ -30,8 +30,8 @@ export function settingsWith(opts: GameOptions = {}): MafiaSettings {
 }
 
 /** A game in the deal phase with fixed cards: seat 1 gets roles[0], and so on. */
-export function game(roles: readonly Stage1RoleId[], opts: GameOptions = {}): MafiaState {
-  const deck: Partial<Record<Stage1RoleId, number>> = {};
+export function game(roles: readonly BuiltRoleId[], opts: GameOptions = {}): MafiaState {
+  const deck: Partial<Record<BuiltRoleId, number>> = {};
   for (const r of roles) deck[r] = (deck[r] ?? 0) + 1;
   const settings: MafiaSettings = { ...settingsWith(opts), setup: { kind: 'custom', roles: deck as RoleCounts } };
   return newGame(settings, players(roles.length), deck, roles);
@@ -42,7 +42,7 @@ export function play(state: MafiaState, ...actions: MafiaAction[]): MafiaState {
 }
 
 /** Dealt and started: night 1 with the default "Game starts with: Night". */
-export function night1(roles: readonly Stage1RoleId[], opts: GameOptions = {}): MafiaState {
+export function night1(roles: readonly BuiltRoleId[], opts: GameOptions = {}): MafiaState {
   return play(game(roles, opts), { type: 'start' });
 }
 

@@ -1,5 +1,5 @@
 import type { PlayerId } from '@tamasha/core';
-import type { Reading, RoleId, Stage1RoleId } from './roles';
+import type { BuiltRoleId, Reading, RoleId } from './roles';
 import type { MafiaSettings } from './settings';
 import type { RoleCounts } from './setups';
 
@@ -7,7 +7,7 @@ import type { RoleCounts } from './setups';
 export interface PlayerState {
   readonly id: PlayerId;
   readonly name: string;
-  readonly role: Stage1RoleId;
+  readonly role: BuiltRoleId;
   readonly alive: boolean;
   /** Lives that absorb a night attack (Bulletproof, Godfather with 10+ players). */
   readonly extraLives: number;
@@ -40,11 +40,15 @@ export interface NightChoices {
   readonly mafiaKill?: PlayerId | null;
 }
 
-export type DeathCause = 'mafia' | 'vigilante' | 'vote' | 'proxy' | 'host';
+export type DeathCause = 'mafia' | 'vigilante' | 'vote' | 'proxy' | 'host' | 'veteran' | 'serial-killer' | 'strongman' | 'bodyguard';
 
 export type NightResult =
   | { readonly kind: 'detective'; readonly player: PlayerId; readonly target: PlayerId; readonly reads: Reading }
-  | { readonly kind: 'lookout'; readonly player: PlayerId; readonly target: PlayerId; readonly visitors: readonly PlayerId[] };
+  | { readonly kind: 'lookout'; readonly player: PlayerId; readonly target: PlayerId; readonly visitors: readonly PlayerId[] }
+  /** Spec, Town table, Tracker: whom the target visited. */
+  | { readonly kind: 'tracker'; readonly player: PlayerId; readonly target: PlayerId; readonly visited: readonly PlayerId[] }
+  /** Spec, Mafia table, Consigliere: the target's exact role. */
+  | { readonly kind: 'consigliere'; readonly player: PlayerId; readonly target: PlayerId; readonly role: RoleId };
 
 export interface Attack {
   readonly target: PlayerId;
@@ -113,7 +117,7 @@ export type GameEvent =
   | { readonly kind: 'game-over'; readonly visibility: 'public'; readonly outcome: Outcome };
 
 export interface Outcome {
-  readonly result: 'town' | 'mafia' | 'draw';
+  readonly result: 'town' | 'mafia' | 'third-party' | 'draw';
   /** Everyone who scores (spec, "Night scoreboard": dead or alive), including Jesters who won earlier. */
   readonly winners: readonly PlayerId[];
 }

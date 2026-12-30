@@ -1,11 +1,11 @@
 # Murubbi Screens
 Status: working
-Now: Phase 2, remove a card and sudden death check, then Phase 3 twists
+Now: Phase 4, everyone's phones (host room, lobby, player phone)
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
 - [ ] Phase 2: the rest of one phone. Done: group vote on one phone, the settings sheet (setup and mid-game), custom cards, game master controls, saved setups and groups, the tutorial. Next: remove a card, sudden death check
-- [ ] Phase 3: twists
+- [ ] Phase 3: twists. Done on one phone: entrances (explained the first time), Current Gese, Choto Bhai, Mehman Ashche, Bua, Pasher Basar Aunty, Rishta Uncle vote, fire a twist. Left: Murubbi Ashche! (own phones only)
 - [ ] Phase 4: everyone's phones
 - [ ] Phase 5: finish
 
@@ -16,6 +16,8 @@ Now: Phase 2, remove a card and sudden death check, then Phase 3 twists
 - Q: Two-finger use for hold-to-see: the thumb holds the key and another finger taps a card | Options: keep (spec: "hold to see the hand, tap a card") / tap to toggle | Chose: keep, as the spec says; screen readers get a toggle
 
 - Q: DECISIONS #2 says custom cards are uploaded with a consent notice, but no upload service exists yet | Options: keep them on the device until Core ships uploads / block custom cards | Chose: on the device, with a line saying so; the upload hooks in when Core has it
+
+- Q: Twist entrances need a sound (spec: "with a sound on the TV and phones"), but the repo has no audio assets or audio library | Options: add expo-audio and commission sounds / ship silent with a buzz | Chose: a firm buzz and the takeover for now; sound waits for assets
 
 ## Questions for the Murubbi Engineer
 - Q: One-phone group vote: tapping a voter's own card is refused with "You cannot vote for your own card", which tells the room whose card it is | Options: accept (the voter gave it away by pointing at it) / the engine ignores own-card votes quietly | Chose: accept for now

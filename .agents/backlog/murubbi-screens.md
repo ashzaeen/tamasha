@@ -19,7 +19,7 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [x] Pause and leave-game confirm
 
 ## Phase 2: the rest of one phone
-- [ ] Result: the Rishta Uncle phase currently only shows the question and waits for the timer (thumbs vote is in Phase 3)
+- [x] Result: the Rishta Uncle phase (thumbs vote landed in Phase 3)
 - [ ] Best answers: show the answer inside the prompt instead of the raw blank
 - [x] Group vote on one phone: count of three, host taps the result per player; result shows vote counts
 - [ ] Sudden death round (tied leaders, non-tied Murubbi): the result screen announces it and the next round starts; check the round screens in a real tie
@@ -33,13 +33,13 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [x] Tutorial: three skippable cards the first time; how to play from setup
 
 ## Phase 3: twists
-- [ ] Twist entrance: 2-second takeover per twist, first-time explainer
-- [ ] Current Gese blackout (cards flash once, go dark)
-- [ ] Choto Bhai exposed card, Mehman Ashche hand pass, Bua swap notices
-- [ ] Pasher Basar Aunty in the answers and Nalish picker, shame on win
-- [ ] Rishta Uncle question and thumbs vote
+- [x] Twist entrance: 2-second takeover per twist, first-time explainer (no sound yet: no audio assets exist)
+- [x] Current Gese blackout (cards flash once, go dark)
+- [x] Choto Bhai exposed card, Mehman Ashche hand pass, Bua swap notices
+- [x] Pasher Basar Aunty in the answers and Nalish picker, shame on win
+- [x] Rishta Uncle question and thumbs vote
 - [ ] Murubbi Ashche! 5-second innocent swap (own phones)
-- [ ] Fire a twist from the game master controls
+- [x] Fire a twist from the game master controls
 
 ## Phase 4: everyone's phones
 - [ ] Host room from `@tamasha/core` net: lobby with QR and join list, approvals

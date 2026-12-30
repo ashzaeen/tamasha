@@ -3,7 +3,7 @@ import { Chip, colors, Key, space, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { copy, num } from '../copy';
-import type { MurubbiAction, MurubbiView } from '../engine';
+import { TWIST_IDS, TWISTS, type MurubbiAction, type MurubbiView } from '../engine';
 
 const c = colors('blackout');
 
@@ -40,6 +40,20 @@ export function GameMasterPanel({ locale, table, dispatch, onDone }: GameMasterP
         ) : null}
         {inRound ? <Key label={L(copy.restartRound)} variant="primary" onPress={() => act({ type: 'restartRound' })} style={styles.key} /> : null}
       </View>
+
+      {table.phase === 'submitting' && !table.twist && table.suddenDeath === null && table.players.every((p) => !p.answered) ? (
+        <>
+          <Text accessibilityRole="header" style={styles.head}>
+            {L(copy.fireTwist)}
+          </Text>
+          <Text style={styles.body}>{L(copy.fireTwistHint)}</Text>
+          <View style={styles.keys}>
+            {TWIST_IDS.filter((id) => (table.mode === 'one-phone' ? TWISTS[id].onePhone : true) && (table.murubbiId !== null || TWISTS[id].groupVote)).map((id) => (
+              <Chip key={id} label={L(TWISTS[id].name)} selected={false} onPress={() => act({ type: 'fireTwist', twist: id })} />
+            ))}
+          </View>
+        </>
+      ) : null}
 
       <Text accessibilityRole="header" style={styles.head}>
         {L(copy.adjustHead)}

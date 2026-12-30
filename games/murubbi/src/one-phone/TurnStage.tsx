@@ -1,5 +1,5 @@
 import type { Locale, PlayerId } from '@tamasha/core';
-import { CoilTimer, colors, HoldKey, Key, minTap, radius, Sheet, space, stroke, type } from '@tamasha/ui';
+import { CoilTimer, colors, HoldKey, Key, minTap, radius, Sheet, space, SpeechBubble, stroke, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { copy, num } from '../copy';
@@ -23,6 +23,8 @@ export interface TurnStageProps {
   now: number;
   totalSeconds: number | null;
   corner: React.ReactNode;
+  /** A twist's notice for the table this round. */
+  notice?: string | null;
   onSubmit: (plays: Play[]) => void;
   onOpenBlank: () => void;
   onSwap: (cardIds: string[]) => void;
@@ -35,7 +37,7 @@ export interface TurnStageProps {
  * Cards hide on release; the next player's name then shows on the key.
  * Mount with a key per turn so nothing carries over between players.
  */
-export function TurnStage({ locale, table, mine, turn, now, totalSeconds, corner, onSubmit, onOpenBlank, onSwap, onGhush }: TurnStageProps) {
+export function TurnStage({ locale, table, mine, turn, now, totalSeconds, corner, notice, onSubmit, onOpenBlank, onSwap, onGhush }: TurnStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const [open, setOpen] = useState(false);
   const [plays, setPlays] = useState<Play[]>([]);
@@ -119,6 +121,7 @@ export function TurnStage({ locale, table, mine, turn, now, totalSeconds, corner
         ) : null}
       </View>
 
+      {notice ? <SpeechBubble text={notice} tail="bottom-left" style={styles.notice} /> : null}
       <PromptCard text={prompt.text} />
       {blanks === 2 ? <Text style={styles.hint}>{L(copy.twoBlanks)}</Text> : null}
 
@@ -217,6 +220,7 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   look: { ...type.title, color: c.paper, flex: 1 },
   hint: { ...type.body, color: c.textMuted },
+  notice: { maxWidth: '100%' },
   hand: { gap: space[3] },
   closed: {
     minHeight: 160,

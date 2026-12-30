@@ -3,11 +3,12 @@ import { colors, IconKey, Key, Sheet, space, SpeechBubble, type } from '@tamasha
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { copy } from '../copy';
-import { mergeSettings, type DeepPartial, type MurubbiSettings } from '../engine';
+import { mergeSettings, TWISTS, type DeepPartial, type MurubbiSettings, type MurubbiView, type TwistId } from '../engine';
 import { playerView, viewFor, type HostGame } from '../flow/game';
 import { SettingsPanel } from '../screens/SettingsPanel';
 import { useHostGame } from '../flow/useHostGame';
 import { Stage } from '../ui/Stage';
+import { TwistEntrance } from '../ui/TwistEntrance';
 import { EndStage } from './EndStage';
 import { GameMasterPanel } from './GameMasterPanel';
 import { JudgeStage } from './JudgeStage';
@@ -23,6 +24,30 @@ export interface OnePhoneGameProps {
   initial: HostGame;
   onPlayAgain: () => void;
   onExit: () => void;
+  /** Twists already explained on this phone. */
+  twistsSeen: readonly TwistId[];
+  onTwistSeen: (id: TwistId) => void;
+}
+
+/** What the table should know about this round's twist while turns are going. */
+function twistNotice(table: MurubbiView, locale: Locale): string | null {
+  const t = table.twist;
+  if (!t) return null;
+  const name = (id: string) => table.players.find((p) => p.id === id)?.name ?? '';
+  switch (t.id) {
+    case 'choto-bhai':
+      return t.exposed ? copy.chotoBhaiShow(name(t.exposed.playerId), t.exposed.text)[locale] : null;
+    case 'mehman-ashche':
+      return copy.mehmanNotice[locale];
+    case 'bua':
+      return copy.buaNotice[locale];
+    case 'pasher-basar-aunty':
+      return copy.auntyNotice[locale];
+    case 'current-gese':
+      return copy.geseNotice[locale];
+    default:
+      return null;
+  }
 }
 
 /**
@@ -31,13 +56,14 @@ export interface OnePhoneGameProps {
  * it may see: the turn player's own view while they pick, the Murubbi's view
  * while judging, the public view otherwise.
  */
-export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneGameProps) {
+export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen, onTwistSeen }: OnePhoneGameProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const { game, dispatch, dispatchAll, error, clearError, now } = useHostGame(initial);
   const [menu, setMenu] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [gmOpen, setGmOpen] = useState(false);
+  const [entranceDone, setEntranceDone] = useState<string | null>(null);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [nalishHold, setNalishHold] = useState(false);
   const table = viewFor(game, { kind: 'host' });
@@ -51,6 +77,11 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
     const id = setTimeout(clearError, 3500);
     return () => clearTimeout(id);
   }, [error, clearError]);
+
+  // Spec, "Twist entrance": the takeover plays once when a round's twist arrives.
+  const twistKey = table.twist && table.phase === 'submitting' ? `${round}:${table.twist.id}` : null;
+  const showEntrance = twistKey !== null && entranceDone !== twistKey && !table.paused;
+  const twistInfo = table.twist ? TWISTS[table.twist.id] : null;
 
   const corner = <IconKey icon="settings" accessibilityLabel={L(copy.menu)} onPress={() => setMenu(true)} tone="dark" />;
 
@@ -81,6 +112,7 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
         now={now}
         totalSeconds={game.state.settings.answerTimer}
         corner={corner}
+        notice={twistNotice(table, locale)}
         onSubmit={(plays) => dispatch({ type: 'submit', playerId: turn, plays })}
         onOpenBlank={() => {
           if (!game.state.round?.blankOpenedBy.includes(turn)) dispatch({ type: 'openBlank', playerId: turn });
@@ -146,6 +178,7 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
         locale={locale}
         table={table}
         corner={corner}
+        onRishtaVote={(playerId, vote) => dispatch({ type: 'rishtaVote', playerId, vote })}
         onNext={() => {
           setPickedId(null);
           dispatch(table.upcomingMurubbiId ? { type: 'nextRound', by: table.upcomingMurubbiId } : { type: 'nextRound' });
@@ -231,6 +264,20 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
           <Key label={L(copy.leave)} variant="ready" onPress={() => setLeaving(true)} />
         )}
       </Sheet>
+      {twistInfo ? (
+        <TwistEntrance
+          visible={showEntrance}
+          kicker={L(copy.twistIncoming)}
+          name={L(twistInfo.name)}
+          summary={L(twistInfo.summary)}
+          explain={!twistsSeen.includes(twistInfo.id)}
+          gotIt={L(copy.gotIt)}
+          onDone={() => {
+            setEntranceDone(twistKey);
+            onTwistSeen(twistInfo.id);
+          }}
+        />
+      ) : null}
       <Sheet visible={gmOpen} onClose={() => setGmOpen(false)} closeLabel={L(copy.close)}>
         <GameMasterPanel locale={locale} table={table} dispatch={dispatch} onDone={() => setGmOpen(false)} />
       </Sheet>

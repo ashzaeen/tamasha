@@ -20,7 +20,8 @@
       "model": "Opus 5.5",
       "where": "Cloud",
       "slug": "designer",
-      "routine": "https://claude.ai/code/routines/trig_01U3QMKvK9op8zQ7NwhUU2HM"
+      "routine": "https://claude.ai/code/routines/trig_01U3QMKvK9op8zQ7NwhUU2HM",
+      "session": "https://claude.ai/code/session_01WRenjY9ZXBDNuBjHSHYLYK"
     },
     {
       "name": "Home Builder",
@@ -31,7 +32,8 @@
       "model": "Opus 5.5",
       "where": "Cloud",
       "slug": "home-builder",
-      "routine": "https://claude.ai/code/routines/trig_01EqeshrR2qX42e9QXDuQBAd"
+      "routine": "https://claude.ai/code/routines/trig_01EqeshrR2qX42e9QXDuQBAd",
+      "session": "https://claude.ai/code/session_01WRenjYxvay1dKyB61BVTvf"
     },
     {
       "name": "Networker",
@@ -42,7 +44,8 @@
       "model": "Sonnet 5.5",
       "where": "Cloud",
       "slug": "networker",
-      "routine": "https://claude.ai/code/routines/trig_013KqphB72uSXDanccP7JCm4"
+      "routine": "https://claude.ai/code/routines/trig_013KqphB72uSXDanccP7JCm4",
+      "session": "https://claude.ai/code/session_01WRenjWVjuDL8oesuGbQhkR"
     },
     {
       "name": "Murubbi Engineer",
@@ -53,7 +56,8 @@
       "model": "Sonnet 5.5",
       "where": "Cloud",
       "slug": "murubbi-engineer",
-      "routine": "https://claude.ai/code/routines/trig_01AZvzYBvfDRMsxbBd1UTFMz"
+      "routine": "https://claude.ai/code/routines/trig_01AZvzYBvfDRMsxbBd1UTFMz",
+      "session": "https://claude.ai/code/session_01WRenjZnNrgD8gNmoa9kJPV"
     },
     {
       "name": "Artist",
@@ -64,7 +68,8 @@
       "model": "Sonnet 5.5",
       "where": "Cloud",
       "slug": "artist",
-      "routine": "https://claude.ai/code/routines/trig_01WmDqoJiz2k72uhP2WrkVQW"
+      "routine": "https://claude.ai/code/routines/trig_01WmDqoJiz2k72uhP2WrkVQW",
+      "session": "https://claude.ai/code/session_01WRenjWrvcdJbpKqZRqyZA5"
     },
     {
       "name": "Integrator",

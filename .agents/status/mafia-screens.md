@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 4: host night tools on phones (free-text rulings, blackout button, result log)
+Now: Phase 3: custom cards editor (then free-text host tasks on one phone and phones)
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -26,7 +26,7 @@ Now: Phase 4: host night tools on phones (free-text rulings, blackout button, re
 - [x] Held card shows who it knows (Cupid's lovers, Masons, assigned player, Mafia teammates)
 - [x] Setup library: make your own, edit, copy, delete, share as a file, import by paste with preview, checks
 - [x] Everyone's phones, player side: RemoteScreen with card, night turn (shared TurnForm), news, live vote; host seat (engine hostId) and phone permissions
-- [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen; ready gate (phones tap Ready after holding their card, host can skip); away list and rejoin approvals during play; the room saves after every change and reopens after the app closes (same code, phones reconnect by token); disconnect pause with Skip after 30 s; Mafia live picks must agree (phones can change their pick until dawn; a forced night takes one of their picks at random); out-of-game reactions to the host with the host's cooldown
+- [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen; ready gate (phones tap Ready after holding their card, host can skip); away list and rejoin approvals during play; the room saves after every change and reopens after the app closes (same code, phones reconnect by token); disconnect pause with Skip after 30 s; Mafia live picks must agree (phones can change their pick until dawn; a forced night takes one of their picks at random); out-of-game reactions to the host with the host's cooldown; host night on phones has the blackout button and a folded log of tonight's picks
 - [ ] Phase 2: stage 1 polish (sounds, Ghost Lounge QR, shareable newspaper)
 - [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
 - [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)

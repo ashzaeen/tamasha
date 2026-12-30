@@ -6,7 +6,9 @@ import { loungeSize, nextReaction, REACTION_SHOW_MS } from '../flow/reactions';
 import { REACTION_FACES } from '../lines/reactions';
 import { pausedFor, skipActions, trackAway, type AwaySince } from '../flow/disconnects';
 import { endNightAction, lobbyCheck, readyGate, roomAlerts, seatsIn } from '../flow/lobby';
-import type { MafiaAction, MafiaState } from '../engine';
+import { ROLE_CATALOG, TEAM_NAMES, type MafiaAction, type MafiaState } from '../engine';
+import { tonightLog } from '../flow/hostNight';
+import { canBlackout, failedPower, loadSheddingOn } from '../flow/loadShedding';
 import { num, s } from '../strings';
 import type { MafiaRoom } from './useHostRoom';
 import { c, PaperCard } from './parts';
@@ -212,8 +214,83 @@ export function PhonesNightScreen({
           <Key label={s.forceMorning[locale]} variant="quiet" onPress={() => dispatch(endNightAction(waiting))} />
         </>
       )}
+      {loadSheddingOn(game) && <PhonesBlackout locale={locale} game={game} dispatch={dispatch} />}
+      <NightLog locale={locale} game={game} />
       <Key label={s.hostPlayers[locale]} variant="quiet" onPress={onHostTools} />
     </ScrollView>
+  );
+}
+
+/**
+ * Load-shedding on phones (spec "Drama"; Table rulings: random or a host button): the host rolls or
+ * cuts the power; only the host phone learns which power fails, and the paper says only "lights out".
+ */
+function PhonesBlackout({ locale, game, dispatch }: { locale: Locale; game: MafiaState; dispatch: (action: MafiaAction) => void }) {
+  const night = game.phase.kind === 'night' ? game.phase.night : 0;
+  const [rolled, setRolled] = useState<number | null>(null);
+  const failed = failedPower(game);
+  return (
+    <View style={styles.panel} accessibilityLiveRegion="polite">
+      <Text style={[type.label, styles.warn]}>{s.loadShedding[locale]}</Text>
+      {failed ? (
+        <>
+          <Text style={[type.body, styles.paper]}>{s.lightsOut[locale]}</Text>
+          <Text style={[type.key, styles.paper]}>{(failed === 'mafia' ? TEAM_NAMES.mafia : ROLE_CATALOG[failed].name)[locale]}</Text>
+        </>
+      ) : rolled === night ? (
+        <Text style={[type.body, styles.paper]}>{s.lightsStayOn[locale]}</Text>
+      ) : canBlackout(game) ? (
+        <>
+          <Key
+            label={s.rollBlackout[locale]}
+            variant="quiet"
+            onPress={() => {
+              dispatch({ type: 'trigger-blackout', random: true });
+              setRolled(night);
+            }}
+          />
+          <Key label={s.forceBlackout[locale]} variant="quiet" onPress={() => dispatch({ type: 'trigger-blackout' })} />
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * What came in tonight, for the host only (spec "Host screens": Night). Folded away until the host
+ * opens it, so a glance at the host phone shows nothing.
+ */
+function NightLog({ locale, game }: { locale: Locale; game: MafiaState }) {
+  const [open, setOpen] = useState(false);
+  const night = game.phase.kind === 'night' ? game.phase.night : 0;
+  const [openNight, setOpenNight] = useState(night);
+  // Fold it again each new night.
+  if (openNight !== night) {
+    setOpenNight(night);
+    setOpen(false);
+  }
+  const name = (id: PlayerId | null | undefined) => (id ? (game.players.find((p) => p.id === id)?.name ?? '') : s.nobody[locale]);
+  const lines = tonightLog(game);
+  return (
+    <View style={styles.panel}>
+      <Key label={(open ? s.hidePicks : s.showPicks)[locale]} variant="quiet" onPress={() => setOpen((o) => !o)} />
+      {open &&
+        (lines.length === 0 ? (
+          <Text style={[type.body, styles.muted]}>{s.noPicksYet[locale]}</Text>
+        ) : (
+          lines.map((l, i) =>
+            l.kind === 'power' ? (
+              <Text key={i} style={[type.body, styles.paper]}>
+                {`${ROLE_CATALOG[l.role].name[locale]} (${name(l.actor)})${l.mode ? ` · ${s[`mode_${l.mode}`][locale]}` : ''}${l.execute ? ` · ${s.executePrisoner[locale]}` : ''} → ${name(l.target)}${l.second ? `, ${name(l.second)}` : ''}`}
+              </Text>
+            ) : (
+              <Text key={i} style={[type.body, l.agreed ? styles.paper : styles.warn]}>
+                {`${TEAM_NAMES.mafia[locale]} → ${l.target === undefined ? '…' : name(l.target)}${l.agreed ? '' : ` (${s.mafiaNotAgreed[locale]})`}`}
+              </Text>
+            ),
+          )
+        ))}
+    </View>
   );
 }
 

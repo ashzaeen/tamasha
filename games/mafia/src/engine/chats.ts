@@ -49,9 +49,22 @@ export function channelMembers(state: MafiaState): Record<string, PlayerId[]> {
   return out;
 }
 
+/**
+ * A phone sends by the chat's kind ('jail', 'medium', 'mason', 'mafia'), as its view shows it: the
+ * prisoner never learns the Jailor's channel key, which would name the Jailor. The engine finds the
+ * sender's own channel of that kind. A full channel key still works.
+ */
+function resolveChannel(state: MafiaState, from: PlayerId, channel: string): string {
+  if (channel !== 'jail' && channel !== 'medium') return channel;
+  const prefix = channel === 'jail' ? JAIL : MEDIUM;
+  const mine = Object.entries(channelMembers(state)).find(([key, who]) => key.startsWith(prefix) && who.includes(from));
+  return mine ? mine[0] : channel;
+}
+
 export function sendChat(state: MafiaState, from: PlayerId, channel: string, text: string | undefined, preset: string | undefined, now: number): MafiaState {
   findPlayer(state, from);
   if (state.phase.kind !== 'night') throw new Error('Chats are closed');
+  channel = resolveChannel(state, from, channel);
   const members = channelMembers(state)[channel];
   if (!members || !members.includes(from)) throw new Error('You are not in that chat');
   if ((text === undefined) === (preset === undefined)) throw new Error('Send either text or one preset line');

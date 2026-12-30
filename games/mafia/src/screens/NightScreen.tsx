@@ -1,12 +1,24 @@
 import type { Locale, PlayerId } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ROLE_CATALOG, TEAM_NAMES, type MafiaState, type NightResult } from '../engine';
-import { FAKE_PAUSE_MS, informResult, legalTargets, needsTwo, nightCalls, recordCall, type NightCall } from '../flow/night';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ROLE_CATALOG, TEAM_NAMES, type MafiaState, type NightResult, type PowerMode } from '../engine';
+import {
+  callShape,
+  canExecute,
+  FAKE_PAUSE_MS,
+  informResult,
+  legalTargets,
+  modesLeft,
+  needsTwo,
+  nightCalls,
+  NOTE_MAX,
+  recordCall,
+  type NightCall,
+} from '../flow/night';
 import { CLOSE_EYES, DAWN, GO_BACK_TO_SLEEP, WAKE_LINES, WHO_DEFAULT } from '../lines/night';
 import { num, s } from '../strings';
-import { c } from './parts';
+import { c, ToggleRow } from './parts';
 
 export interface NightScreenProps {
   locale: Locale;
@@ -32,6 +44,10 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools }:
   // Second player for two-target roles (Transporter, Mafia Driver, Witch).
   const [second, setSecond] = useState<PlayerId | undefined>(undefined);
   const [fakeReady, setFakeReady] = useState(false);
+  // Extras some calls need: a power (Jack of All Trades/Scums, Witch potions), execute or ignite, the Announcer's note.
+  const [mode, setMode] = useState<PowerMode | undefined>(undefined);
+  const [execute, setExecute] = useState(false);
+  const [note, setNote] = useState('');
   const nightNo = game.phase.kind === 'night' ? game.phase.night : game.nightCount;
   const name = (id: PlayerId) => game.players.find((p) => p.id === id)?.name ?? '';
 
@@ -46,31 +62,43 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools }:
   const goTo = (index: number) => {
     setPick(undefined);
     setSecond(undefined);
+    setMode(undefined);
+    setExecute(false);
+    setNote('');
     setStage(index < calls.length ? { kind: 'call', index } : { kind: 'dawn' });
   };
 
   const record = (index: number, c0: NightCall) => {
     let next = game;
-    if (c0.kind === 'act' && pick !== undefined) {
+    const shape = callShape(c0);
+    const target = shape === 'note' || (shape === 'arson' && execute) ? null : (pick ?? null);
+    if (c0.kind === 'act' && (pick !== undefined || shape === 'note' || execute)) {
       try {
-        next = recordCall(game, c0, pick, seed, pick === null ? undefined : second);
+        next = recordCall(
+          game,
+          c0,
+          {
+            target,
+            second: target === null ? undefined : second,
+            execute: execute && (shape === 'arson' || target !== null),
+            mode: target === null ? undefined : (mode ?? modesLeft(game, c0)[0]),
+            text: shape === 'note' ? note : undefined,
+          },
+          seed,
+        );
         onGame(next);
       } catch {
         // The actor left mid-night (host tools): nothing to record.
       }
     }
-    const result = pick ? informResult(next, c0, seed) : null;
+    const result = target ? informResult(next, c0, seed) : null;
     if (result) {
       setPick(undefined);
       setStage({ kind: 'result', index, result });
     } else goTo(index + 1);
   };
 
-  const header = (
-    <Text style={[type.label, styles.muted]}>
-      {`${s.night[locale]} ${num(nightNo, locale)}`}
-    </Text>
-  );
+  const header = <Text style={[type.label, styles.muted]}>{`${s.night[locale]} ${num(nightNo, locale)}`}</Text>;
 
   if (stage.kind === 'intro' || stage.kind === 'dawn') {
     const intro = stage.kind === 'intro';
@@ -109,9 +137,13 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools }:
   const roleName = call.role === 'mafia' ? TEAM_NAMES.mafia : ROLE_CATALOG[call.role].name;
   const line = WAKE_LINES[call.role] ?? WHO_DEFAULT;
   const two = needsTwo(call);
-  const targets = call.kind === 'act' ? legalTargets(game, call) : [];
-  const seconds = two && pick ? legalTargets(game, call, pick) : [];
-  const ready = pick === null || (pick !== undefined && (!two || second !== undefined));
+  const shape = callShape(call);
+  const modes = modesLeft(game, call);
+  const useMode = mode ?? modes[0];
+  const igniting = shape === 'arson' && execute;
+  const targets = call.kind === 'act' && !igniting ? legalTargets(game, call, { mode: useMode }) : [];
+  const seconds = two && pick ? legalTargets(game, call, { first: pick }) : [];
+  const ready = shape === 'note' || igniting || pick === null || (pick !== undefined && (!two || second !== undefined));
 
   return (
     <View style={styles.screen}>
@@ -129,7 +161,51 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools }:
           <Text style={[type.body, styles.muted]}>{s.fakeHint[locale]}</Text>
         </View>
       ) : (
-        <ScrollView style={styles.list} contentContainerStyle={styles.grid}>
+        <ScrollView style={styles.list} contentContainerStyle={styles.grid} keyboardShouldPersistTaps="handled">
+          {shape === 'note' && (
+            <TextInput
+              value={note}
+              onChangeText={setNote}
+              maxLength={NOTE_MAX}
+              multiline
+              placeholder={s.notePlaceholder[locale]}
+              placeholderTextColor={c.textMuted}
+              accessibilityLabel={s.notePlaceholder[locale]}
+              style={[type.body, styles.note]}
+            />
+          )}
+          {shape === 'modal' && (
+            <View style={[styles.grid, styles.full]} accessibilityRole="radiogroup" accessibilityLabel={s.whichPower[locale]}>
+              {modes.map((m) => (
+                <Chip
+                  key={m}
+                  label={s[`mode_${m}`][locale]}
+                  picked={useMode === m}
+                  onPress={() => {
+                    setMode(m);
+                    setPick(undefined);
+                  }}
+                />
+              ))}
+            </View>
+          )}
+          {shape === 'jail' && canExecute(game, call) && (
+            <View style={styles.full}>
+              <ToggleRow label={s.executePrisoner[locale]} value={execute} onChange={setExecute} />
+            </View>
+          )}
+          {shape === 'arson' && (
+            <View style={styles.full}>
+              <ToggleRow
+                label={s.igniteAll[locale]}
+                value={execute}
+                onChange={(v) => {
+                  setExecute(v);
+                  setPick(undefined);
+                }}
+              />
+            </View>
+          )}
           {targets.map((id) => (
             <Chip
               key={id}
@@ -146,15 +222,17 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools }:
               }}
             />
           ))}
-          <Chip
-            label={s.nobody[locale]}
-            picked={pick === null}
-            onPress={() => {
-              setPick(null);
-              setSecond(undefined);
-            }}
-            dashed
-          />
+          {shape !== 'note' && !igniting && (
+            <Chip
+              label={s.nobody[locale]}
+              picked={pick === null}
+              onPress={() => {
+                setPick(null);
+                setSecond(undefined);
+              }}
+              dashed
+            />
+          )}
           {two && <Text style={[type.label, styles.muted, styles.full]}>{s.pickTwo[locale]}</Text>}
         </ScrollView>
       )}
@@ -210,10 +288,37 @@ const styles = StyleSheet.create({
   paper: { color: c.paper },
   muted: { color: c.textMuted },
   ink: { color: c.ink },
-  roleTag: { alignSelf: 'flex-start', backgroundColor: c.paper, borderColor: c.ink, borderWidth: stroke.control, borderRadius: radius.small, paddingHorizontal: space[3], paddingVertical: space[1] },
-  chip: { minHeight: minTap, minWidth: minTap * 2, paddingHorizontal: space[4], borderRadius: radius.switch, borderWidth: stroke.control, justifyContent: 'center', alignItems: 'center' },
+  roleTag: {
+    alignSelf: 'flex-start',
+    backgroundColor: c.paper,
+    borderColor: c.ink,
+    borderWidth: stroke.control,
+    borderRadius: radius.small,
+    paddingHorizontal: space[3],
+    paddingVertical: space[1],
+  },
+  chip: {
+    minHeight: minTap,
+    minWidth: minTap * 2,
+    paddingHorizontal: space[4],
+    borderRadius: radius.switch,
+    borderWidth: stroke.control,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   chipOn: { backgroundColor: c.marigold, borderColor: c.ink },
   chipOff: { borderColor: c.paper },
   dashed: { borderStyle: 'dashed' },
   full: { width: '100%' },
+  note: {
+    width: '100%',
+    minHeight: minTap * 2,
+    borderWidth: stroke.control,
+    borderColor: c.ink,
+    borderRadius: radius.switch,
+    backgroundColor: c.paper,
+    color: c.ink,
+    padding: space[3],
+    textAlignVertical: 'top',
+  },
 });

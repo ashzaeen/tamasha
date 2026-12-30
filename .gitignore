@@ -45,3 +45,6 @@ pnpm-debug.log*
 
 # Expo generated
 apps/mobile/expo-env.d.ts
+
+# Local agent worktrees
+.claude/worktrees/

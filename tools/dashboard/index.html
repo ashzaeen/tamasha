@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamasha · Agent board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#161d45;--wall:#2c2145;--ink:#0d0b14;--paper:#f3e7c9;--mari:#ffb21e;--sin:#c92c41;--teal:#17a398;--pink:#e8558c;--muted:#b9bce0;--tin:#4a5cab}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--paper);font:500 16px/1.5 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{padding:28px 18px 8px;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{margin:0;font:800 clamp(34px,6vw,52px)/1.05 "Anek Bangla",sans-serif;color:var(--mari);text-shadow:3px 3px 0 var(--sin),6px 6px 0 var(--ink)}
+.sub{color:var(--muted);margin:6px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px}
+button,.btn{font:800 16px/1 "Anek Bangla",sans-serif;min-height:44px;padding:12px 18px;border:3px solid var(--ink);border-radius:18px;background:var(--mari);color:var(--ink);box-shadow:0 5px 0 var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button:active,.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.quiet{background:transparent;color:var(--paper);border:2px dashed var(--paper);box-shadow:none}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+main{max-width:1240px;margin:0 auto;padding:12px 18px 48px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:18px 0 26px}
+.tile{background:var(--wall);border:3px solid var(--ink);border-radius:18px;padding:14px 16px;box-shadow:0 5px 0 var(--ink)}
+.tile b{display:block;font:800 26px/1.1 "Anek Bangla",sans-serif;color:var(--paper)}
+.tile span{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px}
+.card{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;position:relative}
+.card::after{content:"";position:absolute;inset:7px;border:1.5px dashed rgba(13,11,20,.25);border-radius:16px;pointer-events:none}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:start}.top>div{flex:1}.chip{flex:none}
+.name{font:800 27px/1.05 "Anek Bangla",sans-serif;margin:0}
+.summary{font-weight:700;margin:2px 0 0}
+.chip{font:800 14px/1 "Anek Bangla",sans-serif;padding:7px 11px;border:2.5px solid var(--ink);border-radius:999px;white-space:nowrap;transform:rotate(2deg)}
+.working{background:var(--teal)}.done{background:var(--mari)}.blocked{background:var(--sin);color:#fff}.starting{background:#d9cba6}.waiting{background:#d9cba6}
+.now{background:#fff8e6;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font-size:15px}
+.now small{display:block;font-weight:700;color:#5a5068;font-size:13px}
+.does{font-size:14px;color:#3b3347;margin:0}
+.prog{height:14px;border:2.5px solid var(--ink);border-radius:999px;background:#e3d6b4;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--mari);border-right:2.5px solid var(--ink);transition:width .6s}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#4a4258}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.links a{font:800 14px/1 "Anek Bangla",sans-serif;padding:10px 12px;min-height:40px;display:inline-flex;align-items:center;border:2.5px solid var(--ink);border-radius:14px;background:#fff;text-decoration:none;box-shadow:0 3px 0 var(--ink)}
+.links a.main{background:var(--mari)}
+details{font-size:14px}
+summary{cursor:pointer;font-weight:700}
+details ul{margin:6px 0 0;padding-left:20px}
+.q li{margin-bottom:4px}
+.note{color:var(--muted);font-size:14px;margin-top:28px;max-width:70ch}
+.err{background:var(--sin);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;margin-top:12px;display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>তামাশা · Agent board</h1>
+    <p class="sub" id="updated">Loading…</p>
+  </div>
+  <div class="bar">
+    <button id="refresh" type="button">↻ Refresh</button>
+    <a class="btn quiet" href="https://claude.ai/code/routines">All cloud tasks</a>
+    <a class="btn quiet" href="https://github.com/ashzaeen/tamasha">Repo</a>
+  </div>
+</header>
+<main>
+  <div class="err" id="err"></div>
+  <section class="strip" id="strip"></section>
+  <section class="grid" id="grid"></section>
+  <p class="note">This board reads the repo: each agent's status file on its branch, pull requests, and CI. It refreshes every 5 minutes. To start an agent again or watch it work, open <b>Session</b> on its card. To answer agents' questions, open <b>Open questions</b> and edit the Answer column, or tell Claude.</p>
+</main>
+<script>
+{
+const REPO = 'ashzaeen/tamasha';
+const RAW = `https://raw.githubusercontent.com/${REPO}`;
+const API = `https://api.github.com/repos/${REPO}`;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ago = (iso) => {
+  if (!iso) return '';
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+};
+
+async function getText(url) {
+  const r = await fetch(url, { cache: 'no-store' });
+  return r.ok ? r.text() : null;
+}
+async function getJson(url) {
+  const r = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+  if (r.status === 403) throw new Error('GitHub rate limit reached. The board will catch up within the hour.');
+  return r.ok ? r.json() : null;
+}
+
+function parseStatus(md) {
+  if (!md) return null;
+  const line = (k) => (md.match(new RegExp(`^${k}:\\s*(.+)$`, 'mi')) || [])[1]?.trim();
+  const section = (title) => {
+    const m = md.split(/^## /m).find((s) => s.toLowerCase().startsWith(title.toLowerCase()));
+    return m ? m.split('\n').slice(1).filter((l) => /^\s*-\s/.test(l)) : [];
+  };
+  const progress = section('Progress');
+  const done = progress.filter((l) => /\[x\]/i.test(l)).length;
+  return {
+    status: (line('Status') || 'working').toLowerCase(),
+    now: line('Now') || '',
+    progress: progress.map((l) => ({ done: /\[x\]/i.test(l), text: l.replace(/^\s*-\s*\[[ x]\]\s*/i, '') })),
+    pct: progress.length ? Math.round((done / progress.length) * 100) : 0,
+    questions: section('Questions').map((l) => l.replace(/^\s*-\s*/, '')),
+    notes: section('Notes from the Integrator').map((l) => l.replace(/^\s*-\s*/, '')),
+  };
+}
+
+function card(a, st, pr, lastPush) {
+  const isMain = a.branch === 'main';
+  const state = isMain ? 'waiting' : st ? st.status : 'starting';
+  const label = { working: 'Working', done: 'Done', blocked: 'Blocked', starting: 'Starting up', waiting: 'Scheduled' }[state] || state;
+  const now = isMain ? 'Runs every 3 hours: merges branches marked done and syncs the rest.' : st?.now || 'Has not pushed its first status yet.';
+  const links = [
+    a.routine ? `<a class="main" href="${esc(a.routine)}">Session</a>` : '',
+    !isMain ? `<a href="https://github.com/${REPO}/tree/${esc(a.branch)}">Branch</a>` : `<a href="https://github.com/${REPO}/commits/main">Main</a>`,
+    pr ? `<a href="${esc(pr.html_url)}">PR #${pr.number}${pr.merged_at ? ' · merged' : pr.draft ? ' · draft' : ''}</a>` : '',
+    !isMain ? `<a href="https://github.com/${REPO}/compare/main...${esc(a.branch)}">Changes</a>` : '',
+  ].join('');
+  const prog = st?.progress?.length
+    ? `<div class="prog" title="${st.pct}% of its checklist"><i style="width:${st.pct}%"></i></div>
+       <details><summary>Checklist · ${st.progress.filter((p) => p.done).length}/${st.progress.length}</summary><ul>${st.progress.map((p) => `<li>${p.done ? '✓' : '○'} ${esc(p.text)}</li>`).join('')}</ul></details>`
+    : '';
+  const qs = st?.questions?.length
+    ? `<details class="q"><summary>${st.questions.length} question${st.questions.length > 1 ? 's' : ''} for you</summary><ul>${st.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></details>`
+    : '';
+  const notes = st?.notes?.length ? `<details><summary>Integrator notes</summary><ul>${st.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>` : '';
+  return `<article class="card">
+    <div class="top"><div><h2 class="name">${esc(a.name)}</h2><p class="summary">${esc(a.summary)}</p></div><span class="chip ${esc(state)}">${esc(label)}</span></div>
+    <div class="now"><small>Doing now</small>${esc(now)}</div>
+    ${prog}
+    <p class="does">${esc(a.does)}</p>
+    ${qs}${notes}
+    <div class="meta"><span>${esc(a.where)}</span><span>${esc(a.model)}</span>${lastPush ? `<span>Last push ${esc(ago(lastPush))}</span>` : ''}</div>
+    <div class="links">${links}</div>
+  </article>`;
+}
+
+async function load() {
+  $('err').style.display = 'none';
+  $('updated').textContent = 'Refreshing…';
+  try {
+    const roster = JSON.parse(await getText(`${RAW}/main/.agents/roster.json`));
+    const [pulls, runs, events, questionsMd] = await Promise.all([
+      getJson(`${API}/pulls?state=all&per_page=50`),
+      getJson(`${API}/actions/runs?branch=main&per_page=1`),
+      getJson(`${API}/events?per_page=100`),
+      getText(`${RAW}/main/docs/OPEN-QUESTIONS.md`),
+    ]);
+    const lastPush = {};
+    for (const e of events || []) {
+      if (e.type !== 'PushEvent') continue;
+      const b = e.payload.ref.replace('refs/heads/', '');
+      if (!lastPush[b]) lastPush[b] = e.created_at;
+    }
+    const statuses = await Promise.all(
+      roster.agents.map((a) => (a.branch === 'main' ? null : getText(`${RAW}/${a.branch}/.agents/status/${a.slug}.md`).then(parseStatus)))
+    );
+    const prFor = (b) => (pulls || []).find((p) => p.head.ref === b);
+
+    $('grid').innerHTML = roster.agents.map((a, i) => card(a, statuses[i], prFor(a.branch), lastPush[a.branch])).join('');
+
+    const counts = { working: 0, done: 0, blocked: 0 };
+    statuses.forEach((s) => s && (counts[s.status] = (counts[s.status] || 0) + 1));
+    const ci = runs?.workflow_runs?.[0];
+    const ciText = !ci ? 'No runs yet' : ci.status !== 'completed' ? 'Running' : ci.conclusion === 'success' ? 'Passing' : 'Failing';
+    const openQ = (questionsMd || '').split('\n').filter((l) => /^\|\s*\d+/.test(l) && /\|\s*\|\s*$/.test(l)).length;
+    $('strip').innerHTML = [
+      [`${counts.working}`, 'agents working'],
+      [`${counts.done}`, 'finished, waiting to merge'],
+      [`${counts.blocked}`, 'blocked'],
+      [ciText, `<a href="https://github.com/${REPO}/actions">main CI</a>`],
+      [`${openQ}`, `<a href="https://github.com/${REPO}/blob/main/docs/OPEN-QUESTIONS.md">open questions</a>`],
+    ].map(([b, s]) => `<div class="tile"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+    $('updated').textContent = `${roster.agents.length} agents · updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  } catch (e) {
+    $('err').textContent = e.message || 'Could not reach GitHub.';
+    $('err').style.display = 'block';
+    $('updated').textContent = 'Last refresh failed';
+  }
+}
+
+$('refresh').addEventListener('click', load);
+load();
+setInterval(load, 5 * 60 * 1000);
+}
+</script>
+</body>
+</html>

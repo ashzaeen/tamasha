@@ -1,6 +1,6 @@
 # Murubbi Engineer
 Status: working
-Now: Writing tests for game end, sudden death, membership, host controls, titles and views
+Now: Writing tests for host controls, end titles and hidden-information views
 
 ## Progress
 - [x] Types, settings, presets (settings.test.ts)
@@ -9,8 +9,9 @@ Now: Writing tests for game end, sudden death, membership, host controls, titles
 - [x] Player moves: Swap, Nalish, Ghush (moves.test.ts)
 - [x] Group vote tests (judging.test.ts)
 - [x] Twists tests (twists.test.ts)
-- [ ] Game end, sudden death tests
-- [ ] Membership, pause, host controls tests
+- [x] Game end, sudden death tests (ending.test.ts)
+- [x] Membership and pause tests (membership.test.ts)
+- [ ] Host controls tests
 - [ ] End titles tests
 - [ ] Views with hidden-information tests
 

@@ -22,7 +22,13 @@ export class Game {
 
   constructor(patch: DeepPartial<MurubbiSettings> = {}, n = 4, seed = 7) {
     this.rng = createRng(seed);
-    const settings = makeSettings({ deckLanguage: 'en', ...patch });
+    // The 30-answer test deck only fills four 7-card hands; pad bigger tables with custom cards.
+    const pad = n > 4 && patch.customAnswers === undefined && patch.cardSource === undefined;
+    const settings = makeSettings({
+      deckLanguage: 'en',
+      ...(pad ? { customAnswers: Array.from({ length: 60 }, (_, i) => `pad ${i}`) } : {}),
+      ...patch,
+    });
     this.state = murubbiEngine.setup(settings, roster(n), this.ctx());
   }
 

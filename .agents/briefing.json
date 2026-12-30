@@ -1,23 +1,19 @@
 {
-  "updatedAt": "2026-12-30T12:51:46Z",
+  "updatedAt": "2026-12-30T13:58:00Z",
   "author": "Manager",
-  "headline": "Mafia jumped ahead: all 47 roles are built and the whole game is playable on one phone, with story replay and a hangout scoreboard.",
-  "summary": "In the last hour the Mafia Engineer finished every rule in the Mafia spec (all 47 roles, everyone's-phones rules, chats, Ghost Lounge, custom cards, replay data) and marked its area done. Mafia Screens built the one-phone game end to end plus save and resume, role swaps, story replay and the scoreboard; next it adds host notes, newspaper headlines and Family friendly, then everyone's phones. Main is green. Overall: Home is done except a real-phone check, Murubbi about 65%, Mafia about 65%.",
+  "headline": "The Networker is back: players can now join a game already in progress (your ruling #30), and the join page defaults to GitHub Pages (#31).",
+  "summary": "This hour the Networker ran again and built both of your earlier rulings: a late-join hook in the game contract and the GitHub Pages join address. Murubbi Screens added picture avatars (everyday things like cha and hilsa, never faces) on one phone and on everyone's phones. Next, Mafia and Murubbi need to use the new late-join hook, and Mafia Screens moves on to host notes, newspaper headlines and Family friendly. Main is green; Home is done except a real-phone check, Murubbi about 70%, Mafia about 65%.",
   "highlights": [
-    "Mafia: hangout scoreboard on the end screen, and the engine passed a spec review (fixes to Little Girl, Executioner, blackout and wills).",
-    "Mafia: story replay after the game, with awards.",
-    "Mafia: random full games over every role are tested, including save and resume and that no secret leaks.",
-    "Mafia: custom cards (ready powers or free text the host rules on), mode step, remembered setup and vote reminders.",
-    "Mafia: save and resume, host lock with PIN reset, swap roles in a preset.",
-    "Mafia: role chats, Ghost Lounge for the dead, live phone voting and secret night actions on phones (rules side).",
-    "Mafia: all 47 roles built, from Jailor and Witch to Cupid, Arsonist and Masons, with night controls for each.",
-    "Mafia: role cards with full descriptions (plain faces until you pick an art style), role help and how to play."
+    "Joining: players can join a game in progress on everyone's phones; each game can accept or refuse late joiners (DECISIONS #30).",
+    "Joining: the join link now points to GitHub Pages by default (DECISIONS #31).",
+    "Murubbi: avatars on everyone's phones, picked from the phone's corner once the game starts.",
+    "Murubbi: avatars on one phone, remembered per name, shown on scoreboards and the writer's stamp."
   ],
   "risks": [
-    "Networker has not run since about 08:00 UTC and has not picked up your order #chat-2 (late joining #30, join page hosting #31). Murubbi Screens is waiting on it; please check its routine.",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project to unblock art.",
     "The Supabase project does not exist yet, so everyone's-phones mode only runs in memory and has never been tested live (see docs/supabase-setup.md).",
     "Murubbi needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
+    "Late join is built in Core, but neither game uses it yet: Mafia and Murubbi still need to plug in the hook.",
     "Home is waiting only on a real Android phone check, which needs a person."
   ],
   "questions": [
@@ -54,9 +50,26 @@
           "description": "No new libraries, but far less eye-catching when shared."
         }
       ]
+    },
+    {
+      "id": "M9",
+      "askedBy": "Murubbi Screens",
+      "question": "May the app use the camera so players can take a selfie as their picture?",
+      "context": "The spec has selfies (they never leave the room's phones). Needs one standard Expo camera/photo library. Drawn avatars only meanwhile.",
+      "options": [
+        {
+          "label": "Add selfies",
+          "description": "Funnier and more personal; adds one Expo library and a camera permission prompt.",
+          "recommended": true
+        },
+        {
+          "label": "Drawn avatars only",
+          "description": "No camera permission or new library, but less personal."
+        }
+      ]
     }
   ],
-  "nextId": 9,
+  "nextId": 10,
   "processedAnswers": [
     7
   ]

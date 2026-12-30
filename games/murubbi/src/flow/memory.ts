@@ -1,4 +1,4 @@
-import type { DeepPartial, MurubbiSettings, PresetId } from '../engine';
+import { TWIST_IDS, type DeepPartial, type MurubbiSettings, type PresetId, type TwistId } from '../engine';
 
 /**
  * What the game remembers on this phone between games (spec, "Screen flow
@@ -13,6 +13,8 @@ export interface SavedSetup {
 
 export interface Memory {
   readonly tutorialSeen: boolean;
+  /** Spec, "Tutorial": each twist is explained the first time it appears. */
+  readonly twistsSeen: readonly TwistId[];
   /** Most recent first. */
   readonly groups: readonly (readonly string[])[];
   readonly setups: readonly SavedSetup[];
@@ -20,7 +22,7 @@ export interface Memory {
   readonly customAnswers: readonly string[];
 }
 
-export const EMPTY_MEMORY: Memory = { tutorialSeen: false, groups: [], setups: [], customPrompts: [], customAnswers: [] };
+export const EMPTY_MEMORY: Memory = { tutorialSeen: false, twistsSeen: [], groups: [], setups: [], customPrompts: [], customAnswers: [] };
 export const MAX_GROUPS = 5;
 export const MAX_SETUPS = 6;
 
@@ -33,6 +35,7 @@ export function parseMemory(raw: string | null): Memory {
     const v = JSON.parse(raw) as Record<string, unknown>;
     return {
       tutorialSeen: v.tutorialSeen === true,
+      twistsSeen: strings(v.twistsSeen).filter((t): t is TwistId => (TWIST_IDS as readonly string[]).includes(t)),
       groups: (Array.isArray(v.groups) ? v.groups : []).map(strings).filter((g) => g.length > 0).slice(0, MAX_GROUPS),
       setups: (Array.isArray(v.setups) ? v.setups : [])
         .filter((s): s is SavedSetup => !!s && typeof s === 'object' && typeof (s as SavedSetup).name === 'string')

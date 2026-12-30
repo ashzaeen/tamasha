@@ -70,6 +70,8 @@ export function MurubbiScreen({ locale, onExit }: GameScreenProps) {
           setGame(null);
         }}
         onExit={onExit}
+        twistsSeen={memory.twistsSeen}
+        onTwistSeen={(id) => update((m) => (m.twistsSeen.includes(id) ? m : { ...m, twistsSeen: [...m.twistsSeen, id] }))}
       />
     );
   }

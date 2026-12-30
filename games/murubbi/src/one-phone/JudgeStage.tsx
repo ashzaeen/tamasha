@@ -2,7 +2,7 @@ import type { Locale } from '@tamasha/core';
 import { colors, Key, SpeechBubble, type } from '@tamasha/ui';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { copy } from '../copy';
+import { copy, num } from '../copy';
 import type { MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
 import { AnswerCard, PromptCard } from '../ui/Cards';
@@ -58,6 +58,7 @@ export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick }:
         )}
         <PromptCard key={current?.id ?? 'none'} text={prompt.text} {...(current ? { fill: current.parts } : {})} size="big" />
         {current?.bribed ? <Text style={styles.bribe}>{L(copy.bribeTag)}</Text> : null}
+        {judge.twist?.blackout ? <Text style={styles.muted}>{L(copy.geseNotice)}</Text> : null}
       </Stage>
     );
   }
@@ -77,12 +78,14 @@ export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick }:
       <Text accessibilityRole="header" style={styles.big}>
         {L(copy.pickTitle)}
       </Text>
+      {blackout ? <Text style={styles.muted}>{L(copy.geseDark)}</Text> : null}
       <PromptCard text={prompt.text} {...(chosen ? { fill: judge.answers.find((a) => a.id === chosen)?.parts ?? [] } : {})} />
       {heckling ? <SpeechBubble text={L(heckle)} tail="bottom-left" live style={styles.heckle} /> : null}
       {judge.answers.map((a, i) => (
         <AnswerCard
           key={a.id}
-          text={blackout ? '?' : a.parts.join(' / ')}
+          text={blackout ? `? ${num(i + 1, locale)}` : a.parts.join(' / ')}
+          blank={blackout}
           accessibilityLabel={blackout ? L(copy.answerOf(i + 1, judge.answers.length)) : a.parts.join(', ')}
           selected={chosen === a.id}
           {...(a.bribed ? { tag: L(copy.bribeTag), tagTone: 'marigold' as const } : {})}

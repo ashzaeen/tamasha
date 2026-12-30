@@ -1,5 +1,5 @@
-import type { Locale } from '@tamasha/core';
-import { colors, Key, ScoreBoard, space, Stamp, type } from '@tamasha/ui';
+import type { Locale, PlayerId } from '@tamasha/core';
+import { Chip, ChipRow, colors, Key, ScoreBoard, space, Stamp, type } from '@tamasha/ui';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { copy, joinNames, num, signed } from '../copy';
@@ -15,13 +15,14 @@ export interface ResultStageProps {
   table: MurubbiView;
   corner: ReactNode;
   onNext: () => void;
+  onRishtaVote: (playerId: PlayerId, vote: 'up' | 'down') => void;
 }
 
 /**
  * Spec, "Each round" step 5 and "Screen flow (one phone)" step 8: the writer
  * is revealed and scores, then the next Murubbi taps to start.
  */
-export function ResultStage({ locale, table, corner, onNext }: ResultStageProps) {
+export function ResultStage({ locale, table, corner, onNext, onRishtaVote }: ResultStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const result = table.result;
   const prompt = table.prompt;
@@ -100,9 +101,24 @@ export function ResultStage({ locale, table, corner, onNext }: ResultStageProps)
         : null}
 
       {waitingOnRishta && table.twist?.rishta ? (
-        <Text style={styles.line}>
-          {nameIn(table, table.twist.rishta.target)}: {table.twist.rishta.question ?? ''}
-        </Text>
+        <View style={styles.rishta}>
+          <Text accessibilityRole="header" style={styles.rishtaHead}>
+            {L(copy.rishtaTitle)}
+          </Text>
+          <Text style={styles.line}>{L(copy.rishtaAsk(nameIn(table, table.twist.rishta.target)))}</Text>
+          <PromptCard text={table.twist.rishta.question ?? '…'} />
+          {table.players
+            .filter((p) => p.status === 'active' && p.id !== table.twist?.rishta?.target && !table.twist?.rishta?.voted.includes(p.id))
+            .map((p) => (
+              <View key={p.id} style={styles.voteRow}>
+                <Text style={styles.voter}>{L(copy.rishtaVoteFor(p.name))}</Text>
+                <ChipRow>
+                  <Chip label={L(copy.thumbsUp)} selected onPress={() => onRishtaVote(p.id, 'up')} />
+                  <Chip label={L(copy.thumbsDown)} selected={false} onPress={() => onRishtaVote(p.id, 'down')} />
+                </ChipRow>
+              </View>
+            ))}
+        </View>
       ) : null}
 
       <ScoreBoard
@@ -124,4 +140,8 @@ const styles = StyleSheet.create({
   stamp: { marginTop: -space[4] },
   deltas: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
   delta: { ...type.title },
+  rishta: { gap: space[3] },
+  rishtaHead: { ...type.title, color: c.marigold },
+  voteRow: { gap: space[1] },
+  voter: { ...type.body, color: c.paper },
 });

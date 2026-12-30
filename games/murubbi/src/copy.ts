@@ -170,6 +170,23 @@ export const copy = {
   votesTag: ((n: number) => ({ bn: `${num(n, 'bn')} ভোট`, en: n === 1 ? '1 vote' : `${n} votes` })) as Fn<[number]>,
   groupJudge: { bn: 'সবাই বিচারক', en: 'Everyone judges' },
 
+  // Twists
+  twistIncoming: { bn: 'টুইস্ট!', en: 'Twist!' },
+  gotIt: { bn: 'বুঝছি', en: 'Got it' },
+  chotoBhaiShow: ((name: string, card: string) => ({ bn: `ছোট ভাই ফাঁস করে দিল: ${name} এর হাতে ছিল "${card}"। ওটা পুড়ে গেছে।`, en: `Choto Bhai blabbed: ${name} was holding "${card}". It's burned.` })) as Fn<[string, string]>,
+  mehmanNotice: { bn: 'মেহমান এসেছে! সবার হাত বাঁয়ের জনের কাছে গেছে।', en: 'Guests! Every hand moved one seat to the left.' },
+  buaNotice: { bn: 'বুয়া গুছিয়ে গেছে। তোমার একটা কার্ড বদলে গেছে, কোনটা বলবে না।', en: 'Bua tidied up. One of your cards changed. She will not say which.' },
+  auntyNotice: { bn: 'পাশের বাসার আন্টি একটা উত্তর ঢুকিয়ে দিয়েছে। জিতলে সবার লজ্জা।', en: 'Pasher Basar Aunty slipped in an answer. If it wins, shame on everyone.' },
+  geseNotice: { bn: 'কারেন্ট গেছে! উত্তর একবার দেখাবে, তারপর অন্ধকার। মনে রাখো।', en: 'Power cut! Answers flash once, then darkness. Remember them.' },
+  geseDark: { bn: 'অন্ধকার। মনে করে বাছো।', en: 'Dark. Pick from memory.' },
+  rishtaTitle: { bn: 'রিশতা আংকেল এসেছেন', en: 'Rishta Uncle is here' },
+  rishtaAsk: ((name: string) => ({ bn: `${name}, চরিত্রে থেকে উত্তর দাও:`, en: `${name}, answer in character:` })) as Fn<[string]>,
+  rishtaVoteFor: ((name: string) => ({ bn: `${name} এর রায়`, en: `${name}'s verdict` })) as Fn<[string]>,
+  thumbsUp: { bn: '👍 ভালো', en: '👍 Up' },
+  thumbsDown: { bn: '👎 বাজে', en: '👎 Down' },
+  fireTwist: { bn: 'টুইস্ট ছাড়ো', en: 'Fire a twist' },
+  fireTwistHint: { bn: 'কেউ উত্তর দেওয়ার আগেই।', en: 'Before anyone answers.' },
+
   // Nalish
   nalishTitle: { bn: 'নালিশ আছে?', en: 'Any Nalish?' },
   nalishHint: { bn: 'কে লিখেছে জানো? প্রথমে চিৎকার দিলে ফোন তোমার। ঠিক হলে পয়েন্ট তোমার, ভুল হলে ১ কাটা।', en: 'Know who wrote it? First to shout gets the phone. Right steals the point; wrong costs 1.' },

@@ -25,6 +25,8 @@ export interface RolesScreenProps {
   nextLabel?: string;
   /** Opens the setup library (spec "Setup library"). */
   onLibrary?: () => void;
+  /** Opens My cards (spec "Custom cards"). */
+  onCards?: () => void;
   onNext: () => void;
   onBack: () => void;
   onRoleHelp?: () => void;
@@ -47,7 +49,7 @@ export function problemText(p: SetupProblem, locale: Locale): string {
 }
 
 /** Setup step 3 / Screen flows 2: Party (default) or Balanced, sized to the table. */
-export function RolesScreen({ locale, playerCount, preset, deck, edited, onPreset, onDeck, onNext, onBack, onRoleHelp, blocked = [], nextLabel, onLibrary }: RolesScreenProps) {
+export function RolesScreen({ locale, playerCount, preset, deck, edited, onPreset, onDeck, onNext, onBack, onRoleHelp, blocked = [], nextLabel, onLibrary, onCards }: RolesScreenProps) {
   const [editing, setEditing] = useState(false);
   const problems = setupProblems(deck, playerCount);
   const choices: { id: PresetId; label: typeof s.party; hint: typeof s.party }[] = [
@@ -151,6 +153,7 @@ export function RolesScreen({ locale, playerCount, preset, deck, edited, onPrese
       )}
       <Key label={nextLabel ?? s.next[locale]} onPress={onNext} disabled={problems.length > 0 || blocked.length > 0} />
       {onLibrary && <Key label={s.library[locale]} variant="quiet" onPress={onLibrary} />}
+      {onCards && <Key label={s.myCards[locale]} variant="quiet" onPress={onCards} />}
       {onRoleHelp && <Key label={s.roleHelp[locale]} variant="quiet" onPress={onRoleHelp} />}
       <Key label={s.back[locale]} variant="quiet" onPress={onBack} />
     </ScrollView>

@@ -3,6 +3,7 @@ import { parseHangout, type Hangout } from '../flow/hangout';
 import { parseLibrary, type Library } from '../flow/library';
 import { parseLastSetup, type LastSetup } from '../flow/lastSetup';
 import { parseSave, serialize, type SavedGame } from '../flow/save';
+import { parseBox, type CardBox } from '../flow/customCards';
 import { parseRoomSave, serializeRoom, type SavedRoom } from '../flow/roomSave';
 
 /** The one saved Mafia game on this phone. Host phone only: it holds every card. */
@@ -86,4 +87,19 @@ export function writeRoomSave(save: SavedRoom): void {
 
 export function clearRoomSave(): void {
   AsyncStorage.removeItem(ROOM_KEY).catch(() => {});
+}
+
+const CARDS_KEY = 'tamasha.mafia.cards.v1';
+
+/** My cards (spec "Custom cards"): kept on this phone. */
+export async function loadCards(): Promise<CardBox> {
+  try {
+    return parseBox(await AsyncStorage.getItem(CARDS_KEY));
+  } catch {
+    return parseBox(null);
+  }
+}
+
+export function writeCards(box: CardBox): void {
+  AsyncStorage.setItem(CARDS_KEY, JSON.stringify(box)).catch(() => {});
 }

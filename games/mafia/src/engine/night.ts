@@ -1,0 +1,280 @@
+import type { EngineContext, PlayerId } from '@tamasha/core';
+import { applyDeaths, living, requireAlive, teamOfPlayer } from './helpers';
+import { NIGHT_ORDER, ROLES, type NightStep, type Reading, type Stage1RoleId } from './roles';
+import type { Attack, DeathCause, GameEvent, MafiaState, NightChoices, NightRecord, NightResult, PlayerState } from './types';
+import { settleWin } from './win';
+
+function requireNight(state: MafiaState): number {
+  if (state.phase.kind !== 'night') throw new Error('Not night');
+  return state.phase.night;
+}
+
+/** May the Mafia kill tonight? (spec, "House rules": Mafia can kill on night 1; "Table rulings": Night 1). */
+export function mafiaMayKill(state: MafiaState): boolean {
+  return state.nightCount !== 1 || state.settings.houseRules.nightOneKill;
+}
+
+/**
+ * Host records one role's choice (spec, "Night", one phone with a host).
+ * Checks the role's limits so the host cannot record an impossible move.
+ */
+export function recordNightAction(state: MafiaState, actorId: PlayerId, targetId: PlayerId | null): MafiaState {
+  requireNight(state);
+  const actor = requireAlive(state, actorId);
+  const def = ROLES[actor.role];
+  if (def.timing !== 'night') throw new Error(`${def.name.en} has no night action`);
+  if (targetId !== null) {
+    requireAlive(state, targetId);
+    const self = targetId === actorId;
+    if (self && !def.canTargetSelf) throw new Error(`${def.name.en} cannot target themselves`);
+    if (actor.role === 'doctor') {
+      // Spec, Town table, Doctor: self-save once; not the same player twice in a row.
+      if (self && actor.charges <= 0) throw new Error('Doctor has no self-saves left');
+      if (state.settings.limits.doctor.noSameTargetTwice && actor.lastTarget === targetId) {
+        throw new Error('Doctor cannot save the same player twice in a row');
+      }
+    }
+    // Spec, Town table, Vigilante: 2 shots.
+    if (actor.role === 'vigilante' && actor.charges <= 0) throw new Error('Vigilante has no shots left');
+  }
+  const choices: NightChoices = { ...state.choices, byActor: { ...state.choices.byActor, [actorId]: targetId } };
+  return { ...state, choices };
+}
+
+/** Host records the Mafia's agreed target (spec, "Night": Mafia kill). */
+export function recordMafiaKill(state: MafiaState, targetId: PlayerId | null): MafiaState {
+  requireNight(state);
+  if (targetId !== null) {
+    if (!mafiaMayKill(state)) throw new Error('The Mafia cannot kill on night 1 under these house rules');
+    const target = requireAlive(state, targetId);
+    if (teamOfPlayer(target) === 'mafia') throw new Error('The Mafia cannot kill a Mafia member');
+  }
+  return { ...state, choices: { ...state.choices, mafiaKill: targetId } };
+}
+
+/**
+ * Who carries out the Mafia kill (spec, "Night": Who visits): the Godfather,
+ * or a random Mafia member (ctx.rng) if there is none alive.
+ */
+export function chooseKiller(players: readonly PlayerState[], ctx: EngineContext): PlayerState | null {
+  const mafia = living(players).filter((p) => teamOfPlayer(p) === 'mafia');
+  if (mafia.length === 0) return null;
+  const godfather = mafia.find((p) => p.role === 'godfather');
+  if (godfather) return godfather;
+  return mafia[ctx.rng.int(mafia.length)] ?? null;
+}
+
+interface Act {
+  readonly actor: PlayerState;
+  readonly target: PlayerState;
+}
+
+export interface NightResolution {
+  readonly record: NightRecord;
+  readonly players: readonly PlayerState[];
+}
+
+/**
+ * Resolves the recorded night in the spec's fixed order (spec, "Night
+ * resolution order"): redirect, block, disguise, protect, kill, aftermath,
+ * inform. Pure: returns the night record and the players' new lives and uses;
+ * deaths are applied by the caller.
+ */
+export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolution {
+  const night = requireNight(state);
+  const { limits } = state.settings;
+  const byId = new Map(state.players.map((p) => [p.id as string, p]));
+  const get = (id: PlayerId): PlayerState => byId.get(id) as PlayerState;
+
+  const acts: Act[] = [];
+  for (const p of state.players) {
+    const t = state.choices.byActor[p.id];
+    if (!p.alive || t === undefined || t === null) continue;
+    const target = byId.get(t);
+    if (!target || !target.alive) continue;
+    acts.push({ actor: p, target });
+  }
+  const actsBy = (role: Stage1RoleId) => acts.filter((a) => a.actor.role === role);
+
+  // 1. Redirect: no stage 1 role redirects.
+
+  // 2. Block. Chatterbox blocks are simultaneous, so a blocker's own block always lands.
+  const blocked = new Set<PlayerId>(actsBy('chatterbox').map((a) => a.target.id));
+  const carriedOut = (a: Act) => a.actor.role === 'chatterbox' || !blocked.has(a.actor.id);
+
+  const killTarget = state.choices.mafiaKill ?? null;
+  const killer = killTarget !== null && mafiaMayKill(state) ? chooseKiller(state.players, ctx) : null;
+  const killLands = killer !== null && killTarget !== null && !blocked.has(killer.id) && get(killTarget).alive;
+
+  // 3. Disguise.
+  const framed = new Set<PlayerId>(actsBy('framer').filter(carriedOut).map((a) => a.target.id));
+
+  // 4. Protect. A blocked limited-use power is not spent ("Role clashes": Blocked player with a limited-use power).
+  const protectedIds = new Set<PlayerId>();
+  for (const d of state.players.filter((p) => p.role === 'doctor')) {
+    const act = actsBy('doctor').find((a) => a.actor.id === d.id);
+    if (act && carriedOut(act)) {
+      protectedIds.add(act.target.id);
+      const spent = act.target.id === d.id ? 1 : 0;
+      byId.set(d.id, { ...d, charges: d.charges - spent, lastTarget: act.target.id });
+    } else if (d.lastTarget !== null) {
+      byId.set(d.id, { ...d, lastTarget: null });
+    }
+  }
+
+  // 5. Kill. Attacks on the same player merge into one ("Two roles kill the same player": one death).
+  const attackMap = new Map<PlayerId, { attackers: PlayerId[]; causes: DeathCause[] }>();
+  const addAttack = (target: PlayerId, attacker: PlayerId, cause: DeathCause) => {
+    const entry = attackMap.get(target) ?? { attackers: [], causes: [] };
+    entry.attackers.push(attacker);
+    if (!entry.causes.includes(cause)) entry.causes.push(cause);
+    attackMap.set(target, entry);
+  };
+  if (killLands && killer && killTarget) addAttack(killTarget, killer.id, 'mafia');
+  for (const a of actsBy('vigilante').filter(carriedOut)) {
+    addAttack(a.target.id, a.actor.id, 'vigilante');
+    const v = get(a.actor.id);
+    byId.set(v.id, { ...v, charges: Math.max(0, v.charges - 1) });
+  }
+
+  const attacks: Attack[] = [];
+  const deaths: PlayerId[] = [];
+  for (const p of state.players) {
+    const entry = attackMap.get(p.id);
+    if (!entry) continue;
+    const target = get(p.id);
+    let outcome: Attack['outcome'];
+    if (protectedIds.has(p.id)) {
+      outcome = 'protected';
+    } else if (target.extraLives > 0) {
+      // "Godfather or Bulletproof is attacked": loses a life; dies when none are left.
+      outcome = 'life-lost';
+      byId.set(p.id, { ...target, extraLives: target.extraLives - 1 });
+    } else {
+      outcome = 'died';
+      deaths.push(p.id);
+    }
+    attacks.push({ target: p.id, attackers: entry.attackers, causes: entry.causes, outcome });
+  }
+
+  // Vigilante loses the rest of the shots after killing a non-Mafia player (Town table, Vigilante).
+  const vigilantesDisarmed: PlayerId[] = [];
+  if (limits.vigilante.loseShotsAfterNonMafiaKill) {
+    for (const a of actsBy('vigilante').filter(carriedOut)) {
+      if (deaths.includes(a.target.id) && teamOfPlayer(a.target) !== 'mafia') {
+        const v = get(a.actor.id);
+        byId.set(v.id, { ...v, charges: 0 });
+        vigilantesDisarmed.push(v.id);
+      }
+    }
+  }
+
+  // 6. Aftermath: deaths are applied by the caller (applyDeaths) so the reveal rule is shared with the day.
+
+  // 7. Inform.
+  const results: NightResult[] = [];
+  for (const a of acts) {
+    if (!carriedOut(a)) continue;
+    if (a.actor.role === 'detective') {
+      results.push({ kind: 'detective', player: a.actor.id, target: a.target.id, reads: detectiveReading(a.target, framed.has(a.target.id)) });
+    }
+    if (a.actor.role === 'lookout') {
+      const visitors = state.players
+        .filter((p) => p.id !== a.actor.id)
+        .filter((p) => {
+          const act = acts.find((x) => x.actor.id === p.id);
+          const visitedByAction = act !== undefined && act.target.id === a.target.id && carriedOut(act);
+          const visitedByKill = killLands && killer?.id === p.id && killTarget === a.target.id;
+          return visitedByAction || visitedByKill;
+        })
+        .map((p) => p.id);
+      results.push({ kind: 'lookout', player: a.actor.id, target: a.target.id, visitors });
+    }
+  }
+
+  const record: NightRecord = {
+    night,
+    choices: state.choices,
+    killer: killLands && killer ? killer.id : null,
+    blocked: state.players.filter((p) => blocked.has(p.id)).map((p) => p.id),
+    framed: [...framed],
+    protected: [...protectedIds],
+    attacks,
+    deaths,
+    vigilantesDisarmed,
+    results,
+  };
+  return { record, players: state.players.map((p) => get(p.id)) };
+}
+
+/**
+ * Spec, Town table, Detective: learns Town or Anti-Town; Third Party reads
+ * Anti-Town; the Godfather reads Town. A framed player looks guilty if not
+ * Mafia, and innocent if Mafia (Mafia table, Framer).
+ */
+export function detectiveReading(target: PlayerState, framed: boolean): Reading {
+  if (framed) return teamOfPlayer(target) === 'mafia' ? 'town' : 'anti-town';
+  return ROLES[target.role].detectiveReads;
+}
+
+/** Resolves the night, applies deaths, checks for a win and moves to the morning. */
+export function finishNight(state: MafiaState, ctx: EngineContext): MafiaState {
+  const { record, players } = resolveNight(state, ctx);
+  const withLives: MafiaState = { ...state, players };
+  const dead = applyDeaths(withLives, record.deaths, 'night');
+  const hostEvents: GameEvent[] = record.attacks
+    .filter((a) => a.outcome === 'died')
+    .map((a) => ({ kind: 'cause-of-death', visibility: 'host', player: a.target, causes: a.causes }));
+  const news: GameEvent[] = record.deaths.length === 0 ? [{ kind: 'nobody-died', visibility: 'public', night: record.night }] : [];
+  const day = state.dayCount + 1;
+  const next: MafiaState = {
+    ...withLives,
+    ...dead,
+    events: [...dead.events, ...hostEvents, ...news, { kind: 'phase', visibility: 'public', phase: 'day', number: day }],
+    nights: [...state.nights, record],
+    choices: { byActor: {} },
+    dayCount: day,
+    phase: { kind: 'day', day, step: { kind: 'discussion' } },
+  };
+  return settleWin(next);
+}
+
+export interface ScriptStep {
+  readonly step: NightStep;
+  /** A role, or 'mafia' for the team kill. */
+  readonly role: Stage1RoleId | 'mafia';
+  readonly players: readonly PlayerId[];
+  /**
+   * False when nobody holding it is alive, or the Mafia may not kill tonight.
+   * The script still calls it, with a fake pause ("Table rulings": Dead roles).
+   */
+  readonly active: boolean;
+}
+
+const SCRIPT_ROLES: Readonly<Record<NightStep, readonly (Stage1RoleId | 'mafia')[]>> = {
+  redirect: [],
+  block: ['chatterbox'],
+  disguise: ['framer'],
+  protect: ['doctor'],
+  kill: ['mafia', 'vigilante'],
+  aftermath: [],
+  inform: ['detective', 'lookout'],
+};
+
+/** The host's wake order for tonight, from the dealt deck (spec, "Host screens": Night). */
+export function nightScript(state: MafiaState): ScriptStep[] {
+  const out: ScriptStep[] = [];
+  for (const step of NIGHT_ORDER) {
+    for (const role of SCRIPT_ROLES[step]) {
+      const holders =
+        role === 'mafia'
+          ? state.players.filter((p) => teamOfPlayer(p) === 'mafia')
+          : state.players.filter((p) => p.role === role);
+      if (holders.length === 0) continue;
+      const anyAlive = holders.some((p) => p.alive);
+      const active = role === 'mafia' ? anyAlive && mafiaMayKill(state) : anyAlive;
+      out.push({ step, role, players: holders.map((p) => p.id), active });
+    }
+  }
+  return out;
+}

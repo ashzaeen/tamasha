@@ -1,11 +1,11 @@
 # Mafia Engineer
 Status: working
-Now: Building night resolution
+Now: Building the day: voting and Proxy
 
 ## Progress
 - [x] Roles, setup presets and house rules as data
 - [x] Game state, dealing, redeal and win checks
-- [ ] Night resolution in spec order
+- [x] Night resolution in spec order
 - [ ] Day: voting, Proxy, Mayor, last words, reveal
 - [ ] Host tools, undo, views and engine wiring
 - [ ] Tests for every rule, clash ruling and view

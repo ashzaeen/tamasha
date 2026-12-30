@@ -1,6 +1,6 @@
 # Mafia Engineer
 Status: working
-Now: Custom cards (rules side), story replay data, load-shedding, Prince and Tough Guy
+Now: Custom cards (rules side)
 
 ## Progress
 - [x] Stage 1 engine (13 roles) with DECISIONS #8-24
@@ -33,6 +33,8 @@ Now: Custom cards (rules side), story replay data, load-shedding, Prince and Tou
 - Chats/lounge/votes API: actions `chat` (`channel` `jail:<jailorId>`, `medium:<mediumId>`, `mason`, `mafia`; text or preset), `ghost-chat`, `ghost-react`, `ghost-bet`, `cast-vote`, `close-vote`. Views: `me.chats`, `me.lounge` (dead only), public `liveVotes`/`liveCounts`/`waitingToVote`/`betResults`; night record keeps `chats` for the replay. `CHAT_PRESETS`, `REACTIONS`, `REACTION_COOLDOWN_MS`.
 
 - Later roles API: roles `prince`, `tough-guy` (Role help lines added in `src/lines/roles.ts` for the Screens agent's table); actions `trigger-blackout` (`random` rolls 1 in 4), `trigger-silent-day`; state `doomed`, `silentDay`; public view `silentDay`; Attack outcome `wounded`.
+
+- Replay API: `buildReplay(state)` and public view `replay` (only when over); `scoreFor`, `addScores`, `awards`, `balanceMeter`, `setupWarnings`.
 
 ## Questions for the product manager
 - Q: Does the Strongman's kill replace the Mafia's team kill that night or add to it? | Options: adds a second kill / replaces the team kill | Chose: adds a second kill, spent once

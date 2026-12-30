@@ -131,7 +131,7 @@ export interface MafiaState {
   readonly choices: NightChoices;
   readonly nights: readonly NightRecord[];
   readonly days: readonly DayRecord[];
-  /** Cards shown to everyone: dead cards (if the house rule allows), the Proxy, a revealed Mayor. */
+  /** Cards shown to everyone: dead cards (if the house rule allows) and a revealed Mayor. */
   readonly revealed: Readonly<Record<string, RoleId>>;
   readonly jesterWins: readonly PlayerId[];
   readonly outcome: Outcome | null;

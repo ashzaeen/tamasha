@@ -4,14 +4,20 @@ import type { RoleLimits } from './roles';
 import type { HouseRules } from './settings';
 import type { PlayerState, Vote, VoteOutcome } from './types';
 
-/** Spec, "Voting": Mayor votes count extra (Town table, Mayor: 2 votes). */
-export function voteWeight(player: PlayerState, limits: RoleLimits): number {
-  return player.role === 'mayor' ? limits.mayor.votes : 1;
+/** Cards shown to everyone, by player id. */
+export type Revealed = Readonly<Record<string, unknown>>;
+
+/**
+ * Spec, "Voting": Mayor votes count extra (Town table, Mayor: 2 votes), only
+ * once the Mayor has revealed (DECISIONS #16).
+ */
+export function voteWeight(player: PlayerState, limits: RoleLimits, revealed: Revealed): number {
+  return player.role === 'mayor' && revealed[player.id] !== undefined ? limits.mayor.votes : 1;
 }
 
 /** Every vote the living players could cast, weighted ("Majority": more than half of the votes that can be cast). */
-export function votesThatCanBeCast(players: readonly PlayerState[], limits: RoleLimits): number {
-  return living(players).reduce((n, p) => n + voteWeight(p, limits), 0);
+export function votesThatCanBeCast(players: readonly PlayerState[], limits: RoleLimits, revealed: Revealed): number {
+  return living(players).reduce((n, p) => n + voteWeight(p, limits, revealed), 0);
 }
 
 const NOBODY = '__nobody__';
@@ -40,6 +46,7 @@ export function tallyVotes(
   limits: RoleLimits,
   round: 1 | 2,
   candidates: readonly PlayerId[] | null,
+  revealed: Revealed = {},
 ): Tally {
   const seen = new Set<PlayerId>();
   const counts = new Map<string, number>();
@@ -54,7 +61,7 @@ export function tallyVotes(
       if (candidates && !candidates.includes(v.choice)) throw new Error('The revote is only among the tied players');
     }
     const key = v.choice ?? NOBODY;
-    counts.set(key, (counts.get(key) ?? 0) + voteWeight(voter, limits));
+    counts.set(key, (counts.get(key) ?? 0) + voteWeight(voter, limits, revealed));
   }
 
   const nobody = counts.get(NOBODY) ?? 0;
@@ -68,7 +75,7 @@ export function tallyVotes(
   if (leaders.length === 0) return done({ kind: 'nobody' });
   if (leaders.length === 1) {
     const [only] = leaders as [string];
-    const enough = rules.votesNeeded === 'most' || top > votesThatCanBeCast(players, limits) / 2;
+    const enough = rules.votesNeeded === 'most' || top > votesThatCanBeCast(players, limits, revealed) / 2;
     if (!enough || only === NOBODY) return done({ kind: 'nobody' });
     return done({ kind: 'out', target: only as PlayerId });
   }

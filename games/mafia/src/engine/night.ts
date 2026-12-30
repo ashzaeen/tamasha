@@ -98,9 +98,17 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
 
   // 1. Redirect: no stage 1 role redirects.
 
-  // 2. Block. Chatterbox blocks are simultaneous, so a blocker's own block always lands.
-  const blocked = new Set<PlayerId>(actsBy('chatterbox').map((a) => a.target.id));
-  const carriedOut = (a: Act) => a.actor.role === 'chatterbox' || !blocked.has(a.actor.id);
+  // 2. Block, in wake order (seat order among blockers). A blocker who was
+  // blocked earlier in the order does not block (DECISIONS #9).
+  const blocked = new Set<PlayerId>();
+  const blocksLanded = new Set<PlayerId>();
+  for (const a of actsBy('chatterbox')) {
+    if (blocked.has(a.actor.id)) continue;
+    blocked.add(a.target.id);
+    blocksLanded.add(a.actor.id);
+  }
+  // A blocked player's action is cancelled and they do not visit (DECISIONS #10).
+  const carriedOut = (a: Act) => (a.actor.role === 'chatterbox' ? blocksLanded.has(a.actor.id) : !blocked.has(a.actor.id));
 
   const killTarget = state.choices.mafiaKill ?? null;
   const killer = killTarget !== null && mafiaMayKill(state) ? chooseKiller(state.players, ctx) : null;
@@ -122,7 +130,8 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     }
   }
 
-  // 5. Kill. Attacks on the same player merge into one ("Two roles kill the same player": one death).
+  // 5. Kill. Each attack takes one life (DECISIONS #12); a death is announced once
+  // ("Two roles kill the same player": one death).
   const attackMap = new Map<PlayerId, { attackers: PlayerId[]; causes: DeathCause[] }>();
   const addAttack = (target: PlayerId, attacker: PlayerId, cause: DeathCause) => {
     const entry = attackMap.get(target) ?? { attackers: [], causes: [] };
@@ -146,11 +155,12 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     let outcome: Attack['outcome'];
     if (protectedIds.has(p.id)) {
       outcome = 'protected';
-    } else if (target.extraLives > 0) {
+    } else if (target.extraLives >= entry.attackers.length) {
       // "Godfather or Bulletproof is attacked": loses a life; dies when none are left.
       outcome = 'life-lost';
-      byId.set(p.id, { ...target, extraLives: target.extraLives - 1 });
+      byId.set(p.id, { ...target, extraLives: target.extraLives - entry.attackers.length });
     } else {
+      if (target.extraLives > 0) byId.set(p.id, { ...target, extraLives: 0 });
       outcome = 'died';
       deaths.push(p.id);
     }

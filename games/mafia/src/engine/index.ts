@@ -67,7 +67,7 @@ export const mafiaEngine: GameEngine<MafiaState, MafiaAction, MafiaSettings, Maf
 export { checkWin } from './win';
 export { chooseKiller, detectiveReading, mafiaMayKill, nightScript, resolveNight, type NightResolution, type ScriptStep } from './night';
 export { proxyCanStepIn, votingAllowedToday } from './day';
-export { tallyVotes, voteWeight, votesThatCanBeCast, type Tally } from './voting';
+export { tallyVotes, voteWeight, votesThatCanBeCast, type Revealed, type Tally } from './voting';
 export { dealRoles, initialPlayer, newGame, resolveDeck } from './deal';
 export { UNDO_LIMIT } from './host';
 export * from './roles';

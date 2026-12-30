@@ -43,7 +43,7 @@ describe('Views and hidden information (spec, "Done when": no phone receives ano
 
   it('the story reaches deaths, a revealed Mayor, a Proxy and a host revival', () => {
     const last = states[states.length - 1] as MafiaState;
-    expect(last.revealed).toEqual({ [id(9)]: 'mayor', [id(10)]: 'proxy' });
+    expect(last.revealed).toEqual({ [id(9)]: 'mayor' });
     expect(last.players.filter((x) => !x.alive).map((x) => x.id)).toEqual([id(8), id(10), id(11)]);
   });
 

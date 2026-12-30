@@ -46,10 +46,39 @@ describe('Role clashes and edge cases (spec)', () => {
     expect(s.events.filter((e) => e.kind === 'death')).toHaveLength(1);
   });
 
-  it('Two attacks on a Bulletproof in one night count as one attack: one life lost, survives', () => {
+  it('DECISIONS #12: each night attack takes one life, so two attackers kill a Bulletproof player; one death is announced', () => {
     const s = play(night1(['goon', 'vigilante', 'bulletproof', V, V, V]), kill(3), act(2, 3), resolve);
+    expect(p(s, 3).alive).toBe(false);
+    expect(s.nights[0]?.attacks).toEqual([{ target: id(3), attackers: [id(1), id(2)], causes: ['mafia', 'vigilante'], outcome: 'died' }]);
+    expect(s.events.filter((e) => e.kind === 'death')).toHaveLength(1);
+  });
+
+  it('DECISIONS #12: two attackers kill the Godfather with an extra life', () => {
+    const roles: Stage1RoleId[] = ['godfather', 'goon', 'vigilante', 'vigilante', V, V, V, V, V, V];
+    const s = play(night1(roles), act(3, 1), act(4, 1), resolve);
+    expect(p(s, 1).alive).toBe(false);
+  });
+
+  it('DECISIONS #12: a Bulletproof player with 2 lives survives two attackers in one night', () => {
+    const s = play(night1(['goon', 'vigilante', 'bulletproof', V, V, V], { limits: { bulletproof: { lives: 2 } } }), kill(3), act(2, 3), resolve);
     expect(p(s, 3).alive).toBe(true);
     expect(p(s, 3).extraLives).toBe(0);
+  });
+
+  it('DECISIONS #9: a blocker blocked earlier in the wake order does not block', () => {
+    // Seat 1 Chatterbox blocks seat 2 Chatterbox, who tried to block the Doctor.
+    const s = play(night1(['chatterbox', 'chatterbox', 'doctor', 'lookout', V, V, V, V]), act(1, 2), act(2, 3), act(3, 5), act(4, 3), kill(5), resolve);
+    expect(s.nights[0]?.blocked).toEqual([id(2)]);
+    expect(p(s, 5).alive).toBe(true);
+    // DECISIONS #10: the blocked Chatterbox did not visit, so the Lookout on the Doctor sees nobody.
+    expect(s.nights[0]?.results.find((r) => r.player === id(4))).toMatchObject({ target: id(3), visitors: [] });
+  });
+
+  it('DECISIONS #9: a blocker whose block came first in the wake order still blocks', () => {
+    // Seat 1 Chatterbox blocks the Doctor; seat 2 Chatterbox blocks seat 1 later in the order. Seat 6 Godfather kills.
+    const s = play(night1(['chatterbox', 'chatterbox', 'doctor', V, V, 'godfather', V, V]), act(1, 3), act(2, 1), act(3, 5), kill(5), resolve);
+    expect(s.nights[0]?.blocked).toEqual([id(1), id(3)]);
+    expect(p(s, 5).alive).toBe(false);
   });
 
   it('Proxy replaces a voted-out Jester: no win, since that player was not voted out', () => {

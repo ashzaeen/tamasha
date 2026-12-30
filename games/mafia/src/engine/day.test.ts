@@ -48,17 +48,34 @@ describe('Day phases (spec, "Day" and "House rules": Vote on day one)', () => {
 });
 
 describe('Voting (spec, "Voting" and "House rules": Votes needed)', () => {
-  it('Majority: more than half of the votes that can be cast; the Mayor counts extra', () => {
-    expect(votesThatCanBeCast(day1().players, day1().settings.limits)).toBe(9);
+  it('Majority: more than half of the votes that can be cast', () => {
+    const s = day1();
+    expect(votesThatCanBeCast(s.players, s.settings.limits, s.revealed)).toBe(8);
     const four = play(voting(), votes([5, 6], [7, 6], [8, 6], [1, 6]));
     expect(step(four)).toEqual({ kind: 'after-vote', eliminated: null, lastWords: null });
-    const five = play(voting(), votes([2, 6], [7, 6], [8, 6], [1, 6]));
+    const five = play(voting(), votes([2, 6], [5, 6], [7, 6], [8, 6], [1, 6]));
     expect(step(five)).toEqual({ kind: 'verdict', accused: id(6) });
   });
 
-  it('Mayor: vote counts extra (2 votes)', () => {
+  it('DECISIONS #16: the Mayor\'s vote counts 1 before revealing', () => {
     const s = play(voting({ rules: { votesNeeded: 'most' } }), votes([2, 5], [6, 7], [8, 7]));
+    expect(s.days[0]?.rounds[0]?.tally).toEqual({ [id(5)]: 1, [id(7)]: 2 });
+    expect(step(s)).toEqual({ kind: 'verdict', accused: id(7) });
+  });
+
+  it('DECISIONS #16: the Mayor\'s vote counts 2 after revealing (Voting: Mayor votes count extra)', () => {
+    const revealed = play(day1({ rules: { votesNeeded: 'most' } }), { type: 'reveal-mayor', player: id(2) });
+    expect(votesThatCanBeCast(revealed.players, revealed.settings.limits, revealed.revealed)).toBe(9);
+    const s = play(revealed, startVote, votes([2, 5], [6, 7], [8, 7]));
     expect(s.days[0]?.rounds[0]?.tally).toEqual({ [id(5)]: 2, [id(7)]: 2 });
+    expect(step(s)).toMatchObject({ kind: 'voting', round: 2 });
+  });
+
+  it('DECISIONS #16: a revealed Mayor\'s 2 votes count toward Majority', () => {
+    const revealed = play(day1(), { type: 'reveal-mayor', player: id(2) }, startVote);
+    // 9 votes can be cast: 5 is a majority.
+    const s = play(revealed, votes([2, 6], [7, 6], [8, 6], [1, 6]));
+    expect(step(s)).toEqual({ kind: 'verdict', accused: id(6) });
   });
 
   it('Most votes: the highest count leaves', () => {
@@ -163,10 +180,25 @@ describe('Proxy (spec, Town table: dies in place of a voted-out player, once; "T
     expect(p(s, 3).alive).toBe(false);
     expect(p(s, 6).alive).toBe(true);
     expect(p(s, 3).charges).toBe(0);
-    expect(s.revealed[id(3)]).toBe('proxy');
     expect(s.events).toContainEqual({ kind: 'proxy-stepped-in', visibility: 'public', proxy: id(3), accused: id(6) });
     expect(s.days[0]).toMatchObject({ votedOut: id(6), proxy: id(3), eliminated: id(3) });
     expect(step(s)).toEqual({ kind: 'after-vote', eliminated: id(3), lastWords: id(3) });
+  });
+
+  it('DECISIONS #19: the Proxy\'s card stays hidden under the default "Reveal a dead player\'s card: no"', () => {
+    const s = play(day1(), voteOut(6), { type: 'proxy-step-in', proxy: id(3) });
+    expect(s.revealed[id(3)]).toBeUndefined();
+    expect(s.events.find((e) => e.kind === 'death')).toMatchObject({ player: id(3), revealedRole: null });
+  });
+
+  it('DECISIONS #19: the Proxy\'s card is shown when the house rule reveals dead cards', () => {
+    const s = play(day1({ rules: { revealDeadCard: true } }), voteOut(6), { type: 'proxy-step-in', proxy: id(3) });
+    expect(s.revealed[id(3)]).toBe('proxy');
+  });
+
+  it('DECISIONS #19: the Proxy gets last words only if the house rule is on', () => {
+    const s = play(day1({ rules: { lastWords: false } }), voteOut(6), { type: 'proxy-step-in', proxy: id(3) });
+    expect(step(s)).toEqual({ kind: 'after-vote', eliminated: id(3), lastWords: null });
   });
 
   it('the Proxy cannot step in for themselves', () => {

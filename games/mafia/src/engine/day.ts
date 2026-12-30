@@ -46,7 +46,7 @@ export function startVote(state: MafiaState): MafiaState {
 export function submitVotes(state: MafiaState, votes: readonly Vote[]): MafiaState {
   const { step } = requireDay(state);
   if (step.kind !== 'voting') throw new Error('No vote is open');
-  const tally = tallyVotes(state.players, votes, state.settings.houseRules, state.settings.limits, step.round, step.candidates);
+  const tally = tallyVotes(state.players, votes, state.settings.houseRules, state.settings.limits, step.round, step.candidates, state.revealed);
   const round: VoteRound = { round: step.round, votes, tally: tally.counts, outcome: tally.outcome };
   const logged = updateDay(state, (d) => ({ ...d, rounds: [...d.rounds, round] }));
   return applyOutcome(logged, tally.outcome);
@@ -120,6 +120,8 @@ export function confirmVoteOut(state: MafiaState): MafiaState {
  * The Proxy dies in place of the voted-out player, announced openly before
  * the card is shown ("Table rulings": Proxy). The voted-out player was not
  * eliminated, so a Jester saved this way does not win ("Role clashes").
+ * The Proxy's death is like any other: last words and card reveal follow the
+ * house rules (DECISIONS #19).
  */
 export function proxyStepIn(state: MafiaState, proxyId: PlayerId): MafiaState {
   const { step } = requireDay(state);
@@ -131,7 +133,6 @@ export function proxyStepIn(state: MafiaState, proxyId: PlayerId): MafiaState {
   const spent: MafiaState = {
     ...state,
     players: updatePlayer(state.players, proxyId, (p) => ({ ...p, charges: p.charges - 1 })),
-    revealed: { ...state.revealed, [proxyId]: 'proxy' },
     events: [...state.events, { kind: 'proxy-stepped-in', visibility: 'public', proxy: proxyId, accused: step.accused }],
   };
   const dead = applyDeaths(spent, [proxyId], 'day');

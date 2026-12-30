@@ -1,0 +1,41 @@
+# Home Builder backlog
+
+Scope: the whole Home screen per the PRD ("Core app flow" 1), the design system v1 and the mock
+`docs/design/mocks/Tamasha theme directions - Home - alive.html` (look and feel source of truth),
+plus DECISIONS #3 (Family friendly switch on home, mirrored in Settings).
+Area: `apps/mobile` shell (home, routing into games, web build) and additive `packages/ui` scene pieces.
+
+Phases 1-3 landed in PR #3 (an earlier Home Builder session); this backlog was rebuilt on 2026-12-30
+from what is on main. A duplicate port from this session was reverted on `home/alive` and not merged.
+
+## Phase 1: a usable home (done in #3)
+- [x] Home layout from the mock on a 390-wide board scaled to the phone: sky, logo, keys, বাং | EN, crow bubble, three game cards, wall
+- [x] Game cards open `/game/<id>`; cards land and sink under the finger
+- [x] Every home string in Bangla and English (`apps/mobile/src/home/strings.ts`)
+- [x] Language and Family friendly remembered on the device (`apps/mobile/src/state/settings.ts`, AsyncStorage)
+
+## Phase 2: the scene (done in #3)
+- [x] Sky with turning wheel and blinking bulbs, crow, kite, clothesline, cat with tail flick
+- [x] Wall, notices, shelf with swap, shutted shop with lines
+- [x] Tap lines for crow, kite, clothesline, cat, shop, shelf and cards
+
+## Phase 3: alive (done in #3)
+- [x] Load-shedding every 14-30s with a warm pool of light, current returns with confetti once
+- [x] Seasons by month, season chip previews the next; Eid only from the chip
+- [x] Card meta chips: player range and setup type (PRD Core app flow 1)
+
+## Phase 4: Family friendly and the keys
+- [x] Family friendly switch on home, on by default (DECISIONS #3)
+- [x] Settings screen (wall background) with the Family friendly mirror and the language switch; the settings key opens it (DECISIONS #3)
+- [ ] Packs key opens the shutted shop "coming soon" screen (empty state for the pack library)
+- [ ] Family setting reaches games: propose an additive `familyFriendly` prop on `GameScreenProps` (Core) under Questions; wire it once approved
+
+## Phase 5: first run, empty states, polish
+- [ ] First run: the crow introduces itself and points at today's game once; remembered
+- [ ] Coming back from a game, the crow teases the game just played
+- [ ] Offline / empty states use the shop or the sleeping cat with one line
+- [ ] Paper-grain overlay from the mock (a small bundled noise image), off if it costs frames
+- [ ] Performance pass: static art memoised, loops paused off screen, scroll at 60fps on a low-cost Android
+- [ ] Accessibility pass: scenery hidden from screen readers, tappable scenery labelled, 44px targets, focus order
+- [ ] Web build screenshots of home and settings in both languages, reduced motion on and off
+- [ ] Check on a real Android device or emulator (needs a person)

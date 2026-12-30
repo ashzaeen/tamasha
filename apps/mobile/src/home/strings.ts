@@ -112,7 +112,6 @@ export const eventLines = {
   familyOff: t('ওহো, মুরুব্বি নাই তাহলে?', 'Oho, no uncles around?'),
   familyOn: t('ভদ্র মোড চালু। আপাতত।', 'Polite mode on. For now.'),
   shelfSwap: t('এইটা চিনো? বয়স ধরা পড়ে গেল।', 'You know this? Salam, Uncle.'),
-  // Not in the mock: the packs and settings screens are not built yet.
+  // Not in the mock: the packs screen is not built yet.
   packsSoon: t('প্যাকের দোকান এখনো সাজাইতেছি।', 'Pack shop is still setting up.'),
-  settingsSoon: t('সেটিংস আসতেছে। রাস্তায়।', 'Settings: on its way.'),
 } as const;

@@ -1,6 +1,6 @@
 # Home Builder
-Status: done
-Now: done and green; on @tamasha/ui components; ready for the Integrator (Android device check still to do)
+Status: working
+Now: packs key opens the shutted shop "coming soon" screen
 
 ## Progress
 - [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing
@@ -13,6 +13,9 @@ Now: done and green; on @tamasha/ui components; ready for the Integrator (Androi
 - [ ] Check motion on a real Android device or emulator (none available in this cloud session)
 - [x] Merged main and moved home onto @tamasha/ui: GameCard, SpeechBubble, usePress, a11yPress, spring, timing, haptics, card art
 
+- [x] Settings screen with the Family friendly mirror and the language switch (DECISIONS #3); the settings key opens it
+- [ ] Phase 4-5 from .agents/backlog/home-builder.md: Settings mirror, packs screen, first run, empty states, polish
+
 ## Questions for the product manager
 - Q: The mock's art uses ~35 shades that are not tokens (brick shades, crow body, wheel, skin). Add them to tokens.json? | Options: keep as an art-only palette / add to tokens / recolour to nearest token | Chose: art-only palette in packages/ui/src/scene/art.ts, never used for screens, so the art matches the mock exactly
 - Q: Bangla inside drawn art (shop sign, posters, cassette) | Options: SVG text / real Text over the SVG | Chose: real Text overlays, since SVG text can break Bangla conjuncts on Android and real text stays readable to screen readers
@@ -24,3 +27,5 @@ Now: done and green; on @tamasha/ui components; ready for the Integrator (Androi
 - Q: The mock lays a paper-grain noise filter over the whole screen; react-native-svg has no feTurbulence | Options: skip it / a bundled grain image / a dot pattern | Chose: skip for now; the art still has its drawn texture (halftone, grain strokes). A small grain PNG could be added later if wanted
 - Q: @tamasha/ui SwitchPlate is a tall vertical plate; in the header it would cover the crow and wheel | Options: compact local plate / move the switch down the wall / add a compact variant to SwitchPlate | Chose: a compact sideways plate in apps/mobile/src/home/Header.tsx for now; suggest a `compact` SwitchPlate variant in Core
 - Q: The setup chip has no slot in @tamasha/ui GameCard | Options: carry it in the art slot / add a prop to GameCard (Core) | Chose: carried in the art slot so it sinks with the card; a `meta` slot on GameCard would be cleaner if the PM wants it
+- Q: Settings has only Family friendly and Language so far; content deletion requests and the analytics opt-out (PRD) belong to the Settings owner and have no builder | Options: add them here later / leave for a Settings builder | Chose: leave them for the Settings owner; the screen has room for more cards
+- Q: Family friendly is not passed to games yet | Options: add an optional `familyFriendly` prop to GameScreenProps (additive Core change) / games read the app setting another way | Chose: propose the optional prop; not wired until the PM approves

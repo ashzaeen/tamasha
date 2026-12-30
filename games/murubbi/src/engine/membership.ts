@@ -3,7 +3,7 @@ import { hasUniqueNames } from '@tamasha/core';
 import { checkSubmitting, nextInRotation } from './round';
 import { closeVoting, resolveRound, closeRishta, rishtaVoters, voters } from './judging';
 import type { MurubbiState } from './state';
-import { MAX_PLAYERS, MIN_PLAYERS, HECKLE_MS, clone, player, present } from './state';
+import { MAX_PLAYERS, MIN_PLAYERS, HECKLE_MS, player, present } from './state';
 import { lowest } from './scoring';
 import type { PlayerState } from './types';
 
@@ -168,4 +168,3 @@ export function resumeGame(s: MurubbiState, ctx: EngineContext): void {
   settle(s, ctx);
 }
 
-export { clone };

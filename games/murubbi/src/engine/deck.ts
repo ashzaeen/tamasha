@@ -106,3 +106,12 @@ export function drawPrompt(pile: Pile<PromptCard>, rng: Rng, allowTwoBlank: bool
   if (at === -1) at = pile.draw.length - 1;
   return pile.draw.splice(at, 1)[0] ?? null;
 }
+
+/** Problems with the chosen cards for this many players; empty means playable. */
+export function cardPoolErrors(settings: MurubbiSettings, players: number): string[] {
+  const cards = allowedCards(settings);
+  const errors: string[] = [];
+  if (cards.prompts.length === 0) errors.push('The chosen cards have no prompts.');
+  if (cards.answers.length < players * 2) errors.push('The chosen cards have too few answers.');
+  return errors;
+}

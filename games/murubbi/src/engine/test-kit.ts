@@ -52,6 +52,11 @@ export class Game {
     return murubbiEngine.view(this.state, { kind: 'player', playerId: who });
   }
 
+  /** The phase, widened so loops can test for 'over' without narrowing. */
+  get phase(): string {
+    return this.state.phase;
+  }
+
   get round() {
     if (!this.state.round) throw new Error('no round');
     return this.state.round;

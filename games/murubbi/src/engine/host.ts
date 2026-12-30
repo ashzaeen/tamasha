@@ -1,9 +1,6 @@
 import type { EngineContext, PlayerId } from '@tamasha/core';
-import { drawCard, drawPrompt, getDeck } from './deck';
-import { discardCards } from './deal';
-import { dealHands } from './deal';
-import { endConditionMet, evaluateEnd } from './judging';
-import { pauseGame, resumeGame, settle } from './membership';
+import { cardPoolErrors, drawCard, drawPrompt, getDeck } from './deck';
+import { dealHands, discardCards } from './deal';
 import { addScore, leaders, lowest } from './scoring';
 import { LOCKED_MID_GAME, applyPreset, deepMerge, mergeSettings, validateSettings } from './settings';
 import type { DeepPartial, MurubbiSettings, PresetId } from './settings';
@@ -117,6 +114,8 @@ export function updateSettings(s: MurubbiState, changes: DeepPartial<MurubbiSett
   const merged = mergeSettings(mergeSettings(s.settings, (s.pendingSettings ?? {}) as DeepPartial<MurubbiSettings>), changes);
   const errors = validateSettings(merged);
   if (errors.length > 0) throw new Error(errors[0]);
+  const poolErrors = cardPoolErrors(merged, s.players.filter((p) => p.status !== 'left').length);
+  if (poolErrors.length > 0) throw new Error(poolErrors[0]);
   s.pendingSettings = deepMerge(s.pendingSettings ?? {}, changes);
 }
 
@@ -143,4 +142,3 @@ export function chooseDare(s: MurubbiState, by: PlayerId, dare: number): void {
   s.result.dare = dare;
 }
 
-export { endConditionMet, evaluateEnd, pauseGame, resumeGame, settle };

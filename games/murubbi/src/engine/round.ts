@@ -1,7 +1,7 @@
 import type { EngineContext, PlayerId } from '@tamasha/core';
 import { dealHands, discardCards, removeFromHand } from './deal';
 import { allowedCards, drawCard, drawPrompt, newPile } from './deck';
-import { resolveRound, startReveal } from './judging';
+import { startReveal } from './judging';
 import { addScore } from './scoring';
 import { mergeSettings } from './settings';
 import type { MurubbiState } from './state';
@@ -348,9 +348,4 @@ export function tickSubmitting(s: MurubbiState, ctx: EngineContext): void {
     missTimer(s, ctx, pendingSubmitters(s));
   }
   progress(s, ctx);
-}
-
-/** Resolve a round that ended with nothing to judge. Exposed for the host's skip controls. */
-export function endRoundEmpty(s: MurubbiState, ctx: EngineContext): void {
-  resolveRound(s, ctx);
 }

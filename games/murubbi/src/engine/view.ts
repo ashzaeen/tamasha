@@ -1,6 +1,6 @@
 import type { PlayerId, Viewer } from '@tamasha/core';
 import { getDeck } from './deck';
-import { answerText, nalishCallers, slotText, voteTally, voters } from './judging';
+import { nalishCallers, slotText, voteTally, voters } from './judging';
 import { currentTurn, pendingSubmitters, upcomingMurubbi } from './round';
 import type { MurubbiState } from './state';
 import { computeTitles, type AwardedTitle } from './titles';
@@ -241,4 +241,3 @@ export function view(s: MurubbiState, viewer: Viewer): MurubbiView {
   };
 }
 
-export { answerText };

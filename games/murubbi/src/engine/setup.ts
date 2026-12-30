@@ -1,6 +1,6 @@
 import type { EngineContext, Player } from '@tamasha/core';
 import { hasUniqueNames } from '@tamasha/core';
-import { allowedCards, newPile } from './deck';
+import { allowedCards, cardPoolErrors, newPile } from './deck';
 import type { MurubbiSettings } from './settings';
 import { validateSettings } from './settings';
 import { startRound } from './round';
@@ -21,9 +21,9 @@ export function setup(settings: MurubbiSettings, players: readonly Player[], ctx
   if (!hasUniqueNames(playing)) throw new Error('Names must be different.');
   if (new Set(playing.map((p) => p.id)).size !== playing.length) throw new Error('Player ids must be different.');
 
+  const poolErrors = cardPoolErrors(settings, playing.length);
+  if (poolErrors.length > 0) throw new Error(poolErrors[0]);
   const cards = allowedCards(settings);
-  if (cards.prompts.length === 0) throw new Error('The chosen cards have no prompts.');
-  if (cards.answers.length < playing.length * 2) throw new Error('The chosen cards have too few answers.');
 
   const state: MurubbiState = {
     settings: JSON.parse(JSON.stringify(settings)) as MurubbiSettings,

@@ -1,0 +1,88 @@
+import { hasUniqueNames, type EngineContext, type Player } from '@tamasha/core';
+import { isStage1Role, type RoleLimits, type Stage1RoleId } from './roles';
+import { assertValidHouseRules, type MafiaSettings } from './settings';
+import { expandDeck, presetFor, validateSetup, type RoleCounts } from './setups';
+import type { MafiaState, PlayerState } from './types';
+
+/** The deck the settings ask for at this player count. */
+export function resolveDeck(settings: MafiaSettings, playerCount: number): RoleCounts {
+  return settings.setup.kind === 'preset' ? presetFor(settings.setup.preset, playerCount) : settings.setup.roles;
+}
+
+/** Starting lives and uses for one card (spec, role tables, "Default limits"). */
+export function initialPlayer(player: Player, role: Stage1RoleId, limits: RoleLimits, playerCount: number): PlayerState {
+  let extraLives = 0;
+  let charges = 0;
+  if (role === 'bulletproof') extraLives = limits.bulletproof.lives;
+  if (role === 'godfather' && playerCount >= limits.godfather.minPlayersForExtraLives) extraLives = limits.godfather.extraLives;
+  if (role === 'doctor') charges = limits.doctor.selfSaves;
+  if (role === 'vigilante') charges = limits.vigilante.shots;
+  if (role === 'proxy') charges = limits.proxy.uses;
+  return { id: player.id, name: player.name, role, alive: true, extraLives, charges, lastTarget: null };
+}
+
+/** Shuffles the deck with ctx.rng and gives one card to each player in seat order. */
+export function dealRoles(deck: RoleCounts, count: number, ctx: EngineContext): Stage1RoleId[] {
+  const cards = ctx.rng.shuffle(expandDeck(deck));
+  if (cards.length !== count) throw new Error(`Deck has ${cards.length} cards for ${count} players`);
+  return cards.map((c) => {
+    if (!isStage1Role(c)) throw new Error(`Role ${c} is not playable in stage 1`);
+    return c;
+  });
+}
+
+/** A fresh game in the deal phase with the given cards (seat order). */
+export function newGame(settings: MafiaSettings, players: readonly Player[], deck: RoleCounts, roles: readonly Stage1RoleId[]): MafiaState {
+  return {
+    settings,
+    deck,
+    startingPlayers: players.length,
+    players: players.map((p, i) => initialPlayer(p, roles[i] as Stage1RoleId, settings.limits, players.length)),
+    phase: { kind: 'deal' },
+    nightCount: 0,
+    dayCount: 0,
+    choices: { byActor: {} },
+    nights: [],
+    days: [],
+    revealed: {},
+    jesterWins: [],
+    outcome: null,
+    events: [],
+    history: [],
+  };
+}
+
+/**
+ * Spec, "Setup and dealing": names must be unique, the setup must fit the
+ * player count and include Mafia and Town. Throws with every failed rule.
+ */
+export function setupGame(settings: MafiaSettings, players: readonly Player[], ctx: EngineContext): MafiaState {
+  if (!hasUniqueNames(players)) throw new Error('Player names must be unique');
+  if (new Set(players.map((p) => p.id)).size !== players.length) throw new Error('Player ids must be unique');
+  assertValidHouseRules(settings.houseRules);
+  const check = validateSetup(
+    settings.setup.kind === 'custom' ? settings.setup.roles : safePreset(settings, players.length),
+    players.length,
+  );
+  if (!check.ok) throw new Error(`Invalid setup: ${check.problems.map((p) => p.code).join(', ')}`);
+  const deck = resolveDeck(settings, players.length);
+  return newGame(settings, players, deck, dealRoles(deck, players.length, ctx));
+}
+
+function safePreset(settings: MafiaSettings, count: number): RoleCounts {
+  try {
+    return resolveDeck(settings, count);
+  } catch {
+    return {};
+  }
+}
+
+/** Spec, "Dealing on one phone" step 4: reshuffle everything. */
+export function redeal(state: MafiaState, ctx: EngineContext): MafiaState {
+  if (state.phase.kind !== 'deal') throw new Error('Redeal is only possible while dealing');
+  const roles = dealRoles(state.deck, state.players.length, ctx);
+  const players = state.players.map((p, i) =>
+    initialPlayer(p, roles[i] as Stage1RoleId, state.settings.limits, state.startingPlayers),
+  );
+  return { ...state, players };
+}

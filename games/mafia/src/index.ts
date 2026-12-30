@@ -1,13 +1,26 @@
 import { defineGame } from '@tamasha/core';
-import { mafiaEngine } from './engine';
+import { DEFAULT_SETTINGS, mafiaEngine } from './engine';
 import { meta } from './meta';
 import { MafiaScreen } from './Screen';
 
 export const mafiaGame = defineGame({
   meta,
   engine: mafiaEngine,
-  defaultSettings: {},
+  defaultSettings: DEFAULT_SETTINGS,
   Screen: MafiaScreen,
 });
 
-export type { MafiaAction, MafiaSettings, MafiaState, MafiaView } from './engine';
+export type {
+  HouseRules,
+  MafiaAction,
+  MafiaHostView,
+  MafiaPlayerView,
+  MafiaPublicView,
+  MafiaSettings,
+  MafiaState,
+  MafiaView,
+  RoleId,
+  RoleLimits,
+  SetupChoice,
+  Stage1RoleId,
+} from './engine';

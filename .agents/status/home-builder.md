@@ -1,6 +1,6 @@
 # Home Builder
-Status: done
-Now: done and green; ready for the Integrator (Android device check still to do, see below)
+Status: working
+Now: main merged in (design system landed); swapping the TODO(ui) stand-ins for @tamasha/ui components
 
 ## Progress
 - [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing

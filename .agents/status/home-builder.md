@@ -1,5 +1,5 @@
 # Home Builder
-Status: working
+Status: blocked
 Now: waiting on two items that need the product manager: approval of the `familyFriendly` prop on GameScreenProps (Q below) and a check on a real Android phone
 
 ## Progress

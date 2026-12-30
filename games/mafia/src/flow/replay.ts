@@ -46,6 +46,8 @@ function pager(state: MafiaState, locale: Locale, familyFriendly: boolean): (f: 
         const r = f.record;
         const ch = r.choices;
         const lines: string[] = [];
+        // Load-shedding (spec "Drama"): the replay is where the table learns whose power failed.
+        if (r.blackout) lines.push(`${s.loadShedding[locale]}: ${(r.blackout === 'mafia' ? TEAM_NAMES.mafia : ROLE_CATALOG[r.blackout].name)[locale]}`);
         for (const [actor, target] of Object.entries(ch.byActor)) {
           const a = actor as PlayerId;
           const who = `${roleOf(a)} ${name(a)}`;

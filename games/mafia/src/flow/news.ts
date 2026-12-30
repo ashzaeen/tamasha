@@ -11,7 +11,7 @@ import type { Headline } from './day';
  */
 export function headlineText(h: Headline, index: number, night: number, familyFriendly: boolean, locale: Locale): string {
   const lines = familyFriendly ? NEWS_FAMILY : NEWS_FULL;
-  const pool = h.kind === 'death' ? lines.death : h.kind === 'nobody-died' ? lines.nobodyDied : lines.quiet;
+  const pool = h.kind === 'death' ? lines.death : h.kind === 'nobody-died' ? lines.nobodyDied : h.kind === 'blackout' ? lines.blackout : lines.quiet;
   const line = pool[(night + index) % pool.length]!;
   return line[locale].replace('{name}', h.kind === 'death' ? h.name : '');
 }

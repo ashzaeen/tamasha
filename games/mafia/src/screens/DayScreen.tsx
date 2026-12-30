@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ROLE_CATALOG, votingAllowedToday, type MafiaAction, type MafiaState, type RoleId } from '../engine';
 import { clock, dayMarks, morningNews, proxyFor, revealedCard, secondsLeft, unrevealedMayors, voteFacts } from '../flow/day';
+import { canSilentDay, isSilentDay, loadSheddingOn, silentDayRolls } from '../flow/loadShedding';
 import { headlineText } from '../flow/news';
 import type { DayPlace } from '../flow/place';
 import { MASTHEAD } from '../lines/news';
@@ -165,9 +166,17 @@ function Discussion({
   const canVote = votingAllowedToday(game);
   const alive = game.players.filter((p) => p.alive);
   const marks = dayMarks(game);
+  // A random Silent Day that came up empty (Table rulings: load-shedding trigger, random or a host button).
+  const [noSilent, setNoSilent] = useState(false);
+  const silent = isSilentDay(game);
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       {tag}
+      {silent && (
+        <View style={styles.silent} accessibilityLiveRegion="polite">
+          <Text style={[type.key, styles.ink]}>{s.silentDay[locale]}</Text>
+        </View>
+      )}
       <View style={styles.timer} accessibilityLiveRegion="polite">
         <Text style={[type.logo, left === 0 ? styles.warn : styles.paper]}>{left === 0 ? s.timeUp[locale] : clockText(left, locale)}</Text>
       </View>
@@ -188,6 +197,22 @@ function Discussion({
           <Text style={[type.body, styles.muted]}>{s.talkOnly[locale]}</Text>
           <Key label={s.endDay[locale]} onPress={() => dispatch({ type: 'end-day' })} />
         </>
+      )}
+      {loadSheddingOn(game) && !silent && (
+        <View style={styles.panel}>
+          <Text style={[type.label, styles.warn]}>{s.loadShedding[locale]}</Text>
+          {noSilent ? (
+            <Text style={[type.body, styles.paper]}>{s.noSilentDay[locale]}</Text>
+          ) : (
+            canSilentDay(game) && (
+              <>
+                {/* The roll is read here, on the host phone, never inside the engine. */}
+                <Key label={s.rollSilentDay[locale]} variant="quiet" onPress={() => (silentDayRolls(Math.random()) ? dispatch({ type: 'trigger-silent-day' }) : setNoSilent(true))} />
+                <Key label={s.forceSilentDay[locale]} variant="quiet" onPress={() => dispatch({ type: 'trigger-silent-day' })} />
+              </>
+            )
+          )}
+        </View>
       )}
       {onHostTools && <Key label={s.hostPlayers[locale]} variant="quiet" onPress={onHostTools} />}
     </ScrollView>
@@ -261,5 +286,7 @@ const styles = StyleSheet.create({
   aliveChip: { minHeight: minTap, paddingHorizontal: space[3], borderRadius: radius.round, borderWidth: stroke.detail, borderColor: c.paper, justifyContent: 'center' },
   tap: { minHeight: minTap + space[3], minWidth: minTap * 2, paddingHorizontal: space[4], borderRadius: radius.switch, borderWidth: stroke.control, borderColor: c.paper, justifyContent: 'center', alignItems: 'center' },
   dashed: { borderStyle: 'dashed' },
+  silent: { backgroundColor: c.marigold, borderColor: c.ink, borderWidth: stroke.control, borderRadius: radius.switch, padding: space[3] },
+  panel: { gap: space[2], padding: space[3], borderRadius: radius.switch, borderWidth: stroke.detail, borderColor: c.paper, borderStyle: 'dashed' },
   masthead: { borderBottomWidth: stroke.control, borderColor: c.ink, paddingBottom: space[2], gap: space[1] },
 });

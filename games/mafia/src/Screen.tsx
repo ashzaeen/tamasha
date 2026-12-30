@@ -20,6 +20,7 @@ import { IDLE_LOCK_MS, shouldLock } from './flow/lock';
 import { DEFAULT_MODE, type ModeChoice } from './flow/mode';
 import { dawn } from './flow/night';
 import { EMPTY_NOTES, parseNotes, type HostNotes } from './flow/notes';
+import { dayPlaceFor, nightPlaceFor, parsePlace, type Place } from './flow/place';
 import { isResumable, SAVE_VERSION, type SavedGame } from './flow/save';
 import { DayScreen } from './screens/DayScreen';
 import { DealScreen } from './screens/DealScreen';
@@ -71,6 +72,8 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
   // Host tools opened from the table-safe day screen ask for the PIN first (Screen flows 7).
   const [hostGate, setHostGate] = useState(false);
   const [hostNotes, setHostNotes] = useState<HostNotes>(EMPTY_NOTES);
+  // Where the host is inside the night or day; saved so a resume lands on the same call.
+  const [place, setPlace] = useState<Place | null>(null);
   const [help, setHelp] = useState<'how' | 'roles' | null>(null);
   // Host lock (spec "Host mode"): closed or idle locks the host screen; a reset PIN warns the table.
   const [locked, setLocked] = useState(false);
@@ -122,9 +125,10 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
       game,
       nightSeed,
       hostNotes,
+      place,
       step: step.kind === 'deal' ? { kind: 'deal', deal: step.deal } : { kind: 'play' },
     });
-  }, [game, step, pin, nightSeed, draft, preset, rules, hostNotes]);
+  }, [game, step, pin, nightSeed, draft, preset, rules, hostNotes, place]);
 
   const playing = step.kind === 'play';
   useEffect(() => {
@@ -149,6 +153,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
     setGame(save.game);
     setNightSeed(save.nightSeed);
     setHostNotes(parseNotes(save.hostNotes));
+    setPlace(parsePlace(save.place));
     setStep(save.step.kind === 'deal' ? { kind: 'deal', deal: save.step.deal } : { kind: 'unlock' });
   };
   const players = toPlayers(draft, (i) => numberedName(i, locale));
@@ -163,6 +168,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
     writeLastSetup({ draft, preset, customDeck, rules });
     setGame(state);
     setHostNotes(EMPTY_NOTES);
+    setPlace(null);
     setStep({ kind: 'deal', deal: startDeal(state.players.length) });
   };
 
@@ -377,6 +383,8 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
           seed={nightSeed}
           onGame={setGame}
           onHostTools={() => setHostTools(true)}
+          resume={nightPlaceFor(place, game)}
+          onPlace={setPlace}
           onDawn={() => {
             setGame(dawn(game, nightSeed, Date.now()));
             setNightSeed(seed());
@@ -385,7 +393,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
       );
     }
     if (game.phase.kind === 'day')
-      return <DayScreen key={`day-${game.phase.day}`} locale={locale} game={game} familyFriendly={familyFriendly} dispatch={dispatch} onHostTools={() => setHostGate(true)} />;
+      return <DayScreen key={`day-${game.phase.day}`} locale={locale} game={game} familyFriendly={familyFriendly} dispatch={dispatch} onHostTools={() => setHostGate(true)} resume={dayPlaceFor(place, game)} onPlace={setPlace} />;
     if (game.phase.kind === 'over') {
       return (
         <EndScreen

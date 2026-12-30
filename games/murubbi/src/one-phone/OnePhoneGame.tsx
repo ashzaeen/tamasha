@@ -9,6 +9,7 @@ import { SettingsPanel } from '../screens/SettingsPanel';
 import { useHostGame } from '../flow/useHostGame';
 import { Stage } from '../ui/Stage';
 import { EndStage } from './EndStage';
+import { GameMasterPanel } from './GameMasterPanel';
 import { JudgeStage } from './JudgeStage';
 import { NalishStage } from './NalishStage';
 import { ResultStage } from './ResultStage';
@@ -36,10 +37,13 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
   const [menu, setMenu] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [gmOpen, setGmOpen] = useState(false);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [nalishHold, setNalishHold] = useState(false);
   const table = viewFor(game, { kind: 'host' });
-  const round = table.roundNumber;
+  // Skipping a prompt or restarting a round starts the round's screens afresh.
+  const epoch = game.log.filter((e) => e.action.type === 'skipPrompt' || e.action.type === 'restartRound').length;
+  const round = `${table.roundNumber}.${epoch}`;
 
   // Errors fade on their own after a few seconds.
   useEffect(() => {
@@ -54,7 +58,7 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
   if (table.paused && !nalishHold) {
     body = (
       <Stage
-        eyebrow={L(copy.round(round))}
+        eyebrow={L(copy.round(table.roundNumber))}
         corner={corner}
         footer={
           table.paused === 'host' ? <Key label={L(copy.resume)} variant="primary" size="wide" onPress={() => dispatch({ type: 'resume' })} /> : undefined
@@ -198,6 +202,16 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
             />
           ) : null
         ) : null}
+        {table.phase !== 'over' && !nalishHold ? (
+          <Key
+            label={L(copy.gmHead)}
+            variant="primary"
+            onPress={() => {
+              setMenu(false);
+              setGmOpen(true);
+            }}
+          />
+        ) : null}
         {table.phase !== 'over' ? (
           <Key
             label={L(copy.settingsNextRound)}
@@ -216,6 +230,9 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit }: OnePhoneG
         ) : (
           <Key label={L(copy.leave)} variant="ready" onPress={() => setLeaving(true)} />
         )}
+      </Sheet>
+      <Sheet visible={gmOpen} onClose={() => setGmOpen(false)} closeLabel={L(copy.close)}>
+        <GameMasterPanel locale={locale} table={table} dispatch={dispatch} onDone={() => setGmOpen(false)} />
       </Sheet>
       <Sheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} title={L(copy.settingsNextRound)} closeLabel={L(copy.done)}>
         <SettingsPanel

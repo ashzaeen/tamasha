@@ -134,3 +134,20 @@ describe('settings rows (spec, "Settings and defaults")', () => {
     expect(ids).not.toContain('twistFrequency');
   });
 });
+
+describe('custom cards (spec, "Cards and decks")', () => {
+  it('a prompt without a blank gets one at the end, in the right script', async () => {
+    const { normalizePrompt } = await import('./setup');
+    expect(normalizePrompt('My uncle always talks about')).toBe('My uncle always talks about ___.');
+    expect(normalizePrompt('খালাম্মা জিজ্ঞেস করলেন।')).toBe('খালাম্মা জিজ্ঞেস করলেন ___।');
+    expect(normalizePrompt('Ammu found ___ under the bed.')).toBe('Ammu found ___ under the bed.');
+    expect(normalizePrompt('   ')).toBe('');
+  });
+
+  it('custom cards from setup reach the game, even with Family friendly on', () => {
+    const s = draftSettings(draft({ customPrompts: ['Custom ___.'], customAnswers: ['our joke'] }));
+    expect(s.customPrompts).toEqual(['Custom ___.']);
+    expect(s.customAnswers).toEqual(['our joke']);
+    expect(s.familyFriendly).toBe(true);
+  });
+});

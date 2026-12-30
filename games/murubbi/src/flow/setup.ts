@@ -17,6 +17,9 @@ export interface SetupDraft {
   readonly familyFriendly: boolean;
   /** Changes made in the settings sheet on top of the preset. Choosing a preset clears them. */
   readonly changes: DeepPartial<MurubbiSettings>;
+  /** Spec, "Custom cards": players add prompts and answers before a game. */
+  readonly customPrompts: readonly string[];
+  readonly customAnswers: readonly string[];
 }
 
 export const EMPTY_DRAFT: SetupDraft = {
@@ -26,7 +29,26 @@ export const EMPTY_DRAFT: SetupDraft = {
   names: ['', '', ''],
   familyFriendly: true,
   changes: {},
+  customPrompts: [],
+  customAnswers: [],
 };
+
+/** Longest custom card, matching the engine's write-your-own limit. */
+export const MAX_CARD = 140;
+const BLANK = /_{3,}/;
+
+/** A custom prompt always has a blank to fill: add one at the end if the writer left it out. */
+export function normalizePrompt(raw: string): string {
+  const text = raw.replace(/\s+/g, ' ').trim().slice(0, MAX_CARD);
+  if (!text) return '';
+  if (BLANK.test(text)) return text;
+  const stop = /[\u0980-\u09FF]/.test(text) ? '।' : '.';
+  return `${text.replace(/[.।?!]$/, '')} ___${stop}`;
+}
+
+export function normalizeAnswer(raw: string): string {
+  return raw.replace(/\s+/g, ' ').trim().slice(0, MAX_CARD);
+}
 
 export type SetupProblem = 'language' | 'few' | 'many' | 'duplicate';
 
@@ -68,7 +90,13 @@ export function draftSettings(draft: SetupDraft): MurubbiSettings {
 export function previewSettings(draft: SetupDraft): MurubbiSettings {
   const base = makeSettings({ mode: draft.mode, deckLanguage: draft.deckLanguage, familyFriendly: draft.familyFriendly });
   const withPreset = applyPreset(base, draft.preset);
-  return mergeSettings({ ...withPreset, familyFriendly: draft.preset === 'dawat-safe' || draft.familyFriendly }, draft.changes);
+  const room = {
+    ...withPreset,
+    familyFriendly: draft.preset === 'dawat-safe' || draft.familyFriendly,
+    customPrompts: [...draft.customPrompts],
+    customAnswers: [...draft.customAnswers],
+  };
+  return mergeSettings(room, draft.changes);
 }
 
 /** Merge two partial changes: objects merge, arrays and values replace. */

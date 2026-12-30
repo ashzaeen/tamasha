@@ -1,7 +1,7 @@
 import type { Locale } from '@tamasha/core';
-import { colors, Key, SpeechBubble, type } from '@tamasha/ui';
+import { colors, Key, space, SpeechBubble, type } from '@tamasha/ui';
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { copy, num, roundLabel } from '../copy';
 import type { MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
@@ -56,9 +56,12 @@ export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick, r
             <Text style={styles.muted}>{L(copy.answersIn(judge.answerCount))}</Text>
           </>
         ) : (
-          <Text style={styles.muted} accessibilityLiveRegion="polite">
-            {L(copy.answerOf(shown, judge.answerCount))} · {group ? L(copy.groupRead) : L(copy.readAloud(murubbi))}
-          </Text>
+          // Polish pass: the read-aloud cue is the instruction on this screen, so it
+          // reads at key size; the count stays a quiet line under it.
+          <View accessible accessibilityLiveRegion="polite" style={styles.cue}>
+            <Text style={styles.line}>{group ? L(copy.groupRead) : L(copy.readAloud(murubbi))}</Text>
+            <Text style={styles.muted}>{L(copy.answerOf(shown, judge.answerCount))}</Text>
+          </View>
         )}
         <PromptCard key={current?.id ?? 'none'} text={prompt.text} {...(current ? { fill: current.parts } : {})} size="big" />
         {current?.bribed ? <Text style={styles.bribe}>{L(copy.bribeTag)}</Text> : null}
@@ -108,6 +111,8 @@ export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick, r
 const styles = StyleSheet.create({
   big: { ...type.title, color: c.paper },
   muted: { ...type.body, color: c.textMuted },
+  line: { ...type.key, color: c.paper },
+  cue: { gap: space[1] },
   bribe: { ...type.title, color: c.marigold, textAlign: 'right' },
   heckle: { alignSelf: 'flex-end' },
 });

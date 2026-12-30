@@ -1,5 +1,5 @@
 import type { Locale, PlayerId } from '@tamasha/core';
-import { Chip, ChipRow, colors, Key, ScoreBoard, SKY_SIZE, space, Stamp, type } from '@tamasha/ui';
+import { colors, Key, ScoreBoard, SKY_SIZE, space, Stamp, type } from '@tamasha/ui';
 import { Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useAvatarOf } from '../ui/avatars';
 import { copy, joinNames, num } from '../copy';
@@ -132,11 +132,13 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, dar
           </Text>
           <Text style={styles.muted}>{L(copy.dareFor(joinNames(end.loserIds.map(name), locale), name(picker)))}</Text>
           {dare.chosen === null && canPick ? (
-            <ChipRow>
+            // Polish pass: dares are whole sentences, so they sit on answer cards
+            // (wrapping, readable, the same tap as picking a winner), not one-line chips.
+            <View style={styles.dares}>
               {dare.options.map((d, i) => (
-                <Chip key={i} label={d} selected={false} onPress={() => onChooseDare(darePicker ?? picker, i)} />
+                <AnswerCard key={i} text={d} enterDelay={i * 60} onPress={() => onChooseDare(darePicker ?? picker, i)} />
               ))}
-            </ChipRow>
+            </View>
           ) : dare.chosen === null ? null : (
             <>
               <Text style={styles.muted}>{L(copy.dareChosen)}</Text>
@@ -160,6 +162,7 @@ const styles = StyleSheet.create({
   muted: { ...type.body, color: c.textMuted },
   best: { gap: space[1] },
   by: { ...type.body, color: c.textMuted, alignSelf: 'flex-end' },
+  dares: { gap: space[2] },
   keys: { flexDirection: 'row', gap: space[3] },
   key: { flex: 1 },
 });

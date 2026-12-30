@@ -1,13 +1,13 @@
 # Murubbi Screens
 Status: working
-Now: Phase 5 polish pass; waiting on a camera library for selfies, audio for the sound board and a live Supabase test
+Now: one-phone polish pass done; next the everyone's-phones polish walk. Still waiting on a camera library for selfies, audio for the sound board and a live Supabase test
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
 - [x] Phase 2: the rest of one phone: group vote, the settings sheet with presets and twist points (setup and mid-game), custom cards, game master controls (remove a prompt or an answer card), saved setups and groups, the tutorial, best answers inside their prompt, a "Sudden death" round label
 - [x] Phase 3: twists. Entrances (explained the first time), Current Gese, Choto Bhai, Mehman Ashche, Bua, Pasher Basar Aunty, Rishta Uncle vote, fire a twist, Murubbi Ashche! on own phones (room test: cough, swap, reveal, no writer leaks)
 - [ ] Phase 4: everyone's phones. Done: lobby with QR and approvals, the player phone for every phase (shared with the host phone), heckle reactions, the TV (timer, nodding Murubbi, scoreboard), the mid-game settings sheet, presence to disconnect/rejoin, a room test proving each phone gets only its own view. Late join (DECISIONS #30): engine hook, mid-game join requests and an Invite sheet on the host phone, a small QR on the TV, a room test that the late joiner gets only their own view. Host-only game master (choosing it used to break the host phone). Left: a live test (no Supabase project yet)
-- [ ] Phase 5: finish. Done: the share card for the line of the night (shares as text); avatars on one phone (setup picker, remembered per name, on scoreboards and the writer's stamp). avatars on everyone's phones (picked from the phone's corner once the game starts). Left: share as an image, an avatar on the join page itself, selfies, sound board, polish pass
+- [ ] Phase 5: finish. Done: the share card for the line of the night (shares as text); avatars on one phone (setup picker, remembered per name, on scoreboards and the writer's stamp). avatars on everyone's phones (picked from the phone's corner once the game starts). One-phone polish pass: played to "Game over" in a browser in both languages; the reveal's read-aloud cue is bigger and the loser's dare choices are answer cards (long dares were cut off in one-line chips). Left: share as an image, an avatar on the join page itself, selfies, sound board, the everyone's-phones polish walk
 - Order #chat-2: English name back to Uncle Heard That on the game's screens (DECISIONS #26); kept the one-phone Nalish freeze (#29); added the optional `familyFriendly` prop to GameScreenProps and passed it from the app; setup starts from it (#27)
 
 ## Spec review (earlier run)

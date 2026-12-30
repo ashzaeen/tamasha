@@ -1,5 +1,5 @@
 import { colors, scenePeriods, useLoop } from '@tamasha/ui';
-import { useEffect } from 'react';
+import { memo, useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   Easing,
@@ -26,7 +26,7 @@ const BOARD = '0 0 390 844';
  * Load-shedding: the whole screen dims to a warm pool of light low in the
  * middle, as if a candle or a phone torch is all that is left.
  */
-export function Blackout({ dark }: { dark: boolean }) {
+export const Blackout = memo(function Blackout({ dark }: { dark: boolean }) {
   const o = useSharedValue(0);
   useEffect(() => {
     o.value = withTiming(dark ? 1 : 0, DIM);
@@ -46,10 +46,10 @@ export function Blackout({ dark }: { dark: boolean }) {
       </Svg>
     </Animated.View>
   );
-}
+});
 
 /** বর্ষা: slanted streaks falling on a short loop. Still under reduced motion. */
-export function Rain({ paused }: { paused: boolean }) {
+export const Rain = memo(function Rain({ paused }: { paused: boolean }) {
   const t = useLoop(scenePeriods.rain, !paused);
   const fall = useAnimatedStyle(() => ({
     transform: [{ translateX: 8 * (1 - t.value) }, { translateY: -26 * (1 - t.value) }],
@@ -61,10 +61,10 @@ export function Rain({ paused }: { paused: boolean }) {
       </Svg>
     </Animated.View>
   );
-}
+});
 
 /** Current's back: confetti drops once and fades. Under reduced motion it only fades. */
-export function Confetti({ burst }: { burst: number }) {
+export const Confetti = memo(function Confetti({ burst }: { burst: number }) {
   const reduced = useReducedMotion();
   const p = useSharedValue(1);
   useEffect(() => {
@@ -90,4 +90,4 @@ export function Confetti({ burst }: { burst: number }) {
       </Svg>
     </Animated.View>
   );
-}
+});

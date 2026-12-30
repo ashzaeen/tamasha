@@ -2,7 +2,7 @@ import type { GameMeta, Locale, LocalizedText, PlayMode } from '@tamasha/core';
 import { colors, drop, fonts, GameCard, MafiaArt, MurubbiArt, radius, RickshawArt } from '@tamasha/ui';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { a11y, homeText } from './strings';
 
 const c = colors('blackout');
@@ -75,8 +75,12 @@ function ArtWithChip({ art, chip, w, h, chipLeft, chipTop }: { art: ReactNode; c
   );
 }
 
-/** Today's pick (large, cream) and two small cards (marigold, sindoor), placed as in the mock. */
-export function GameCards({ locale, games, onOpen }: GameCardsProps) {
+/**
+ * Today's pick (large, cream) and two small cards (marigold, sindoor), placed as in the mock.
+ * Memoised: the card art is the heaviest drawing on home, so a new bubble line or
+ * a blackout must not redraw it. Pass a stable `games` and `onOpen`.
+ */
+export const GameCards = memo(function GameCards({ locale, games, onOpen }: GameCardsProps) {
   const s = (t: LocalizedText) => t[locale];
   const label = (m: GameMeta) => `${a11y.play(m.name[locale])[locale]}. ${setupSpoken(m, locale)}`;
   return (
@@ -126,7 +130,7 @@ export function GameCards({ locale, games, onOpen }: GameCardsProps) {
       </View>
     </>
   );
-}
+});
 
 const styles = StyleSheet.create({
   at: { position: 'absolute' },

@@ -15,6 +15,8 @@ export interface PlayerState {
   readonly charges: number;
   /** The Doctor's protected player last night, for "not the same player twice in a row". */
   readonly lastTarget: PlayerId | null;
+  /** The assigned player for a Guardian Angel (keep alive) or Executioner (get voted out). */
+  readonly assigned?: PlayerId;
 }
 
 export type DayStep =
@@ -98,6 +100,8 @@ export interface NightRecord {
   readonly redirects: readonly Redirect[];
   /** Prisoners the Jailor locked up tonight. */
   readonly jailed: readonly PlayerId[];
+  /** Amnesiacs who took a dead player's role tonight. */
+  readonly remembered: readonly { readonly player: PlayerId; readonly from: PlayerId; readonly as: BuiltRoleId }[];
   /** Marks for the coming day. */
   readonly marks: readonly MarkEntry[];
   readonly blocked: readonly PlayerId[];
@@ -150,6 +154,10 @@ export type GameEvent =
   | { readonly kind: 'revived'; readonly visibility: 'public'; readonly player: PlayerId }
   | { readonly kind: 'host-eliminated'; readonly visibility: 'host'; readonly player: PlayerId }
   | { readonly kind: 'cause-of-death'; readonly visibility: 'host'; readonly player: PlayerId; readonly causes: readonly DeathCause[] }
+  | { readonly kind: 'executioner-win'; readonly visibility: 'host'; readonly player: PlayerId }
+  | { readonly kind: 'executioner-became-jester'; readonly visibility: 'host'; readonly player: PlayerId }
+  /** Spec, Third Party table, Amnesiac: announced to all. */
+  | { readonly kind: 'amnesiac-remembered'; readonly visibility: 'public'; readonly player: PlayerId; readonly as: BuiltRoleId; readonly from: PlayerId }
   | { readonly kind: 'jester-win'; readonly visibility: 'host'; readonly player: PlayerId }
   | { readonly kind: 'game-over'; readonly visibility: 'public'; readonly outcome: Outcome };
 

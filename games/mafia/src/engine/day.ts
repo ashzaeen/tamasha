@@ -1,5 +1,5 @@
 import type { PlayerId } from '@tamasha/core';
-import { applyDeaths, requireAlive, updatePlayer } from './helpers';
+import { applyDeaths, convertExecutioners, requireAlive, updatePlayer } from './helpers';
 import type { DayRecord, DayStep, GameEvent, MafiaState, Vote, VoteOutcome, VoteRound } from './types';
 import { tallyVotes } from './voting';
 import { settleWin } from './win';
@@ -105,8 +105,15 @@ function eliminateByVote(state: MafiaState, accused: PlayerId): MafiaState {
     },
     (d) => ({ ...d, eliminated: accused }),
   );
+  // Spec, "Winning": the Executioner wins when their target is voted out, and the game continues.
+  const hunters = state.players.filter((p) => p.alive && p.role === 'executioner' && p.assigned === accused);
+  const won: MafiaState = {
+    ...next,
+    jesterWins: [...next.jesterWins, ...hunters.map((h) => h.id)],
+    events: [...next.events, ...hunters.map((h) => ({ kind: 'executioner-win', visibility: 'host', player: h.id }) as const)],
+  };
   const lastWords = state.settings.houseRules.lastWords ? accused : null;
-  return settleWin(withStep(next, { kind: 'after-vote', eliminated: accused, lastWords }));
+  return settleWin(withStep(won, { kind: 'after-vote', eliminated: accused, lastWords }));
 }
 
 /** No Proxy steps in: the voted-out player leaves. */
@@ -145,7 +152,7 @@ export function proxyStepIn(state: MafiaState, proxyId: PlayerId): MafiaState {
     (d) => ({ ...d, proxy: proxyId, eliminated: proxyId }),
   );
   const lastWords = state.settings.houseRules.lastWords ? proxyId : null;
-  return settleWin(withStep(next, { kind: 'after-vote', eliminated: proxyId, lastWords }));
+  return settleWin(withStep(convertExecutioners(next, [proxyId]), { kind: 'after-vote', eliminated: proxyId, lastWords }));
 }
 
 /** Mayor: can reveal as Mayor (Town table). The card becomes public. */

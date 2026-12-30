@@ -109,6 +109,7 @@ describe('Roles (spec, "Roles")', () => {
       townSilencer: { noSameTargetTwice: true, speakButNotVote: false },
       silencer: { speakButNotVote: false },
       oldHag: { noSameTargetTwice: true },
+      guardianAngel: { protections: 2 },
     });
   });
 

@@ -1,6 +1,6 @@
 import type { PlayerId, Viewer } from '@tamasha/core';
 import { votingAllowedToday } from './day';
-import { findPlayer, teamOfPlayer } from './helpers';
+import { countsAsMafia, findPlayer } from './helpers';
 import { snapshot } from './host';
 import { nightScript, type ScriptStep } from './night';
 import type { BuiltRoleId, RoleId } from './roles';
@@ -44,6 +44,8 @@ export interface MafiaPlayerView extends Omit<MafiaPublicView, 'kind'> {
     readonly alive: boolean;
     /** Fellow Mafia, without their roles, if the house rule says Mafia know their teammates. */
     readonly teammates: readonly PlayerId[];
+    /** A Guardian Angel's or Executioner's own assigned player; null for everyone else. */
+    readonly assigned: PlayerId | null;
     /** The player's own Detective or Lookout results. */
     readonly results: readonly NightResult[];
   };
@@ -91,10 +93,11 @@ export function publicView(state: MafiaState): MafiaPublicView {
  */
 export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerView {
   const me = findPlayer(state, playerId);
-  const mafia = teamOfPlayer(me) === 'mafia';
+  // The Mafia know each other but not the Minion; the Minion and the Lone Wolf know the Mafia (spec, Mafia and Third Party tables).
+  const knowsMafia = countsAsMafia(me) || me.role === 'minion' || me.role === 'lone-wolf';
   const teammates =
-    mafia && state.settings.houseRules.mafiaKnowTeammates
-      ? state.players.filter((p) => p.id !== me.id && teamOfPlayer(p) === 'mafia').map((p) => p.id)
+    knowsMafia && state.settings.houseRules.mafiaKnowTeammates
+      ? state.players.filter((p) => p.id !== me.id && countsAsMafia(p)).map((p) => p.id)
       : [];
   const { kind: _kind, ...pub } = publicView(state);
   const ghost = !me.alive && state.settings.houseRules.ghostsSee === 'all-cards';
@@ -106,6 +109,7 @@ export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerVi
       role: me.role,
       alive: me.alive,
       teammates,
+      assigned: me.assigned ?? null,
       results: state.nights.flatMap((n) => n.results).filter((r) => r.player === me.id),
     },
     ghostCards: ghost ? allCards(state) : null,

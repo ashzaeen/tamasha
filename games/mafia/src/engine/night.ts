@@ -1,6 +1,7 @@
 import type { EngineContext, PlayerId } from '@tamasha/core';
-import { applyDeaths, living, requireAlive, teamOfPlayer } from './helpers';
-import { NIGHT_ORDER, ROLES, TWO_TARGET_ROLES, type NightStep, type Reading, type BuiltRoleId } from './roles';
+import { applyDeaths, convertExecutioners, countsAsMafia, findPlayer, living, requireAlive, teamOfPlayer } from './helpers';
+import { assignGoals, initialPlayer } from './deal';
+import { AMNESIAC_FORBIDDEN, NIGHT_ORDER, ROLES, TWO_TARGET_ROLES, type NightStep, type Reading, type BuiltRoleId } from './roles';
 import type { Attack, DeathCause, GameEvent, MafiaState, NightChoices, NightRecord, NightResult, PlayerState, Redirect, MarkEntry } from './types';
 import { settleWin } from './win';
 
@@ -23,6 +24,19 @@ export function recordNightAction(state: MafiaState, actorId: PlayerId, targetId
   const actor = requireAlive(state, actorId);
   const def = ROLES[actor.role];
   if (def.timing !== 'night') throw new Error(`${def.name.en} has no night action`);
+  if (actor.role === 'amnesiac') {
+    // Spec, Third Party table, Amnesiac: takes a dead player's role, once; not Godfather, Mayor or Jailor.
+    if (targetId === null) return { ...state, choices: { ...state.choices, byActor: { ...state.choices.byActor, [actorId]: null } } };
+    const dead = findPlayer(state, targetId);
+    if (dead.alive) throw new Error('The Amnesiac can only take the role of a dead player');
+    if (AMNESIAC_FORBIDDEN.includes(dead.role)) throw new Error(`The Amnesiac cannot become the ${ROLES[dead.role].name.en}`);
+    return { ...state, choices: { ...state.choices, byActor: { ...state.choices.byActor, [actorId]: targetId } } };
+  }
+  if (actor.role === 'guardian-angel' && targetId !== null) {
+    // Spec, Third Party table, Guardian Angel: keeps the assigned player alive; 2 protections.
+    if (targetId !== actor.assigned) throw new Error('The Guardian Angel can only protect their assigned player');
+    if (actor.charges <= 0) throw new Error('Guardian Angel has no protections left');
+  }
   const twoTargets = TWO_TARGET_ROLES.includes(actor.role);
   if (targetId !== null && twoTargets) {
     // Spec, Town/Mafia/Third Party tables: Transporter and Mafia Driver swap two targets; the Witch moves one player's action onto another.
@@ -87,7 +101,7 @@ export function recordMafiaKill(state: MafiaState, targetId: PlayerId | null): M
   if (targetId !== null) {
     if (!mafiaMayKill(state)) throw new Error('The Mafia cannot kill on night 1 under these house rules');
     const target = requireAlive(state, targetId);
-    if (teamOfPlayer(target) === 'mafia') throw new Error('The Mafia cannot kill a Mafia member');
+    if (countsAsMafia(target)) throw new Error('The Mafia cannot kill a Mafia member');
   }
   return { ...state, choices: { ...state.choices, mafiaKill: targetId } };
 }
@@ -97,7 +111,7 @@ export function recordMafiaKill(state: MafiaState, targetId: PlayerId | null): M
  * or a random Mafia member (ctx.rng) if there is none alive.
  */
 export function chooseKiller(players: readonly PlayerState[], ctx: EngineContext): PlayerState | null {
-  const mafia = living(players).filter((p) => teamOfPlayer(p) === 'mafia');
+  const mafia = living(players).filter(countsAsMafia);
   if (mafia.length === 0) return null;
   const godfather = mafia.find((p) => p.role === 'godfather');
   if (godfather) return godfather;
@@ -127,11 +141,16 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
   const get = (id: PlayerId): PlayerState => byId.get(id) as PlayerState;
 
   let acts: Act[] = [];
+  const amnesiacActs: Act[] = [];
   const redirectActs: { actor: PlayerState; a: PlayerState; b: PlayerState }[] = [];
   for (const p of state.players) {
     const t = state.choices.byActor[p.id];
     if (!p.alive || t === undefined || t === null) continue;
     const target = byId.get(t);
+    if (p.role === 'amnesiac') {
+      if (target && !target.alive) amnesiacActs.push({ actor: p, target });
+      continue;
+    }
     if (!target || !target.alive) continue;
     if (TWO_TARGET_ROLES.includes(p.role)) {
       const second = byId.get(state.choices.secondByActor?.[p.id] ?? '');
@@ -210,6 +229,13 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     } else if (d.lastTarget !== null) {
       byId.set(d.id, { ...d, lastTarget: null });
     }
+  }
+
+  // Guardian Angel: shields the assigned player; a blocked one does not spend a protection.
+  for (const a of actsBy('guardian-angel').filter(carriedOut)) {
+    protectedIds.add(a.target.id);
+    const g = get(a.actor.id);
+    byId.set(g.id, { ...g, charges: Math.max(0, g.charges - 1) });
   }
 
   // The Jailor's prisoner is shielded from every attack but the Jailor's own execution (spec, Town table, Jailor).
@@ -317,6 +343,16 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
 
   // 6. Aftermath: deaths are applied by the caller (applyDeaths) so the reveal rule is shared with the day.
 
+  // Step 6, aftermath: the Amnesiac takes a dead player's role and side, once (spec, Third Party table).
+  const remembered: { player: PlayerId; from: PlayerId; as: BuiltRoleId }[] = [];
+  for (const a of amnesiacActs) {
+    if (blocked.has(a.actor.id)) continue;
+    const as = a.target.role;
+    const fresh = initialPlayer({ id: a.actor.id, name: a.actor.name }, as, limits, state.startingPlayers);
+    byId.set(a.actor.id, { ...fresh, alive: true });
+    remembered.push({ player: a.actor.id, from: a.target.id, as });
+  }
+
   // Step 6, aftermath: Silencers and the Old Hag mark tomorrow's talk and vote.
   // A blocked one marks nobody; the dead need no mark. Sent away outranks silenced.
   const marks: MarkEntry[] = [];
@@ -380,6 +416,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     redirects,
     jailed,
     marks,
+    remembered,
     blocked: state.players.filter((p) => blocked.has(p.id)).map((p) => p.id),
     framed: [...framed],
     protected: [...protectedIds],
@@ -388,7 +425,9 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     vigilantesDisarmed,
     results,
   };
-  return { record, players: state.players.map((p) => get(p.id)) };
+  // An Amnesiac who became a Guardian Angel or Executioner gets an assigned player.
+  const players = assignGoals(state.players.map((p) => get(p.id)), undefined, remembered.map((r) => r.player));
+  return { record, players };
 }
 
 /**
@@ -411,16 +450,18 @@ export function finishNight(state: MafiaState, ctx: EngineContext): MafiaState {
     .map((a) => ({ kind: 'cause-of-death', visibility: 'host', player: a.target, causes: a.causes }));
   const news: GameEvent[] = record.deaths.length === 0 ? [{ kind: 'nobody-died', visibility: 'public', night: record.night }] : [];
   const day = state.dayCount + 1;
-  const next: MafiaState = {
+  const remembered: GameEvent[] = record.remembered.map((r) => ({ kind: 'amnesiac-remembered', visibility: 'public', player: r.player, as: r.as, from: r.from }));
+  const next0: MafiaState = {
     ...withLives,
     ...dead,
-    events: [...dead.events, ...hostEvents, ...news, { kind: 'phase', visibility: 'public', phase: 'day', number: day }],
+    events: [...dead.events, ...hostEvents, ...remembered, ...news, { kind: 'phase', visibility: 'public', phase: 'day', number: day }],
     nights: [...state.nights, record],
     dayMarks: Object.fromEntries(record.marks.filter((m) => !record.deaths.includes(m.player)).map((m) => [m.player, m.mark])),
     choices: { byActor: {} },
     dayCount: day,
     phase: { kind: 'day', day, step: { kind: 'discussion' } },
   };
+  const next = convertExecutioners(next0, record.deaths);
   return settleWin(next);
 }
 
@@ -440,9 +481,9 @@ const SCRIPT_ROLES: Readonly<Record<NightStep, readonly (BuiltRoleId | 'mafia')[
   redirect: ['witch', 'transporter', 'mafia-driver'],
   block: ['jailor', 'escort', 'chatterbox'],
   disguise: ['framer'],
-  protect: ['doctor', 'bodyguard'],
+  protect: ['doctor', 'guardian-angel', 'bodyguard'],
   kill: ['veteran', 'mafia', 'strongman', 'serial-killer', 'vigilante'],
-  aftermath: ['town-silencer', 'silencer', 'old-hag'],
+  aftermath: ['town-silencer', 'silencer', 'old-hag', 'amnesiac'],
   inform: ['detective', 'consigliere', 'tracker', 'lookout'],
 };
 
@@ -453,11 +494,11 @@ export function nightScript(state: MafiaState): ScriptStep[] {
     for (const role of SCRIPT_ROLES[step]) {
       const holders =
         role === 'mafia'
-          ? state.players.filter((p) => teamOfPlayer(p) === 'mafia')
+          ? state.players.filter((p) => countsAsMafia(p) || p.role === 'lone-wolf')
           : state.players.filter((p) => p.role === role);
       if (holders.length === 0) continue;
       const anyAlive = holders.some((p) => p.alive);
-      const active = role === 'mafia' ? anyAlive && mafiaMayKill(state) : anyAlive;
+      const active = role === 'mafia' ? holders.some((p) => p.alive && countsAsMafia(p)) && mafiaMayKill(state) : anyAlive;
       out.push({ step, role, players: holders.map((p) => p.id), active });
     }
   }

@@ -1,32 +1,46 @@
 import type { PlayerId } from '@tamasha/core';
-import { living, teamOfPlayer } from './helpers';
+import { countsAsMafia, living, teamOfPlayer } from './helpers';
 import type { MafiaState, Outcome, PlayerState } from './types';
 
-/** Third Party roles that win by being last (spec, "Winning"). Arsonist and Lone Wolf join later. */
+/** Third Party roles that win by being last (spec, "Winning"). Arsonist joins later. */
 const SOLO_KILLERS: readonly string[] = ['serial-killer'];
 
 /**
- * Spec, "Winning", for the stage 1 teams:
+ * Spec, "Winning":
  * - nobody alive: draw ("Role clashes": Nobody is left alive).
- * - Town wins when no Mafia member is alive.
- * - Mafia win when they equal or outnumber everyone else.
- * The Jester wins on being voted out and the game continues, so Jester wins
- * are added to whichever side wins at the end.
+ * - Town wins when no Mafia, Serial Killer, Arsonist or Lone Wolf is alive.
+ * - Mafia win when they equal or outnumber everyone else, with no Serial Killer or Arsonist alive.
+ *   The Minion is not counted as Mafia (Mafia table, Minion).
+ * - A Serial Killer or Lone Wolf wins as the last player or one of the final two.
+ * Jester and Executioner wins happen mid-game and are added to whichever side
+ * wins; a living Survivor wins alongside, and a Guardian Angel wins if their
+ * assigned player is alive.
  */
 export function checkWin(players: readonly PlayerState[], jesterWins: readonly PlayerId[] = []): Outcome | null {
   const alive = living(players);
   if (alive.length === 0) return { result: 'draw', winners: [...jesterWins] };
-  const mafia = alive.filter((p) => teamOfPlayer(p) === 'mafia').length;
+  const mafia = alive.filter(countsAsMafia).length;
   const others = alive.length - mafia;
-  // Spec, "Winning": a Serial Killer wins as the last player alive or one of the final two.
+  const add = [...jesterWins, ...alongside(players)];
+  // A Serial Killer wins as the last player alive or one of the final two; until then nobody else can win.
   const killers = alive.filter((p) => SOLO_KILLERS.includes(p.role));
   if (killers.length > 0) {
-    if (alive.length <= 2) return { result: 'third-party', winners: [...killers.map((p) => p.id), ...jesterWins] };
-    return null; // Town and Mafia cannot win while a solo killer lives.
+    if (alive.length <= 2) return { result: 'third-party', winners: [...killers.map((p) => p.id), ...add] };
+    return null;
   }
-  if (mafia === 0) return { result: 'town', winners: [...teamMembers(players, 'town'), ...jesterWins] };
-  if (mafia >= others) return { result: 'mafia', winners: [...teamMembers(players, 'mafia'), ...jesterWins] };
+  const wolves = alive.filter((p) => p.role === 'lone-wolf');
+  if (wolves.length > 0 && alive.length <= 2) return { result: 'third-party', winners: [...wolves.map((p) => p.id), ...add] };
+  if (mafia === 0 && wolves.length === 0) return { result: 'town', winners: [...teamMembers(players, 'town'), ...add] };
+  if (mafia >= others && mafia > 0) return { result: 'mafia', winners: [...teamMembers(players, 'mafia'), ...add] };
   return null;
+}
+
+/** Survivors alive, and Guardian Angels whose assigned player is alive (spec, "Winning"). */
+function alongside(players: readonly PlayerState[]): PlayerId[] {
+  const aliveIds = new Set(living(players).map((p) => p.id as string));
+  return players
+    .filter((p) => (p.role === 'survivor' && p.alive) || (p.role === 'guardian-angel' && p.assigned !== undefined && aliveIds.has(p.assigned)))
+    .map((p) => p.id);
 }
 
 /** Every member of a side, dead or alive (spec, "Night scoreboard"). */

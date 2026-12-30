@@ -36,6 +36,38 @@ export type Phase =
   | { readonly kind: 'day'; readonly day: number; readonly step: DayStep }
   | { readonly kind: 'over' };
 
+/** One typed or one-tap message in a chat (spec, "Player screens": Chat). */
+export interface ChatMessage {
+  readonly from: PlayerId;
+  /** Typed text, or null when a preset line was tapped. */
+  readonly text: string | null;
+  /** The one-tap preset line, or null for typed text. */
+  readonly preset: string | null;
+  readonly at: number;
+}
+
+export interface ChatLog {
+  readonly channel: string;
+  readonly messages: readonly ChatMessage[];
+}
+
+/** A message in the Ghost Lounge: chat or a harmless reaction (spec, "Ghost Lounge"). */
+export interface LoungeMessage {
+  readonly from: PlayerId;
+  readonly kind: 'chat' | 'reaction';
+  /** Chat text, or the reaction id. */
+  readonly text: string;
+  readonly at: number;
+}
+
+export interface Lounge {
+  readonly messages: readonly LoungeMessage[];
+  /** Each ghost's guesses at who the Mafia are: bragging rights only, no score. */
+  readonly bets: Readonly<Record<string, readonly PlayerId[]>>;
+  /** When each ghost last reacted, for the cooldown. */
+  readonly lastReaction: Readonly<Record<string, number>>;
+}
+
 /** The host's recorded choices for the current night (spec, "Night", one phone with a host). */
 export interface NightChoices {
   /** Each acting player's target, or null for "no action". */
@@ -124,6 +156,8 @@ export interface NightRecord {
   readonly ignited: readonly PlayerId[];
   /** The Little Girl who was caught by a right guess and died with the Mafia's target. */
   readonly caught: PlayerId | null;
+  /** The night's chats, kept for the story replay. */
+  readonly chats: readonly ChatLog[];
   readonly recruited: readonly PlayerId[];
   readonly cleaned: readonly PlayerId[];
   readonly forged: readonly PlayerId[];
@@ -229,6 +263,12 @@ export interface MafiaState {
   readonly cult?: readonly PlayerId[];
   /** Dead players whose card and will the Janitor hid until the recap. */
   readonly cleaned?: readonly PlayerId[];
+  /** Night chats, by channel; they close and move into the night record when night ends. */
+  readonly chats?: Readonly<Record<string, readonly ChatMessage[]>>;
+  /** Where the dead chat and bet (spec, "Ghost Lounge"). */
+  readonly lounge?: Lounge;
+  /** Live votes on everyone's phones while a vote is open: voter to choice. */
+  readonly liveVotes?: Readonly<Record<string, PlayerId | null>>;
   readonly dayMarks?: Readonly<Record<string, DayMark>>;
   readonly outcome: Outcome | null;
   readonly events: readonly GameEvent[];
@@ -267,6 +307,18 @@ export type MafiaAction =
   | { readonly type: 'phone-mafia-guess'; readonly from: PlayerId; readonly guess: PlayerId }
   /** The night timer ran out: resolve with whatever was sent (spec, "Everyone's phones": forced end of night). */
   | { readonly type: 'force-end-night' }
+  /** A chat message from a phone. Exactly one of `text` or `preset`. Chats close when night ends. */
+  | { readonly type: 'chat'; readonly from: PlayerId; readonly channel: string; readonly text?: string; readonly preset?: string }
+  /** A dead player talks in the Ghost Lounge. */
+  | { readonly type: 'ghost-chat'; readonly from: PlayerId; readonly text: string }
+  /** A harmless reaction from a dead player (spec, "Out of the game"). */
+  | { readonly type: 'ghost-react'; readonly from: PlayerId; readonly reaction: string }
+  /** A ghost bets that these players are the Mafia. Replaces their earlier bet. */
+  | { readonly type: 'ghost-bet'; readonly from: PlayerId; readonly suspects: readonly PlayerId[] }
+  /** A living player's live vote on their own phone (spec, "Voting": public and live). */
+  | { readonly type: 'cast-vote'; readonly from: PlayerId; readonly choice: PlayerId | null }
+  /** The timer ended or the host closed the vote: count the live votes. */
+  | { readonly type: 'close-vote' }
   | { readonly type: 'set-will'; readonly player: PlayerId; readonly text: string }
   /** Host records the Mafia's agreed kill. */
   | { readonly type: 'mafia-kill'; readonly target: PlayerId | null }

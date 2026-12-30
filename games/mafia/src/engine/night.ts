@@ -4,6 +4,7 @@ import { assignGoals, initialPlayer } from './deal';
 import { AMNESIAC_FORBIDDEN, MODAL_ROLES, NIGHT_ORDER, NOTE_MAX, WILL_MAX, ROLES, TWO_TARGET_ROLES, type NightStep, type PowerMode, type Reading, type BuiltRoleId } from './roles';
 import type { Attack, DeathCause, GameEvent, MafiaState, NightChoices, NightRecord, NightResult, PlayerState, Redirect, MarkEntry } from './types';
 import { settleWin } from './win';
+import { chatLog } from './chats';
 
 function requireNight(state: MafiaState): number {
   if (state.phase.kind !== 'night') throw new Error('Not night');
@@ -575,6 +576,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     ignited,
     marks,
     caught,
+    chats: chatLog(state),
     recruited,
     cleaned,
     forged,
@@ -625,6 +627,7 @@ export function finishNight(state: MafiaState, ctx: EngineContext): MafiaState {
     nights: [...state.nights, record],
     dayMarks: Object.fromEntries(record.marks.filter((m) => !record.deaths.includes(m.player)).map((m) => [m.player, m.mark])),
     choices: { byActor: {} },
+    chats: {},
     dayCount: day,
     phase: { kind: 'day', day, step: { kind: 'discussion' } },
   };

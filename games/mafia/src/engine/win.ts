@@ -16,12 +16,16 @@ const SOLO_KILLERS: readonly string[] = ['serial-killer', 'arsonist'];
  * wins; a living Survivor wins alongside, and a Guardian Angel wins if their
  * assigned player is alive.
  */
-export function checkWin(players: readonly PlayerState[], jesterWins: readonly PlayerId[] = []): Outcome | null {
+export function checkWin(players: readonly PlayerState[], jesterWins: readonly PlayerId[] = [], cult: readonly PlayerId[] = []): Outcome | null {
   const alive = living(players);
   if (alive.length === 0) return { result: 'draw', winners: [...jesterWins] };
   const mafia = alive.filter(countsAsMafia).length;
   const others = alive.length - mafia;
   const add = [...jesterWins, ...alongside(players)];
+  // Spec, "Winning": the Cult Leader wins when every living player is in the cult; a dead leader turns the win off.
+  if (cult.length > 0 && alive.some((p) => p.role === 'cult-leader') && alive.every((p) => cult.includes(p.id))) {
+    return { result: 'third-party', winners: [...cult, ...add] };
+  }
   // A Serial Killer wins as the last player alive or one of the final two; until then nobody else can win.
   const killers = alive.filter((p) => SOLO_KILLERS.includes(p.role));
   if (killers.length > 0) {
@@ -50,7 +54,7 @@ function teamMembers(players: readonly PlayerState[], team: 'town' | 'mafia'): P
 
 /** Runs the win check and ends the game if someone has won (spec, "Winning": after every death). */
 export function settleWin(state: MafiaState): MafiaState {
-  const outcome = checkWin(state.players, state.jesterWins);
+  const outcome = checkWin(state.players, state.jesterWins, state.cult);
   if (!outcome) return state;
   return {
     ...state,

@@ -1,6 +1,7 @@
 import type { EngineContext, GameEngine, Player, Viewer } from '@tamasha/core';
 import { confirmVoteOut, endDay, hostVoteOut, proxyStepIn, revealMayor, startDay, startNight, startVote, submitVotes } from './day';
 import { redeal, setupGame } from './deal';
+import { setWill } from './wills';
 import { hostEliminate, hostRevive, remember, undo } from './host';
 import { finishNight, recordMafiaKill, recordNightAction } from './night';
 import type { MafiaSettings } from './settings';
@@ -19,7 +20,7 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
       if (state.phase.kind !== 'deal') throw new Error('The game has already started');
       return state.settings.houseRules.startsWith === 'night' ? startNight(state) : startDay(state);
     case 'night-action':
-      return recordNightAction(state, action.actor, action.target, action.second, action.execute, action.mode);
+      return recordNightAction(state, action.actor, action.target, action.second, action.execute, action.mode, action.text);
     case 'mafia-kill':
       return recordMafiaKill(state, action.target);
     case 'resolve-night':
@@ -42,6 +43,8 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
       return hostEliminate(state, action.player);
     case 'host-revive':
       return hostRevive(state, action.player);
+    case 'set-will':
+      return setWill(state, action.player, action.text);
     case 'undo':
       return undo(state);
   }

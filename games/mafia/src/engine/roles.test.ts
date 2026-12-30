@@ -111,6 +111,9 @@ describe('Roles (spec, "Roles")', () => {
       oldHag: { noSameTargetTwice: true },
       guardianAngel: { protections: 2 },
       hammerer: { votes: 2 },
+      janitor: { uses: 1 },
+      forger: { uses: 1 },
+      retributionist: { uses: 1, fromNight: 3 },
     });
   });
 
@@ -120,6 +123,7 @@ describe('Roles (spec, "Roles")', () => {
     expect(isRoleId('prince')).toBe(false);
     expect(isStage1Role('escort')).toBe(false);
     expect(isBuiltRole('escort')).toBe(true);
-    expect(isBuiltRole('cupid')).toBe(false);
+    expect(isBuiltRole('cupid')).toBe(true);
+    expect(isBuiltRole('prince')).toBe(false);
   });
 });

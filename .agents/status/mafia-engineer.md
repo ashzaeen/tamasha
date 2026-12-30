@@ -1,6 +1,6 @@
 # Mafia Engineer
 Status: working
-Now: Stage 2 batch F (Cupid, Janitor, Forger, Retributionist, Medium, Cult Leader, Announcer, Little Girl, Masons)
+Now: Everyone's phones rules (per-phone views, secret night actions, Little Girl, Medium chat data, Ghost Lounge, forced end of night)
 
 ## Progress
 - [x] Stage 1 engine (13 roles) with DECISIONS #8-24
@@ -9,7 +9,7 @@ Now: Stage 2 batch F (Cupid, Janitor, Forger, Retributionist, Medium, Cult Leade
 - [x] Stage 2 batch C: Jailor, Town Silencer, Silencer, Old Hag
 - [x] Stage 2 batch D: Guardian Angel, Executioner, Survivor, Amnesiac, Lone Wolf, Minion
 - [x] Stage 2 batch E: Arsonist, Hammerer, Jack of All Trades, Jack of All Scums, Witch potions
-- [ ] Batch F, everyone's-phones rules, custom cards, replay data (see .agents/backlog/mafia-engineer.md)
+- [x] Stage 2 batch F: Cupid, Janitor, Forger, Retributionist, Medium, Cult Leader, Announcer, Little Girl, Masons (all 47 roles built), everyone's-phones rules, custom cards, replay data (see .agents/backlog/mafia-engineer.md)
 
 ## Notes for the Mafia Screens agent (additive API changes)
 - New `BuiltRoleId`, `isBuiltRole`, `STAGE2_BUILT_ROLE_IDS`; `PlayerState.role` and view roles are now `BuiltRoleId`.
@@ -26,6 +26,8 @@ Now: Stage 2 batch F (Cupid, Janitor, Forger, Retributionist, Medium, Cult Leade
 
 - Batch E API: `night-action.mode` (`PowerMode`, `MODAL_ROLES`), `execute` also ignites for the Arsonist (target null); `MafiaState.doused`; `PlayerState.used`; `VoteRound.shown` (public view shows a Hammerer as one vote); causes `arsonist`, `jack`, `poison`.
 
+- Batch F API: `set-will` action and `wills`; `night-action.text` (Forger new will, Announcer note); `lovers`, `cult`, `cleaned` on state; view `me.lovers/partners/cult/will`, public `recapWills`; death event `will`; events `announcement`; cause `lover`; NightResult `recruited`; limits `janitor`, `forger`, `retributionist`. All roles in the spec are now built: `LATER_ROLE_IDS` is empty.
+
 ## Questions for the product manager
 - Q: Does the Strongman's kill replace the Mafia's team kill that night or add to it? | Options: adds a second kill / replaces the team kill | Chose: adds a second kill, spent once
 - Q: Does a Bodyguard intercepting a Strongman attack still absorb it? | Options: yes / no, it pierces | Chose: yes, redirects are not protection
@@ -37,3 +39,5 @@ Now: Stage 2 batch F (Cupid, Janitor, Forger, Retributionist, Medium, Cult Leade
 - Q: When only the Minion is left on the Mafia side, who wins? | Options: Town / Mafia | Chose: Town (Minion not counted as Mafia)
 - Q: Which Mafia powers does Jack of All Scums mix? | Options: block, frame, read, strong kill / other | Chose: block, frame, read, strong kill (one use each)
 - Q: Does the Bodyguard intercept Arsonist fire? | Options: yes / no | Chose: no (fire ignores protection)
+- Q: Are Cupid's lovers told who each other is? | Options: only Cupid / lovers too | Chose: only Cupid (spec: "Cupid is told")
+- Q: Can the Cult Leader recruit Mafia or Third Party players? | Options: anyone / Town only | Chose: anyone not already in the cult

@@ -80,12 +80,9 @@ describe('Default setups (spec, "Default setups")', () => {
     expect(result.ok).toBe(true);
   });
 
-  it('Balanced: 9 is playable now that the Tracker is built; 13+ still name the missing Masons', () => {
+  it('Balanced is playable at every count now that every role is built', () => {
     const playable = COUNTS.filter((n) => validateSetup(presetFor('balanced', n), n).ok);
-    expect(playable).toEqual([5, 6, 7, 8, 9, 10, 11, 12]);
-    const p13 = validateSetup(presetFor('balanced', 13), 13).problems[0];
-    expect(p13?.code).toBe('not-in-stage-1');
-    if (p13?.code === 'not-in-stage-1') expect([...p13.roles]).toEqual(['mason']);
+    expect(playable).toEqual([...COUNTS]);
   });
 });
 
@@ -108,10 +105,8 @@ describe('Setup checks (spec, "Setup and dealing" step 3 and "Setup library": Ch
     expect(validateSetup({ goon: 4, jester: 1 }, 5).problems).toEqual([{ code: 'no-town' }]);
   });
 
-  it('roles must exist in stage 1', () => {
-    expect(validateSetup({ goon: 1, cupid: 1, 'vanilla-townie': 3 }, 5).problems).toEqual([
-      { code: 'not-in-stage-1', roles: ['cupid'] },
-    ]);
+  it('every role in the spec is accepted now that all are built', () => {
+    expect(validateSetup({ goon: 1, cupid: 1, 'vanilla-townie': 3 }, 5)).toEqual({ ok: true, problems: [] });
   });
 
   it('reports unknown roles and bad counts', () => {
@@ -126,8 +121,8 @@ describe('Setup checks (spec, "Setup and dealing" step 3 and "Setup library": Ch
   });
 
   it('reports every failed rule at once', () => {
-    const r = validateSetup({ cupid: 2 } as Partial<Record<RoleId, number>>, 5);
-    expect(r.problems.map((x) => x.code)).toEqual(['count-mismatch', 'not-in-stage-1', 'no-mafia']);
+    const r = validateSetup({ 'old-hag': 2 } as Partial<Record<RoleId, number>>, 5);
+    expect(r.problems.map((x) => x.code)).toEqual(['count-mismatch', 'no-mafia']);
   });
 });
 

@@ -40,7 +40,10 @@ export function updatePlayer(
 
 /**
  * Marks players dead and reveals their cards if the house rule says so
- * (spec, "House rules": Reveal a dead player's card).
+ * (spec, "House rules": Reveal a dead player's card). A dead lover takes the
+ * other lover with them, whatever protected them ("Role clashes": Both
+ * lovers, one protected; Voted-out lover). A Janitor's cleaned body keeps its
+ * card and will hidden until the recap.
  */
 export function applyDeaths(
   state: MafiaState,
@@ -50,13 +53,25 @@ export function applyDeaths(
   let players = state.players;
   let revealed = state.revealed;
   const events: GameEvent[] = [];
-  for (const id of ids) {
+  const queue = [...ids];
+  const lovers = state.lovers;
+  for (let n = 0; n < queue.length; n += 1) {
+    const id = queue[n] as PlayerId;
     const p = findPlayer({ players }, id);
     if (!p.alive) continue;
     players = updatePlayer(players, id, (x) => ({ ...x, alive: false }));
-    const show = state.settings.houseRules.revealDeadCard || revealed[id] !== undefined;
+    const cleaned = state.cleaned?.includes(id) ?? false;
+    const show = !cleaned && (state.settings.houseRules.revealDeadCard || revealed[id] !== undefined);
     if (show) revealed = { ...revealed, [id]: p.role };
-    events.push({ kind: 'death', visibility: 'public', player: id, when, revealedRole: show ? p.role : null });
+    const will = show && state.settings.houseRules.wills ? (state.wills?.[id] ?? null) : null;
+    events.push({ kind: 'death', visibility: 'public', player: id, when, revealedRole: show ? p.role : null, will });
+    if (lovers && lovers.includes(id)) {
+      const other = lovers[0] === id ? lovers[1] : lovers[0];
+      if (findPlayer({ players }, other).alive && !queue.includes(other)) {
+        queue.push(other);
+        events.push({ kind: 'cause-of-death', visibility: 'host', player: other, causes: ['lover'] });
+      }
+    }
   }
   return { players, revealed, events: [...state.events, ...events] };
 }

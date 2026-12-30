@@ -47,13 +47,15 @@ export interface NightChoices {
   /** Jailors who chose to execute their prisoner tonight (spec, Town table, Jailor). */
   /** Which single-use power a Jack or potion-maker picked tonight. */
   readonly modeByActor?: Readonly<Record<string, PowerMode>>;
+  /** Free text: a Forger's new will, an Announcer's note. */
+  readonly textByActor?: Readonly<Record<string, string>>;
   readonly executeByActor?: Readonly<Record<string, true>>;
   readonly secondByActor?: Readonly<Record<string, PlayerId>>;
   /** The Mafia's agreed target, or null for no kill. Undefined until recorded. */
   readonly mafiaKill?: PlayerId | null;
 }
 
-export type DeathCause = 'mafia' | 'vigilante' | 'vote' | 'proxy' | 'host' | 'veteran' | 'serial-killer' | 'strongman' | 'bodyguard' | 'jailor' | 'arsonist' | 'jack' | 'poison';
+export type DeathCause = 'mafia' | 'vigilante' | 'vote' | 'proxy' | 'host' | 'veteran' | 'serial-killer' | 'strongman' | 'bodyguard' | 'jailor' | 'arsonist' | 'jack' | 'poison' | 'lover';
 
 export type NightResult =
   | { readonly kind: 'detective'; readonly player: PlayerId; readonly target: PlayerId; readonly reads: Reading }
@@ -63,6 +65,8 @@ export type NightResult =
   /** Spec, Mafia table, Consigliere: the target's exact role. */
   /** Spec, Town table, Jailor: the prisoner is told. Sent only to the prisoner. */
   | { readonly kind: 'jailed'; readonly player: PlayerId }
+  /** Spec, Cult Leader: a recruit is told. Sent only to the recruit. */
+  | { readonly kind: 'recruited'; readonly player: PlayerId }
   | { readonly kind: 'consigliere'; readonly player: PlayerId; readonly target: PlayerId; readonly role: RoleId };
 
 export interface Attack {
@@ -107,6 +111,11 @@ export interface NightRecord {
   /** Newly doused tonight, and who burned. */
   readonly doused: readonly PlayerId[];
   readonly ignited: readonly PlayerId[];
+  readonly recruited: readonly PlayerId[];
+  readonly cleaned: readonly PlayerId[];
+  readonly forged: readonly PlayerId[];
+  readonly revived: readonly PlayerId[];
+  readonly announced: readonly string[];
   /** Amnesiacs who took a dead player's role tonight. */
   readonly remembered: readonly { readonly player: PlayerId; readonly from: PlayerId; readonly as: BuiltRoleId }[];
   /** Marks for the coming day. */
@@ -155,7 +164,9 @@ export interface DayRecord {
  */
 export type GameEvent =
   | { readonly kind: 'phase'; readonly visibility: 'public'; readonly phase: 'night' | 'day'; readonly number: number }
-  | { readonly kind: 'death'; readonly visibility: 'public'; readonly player: PlayerId; readonly when: 'night' | 'day'; readonly revealedRole: RoleId | null }
+  | { readonly kind: 'death'; readonly visibility: 'public'; readonly player: PlayerId; readonly when: 'night' | 'day'; readonly revealedRole: RoleId | null; readonly will?: string | null }
+  /** Spec, Announcer: a note read out, with no name on it. */
+  | { readonly kind: 'announcement'; readonly visibility: 'public'; readonly night: number; readonly text: string }
   | { readonly kind: 'nobody-died'; readonly visibility: 'public'; readonly night: number }
   | { readonly kind: 'voted-out'; readonly visibility: 'public'; readonly player: PlayerId | null; readonly day: number }
   | { readonly kind: 'proxy-stepped-in'; readonly visibility: 'public'; readonly proxy: PlayerId; readonly accused: PlayerId }
@@ -195,6 +206,14 @@ export interface MafiaState {
   /** Today's silenced and sent-away players; cleared when night falls. */
   /** Players an Arsonist has doused, still alive. */
   readonly doused?: readonly PlayerId[];
+  /** Written wills, up to 280 characters each; editable while alive (spec, "Wills"). */
+  readonly wills?: Readonly<Record<string, string>>;
+  /** Cupid's two lovers: if one dies, both die (spec, Town table, Cupid). */
+  readonly lovers?: readonly [PlayerId, PlayerId];
+  /** The Cult Leaders and their recruits (spec, Third Party table, Cult Leader). */
+  readonly cult?: readonly PlayerId[];
+  /** Dead players whose card and will the Janitor hid until the recap. */
+  readonly cleaned?: readonly PlayerId[];
   readonly dayMarks?: Readonly<Record<string, DayMark>>;
   readonly outcome: Outcome | null;
   readonly events: readonly GameEvent[];
@@ -210,7 +229,9 @@ export type MafiaAction =
   /** Dealing done: begin with night or day per the house rules. */
   | { readonly type: 'start' }
   /** Host records one role's night choice. */
-  | { readonly type: 'night-action'; readonly actor: PlayerId; readonly target: PlayerId | null; readonly second?: PlayerId; readonly execute?: boolean; readonly mode?: PowerMode }
+  | { readonly type: 'night-action'; readonly actor: PlayerId; readonly target: PlayerId | null; readonly second?: PlayerId; readonly execute?: boolean; readonly mode?: PowerMode; readonly text?: string }
+  /** A living player writes or edits their will (spec, "Wills"). */
+  | { readonly type: 'set-will'; readonly player: PlayerId; readonly text: string }
   /** Host records the Mafia's agreed kill. */
   | { readonly type: 'mafia-kill'; readonly target: PlayerId | null }
   /** Resolve the night in spec order and move to the morning. */

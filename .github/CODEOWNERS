@@ -1,0 +1,20 @@
+# Mirrors OWNERS.md. Owners are asked to review automatically; reviews are not required to merge.
+# Later lines win, so the most specific paths come last.
+
+*                               @ashzaeen
+
+# Core (product manager)
+/packages/                      @ashzaeen
+/apps/mobile/                   @ashzaeen
+/docs/                          @ashzaeen
+
+# Homepage
+/apps/mobile/src/app/index.tsx  @ashzaeen
+
+# Settings
+/apps/mobile/src/app/settings/  @ashzaeen
+
+# Games
+/games/mafia/                   @ashzaeen
+/games/murubbi/                 @ashzaeen
+/games/ashtesi/                 @ashzaeen

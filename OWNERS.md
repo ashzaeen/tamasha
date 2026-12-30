@@ -6,7 +6,7 @@ Every area of the app has one owner. The owner decides how their area is built, 
 
 | Role | Person |
 | --- | --- |
-| Final product manager | Ashzaeen |
+| Final product manager | Ashzaeen (@ashzaeen) |
 
 ## Area owners
 
@@ -25,4 +25,15 @@ Every area of the app has one owner. The owner decides how their area is built, 
 - Core is owned by the product manager. A game owner who needs Core to behave differently proposes the change, and the product manager approves it, because it affects every game.
 - A game never reaches into another game's code. Anything two games need goes into Core.
 - A game's spec wins over the PRD for that game. A conflict between documents goes to the product manager and is recorded in [docs/DECISIONS.md](docs/DECISIONS.md).
-- To hand an area to someone new, change the owner here. Once the code is in git, mirror this table in `.github/CODEOWNERS`.
+- To hand an area to someone new, change the owner here and in `.github/CODEOWNERS` (by GitHub handle) in the same commit.
+
+## Where each area lives in the code
+
+| Area | Paths |
+| --- | --- |
+| Homepage | `apps/mobile/src/app/index.tsx` and home-only components |
+| Settings | `apps/mobile/src/app/settings/` |
+| Mafia | `games/mafia/` |
+| Murubbi Shune Felbe | `games/murubbi/` |
+| Ashtesi, Rastay | `games/ashtesi/` |
+| Core | `packages/core/`, `packages/ui/`, the rest of `apps/mobile/`, `docs/` |

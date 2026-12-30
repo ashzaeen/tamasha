@@ -39,3 +39,9 @@ CLAUDE.local.md
 Thumbs.db
 npm-debug.log*
 pnpm-debug.log*
+
+# Local browser-test output
+.playwright-mcp/
+
+# Expo generated
+apps/mobile/expo-env.d.ts

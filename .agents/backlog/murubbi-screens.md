@@ -1,0 +1,56 @@
+# Murubbi Screens backlog
+
+Scope: every Murubbi Shune Felbe screen and flow in
+`docs/games/murubbi-shune-felbe/Murubbi Shune Felbe - Game Spec - v1.md`, in both modes, built on the
+engine in `games/murubbi/src/engine` and the components in `@tamasha/ui`.
+Area: `games/murubbi/src/` except `engine/`, plus additive components in `packages/ui`.
+
+## Phase 1: one phone, playable end to end
+- [ ] Copy file: every screen string in Bangla and English (`src/copy.ts`)
+- [ ] Host game hook: holds the full state, applies actions with a seeded rng and the clock, ticks once a second, keeps errors out of the UI (`src/flow/`)
+- [ ] Setup: mode, deck language (required every game), names (3-10, unique), preset chips, start
+- [ ] Prompt and turn: large prompt, Murubbi told to look away, hold-to-see hand with the player's name on the hold key, tap a card (two for two-blank prompts), confirm, cards hide on release
+- [ ] Answer timer on the coil, missed-timer outcome shown
+- [ ] Write your own (blank card adds 30 s on one phone), Ghush button, Swap (up to 3 cards, once a game)
+- [ ] Reveal: Murubbi taps through answers one by one; pick screen with the heckle after 30 s
+- [ ] Nalish: 5-second window, "who shouted?" then the name picker
+- [ ] Result: writer revealed with a stamp, points, chalk scoreboard, next Murubbi taps to start
+- [ ] End screen: winner, titles, best answers replay, loser's dare picked by the winner
+- [ ] Pause and leave-game confirm
+
+## Phase 2: the rest of one phone
+- [ ] Group vote on one phone: count of three, host taps the result per player
+- [ ] Sudden death round (tied leaders, non-tied Murubbi)
+- [ ] Settings sheet: Cards, Rounds, Twists, Room sections; every setting from the spec table; mid-game changes apply next round, mode and language locked
+- [ ] Saved setups and saved groups (on the device)
+- [ ] Custom cards: add prompts and answers before a game
+- [ ] Remove a card (game master)
+- [ ] Game master controls: skip prompt, extend timer, restart round, adjust scores, end game
+- [ ] Host-only game master
+- [ ] Tutorial: three skippable cards the first time; how to play from setup
+
+## Phase 3: twists
+- [ ] Twist entrance: 2-second takeover per twist, first-time explainer
+- [ ] Current Gese blackout (cards flash once, go dark)
+- [ ] Choto Bhai exposed card, Mehman Ashche hand pass, Bua swap notices
+- [ ] Pasher Basar Aunty in the answers and Nalish picker, shame on win
+- [ ] Rishta Uncle question and thumbs vote
+- [ ] Murubbi Ashche! 5-second innocent swap (own phones)
+- [ ] Fire a twist from the game master controls
+
+## Phase 4: everyone's phones
+- [ ] Host room from `@tamasha/core` net: lobby with QR and join list, approvals
+- [ ] Player phone: prompt, hand, blank card, swap and Ghush, waiting with heckle reactions
+- [ ] Murubbi phone: who is still choosing, reveal one by one, pick
+- [ ] Nalish button and name picker on each phone
+- [ ] Result and next-round on each phone
+- [ ] Group vote on each phone
+- [ ] TV page: prompt, timer, pending, one answer at a time, scoreboard strip, small QR, Murubbi character
+- [ ] Joining mid-game, disconnect and rejoin, fewer than 3 pauses
+- [ ] Hidden-information tests: each phone receives only its own view
+
+## Phase 5: finish
+- [ ] Shareable image of the top answer (names off by default)
+- [ ] Avatars and selfies (on the phones only, deleted after the game)
+- [ ] Sound board for the host-only game master
+- [ ] Polish pass: motion, reduced motion, both languages on every screen

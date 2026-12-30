@@ -20,7 +20,7 @@ import { IDLE_LOCK_MS, shouldLock } from './flow/lock';
 import { DEFAULT_MODE, type ModeChoice } from './flow/mode';
 import { dawn } from './flow/night';
 import { EMPTY_NOTES, parseNotes, type HostNotes } from './flow/notes';
-import { dayPlaceFor, nightPlaceFor, parsePlace, type Place } from './flow/place';
+import { dayPlaceFor, narratedPlaceFor, nightPlaceFor, parsePlace, type Place } from './flow/place';
 import { appBlockedRoles } from './flow/narrator';
 import { canDealSameSetup } from './flow/quickStart';
 import { isResumable, SAVE_VERSION, type SavedGame } from './flow/save';
@@ -408,6 +408,8 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
           game={game}
           seed={nightSeed}
           onGame={setGame}
+          resume={narratedPlaceFor(place, game)}
+          onPlace={setPlace}
           onDawn={(resolved) => {
             setGame(resolved);
             setNightSeed(seed());

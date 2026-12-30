@@ -1,4 +1,5 @@
 import type { MafiaState } from '../engine';
+import type { NarratedNight } from './narrator';
 import type { NightCall } from './night';
 
 /**
@@ -25,7 +26,27 @@ export interface DayPlace {
   readonly endsAt: number | null;
 }
 
-export type Place = NightPlace | DayPlace;
+/** One phone, app narrator: where the phone was in tonight's rounds. */
+export interface NarratedPlace {
+  readonly kind: 'narrated';
+  readonly night: number;
+  readonly stage: 'intro' | 'round' | 'put-down' | 'morning';
+  readonly narrated: NarratedNight;
+}
+
+export type Place = NightPlace | DayPlace | NarratedPlace;
+
+/**
+ * The saved narrated-night place for the night the game is in. A turn that was
+ * open comes back as "Pass to [name]", so a reopened phone never shows a card
+ * to whoever picks it up.
+ */
+export function narratedPlaceFor(place: Place | null | undefined, state: MafiaState): NarratedPlace | null {
+  if (!place || place.kind !== 'narrated' || state.phase.kind !== 'night' || state.phase.night !== place.night) return null;
+  const n = place.narrated;
+  if (n.index < 0 || n.index >= n.order.length) return null;
+  return { ...place, narrated: { ...n, stage: 'pass' } };
+}
 
 /** The saved night place, if it belongs to the night the game is in. */
 export function nightPlaceFor(place: Place | null | undefined, state: MafiaState): NightPlace | null {
@@ -51,6 +72,20 @@ export function parsePlace(v: unknown): Place | null {
     if (typeof v.day !== 'number' || typeof v.headline !== 'number') return null;
     if (v.endsAt !== null && typeof v.endsAt !== 'number') return null;
     return { kind: 'day', day: v.day, headline: v.headline, endsAt: v.endsAt as number | null };
+  }
+  if (v.kind === 'narrated') {
+    const n = v.narrated;
+    const stages = ['intro', 'round', 'put-down', 'morning'];
+    if (typeof v.night !== 'number' || typeof v.stage !== 'string' || !stages.includes(v.stage) || !isObj(n)) return null;
+    if (n.round !== 'act' && n.round !== 'results') return null;
+    if (n.stage !== 'pass' && n.stage !== 'turn') return null;
+    if (!Array.isArray(n.order) || !n.order.every((x) => typeof x === 'string') || typeof n.index !== 'number' || !isObj(n.resultsBefore)) return null;
+    return {
+      kind: 'narrated',
+      night: v.night,
+      stage: v.stage as NarratedPlace['stage'],
+      narrated: { round: n.round, order: n.order as unknown as NarratedNight['order'], index: n.index, stage: n.stage, resultsBefore: n.resultsBefore as Record<string, number> },
+    };
   }
   if (v.kind === 'night') {
     if (typeof v.night !== 'number' || !Array.isArray(v.calls) || !isObj(v.at)) return null;

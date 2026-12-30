@@ -1,12 +1,13 @@
 import type { Locale, PlayerId } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { NOTE_MAX, ROLE_CATALOG, TEAM_NAMES, type MafiaState, type PowerMode } from '../engine';
 import { act } from '../flow/game';
 import { canBlackout } from '../flow/loadShedding';
 import { actTurn, beginTurn, endTurn, holder, MIN_TURN_MS, startNarratedNight, startResults, tonightsResults, type NarratedNight } from '../flow/narrator';
 import { dawn } from '../flow/night';
+import type { NarratedPlace } from '../flow/place';
 import { DECOY_QUESTIONS, NARRATOR } from '../lines/narrator';
 import { num, s } from '../strings';
 import { resultText } from './NightScreen';
@@ -20,9 +21,13 @@ export interface NarratedNightScreenProps {
   onGame: (game: MafiaState) => void;
   /** The night resolved and everyone has seen their results: show the morning. */
   onDawn: (resolved: MafiaState) => void;
+  /** Where the phone was when the app closed (Saving and reconnecting). */
+  resume?: NarratedPlace | null;
+  /** Called after every move, so the save can follow. */
+  onPlace?: (place: NarratedPlace) => void;
 }
 
-type Stage = { kind: 'intro' } | { kind: 'round' } | { kind: 'put-down' } | { kind: 'morning' };
+type Stage = { kind: NarratedPlace['stage'] };
 
 /**
  * One phone, app narrator (spec "Night": each living player takes a private
@@ -30,12 +35,20 @@ type Stage = { kind: 'intro' } | { kind: 'round' } | { kind: 'put-down' } | { ki
  * twice: once to act, once to see what each player learned. A working screen:
  * wall, calm, and every turn looks and lasts the same.
  */
-export function NarratedNightScreen({ locale, game, seed, onGame, onDawn }: NarratedNightScreenProps) {
-  const [night, setNight] = useState<NarratedNight>(() => startNarratedNight(game));
-  const [stage, setStage] = useState<Stage>({ kind: 'intro' });
-  // The resolved game, held back until the results round is over.
-  const [resolved, setResolved] = useState<MafiaState | null>(null);
+export function NarratedNightScreen({ locale, game, seed, onGame, onDawn, resume, onPlace }: NarratedNightScreenProps) {
+  const [night, setNight] = useState<NarratedNight>(() => resume?.narrated ?? startNarratedNight(game));
+  const [stage, setStage] = useState<Stage>(() => ({ kind: resume?.stage ?? 'intro' }));
+  // The resolved game, held back until the results round is over. The save keeps the night unresolved,
+  // so a resume past dawn works it out again from the same seed.
+  const [resolved, setResolved] = useState<MafiaState | null>(() =>
+    resume && (resume.narrated.round === 'results' || resume.stage === 'morning') ? dawn(game, seed, Date.now()) : null,
+  );
   const nightNo = game.phase.kind === 'night' ? game.phase.night : game.nightCount;
+  const placeRef = useRef(onPlace);
+  placeRef.current = onPlace;
+  useEffect(() => {
+    placeRef.current?.({ kind: 'narrated', night: nightNo, stage: stage.kind, narrated: night });
+  }, [night, stage, nightNo]);
   const shown = resolved ?? game;
   const name = (id: PlayerId) => shown.players.find((p) => p.id === id)?.name ?? '';
   const header = <Text style={[type.label, styles.muted]}>{`${s.night[locale]} ${num(nightNo, locale)}`}</Text>;

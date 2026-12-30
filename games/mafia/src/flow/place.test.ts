@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, newGame, type BuiltRoleId, type MafiaSettings, type MafiaState } from '../engine';
 import { act } from './game';
 import { nightCalls } from './night';
-import { dayPlaceFor, nightPlaceFor, parsePlace, type Place } from './place';
+import { beginTurn, startNarratedNight } from './narrator';
+import { dayPlaceFor, narratedPlaceFor, nightPlaceFor, parsePlace, type Place } from './place';
 import { parseSave, SAVE_VERSION, serialize } from './save';
 
 const id = (n: number) => playerId(`p${n}`);
@@ -42,5 +43,19 @@ describe('Resume lands on the same call and keeps the timer (spec: Saving and re
     expect(parsePlace({ kind: 'night', night: 1, calls: [], at: { kind: 'call' } })).toBeNull();
     expect(parsePlace({ kind: 'day', day: 'x' })).toBeNull();
     expect(parsePlace(undefined)).toBeNull();
+  });
+
+  it('an app-narrated night resumes at the same player, never mid-turn (Saving and reconnecting; hidden information)', () => {
+    const s = night1();
+    const open = beginTurn({ ...startNarratedNight(s), index: 2 });
+    const place: Place = { kind: 'narrated', night: 1, stage: 'round', narrated: open };
+    const back = narratedPlaceFor(parsePlace(JSON.parse(JSON.stringify(place))), s);
+    expect(back?.narrated).toMatchObject({ round: 'act', index: 2, stage: 'pass' });
+    expect(back?.stage).toBe('round');
+    expect(narratedPlaceFor({ ...place, night: 2 }, s)).toBeNull();
+    expect(narratedPlaceFor({ ...place, narrated: { ...open, index: 9 } }, s)).toBeNull();
+    expect(nightPlaceFor(place, s)).toBeNull();
+    expect(parsePlace({ kind: 'narrated', night: 1, stage: 'nap', narrated: open })).toBeNull();
+    expect(parsePlace({ kind: 'narrated', night: 1, stage: 'round', narrated: { ...open, round: 'x' } })).toBeNull();
   });
 });

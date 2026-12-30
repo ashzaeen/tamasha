@@ -45,7 +45,8 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 ## Phase 2: stage 1 polish
 
 - [x] Story replay: tap through the deal, each night and day, then the end with awards (Drama: Story replay; Screen flows 9)
-- [ ] Night scoreboard across a hangout and funny awards, following Family friendly (Across a hangout)
+- [x] Night scoreboard across a hangout (by name, on this device; reset key); awards in the replay (Across a hangout)
+- [ ] Awards follow the Family friendly switch (DECISIONS #27 prop); awards on the end screen itself
 - [ ] Host Notes (per player + auto night log) and Markers (Host screens)
 - [ ] Sounds board and night ambient track (Host screens: Sounds; Table rulings: Night sound)
 - [ ] Ghost Lounge QR on the morning screen after a death; ghost view (public only / all cards) (Ghost Lounge) [needs joining API]

@@ -69,4 +69,5 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [ ] Avatar on the join page itself, before the game starts (the join page is Core's; needs the join to carry an avatar)
 - [ ] Selfies (on the phones only, deleted after the game, never on the share card): needs a camera library in the app (expo-image-picker or expo-camera)
 - [ ] Sound board for the host-only game master
-- [ ] Polish pass: motion, reduced motion, both languages on every screen (setup and the hold-to-see turn checked in a browser in both languages; setup hint now says the first Murubbi is random, per spec "Turn order"; reveal, pick, result and end still to walk through)
+- [x] Polish pass: motion, reduced motion, both languages on every screen. One phone walked to "Game over" in a browser in both languages (setup, hold-to-see turn with a two-finger card tap, reveal, pick, Nalish, result, end with best answers, share card and dare). Fixed: the read-aloud cue on the reveal now reads at key size; the loser's dare choices are answer cards (they were one-line 12px chips that cut off long dares)
+- [ ] Polish pass on everyone's phones: walk the player phone, Murubbi phone and TV in a browser in both languages (needs a live room or the in-memory room wired into a dev page)

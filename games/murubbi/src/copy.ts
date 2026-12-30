@@ -265,6 +265,12 @@ export const copy = {
   restartRound: { bn: 'রাউন্ড আবার', en: 'Restart round' },
   endGame: { bn: 'এখনই গেম শেষ', en: 'End the game now' },
   removePrompt: { bn: 'এই প্রম্পট চিরতরে বাদ', en: 'Remove this prompt for good' },
+  removeAnswersHead: { bn: 'উত্তর কার্ড বাদ দাও', en: 'Remove an answer card' },
+  removeAnswersHint: {
+    bn: 'এই রাউন্ডে থাকবে, পরে আর আসবে না।',
+    en: 'It stays this round and never comes back.',
+  },
+  removed: { bn: 'বাদ', en: 'Removed' },
   endGameSure: { bn: 'যে এগিয়ে আছে সে জিতবে। শেষ করবে?', en: 'Whoever leads wins. End it?' },
   endGameYes: { bn: 'হ্যাঁ, শেষ', en: 'Yes, end it' },
   adjustHead: { bn: 'স্কোর ঠিক করো', en: 'Fix scores' },

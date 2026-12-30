@@ -15,6 +15,8 @@ export interface GameMasterPanelProps {
   onDone: () => void;
   /** One phone: the current prompt's card id, so it can be removed for good. */
   promptId?: string | null;
+  /** Host side: deck cards played this round, face up (see playedCards). */
+  answerCards?: readonly { id: string; text: string }[];
 }
 
 const EXTEND_MS = 30_000;
@@ -23,9 +25,10 @@ const EXTEND_MS = 30_000;
  * Spec, "Play modes and round flow": the game master can skip prompts, extend
  * the timer, restart a round, adjust scores and end the game. Sits on a paper Sheet.
  */
-export function GameMasterPanel({ locale, table, dispatch, onDone, promptId }: GameMasterPanelProps) {
+export function GameMasterPanel({ locale, table, dispatch, onDone, promptId, answerCards = [] }: GameMasterPanelProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const [ending, setEnding] = useState(false);
+  const [removed, setRemoved] = useState<readonly string[]>([]);
   const inRound = table.phase !== 'result' && table.phase !== 'rishta' && table.phase !== 'over';
   const act = (a: MurubbiAction) => {
     if (dispatch(a)) onDone();
@@ -64,6 +67,32 @@ export function GameMasterPanel({ locale, table, dispatch, onDone, promptId }: G
             {TWIST_IDS.filter((id) => (table.mode === 'one-phone' ? TWISTS[id].onePhone : true) && (table.murubbiId !== null || TWISTS[id].groupVote)).map((id) => (
               <Chip key={id} label={L(TWISTS[id].name)} selected={false} onPress={() => act({ type: 'fireTwist', twist: id })} />
             ))}
+          </View>
+        </>
+      ) : null}
+
+      {answerCards.length > 0 ? (
+        <>
+          <Text accessibilityRole="header" style={styles.head}>
+            {L(copy.removeAnswersHead)}
+          </Text>
+          <Text style={styles.body}>{L(copy.removeAnswersHint)}</Text>
+          <View style={styles.keys}>
+            {answerCards.map((card) => {
+              const gone = removed.includes(card.id);
+              return (
+                <Chip
+                  key={card.id}
+                  label={gone ? `${card.text} · ${L(copy.removed)}` : card.text}
+                  accessibilityLabel={L(copy.removeCard(card.text))}
+                  selected={gone}
+                  disabled={gone}
+                  onPress={() => {
+                    if (dispatch({ type: 'removeCard', cardId: card.id })) setRemoved((r) => [...r, card.id]);
+                  }}
+                />
+              );
+            })}
           </View>
         </>
       ) : null}

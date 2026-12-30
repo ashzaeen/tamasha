@@ -11,7 +11,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Rect } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { MafiaArt, MurubbiArt, RickshawArt } from './art/CardArt';
 import { DropText } from './Header';
 import { spring, timing } from './motion';
@@ -49,19 +49,29 @@ function setupSpoken(meta: GameMeta, locale: Locale) {
   return `${playersText(meta, locale)}, ${meta.modes.map((m) => modeText[m][locale]).join(' / ')}`;
 }
 
-/** A teal chip with the player count and a phone glyph for the setup (one phone, or everyone's). */
-function SetupChip({ meta, locale, withMode }: { meta: GameMeta; locale: Locale; withMode?: boolean }) {
+/**
+ * A teal chip with the player count and a phone glyph for the setup (one phone,
+ * or everyone's). Small cards show a person glyph and the range only; the
+ * card's spoken label always carries the full wording.
+ */
+function SetupChip({ meta, locale, compact }: { meta: GameMeta; locale: Locale; compact?: boolean }) {
   const mode = meta.modes[0] ?? 'one-phone';
+  const range = `${digits(meta.players.min, locale)}-${digits(meta.players.max, locale)}`;
   return (
     <View style={styles.chip} accessible={false} importantForAccessibility="no-hide-descendants">
+      {compact ? (
+        <Svg width={10} height={13} viewBox="0 0 10 13">
+          <Circle cx={5} cy={3.5} r={2.6} fill={c.ink} />
+          <Path d="M0.8 12.5Q1 7.2 5 7.2Q9 7.2 9.2 12.5Z" fill={c.ink} />
+        </Svg>
+      ) : null}
+      <Text style={styles.chipText}>
+        {compact ? range : `${playersText(meta, locale)} · ${modeText[mode][locale]}`}
+      </Text>
       <Svg width={mode === 'own-phones' ? 16 : 9} height={13} viewBox={mode === 'own-phones' ? '0 0 16 13' : '0 0 9 13'}>
         <Rect x={1} y={1} width={7} height={11} rx={1.5} fill={c.paper} stroke={c.ink} strokeWidth={1.5} />
         {mode === 'own-phones' ? <Rect x={8} y={1} width={7} height={11} rx={1.5} fill={c.paper} stroke={c.ink} strokeWidth={1.5} /> : null}
       </Svg>
-      <Text style={styles.chipText}>
-        {playersText(meta, locale)}
-        {withMode ? ` · ${modeText[mode][locale]}` : ''}
-      </Text>
     </View>
   );
 }
@@ -154,7 +164,7 @@ export function GameCards({ locale, games, onOpen }: GameCardsProps) {
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{s(homeText.todaysGame)}</Text>
             </View>
-            <SetupChip meta={games.ashtesi} locale={locale} withMode />
+            <SetupChip meta={games.ashtesi} locale={locale} />
           </View>
           <View style={[styles.at, { left: 18, top: 50 }]}>
             {[homeText.ashtesiLine1, homeText.ashtesiLine2].map((line) => (
@@ -189,7 +199,7 @@ export function GameCards({ locale, games, onOpen }: GameCardsProps) {
             <Text style={styles.smallName}>{s(homeText.murubbiLine2)}</Text>
           </View>
           <View style={[styles.at, { left: 14, bottom: 12, gap: 6, alignItems: 'flex-start' }]}>
-            <SetupChip meta={games.murubbi} locale={locale} />
+            <SetupChip meta={games.murubbi} locale={locale} compact />
             <Text style={[styles.smallRoman, { color: c.ink, width: 70 }]}>{s(homeText.murubbiRoman)}</Text>
           </View>
         </Card>
@@ -210,7 +220,7 @@ export function GameCards({ locale, games, onOpen }: GameCardsProps) {
           </View>
           <Text style={[styles.at, styles.mafiaName, { left: 14, top: 8 }]}>{s(homeText.mafia)}</Text>
           <View style={[styles.at, { left: 14, top: 58 }]}>
-            <SetupChip meta={games.mafia} locale={locale} />
+            <SetupChip meta={games.mafia} locale={locale} compact />
           </View>
           <Text style={[styles.at, styles.smallRoman, { left: 14, bottom: 12, color: c.paperBright }]}>{s(homeText.mafiaRoman)}</Text>
         </Card>

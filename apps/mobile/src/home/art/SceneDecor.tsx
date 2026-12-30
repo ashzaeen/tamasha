@@ -66,13 +66,13 @@ export const SeasonDecor = memo(function SeasonDecor({ season, width, paused }: 
           <Circle cx={190} cy={132} r={28} fill={art.glow} />
           <Circle cx={201} cy={124} r={25} fill={c.night} />
           <Path d="M176 0V30" stroke={c.paper} strokeWidth={1} />
-          <BlinkPath clock={bulb} d="M176 30l4 9 10 2-8 6 2 10-8-5-8 5 2-10-8-6 10-2Z" fill={c.marigold} />
+          <BlinkPath clock={bulb} offset={0} d="M176 30l4 9 10 2-8 6 2 10-8-5-8 5 2-10-8-6 10-2Z" fill={c.marigold} />
           <Path d="M214 0V58" stroke={c.paper} strokeWidth={1} />
-          <BlinkPath clock={bulb} d="M214 58l4 9 10 2-8 6 2 10-8-5-8 5 2-10-8-6 10-2Z" fill={c.pink} />
+          <BlinkPath clock={bulb} offset={0.6} d="M214 58l4 9 10 2-8 6 2 10-8-5-8 5 2-10-8-6 10-2Z" fill={c.pink} />
           <Path d="M372 0V70" stroke={c.paper} strokeWidth={1} />
-          <BlinkPath clock={bulb} d="M372 70l4 9 10 2-8 6 2 10-8-5-8 5 2-10-8-6 10-2Z" fill={c.teal} />
+          <BlinkPath clock={bulb} offset={1.2} d="M372 70l4 9 10 2-8 6 2 10-8-5-8 5 2-10-8-6 10-2Z" fill={c.teal} />
           <Path d="M16 0V130" stroke={c.paper} strokeWidth={1} />
-          <BlinkPath clock={bulb} d="M16 130l4 9 10 2-8 6 2 10-8-5-8 5 2-10-8-6 10-2Z" fill={c.marigold} />
+          <BlinkPath clock={bulb} offset={1.8} d="M16 130l4 9 10 2-8 6 2 10-8-5-8 5 2-10-8-6 10-2Z" fill={c.marigold} />
         </G>
       ) : null}
     </Svg>

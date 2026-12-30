@@ -25,6 +25,9 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -36,6 +39,7 @@ import { Bubble } from './Bubble';
 import { GameCards } from './GameCards';
 import { FamilySwitch, IconKey, LangSwitch, Logo, SeasonChip } from './Header';
 import type { ShelfObject } from './logic';
+import { spring } from './motion';
 import { Blackout, Confetti, Rain } from './Overlays';
 import { Press } from './press';
 import { a11y, eventLines, homeText, seasonNames } from './strings';
@@ -59,6 +63,21 @@ function meta(id: GameId) {
 /** A spot on the stage, in board units. */
 function At({ x, y, children, z }: { x: number; y: number; children: ReactNode; z?: number }) {
   return <View style={[styles.at, { left: x, top: y, zIndex: z }]}>{children}</View>;
+}
+
+/**
+ * A piece of the drawing that hops when poked: a quick lift that springs back
+ * down. Under reduced motion it just stays put (the bubble still answers).
+ */
+function usePoke() {
+  const reduced = useReducedMotion();
+  const y = useSharedValue(0);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  const poke = useCallback(() => {
+    if (reduced) return;
+    y.value = withSequence(withTiming(-7, { duration: 90 }), withSpring(0, spring.popIn));
+  }, [reduced, y]);
+  return [style, poke] as const;
 }
 
 /** An invisible tap target over a piece of the drawing. */
@@ -97,6 +116,10 @@ export function HomeScreen() {
   }, []);
   const active = focused && foreground;
   const scene = useHomeScene(active);
+  const [crowHop, pokeCrow] = usePoke();
+  const [kiteHop, pokeKite] = usePoke();
+  const [clothHop, pokeCloth] = usePoke();
+  const [catHop, pokeCat] = usePoke();
 
   const stageW = Math.min(winW, MAX_STAGE_PX);
   const k = stageW / STAGE.width;
@@ -167,21 +190,30 @@ export function HomeScreen() {
           {/* Sky layer: drifts slower than the page. */}
           <Animated.View style={[styles.skyLayer, skyDrift]}>
             <Sky paused={skyPaused} />
-            <At x={192} y={130}>
+            <Animated.View style={[styles.at, { left: 192, top: 130 }, crowHop]}>
               <Crow pose="perch" width={90} />
-            </At>
-            <At x={220} y={14}>
+            </Animated.View>
+            <Animated.View style={[styles.at, { left: 220, top: 14 }, kiteHop]}>
               <Kite />
-            </At>
-            <At x={228} y={240}>
+            </Animated.View>
+            <Animated.View style={[styles.at, { left: 228, top: 240 }, clothHop]}>
               <Clothesline />
-            </At>
+            </Animated.View>
             <At x={0} y={0}>
               <SeasonDecor season={scene.season} width={390} paused={skyPaused} />
             </At>
-            <TapZone x={192} y={128} w={92} h={68} label={a11y.crow[locale]} onPress={() => scene.say('crow')} />
-            <TapZone x={232} y={20} w={44} h={84} label={a11y.kite[locale]} onPress={() => scene.say('kite')} />
-            <TapZone x={240} y={246} w={128} h={44} label={a11y.clothesline[locale]} onPress={() => scene.say('cloth')} />
+            <TapZone x={192} y={128} w={92} h={68} label={a11y.crow[locale]} onPress={() => {
+                pokeCrow();
+                scene.say('crow');
+              }} />
+            <TapZone x={232} y={20} w={44} h={84} label={a11y.kite[locale]} onPress={() => {
+                pokeKite();
+                scene.say('kite');
+              }} />
+            <TapZone x={240} y={246} w={128} h={44} label={a11y.clothesline[locale]} onPress={() => {
+                pokeCloth();
+                scene.say('cloth');
+              }} />
           </Animated.View>
 
           {/* The wall, from the ledge down. */}
@@ -191,10 +223,13 @@ export function HomeScreen() {
           <At x={0} y={300}>
             <WallDecor width={390} />
           </At>
-          <At x={292} y={268}>
+          <Animated.View style={[styles.at, { left: 292, top: 268 }, catHop]}>
             <StreetCat width={86} paused={skyPaused} />
-          </At>
-          <TapZone x={296} y={272} w={80} h={46} label={a11y.cat[locale]} onPress={() => scene.say('cat')} />
+          </Animated.View>
+          <TapZone x={296} y={272} w={80} h={46} label={a11y.cat[locale]} onPress={() => {
+              pokeCat();
+              scene.say('cat');
+            }} />
 
           {/* Header. */}
           <At x={18} y={20}>

@@ -2,9 +2,10 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ROLE_CATALOG, TEAM_NAMES, type MafiaAction, type MafiaState } from '../engine';
+import { TEAM_NAMES, type MafiaAction, type MafiaState } from '../engine';
 import { markersFor, MARKERS, NOTE_MAX, setNote, toggleTag, type HostNotes, type Marker } from '../flow/notes';
 import { nightLog } from '../flow/replay';
+import { cardLabel } from '../flow/game';
 import { s } from '../strings';
 import { c, PaperCard } from './parts';
 
@@ -68,8 +69,8 @@ export function HostPlayersScreen({
       {picked && (
         <PaperCard>
           <Text style={[type.title, styles.ink]}>{picked.name}</Text>
-          <Text style={[type.body, ROLE_CATALOG[picked.role].team === 'mafia' ? styles.sindoor : styles.ink]}>
-            {`${ROLE_CATALOG[picked.role].name[locale]} · ${TEAM_NAMES[ROLE_CATALOG[picked.role].team][locale]}`}
+          <Text style={[type.body, cardLabel(picked).team === 'mafia' ? styles.sindoor : styles.ink]}>
+            {`${cardLabel(picked).name[locale]} · ${TEAM_NAMES[cardLabel(picked).team][locale]}`}
           </Text>
           <Text style={[type.label, styles.ink]}>{s.markers[locale]}</Text>
           <View style={styles.grid}>

@@ -2,7 +2,7 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ROLE_CATALOG, TEAM_NAMES, type MafiaState, type NightResult, type PowerMode } from '../engine';
+import { freeTextTasks, ROLE_CATALOG, TEAM_NAMES, type MafiaState, type NightResult, type PowerMode } from '../engine';
 import {
   callShape,
   canExecute,
@@ -21,6 +21,7 @@ import { callCut, canBlackout, failedPower, loadSheddingOn } from '../flow/loadS
 import type { NightAt, NightPlace } from '../flow/place';
 import { CLOSE_EYES, DAWN, GO_BACK_TO_SLEEP, WAKE_LINES, WHO_DEFAULT } from '../lines/night';
 import { num, s } from '../strings';
+import { FreeTextRulings } from './FreeTextRulings';
 import { c, ToggleRow } from './parts';
 
 export interface NightScreenProps {
@@ -140,7 +141,27 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools, r
           {!intro && <Text style={[type.body, styles.muted]}>{s.sureDawn[locale]}</Text>}
         </View>
         {intro && loadSheddingOn(game) && <Blackout locale={locale} game={game} rolled={rolled} onGame={onGame} onRolled={() => setRolled(true)} seed={seed} />}
-        <Key label={intro ? s.next[locale] : s.toDawn[locale]} variant={intro ? 'primary' : 'start'} onPress={intro ? () => goTo(0) : onDawn} />
+        {!intro && freeTextTasks(game).length > 0 && (
+          <ScrollView style={styles.rulings} keyboardShouldPersistTaps="handled">
+          <FreeTextRulings
+            locale={locale}
+            game={game}
+            dispatch={(a) => {
+              try {
+                onGame(act(game, a, seed + 2, Date.now()));
+              } catch {
+                // An empty ruling is refused; the key stays off until there is text.
+              }
+            }}
+          />
+          </ScrollView>
+        )}
+        <Key
+          label={intro ? s.next[locale] : s.toDawn[locale]}
+          variant={intro ? 'primary' : 'start'}
+          onPress={intro ? () => goTo(0) : onDawn}
+          disabled={!intro && freeTextTasks(game).length > 0}
+        />
         {onHostTools && <Key label={s.hostPlayers[locale]} variant="quiet" onPress={onHostTools} />}
       </View>
     );
@@ -163,8 +184,11 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools, r
   }
 
   if (!call) return null;
-  const roleName = call.role === 'mafia' ? TEAM_NAMES.mafia : ROLE_CATALOG[call.role].name;
-  const line = WAKE_LINES[call.role] ?? WHO_DEFAULT;
+  const roleName = call.custom ? call.custom.name : call.role === 'mafia' ? TEAM_NAMES.mafia : ROLE_CATALOG[call.role].name;
+  // A free-text card wakes by its own name (spec "Custom cards").
+  const line = call.custom
+    ? { bn: s.customWake.bn.replace('{name}', call.custom.name.bn), en: s.customWake.en.replace('{name}', call.custom.name.en) }
+    : (WAKE_LINES[call.role] ?? WHO_DEFAULT);
   const two = needsTwo(call);
   const shape = callShape(call);
   const modes = modesLeft(game, call);
@@ -185,6 +209,7 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools, r
         {line[locale]}
       </Text>
       {callCut(game, call) && <Text style={[type.label, styles.warn]}>{s.powerCut[locale]}</Text>}
+      {call.custom && <Text style={[type.label, styles.muted]}>{`${s.cardHostOnly[locale]}: ${call.custom.power}`}</Text>}
 
       {call.kind === 'fake' ? (
         <View style={styles.middle}>
@@ -363,6 +388,7 @@ function Chip({ label, picked, onPress, dashed }: { label: string; picked: boole
 }
 
 const styles = StyleSheet.create({
+  rulings: { flexGrow: 0, maxHeight: '55%' },
   screen: { flex: 1, backgroundColor: c.wall, padding: space[4], gap: space[4] },
   middle: { flex: 1, justifyContent: 'center', gap: space[3] },
   list: { flex: 1 },

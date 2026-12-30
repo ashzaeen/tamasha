@@ -72,7 +72,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [ ] Custom cards: art or photo on the card (needs an image picker; DECISIONS #25 style for drawn art)
 - [ ] Custom cards: share one card by QR or file, import with a preview (Custom cards)
 - [ ] Custom cards: upload with the consent notice, review and deletion rules (DECISIONS #2) [needs the Core upload service]
-- [ ] Free-text powers as host tasks before the bulletin (Host mode)
+- [x] Free-text powers as host tasks before the bulletin (Host mode): the card wakes last by its own name (dead holder: fake call), the host rules on it before the morning, on one phone and on phones
 
 ## Phase 4: stage 3 (everyone's phones, human host)
 
@@ -84,7 +84,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Public live vote with voters per name; host starts and ends the vote (Voting): host day screen shows counts, voters, who has not voted, End the vote
 - [x] Host Night screen watching choices arrive live: who is still choosing (names only), Bring the morning, or force it with the random Mafia pick (Everyone's phones: Slow night)
 - [x] Host Night on phones: blackout button (roll or cut, host sees the failed power), tonight's picks log for the host (folded by default)
-- [ ] Host Night on phones: free-text power rulings before the bulletin [needs custom cards with free-text powers: Phase 3 editor]
+- [x] Host Night on phones: free-text power rulings before the bulletin
 - [x] Everyone's phones: save the room (HostSnapshot) after every change and resume after the host app closes (same code; phones with their token come back on their own)
 - [x] Everyone's phones: same players deal again without rescanning (additive Core `HostRoom.restart`)
 - [x] Rejoin by name, host approves the new device from a banner over every host screen; who is away shown (Saving and reconnecting)

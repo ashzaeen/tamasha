@@ -1,4 +1,4 @@
-import type { PlayerId } from '@tamasha/core';
+import type { LocalizedText, PlayerId } from '@tamasha/core';
 import { MODAL_ROLES, NOTE_MAX, mafiaEngine, resolveNight, ROLES, TWO_TARGET_ROLES, type MafiaHostView, type PowerMode, type MafiaState, type NightResult, type ScriptStep } from '../engine';
 import { act, contextFor } from './game';
 
@@ -9,8 +9,18 @@ import { act, contextFor } from './game';
  * pause ("Table rulings": Dead roles), so the table hears no difference.
  */
 export type NightCall =
-  | { readonly kind: 'act'; readonly role: ScriptStep['role']; readonly actor: PlayerId | null }
-  | { readonly kind: 'fake'; readonly role: ScriptStep['role'] };
+  | { readonly kind: 'act'; readonly role: ScriptStep['role']; readonly actor: PlayerId | null; readonly custom?: CustomCall }
+  | { readonly kind: 'fake'; readonly role: ScriptStep['role']; readonly custom?: CustomCall };
+
+/**
+ * A custom card with a free-text power (spec "Custom cards"; "Host mode": free-text powers are host
+ * tasks): woken by its own name after the script; the pick is any living player or nobody, and the
+ * host rules on it before the morning. It plays as a Vanilla Townie otherwise.
+ */
+export interface CustomCall {
+  readonly name: LocalizedText;
+  readonly power: string;
+}
 
 /** How long a fake call keeps the host on screen, in ms. About as long as a real pick. */
 export const FAKE_PAUSE_MS = 6000;
@@ -28,6 +38,18 @@ export function nightCalls(state: MafiaState): NightCall[] {
         if (state.players.find((p) => p.id === id)?.alive) out.push({ kind: 'act', role: step.role, actor: id });
       }
     }
+  }
+  // Free-text custom cards wake last, by their own name. A dead holder still gets a fake call.
+  const seen = new Set<string>();
+  for (const p of state.players) {
+    const card = p.custom;
+    if (card?.freeText === undefined || seen.has(card.id)) continue;
+    const holders = state.players.filter((q) => q.custom?.id === card.id);
+    seen.add(card.id);
+    const custom: CustomCall = { name: card.name, power: card.freeText };
+    const alive = holders.filter((q) => q.alive);
+    if (alive.length === 0) out.push({ kind: 'fake', role: 'vanilla-townie', custom });
+    for (const q of alive) out.push({ kind: 'act', role: 'vanilla-townie', actor: q.id, custom });
   }
   return out;
 }

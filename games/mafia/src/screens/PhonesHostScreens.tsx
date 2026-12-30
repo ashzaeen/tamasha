@@ -6,11 +6,13 @@ import { loungeSize, nextReaction, REACTION_SHOW_MS } from '../flow/reactions';
 import { REACTION_FACES } from '../lines/reactions';
 import { pausedFor, skipActions, trackAway, type AwaySince } from '../flow/disconnects';
 import { endNightAction, lobbyCheck, readyGate, roomAlerts, seatsIn } from '../flow/lobby';
-import { ROLE_CATALOG, TEAM_NAMES, type MafiaAction, type MafiaState } from '../engine';
+import { freeTextTasks, ROLE_CATALOG, TEAM_NAMES, type MafiaAction, type MafiaState } from '../engine';
 import { tonightLog } from '../flow/hostNight';
 import { canBlackout, failedPower, loadSheddingOn } from '../flow/loadShedding';
+import { cardLabel } from '../flow/game';
 import { num, s } from '../strings';
 import type { MafiaRoom } from './useHostRoom';
+import { FreeTextRulings } from './FreeTextRulings';
 import { c, PaperCard } from './parts';
 
 /** An arrival screen: the full scene behind the content (design system: arrival screens). */
@@ -183,8 +185,10 @@ export function PhonesNightScreen({
 }) {
   const night = game.phase.kind === 'night' ? game.phase.night : game.nightCount;
   const name = (id: PlayerId) => game.players.find((p) => p.id === id)?.name ?? '';
+  // Spec "Host mode": written powers are ruled on before the morning.
+  const rulingsLeft = freeTextTasks(game).length > 0;
   return (
-    <ScrollView style={styles.wall} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.wall} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={[type.label, styles.muted]}>{`${s.night[locale]} ${num(night, locale)}`}</Text>
       <Text accessibilityRole="header" style={[type.title, styles.paper]}>
         {s.phonesNight[locale]}
@@ -206,12 +210,13 @@ export function PhonesNightScreen({
           </>
         )}
       </View>
+      <FreeTextRulings locale={locale} game={game} dispatch={dispatch} />
       {waiting.length === 0 ? (
-        <Key label={s.toMorning[locale]} variant="start" onPress={() => dispatch(endNightAction(waiting))} />
+        <Key label={s.toMorning[locale]} variant="start" disabled={rulingsLeft} onPress={() => dispatch(endNightAction(waiting))} />
       ) : (
         <>
           <Text style={[type.label, styles.muted]}>{s.forceHint[locale]}</Text>
-          <Key label={s.forceMorning[locale]} variant="quiet" onPress={() => dispatch(endNightAction(waiting))} />
+          <Key label={s.forceMorning[locale]} variant="quiet" disabled={rulingsLeft} onPress={() => dispatch(endNightAction(waiting))} />
         </>
       )}
       {loadSheddingOn(game) && <PhonesBlackout locale={locale} game={game} dispatch={dispatch} />}
@@ -281,7 +286,7 @@ function NightLog({ locale, game }: { locale: Locale; game: MafiaState }) {
           lines.map((l, i) =>
             l.kind === 'power' ? (
               <Text key={i} style={[type.body, styles.paper]}>
-                {`${ROLE_CATALOG[l.role].name[locale]} (${name(l.actor)})${l.mode ? ` · ${s[`mode_${l.mode}`][locale]}` : ''}${l.execute ? ` · ${s.executePrisoner[locale]}` : ''} → ${name(l.target)}${l.second ? `, ${name(l.second)}` : ''}`}
+                {`${cardLabel({ role: l.role, custom: game.players.find((p) => p.id === l.actor)?.custom }).name[locale]} (${name(l.actor)})${l.mode ? ` · ${s[`mode_${l.mode}`][locale]}` : ''}${l.execute ? ` · ${s.executePrisoner[locale]}` : ''} → ${name(l.target)}${l.second ? `, ${name(l.second)}` : ''}`}
               </Text>
             ) : (
               <Text key={i} style={[type.body, l.agreed ? styles.paper : styles.warn]}>

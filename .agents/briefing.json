@@ -1,9 +1,11 @@
 {
-  "updatedAt": "2026-12-30T15:53:09Z",
+  "updatedAt": "2026-12-30T16:51:18Z",
   "author": "Manager",
-  "headline": "Murubbi Shune Felbe now lets players join a game in progress on everyone's phones, and a host can run it as game master without playing.",
-  "summary": "This hour Murubbi Screens added late join (DECISIONS #30), with an Invite sheet and a small QR on the TV, and fixed host-only game master, which used to break the host phone. Mafia Screens made resume land on the exact night call and keep the day timer; next is 10-player deal timing, then load-shedding events and the app narrator. Main is green. Home is done except a real-phone check, Murubbi about 75%, Mafia about 70%.",
+  "headline": "Mafia can now take latecomers on everyone's phones, and its load-shedding blackout night plays on one phone.",
+  "summary": "This hour the Mafia Engineer picked its work back up and added late join (DECISIONS #30): a newcomer mid-game enters as a ghost, so the game stays fair. Mafia Screens added the load-shedding events on one phone: a blackout night and a Silent Day. Next for Mafia is 10-player deal timing and the app narrator. Main is green. Home is done except a real-phone check, Murubbi Shune Felbe about 75%, Mafia about 72%.",
   "highlights": [
+    "Mafia: load-shedding blackout night and Silent Day on one phone.",
+    "Mafia: players who join mid-game sit in as ghosts until the next game (DECISIONS #30).",
     "Joining: a test proves a player removed mid-game stops getting the game, using the real Murubbi Shune Felbe engine.",
     "Murubbi: host-only game master works on everyone's phones; the host sees the table and the game master menu.",
     "Murubbi: late join mid-game on everyone's phones; latecomers get a hand next round (DECISIONS #30).",
@@ -12,7 +14,6 @@
     "Home: paper grain now scrolls with the wall instead of floating over it."
   ],
   "risks": [
-    "Mafia cannot take late joiners yet: its rules have no join step and the Mafia Engineer has marked itself done, so nobody is building it. It needs to be put back on the Mafia Engineer's list.",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project to unblock art.",
     "The Supabase project does not exist yet, so everyone's-phones mode only runs in memory and has never been tested live (see docs/supabase-setup.md).",
     "Murubbi needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",

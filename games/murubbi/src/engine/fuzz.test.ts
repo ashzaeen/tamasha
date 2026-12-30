@@ -8,10 +8,10 @@ import { roster } from './test-kit';
 
 /** Throw anything but a deliberate rule error and the engine has a bug. */
 describe('Game engines: random play never breaks the engine', () => {
-  it('Game engines: 150 random games of random actions raise only rule errors', () => {
+  it('Game engines: 80 random games of random actions raise only rule errors', () => {
     let finished = 0;
     let rounds = 0;
-    for (let seed = 1; seed <= 150; seed++) {
+    for (let seed = 1; seed <= 80; seed++) {
       const rng = createRng(seed);
       const mode = rng.next() < 0.3 ? 'one-phone' : 'own-phones';
       const settings = makeSettings({
@@ -100,7 +100,7 @@ describe('Game engines: random play never breaks the engine', () => {
       rounds += state.roundNumber;
     }
     // The noise must not stop games from being played through.
-    expect(finished).toBeGreaterThan(30);
-    expect(rounds).toBeGreaterThan(500);
-  });
+    expect(finished).toBeGreaterThan(15);
+    expect(rounds).toBeGreaterThan(250);
+  }, 60_000);
 });

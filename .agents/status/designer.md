@@ -1,6 +1,6 @@
 # Designer
 Status: working
-Now: gallery route, then PlayerCups, ScoreBoard, ShopSign, Verdicts, WallNotices
+Now: WallNotices, then the gallery route
 
 ## Progress
 - [x] motion.ts spring presets (press, release, popIn, sheet, stamp, page), timings, ambient
@@ -12,10 +12,10 @@ Now: gallery route, then PlayerCups, ScoreBoard, ShopSign, Verdicts, WallNotices
 - [x] SpeechBubble: four tail corners, pops from the corner, live region for toasts
 - [x] GameCard: large and small, three tones, ported card art, sinks and straightens on press, staggered landing
 - [x] CoilTimer: spiral coil burns outside-in between ticks, ember glows and smokes, sindoor + pulse in the last 10s
-- [ ] PlayerCups
-- [ ] ScoreBoard
-- [ ] ShopSign
-- [ ] Verdicts
+- [x] PlayerCups: cha glasses fill with a sloshing meniscus, steam when full, saucer lift when picked, AddCup
+- [x] ScoreBoard: chalk tallies in fives drawn stroke by stroke, number pops, leader in marigold
+- [x] ShopSign: frame, red panel, rivets, code spacing, swings in from its nails
+- [x] Verdicts: Stamp slams down with squash, ink settles, firm haptic, rubber specks
 - [ ] WallNotices
 - [ ] Gallery route apps/mobile/src/app/dev/ui.tsx, both languages
 - [ ] Web export screenshots checked against each preview.html

@@ -30,6 +30,32 @@ export const s = {
   noCardYet: { bn: 'কার্ড এখনো ছাপা হয় নাই', en: 'Card still at the printer' },
   toHost: { bn: 'সবাই দেখছে। এবার ফোন হোস্টের হাতে।', en: 'Everyone has looked. Phone to the host.' },
   hostTakes: { bn: 'হোস্ট নিলাম', en: "Host's got it" },
+
+  rolesTitle: { bn: 'কোন সেটআপ?', en: 'Which setup?' },
+  party: { bn: 'পার্টি', en: 'Party' },
+  partyHint: { bn: 'মাফিয়া বেশি, সবার হাতে কোনো না কোনো পাওয়ার।', en: 'More Mafia, and everyone gets a power.' },
+  balanced: { bn: 'ব্যালান্সড', en: 'Balanced' },
+  balancedHint: { bn: 'হিসাব করা ভাগ, কিছু পাবলিক আছে।', en: 'Measured split, a few plain Townies.' },
+  lopsided: { bn: 'এক দিকে পাল্লা ভারী। চাইলে রাখো।', en: 'This deck leans hard one way. Keep it if you like.' },
+  notBuiltYet: { bn: 'এই কার্ডগুলা এখনো আসে নাই:', en: 'These cards are not in yet:' },
+  countMismatch: { bn: 'কার্ড আর প্লেয়ারের সংখ্যা মিলে নাই।', en: "Cards and players don't match." },
+  noMafia: { bn: 'অন্তত একজন মাফিয়া লাগবে।', en: 'Need at least one Mafia.' },
+  noTown: { bn: 'অন্তত একজন পাড়ার লোক লাগবে।', en: 'Need at least one Town.' },
+  setupBroken: { bn: 'এই সেটআপ চলবে না।', en: "This setup won't work." },
+
+  rulesTitle: { bn: 'পাড়ার নিয়ম', en: 'House rules' },
+  discussion: { bn: 'আলোচনার টাইমার', en: 'Discussion timer' },
+  minutes: { bn: 'মিনিট', en: 'min' },
+  less: { bn: 'কমাও', en: 'Less' },
+  moreTime: { bn: 'বাড়াও', en: 'More' },
+  pinTitle: { bn: 'হোস্টের পিন', en: 'Host PIN' },
+  pinHint: { bn: '৪ সংখ্যা। শুধু হোস্ট জানবে।', en: 'Four digits. Only the host knows it.' },
+  deal: { bn: 'কার্ড বাটো', en: 'Deal the cards' },
+
+  unlockTitle: { bn: 'হোস্ট, পিন দাও', en: 'Host, enter the PIN' },
+  unlock: { bn: 'খোলো', en: 'Unlock' },
+  wrongPin: { bn: 'পিন মিলে নাই।', en: "That's not it." },
+  nightSoon: { bn: 'রাতের স্ক্রিপ্ট আসতেছে। আপাতত হোস্ট মুখে চালাও।', en: 'Night script is on its way. Host it out loud for now.' },
 } satisfies Record<string, LocalizedText>;
 
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';

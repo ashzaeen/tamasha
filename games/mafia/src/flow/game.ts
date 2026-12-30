@@ -1,0 +1,99 @@
+import { createRng, type EngineContext, type LocalizedText, type Player } from '@tamasha/core';
+import {
+  deckSize,
+  mafiaEngine,
+  presetFor,
+  ROLE_CATALOG,
+  TEAM_NAMES,
+  validateSetup,
+  type MafiaAction,
+  type MafiaPlayerView,
+  type MafiaSettings,
+  type MafiaState,
+  type PresetId,
+  type RoleCounts,
+  type RoleId,
+  type SetupProblem,
+  type Team,
+} from '../engine';
+
+/**
+ * The screens' bridge to the engine. Screens never read MafiaState directly
+ * for a player: a seat's card comes from engine.view for that one player.
+ */
+
+/** A context with a fresh seeded rng. The seed comes from the screen (the clock), never from inside the engine. */
+export function contextFor(seed: number, now: number): EngineContext {
+  return { rng: createRng(seed), now };
+}
+
+export function startGame(settings: MafiaSettings, players: readonly Player[], seed: number, now: number): MafiaState {
+  return mafiaEngine.setup(settings, players, contextFor(seed, now));
+}
+
+export function act(state: MafiaState, action: MafiaAction, seed: number, now: number): MafiaState {
+  return mafiaEngine.reduce(state, action, contextFor(seed, now));
+}
+
+export interface SeatCard {
+  readonly role: LocalizedText;
+  readonly team: LocalizedText;
+  readonly teamId: Team;
+}
+
+/** What seat `index` sees when they hold their card: their own view and nothing else. */
+export function seatCard(state: MafiaState, index: number): SeatCard | null {
+  const seat = state.players[index];
+  if (!seat) return null;
+  const view = mafiaEngine.view(state, { kind: 'player', playerId: seat.id }) as MafiaPlayerView;
+  const card = ROLE_CATALOG[view.me.role];
+  return { role: card.name, team: TEAM_NAMES[card.team], teamId: card.team };
+}
+
+export interface DeckLine {
+  readonly role: RoleId;
+  readonly name: LocalizedText;
+  readonly count: number;
+}
+
+export interface DeckByTeam {
+  readonly team: Team;
+  readonly name: LocalizedText;
+  readonly lines: readonly DeckLine[];
+}
+
+const TEAM_ORDER: readonly Team[] = ['mafia', 'third-party', 'town'];
+
+/** A deck grouped by team for the Roles step (Mafia first, like the spec's preset tables). */
+export function deckByTeam(roles: RoleCounts): DeckByTeam[] {
+  return TEAM_ORDER.map((team) => ({
+    team,
+    name: TEAM_NAMES[team],
+    lines: Object.entries(roles)
+      .filter(([id, n]) => (n ?? 0) > 0 && ROLE_CATALOG[id as RoleId].team === team)
+      .map(([id, n]) => ({ role: id as RoleId, name: ROLE_CATALOG[id as RoleId].name, count: n ?? 0 })),
+  })).filter((g) => g.lines.length > 0);
+}
+
+/** The preset deck for this table, or null outside 5-20. */
+export function presetDeck(preset: PresetId, playerCount: number): RoleCounts | null {
+  try {
+    return presetFor(preset, playerCount);
+  } catch {
+    return null;
+  }
+}
+
+export function setupProblems(roles: RoleCounts, playerCount: number): readonly SetupProblem[] {
+  return validateSetup(roles, playerCount).problems;
+}
+
+/** Spec, "Default setups": the app warns about a lopsided deck but lets the host keep it. */
+export function isLopsided(roles: RoleCounts): boolean {
+  const n = deckSize(roles);
+  if (n === 0) return false;
+  let mafia = 0;
+  for (const [id, c] of Object.entries(roles)) if (ROLE_CATALOG[id as RoleId].team === 'mafia') mafia += c ?? 0;
+  // Party runs about 1 Mafia in 3-5; below 1 in 7 or at half or more, one side is likely to steamroll.
+  return mafia * 2 >= n || mafia * 7 < n;
+}

@@ -13,11 +13,13 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Deal model: "Pass to [name]", hold to see, Done, redeal, then host PIN unlock (Dealing on one phone 1-5)
 - [x] Hold-to-reveal card: every card looks the same until held (Host control and peeking); screen with generic card faces
 - [ ] Mode step: one phone / everyone's phones, human host / app narrator; unavailable combos shown as "coming later" (Setup step 1)
-- [ ] Roles step: Party / Balanced preset from the engine, counts per team, swap a role, lopsided warning, must equal player count and have one Mafia + one Town (Setup step 3) [needs engine presets]
-- [ ] House rules step: every row of the House rules table with defaults, PIN entry (Setup step 4) [needs engine settings type]
+- [x] Roles step: Party / Balanced preset from the engine, deck by team, lopsided warning, setup checks incl. roles not built yet (Setup step 3)
+- [ ] Roles step: swap any role in a preset (custom counts), keep lopsided warning (Default setups: "The host can swap any role")
+- [x] House rules step: every row of the House rules table with engine defaults, phones-only rows hidden on one phone, PIN entry (Setup step 4)
 - [ ] Remember last game's setup choices on the device (Setup "last game's choices are remembered")
-- [ ] Wire Deal to engine dealing (role card faces from engine view, team colours hidden until held)
-- [ ] Host lock: PIN unlock, lock on idle/background, reset PIN by long hold with a warning to all (Host mode)
+- [x] Wire Deal to engine dealing (card face from engine.view for that player only; redeal reshuffles in the engine)
+- [x] PIN unlock after the deal (Dealing on one phone step 5)
+- [ ] Host lock: lock on idle/background, reset PIN by long hold with a warning to all (Host mode)
 - [ ] Night script: one role per screen, large script line, tap a target, Next; dead roles still called with a fake pause (Screen flows 5, Table rulings) [needs engine night API]
 - [ ] Detective/investigation result shown to host only, gesture hint (Table rulings: Detective result)
 - [ ] Morning newspaper: one headline at a time, deaths, Doctor save says nobody died (Screen flows 6, Drama) — headline lines from a pack, not hardcoded

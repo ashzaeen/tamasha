@@ -55,7 +55,7 @@ export function ModeScreen({
       </View>
       <View style={styles.row} accessibilityRole="radiogroup">
         {option(s.humanHost, s.humanHostHint, mode.narrator === 'host', mode.phones !== 'one-phone', () => onMode({ ...mode, narrator: 'host' }))}
-        {option(s.appNarrator, s.appNarratorHint, mode.narrator === 'app', true, () => onMode({ ...mode, narrator: 'app' }))}
+        {option(s.appNarrator, s.appNarratorHint, mode.narrator === 'app', mode.phones !== 'one-phone', () => onMode({ ...mode, narrator: 'app' }))}
       </View>
       <Key label={built ? s.next[locale] : s.comingSoon[locale]} onPress={onNext} disabled={!built} />
       {built && onSameTable && (

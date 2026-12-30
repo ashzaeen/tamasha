@@ -25,6 +25,8 @@ export interface DayScreenProps {
   /** Where the host was when the app closed: headlines read and the timer (Saving and reconnecting). */
   resume?: DayPlace | null;
   onPlace?: (place: DayPlace) => void;
+  /** The app narrates on one phone: the whole table sees this screen, so nothing host-only shows. */
+  narrated?: boolean;
 }
 
 /** Ticks once a second while mounted; the clock is read here, never inside the engine. */
@@ -43,7 +45,7 @@ function useNow(active: boolean): number {
  * morning news one headline at a time, then a table-safe discussion screen,
  * then the host taps who is out.
  */
-export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly = true, resume, onPlace }: DayScreenProps) {
+export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly = true, resume, onPlace, narrated = false }: DayScreenProps) {
   const [headline, setHeadline] = useState(resume?.headline ?? 0);
   // The discussion timer's end; kept across a resume (Saving and reconnecting).
   const [endsAt, setEndsAt] = useState<number | null>(resume?.endsAt ?? null);
@@ -101,7 +103,7 @@ export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly 
         <Text style={[type.body, styles.muted]}>
           {game.settings.houseRules.votesNeeded === 'majority' ? `${s.votesNeeded[locale]}: ${num(facts.majority, locale)}` : s.mostVotes[locale]}
         </Text>
-        {facts.extra.map((x) => (
+        {facts.extra.filter((x) => !(narrated && x.secret)).map((x) => (
           <Text key={x.player} style={[type.label, styles.warn]}>
             {`${name(x.player)} ${s.countsAs[locale]} ${num(x.weight, locale)}${x.secret ? ` ${s.secretly[locale]}` : ''}`}
           </Text>
@@ -117,9 +119,15 @@ export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly 
           ))}
           <Tap label={s.nobody[locale]} dashed onPress={() => dispatch({ type: 'vote-out', target: null })} />
         </View>
-        {mayors.map((id) => (
-          <Key key={id} label={`${s.mayorReveals[locale]}: ${name(id)}`} variant="ready" onPress={() => dispatch({ type: 'reveal-mayor', player: id })} />
-        ))}
+        {narrated
+          ? // The table sees this screen: the Mayor claims it out loud, and the key names nobody.
+            // It shows whenever the deck has a Mayor, so its presence says nothing about who is left.
+            (game.deck.mayor ?? 0) > 0 && (
+              <Key label={s.mayorRevealsSelf[locale]} variant="ready" onPress={() => mayors[0] && dispatch({ type: 'reveal-mayor', player: mayors[0] })} />
+            )
+          : mayors.map((id) => (
+              <Key key={id} label={`${s.mayorReveals[locale]}: ${name(id)}`} variant="ready" onPress={() => dispatch({ type: 'reveal-mayor', player: id })} />
+            ))}
         <Key label={s.undo[locale]} variant="quiet" onPress={() => dispatch({ type: 'undo' })} />
       </ScrollView>
     );
@@ -135,8 +143,11 @@ export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly 
           <Text accessibilityRole="header" style={[type.headline, styles.paper]}>{name(step.accused)}</Text>
           <Text style={[type.body, styles.muted]}>{s.proxyAsk[locale]}</Text>
         </View>
-        {proxy && <Key label={`${s.proxySteps[locale]}: ${name(proxy)}`} variant="ready" onPress={() => dispatch({ type: 'proxy-step-in', proxy })} />}
-        <Key label={proxy ? s.noProxy[locale] : s.confirmOut[locale]} variant="start" onPress={() => dispatch({ type: 'confirm-vote-out' })} />
+        {narrated
+          ? // Shown whenever the deck has a Proxy, so the key itself gives nothing away; the Proxy says it out loud.
+            (game.deck.proxy ?? 0) > 0 && <Key label={s.proxyStepsIn[locale]} variant="ready" onPress={() => proxy && dispatch({ type: 'proxy-step-in', proxy })} />
+          : proxy && <Key label={`${s.proxySteps[locale]}: ${name(proxy)}`} variant="ready" onPress={() => dispatch({ type: 'proxy-step-in', proxy })} />}
+        <Key label={proxy && !narrated ? s.noProxy[locale] : s.confirmOut[locale]} variant="start" onPress={() => dispatch({ type: 'confirm-vote-out' })} />
         <Key label={s.undo[locale]} variant="quiet" onPress={() => dispatch({ type: 'undo' })} />
       </View>
     );

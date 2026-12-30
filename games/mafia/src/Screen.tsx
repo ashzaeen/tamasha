@@ -21,6 +21,7 @@ import { DEFAULT_MODE, type ModeChoice } from './flow/mode';
 import { dawn } from './flow/night';
 import { EMPTY_NOTES, parseNotes, type HostNotes } from './flow/notes';
 import { dayPlaceFor, nightPlaceFor, parsePlace, type Place } from './flow/place';
+import { appBlockedRoles } from './flow/narrator';
 import { canDealSameSetup } from './flow/quickStart';
 import { isResumable, SAVE_VERSION, type SavedGame } from './flow/save';
 import { DayScreen } from './screens/DayScreen';
@@ -29,6 +30,7 @@ import { EndScreen } from './screens/EndScreen';
 import { HowToPlayScreen, RoleHelpScreen } from './screens/HelpScreens';
 import { HostPlayersScreen } from './screens/HostPlayersScreen';
 import { HouseRulesScreen } from './screens/HouseRulesScreen';
+import { NarratedNightScreen } from './screens/NarratedNightScreen';
 import { NightScreen } from './screens/NightScreen';
 import { ModeScreen } from './screens/ModeScreen';
 import { PlayersScreen } from './screens/PlayersScreen';
@@ -132,7 +134,9 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
     });
   }, [game, step, pin, nightSeed, draft, preset, rules, hostNotes, place]);
 
-  const playing = step.kind === 'play';
+  // With the app narrating there is no host and no PIN, so nothing locks.
+  const narrated = game?.settings.narrator === 'app';
+  const playing = step.kind === 'play' && !narrated;
   useEffect(() => {
     if (!playing) return;
     const sub = AppState.addEventListener('change', (st) => {
@@ -156,7 +160,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
     setNightSeed(save.nightSeed);
     setHostNotes(parseNotes(save.hostNotes));
     setPlace(parsePlace(save.place));
-    setStep(save.step.kind === 'deal' ? { kind: 'deal', deal: save.step.deal } : { kind: 'unlock' });
+    setStep(save.step.kind === 'deal' ? { kind: 'deal', deal: save.step.deal } : save.game.settings.narrator === 'app' ? { kind: 'play' } : { kind: 'unlock' });
   };
   const players = toPlayers(draft, (i) => numberedName(i, locale));
 
@@ -165,6 +169,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
       ...DEFAULT_SETTINGS,
       setup: customDeck ? ({ kind: 'custom', roles: customDeck } as const) : ({ kind: 'preset', preset } as const),
       houseRules: rules,
+      narrator: mode.narrator,
     };
     const state = startGame(settings, players, seed(), Date.now());
     writeLastSetup({ draft, preset, customDeck, rules });
@@ -269,6 +274,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
             setCustomDeck(null);
           }}
           onDeck={setCustomDeck}
+          blocked={mode.narrator === 'app' ? appBlockedRoles(customDeck ?? presetDeck(preset, players.length) ?? {}) : []}
           onBack={() => setStep({ kind: 'players' })}
           onNext={() => setStep({ kind: 'rules' })}
         />
@@ -278,6 +284,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
         <HouseRulesScreen
           locale={locale}
           mode={mode.phones}
+          needsPin={mode.narrator === 'host'}
           rules={rules}
           onRules={setRules}
           pin={pin}
@@ -299,7 +306,12 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
             setGame(act(game, { type: 'redeal' }, seed(), Date.now()));
             setStep({ kind: 'deal', deal: d });
           }}
-          onHandOff={() => setStep({ kind: 'unlock' })}
+          narrated={narrated}
+          onHandOff={() => {
+            if (!narrated) return setStep({ kind: 'unlock' });
+            dispatch({ type: 'start' });
+            setStep({ kind: 'play' });
+          }}
         />
       );
     case 'unlock':
@@ -387,6 +399,21 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
   }
 
   function renderPlay(game: MafiaState) {
+    if (game.phase.kind === 'night' && narrated) {
+      return (
+        <NarratedNightScreen
+          key={`narrated-${game.phase.night}`}
+          locale={locale}
+          game={game}
+          seed={nightSeed}
+          onGame={setGame}
+          onDawn={(resolved) => {
+            setGame(resolved);
+            setNightSeed(seed());
+          }}
+        />
+      );
+    }
     if (game.phase.kind === 'night') {
       return (
         <NightScreen
@@ -406,7 +433,19 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
       );
     }
     if (game.phase.kind === 'day')
-      return <DayScreen key={`day-${game.phase.day}`} locale={locale} game={game} familyFriendly={familyFriendly} dispatch={dispatch} onHostTools={() => setHostGate(true)} resume={dayPlaceFor(place, game)} onPlace={setPlace} />;
+      return (
+        <DayScreen
+          key={`day-${game.phase.day}`}
+          locale={locale}
+          game={game}
+          familyFriendly={familyFriendly}
+          dispatch={dispatch}
+          narrated={narrated}
+          onHostTools={narrated ? undefined : () => setHostGate(true)}
+          resume={dayPlaceFor(place, game)}
+          onPlace={setPlace}
+        />
+      );
     if (game.phase.kind === 'over') {
       return (
         <EndScreen

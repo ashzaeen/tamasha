@@ -276,7 +276,7 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools, r
   );
 }
 
-function resultText(r: NightResult, locale: Locale, name: (id: PlayerId) => string): string {
+export function resultText(r: NightResult, locale: Locale, name: (id: PlayerId) => string): string {
   const list = (ids: readonly PlayerId[]) => (ids.length ? ids.map(name).join(', ') : s.noOne[locale]);
   switch (r.kind) {
     case 'detective':

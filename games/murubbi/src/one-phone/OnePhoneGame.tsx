@@ -64,7 +64,6 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen,
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [gmOpen, setGmOpen] = useState(false);
   const [entranceDone, setEntranceDone] = useState<string | null>(null);
-  const [pickedId, setPickedId] = useState<string | null>(null);
   const [nalishHold, setNalishHold] = useState(false);
   const table = viewFor(game, { kind: 'host' });
   // Skipping a prompt or restarting a round starts the round's screens afresh.
@@ -133,7 +132,6 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen,
         onRevealNext={() => dispatch(judge ? { type: 'revealNext', by: judge } : { type: 'revealNext' })}
         onPick={(answerId) => {
           if (!judge) return;
-          setPickedId(answerId);
           dispatch({ type: 'pick', playerId: judge, answerId });
         }}
       />
@@ -156,7 +154,6 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen,
         key={`${round}-nalish`}
         locale={locale}
         table={table}
-        pickedId={pickedId}
         now={now}
         corner={corner}
         onShout={() => {
@@ -180,7 +177,6 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen,
         corner={corner}
         onRishtaVote={(playerId, vote) => dispatch({ type: 'rishtaVote', playerId, vote })}
         onNext={() => {
-          setPickedId(null);
           dispatch(table.upcomingMurubbiId ? { type: 'nextRound', by: table.upcomingMurubbiId } : { type: 'nextRound' });
         }}
       />

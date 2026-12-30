@@ -13,6 +13,8 @@ export interface NewsLines {
   readonly death: readonly LocalizedText[];
   readonly nobodyDied: readonly LocalizedText[];
   readonly quiet: readonly LocalizedText[];
+  /** Load-shedding night (spec "Drama"): the lights went out and one power failed. Never says whose. */
+  readonly blackout: readonly LocalizedText[];
 }
 
 export const MASTHEAD: LocalizedText = { bn: 'পাড়ার খবর', en: 'The Para Times' };
@@ -32,6 +34,10 @@ export const NEWS_FAMILY: NewsLines = {
     { bn: 'চুপচাপ রাত। পাড়ায় শুধু মশার গান', en: 'A quiet night. Only the mosquitoes were busy' },
     { bn: 'কিছুই হয় নাই। নাকি হইছে?', en: 'Nothing happened. Or did it?' },
   ],
+  blackout: [
+    { bn: 'লোডশেডিং! রাতে কারো একটা পাওয়ার চলে গেছিল', en: "Load-shedding! Someone's power went out last night" },
+    { bn: 'কারেন্ট নাই, প্ল্যানও নাই! কার কাজ আটকে গেল?', en: 'No current, no plan! Whose job got stuck in the dark?' },
+  ],
 };
 
 export const NEWS_FULL: NewsLines = {
@@ -48,6 +54,10 @@ export const NEWS_FULL: NewsLines = {
   quiet: [
     { bn: 'চুপচাপ রাত। মাফিয়া কি ঘুমায়ে পড়ছিল?', en: 'A quiet night. Did the Mafia fall asleep?' },
     { bn: 'কিছুই হয় নাই। ঝড়ের আগের শান্ত অবস্থা?', en: 'Nothing happened. The calm before the storm?' },
+  ],
+  blackout: [
+    { bn: 'লোডশেডিং! অন্ধকারে কারো প্ল্যান ভেস্তে গেছে', en: "Load-shedding! Someone's plan died in the dark" },
+    { bn: 'কারেন্ট গেল, সাথে কারো পাওয়ারও গেল', en: 'The current went, and took somebody\'s power with it' },
   ],
 };
 

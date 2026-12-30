@@ -16,6 +16,8 @@ import {
   recordCall,
   type NightCall,
 } from '../flow/night';
+import { act } from '../flow/game';
+import { callCut, canBlackout, failedPower, loadSheddingOn } from '../flow/loadShedding';
 import type { NightAt, NightPlace } from '../flow/place';
 import { CLOSE_EYES, DAWN, GO_BACK_TO_SLEEP, WAKE_LINES, WHO_DEFAULT } from '../lines/night';
 import { num, s } from '../strings';
@@ -64,6 +66,8 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools, r
   const [mode, setMode] = useState<PowerMode | undefined>(undefined);
   const [execute, setExecute] = useState(false);
   const [note, setNote] = useState('');
+  // A random load-shedding roll that came up empty: the host sees "lights stay on" for this night.
+  const [rolled, setRolled] = useState(false);
   const nightNo = game.phase.kind === 'night' ? game.phase.night : game.nightCount;
   const name = (id: PlayerId) => game.players.find((p) => p.id === id)?.name ?? '';
 
@@ -135,6 +139,7 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools, r
           </Text>
           {!intro && <Text style={[type.body, styles.muted]}>{s.sureDawn[locale]}</Text>}
         </View>
+        {intro && loadSheddingOn(game) && <Blackout locale={locale} game={game} rolled={rolled} onGame={onGame} onRolled={() => setRolled(true)} seed={seed} />}
         <Key label={intro ? s.next[locale] : s.toDawn[locale]} variant={intro ? 'primary' : 'start'} onPress={intro ? () => goTo(0) : onDawn} />
         {onHostTools && <Key label={s.hostPlayers[locale]} variant="quiet" onPress={onHostTools} />}
       </View>
@@ -179,6 +184,7 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools, r
       <Text accessibilityRole="header" style={[type.title, styles.paper]}>
         {line[locale]}
       </Text>
+      {callCut(game, call) && <Text style={[type.label, styles.warn]}>{s.powerCut[locale]}</Text>}
 
       {call.kind === 'fake' ? (
         <View style={styles.middle}>
@@ -288,6 +294,58 @@ function resultText(r: NightResult, locale: Locale, name: (id: PlayerId) => stri
   }
 }
 
+/**
+ * Load-shedding at nightfall (spec "Drama"; Table rulings: random or a host
+ * button). Host only: the failed power shows here and on its call, and the
+ * host tells the table just "the lights went out".
+ */
+function Blackout({
+  locale,
+  game,
+  rolled,
+  seed,
+  onGame,
+  onRolled,
+}: {
+  locale: Locale;
+  game: MafiaState;
+  rolled: boolean;
+  seed: number;
+  onGame: (g: MafiaState) => void;
+  onRolled: () => void;
+}) {
+  const failed = failedPower(game);
+  const trigger = (random: boolean) => {
+    try {
+      // Its own seed, so the roll does not line up with the night's other draws.
+      const next = act(game, { type: 'trigger-blackout', random }, seed + 1, Date.now());
+      onGame(next);
+      if (random && next === game) onRolled();
+    } catch {
+      // Already out or not night: nothing to do.
+    }
+  };
+  return (
+    <View style={styles.panel} accessibilityLiveRegion="polite">
+      <Text style={[type.label, styles.warn]}>{s.loadShedding[locale]}</Text>
+      {failed ? (
+        <>
+          <Text style={[type.body, styles.paper]}>{s.lightsOut[locale]}</Text>
+          <Text style={[type.key, styles.paper]}>{(failed === 'mafia' ? TEAM_NAMES.mafia : ROLE_CATALOG[failed].name)[locale]}</Text>
+          <Text style={[type.label, styles.muted]}>{s.lightsOutSay[locale]}</Text>
+        </>
+      ) : rolled ? (
+        <Text style={[type.body, styles.paper]}>{s.lightsStayOn[locale]}</Text>
+      ) : canBlackout(game) ? (
+        <>
+          <Key label={s.rollBlackout[locale]} variant="quiet" onPress={() => trigger(true)} />
+          <Key label={s.forceBlackout[locale]} variant="quiet" onPress={() => trigger(false)} />
+        </>
+      ) : null}
+    </View>
+  );
+}
+
 function Chip({ label, picked, onPress, dashed }: { label: string; picked: boolean; onPress: () => void; dashed?: boolean }) {
   return (
     <Pressable
@@ -311,7 +369,9 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2], paddingVertical: space[2] },
   paper: { color: c.paper },
   muted: { color: c.textMuted },
+  warn: { color: c.marigold },
   ink: { color: c.ink },
+  panel: { gap: space[2], padding: space[3], borderRadius: radius.switch, borderWidth: stroke.detail, borderColor: c.paper, borderStyle: 'dashed' },
   roleTag: {
     alignSelf: 'flex-start',
     backgroundColor: c.paper,

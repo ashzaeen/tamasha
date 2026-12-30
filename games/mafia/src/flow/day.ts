@@ -9,7 +9,9 @@ import { mafiaEngine, proxyCanStepIn, voteWeight, votesThatCanBeCast, type DayMa
 export type Headline =
   | { readonly kind: 'death'; readonly player: PlayerId; readonly name: string; readonly revealed: string | null }
   | { readonly kind: 'nobody-died' }
-  | { readonly kind: 'quiet' };
+  | { readonly kind: 'quiet' }
+  /** Load-shedding hit last night (spec "Drama"). The table learns only that the lights went out, never whose power failed. */
+  | { readonly kind: 'blackout' };
 
 /** This morning's news, from public events after the last nightfall (Day step 1). Doctor saves say only that nobody died. Empty before any night. */
 export function morningNews(state: MafiaState): Headline[] {
@@ -24,6 +26,7 @@ export function morningNews(state: MafiaState): Headline[] {
   const name = (id: PlayerId) => view.players.find((p) => p.id === id)?.name ?? '';
   const out: Headline[] = [];
   for (const e of since as GameEvent[]) {
+    if (e.kind === 'blackout') out.unshift({ kind: 'blackout' });
     if (e.kind === 'death' && e.when === 'night') out.push({ kind: 'death', player: e.player, name: name(e.player), revealed: e.revealedRole });
     if (e.kind === 'nobody-died') out.push({ kind: 'nobody-died' });
   }

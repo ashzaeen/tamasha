@@ -8,7 +8,7 @@ const death = { kind: 'death', player: playerId('p1'), name: 'Rina', revealed: n
 describe('Morning newspaper (spec: Drama, Morning newspaper; Table rulings: headlines and awards follow Family friendly)', () => {
   it('every headline and award exists in both languages, death lines carry the name, and Bangla never says খেলা', () => {
     for (const set of [NEWS_FAMILY, NEWS_FULL]) {
-      for (const pool of [set.death, set.nobodyDied, set.quiet]) {
+      for (const pool of [set.death, set.nobodyDied, set.quiet, set.blackout]) {
         expect(pool.length).toBeGreaterThan(0);
         for (const t of pool) {
           expect(t.bn.trim() && t.en.trim()).toBeTruthy();

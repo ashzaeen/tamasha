@@ -37,5 +37,5 @@ Other material:
 
 ## Known gaps
 
-- Balanced setup, 19 players: the Mafia spec says "Same as 17, plus Bodyguard", the same as for 18 players. Probably a typo; to be settled in playtests.
+- (Settled in DECISIONS.md #24: Balanced 19 is correct as written.)
 - Ashtesi, Rastay has no full spec yet (see DECISIONS.md, #6).

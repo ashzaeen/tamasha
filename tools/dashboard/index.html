@@ -3,72 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tamasha · Agent board</title>
+<title>J.A.R.V.I.S. · Tamasha agents</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-:root{--night:#161d45;--wall:#2c2145;--ink:#0d0b14;--paper:#f3e7c9;--mari:#ffb21e;--sin:#c92c41;--teal:#17a398;--pink:#e8558c;--muted:#b9bce0;--tin:#4a5cab}
+:root{--bg:#02070d;--panel:rgba(6,24,38,.72);--cy:#4fd8ff;--cy2:#1ea7d6;--dim:#6f9bb0;--txt:#d8f6ff;--amb:#ffb340;--red:#ff4d5e;--ok:#5cffb0;--line:rgba(79,216,255,.28)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--night);color:var(--paper);font:500 16px/1.5 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}
-header{padding:28px 18px 8px;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-h1{margin:0;font:800 clamp(34px,6vw,52px)/1.05 "Anek Bangla",sans-serif;color:var(--mari);text-shadow:3px 3px 0 var(--sin),6px 6px 0 var(--ink)}
-.sub{color:var(--muted);margin:6px 0 0}
-.bar{display:flex;flex-wrap:wrap;gap:10px}
-button,.btn{font:800 16px/1 "Anek Bangla",sans-serif;min-height:44px;padding:12px 18px;border:3px solid var(--ink);border-radius:18px;background:var(--mari);color:var(--ink);box-shadow:0 5px 0 var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
-button:active,.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
-.btn.quiet{background:transparent;color:var(--paper);border:2px dashed var(--paper);box-shadow:none}
-button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-main{max-width:1240px;margin:0 auto;padding:12px 18px 48px}
-.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:18px 0 26px}
-.tile{background:var(--wall);border:3px solid var(--ink);border-radius:18px;padding:14px 16px;box-shadow:0 5px 0 var(--ink)}
-.tile b{display:block;font:800 26px/1.1 "Anek Bangla",sans-serif;color:var(--paper)}
-.tile span{color:var(--muted);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px}
-.card{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;position:relative}
-.card::after{content:"";position:absolute;inset:7px;border:1.5px dashed rgba(13,11,20,.25);border-radius:16px;pointer-events:none}
-.top{display:flex;justify-content:space-between;gap:10px;align-items:start}.top>div{flex:1}.chip{flex:none}
-.name{font:800 27px/1.05 "Anek Bangla",sans-serif;margin:0}
-.summary{font-weight:700;margin:2px 0 0}
-.chip{font:800 14px/1 "Anek Bangla",sans-serif;padding:7px 11px;border:2.5px solid var(--ink);border-radius:999px;white-space:nowrap;transform:rotate(2deg)}
-.working{background:var(--teal)}.done{background:var(--mari)}.blocked{background:var(--sin);color:#fff}.starting{background:#d9cba6}.waiting{background:#d9cba6}
-.now{background:#fff8e6;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font-size:15px}
-.now small{display:block;font-weight:700;color:#5a5068;font-size:13px}
-.does{font-size:14px;color:#3b3347;margin:0}
-.prog{height:14px;border:2.5px solid var(--ink);border-radius:999px;background:#e3d6b4;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--mari);border-right:2.5px solid var(--ink);transition:width .6s}
-.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#4a4258}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.links a{font:800 14px/1 "Anek Bangla",sans-serif;padding:10px 12px;min-height:40px;display:inline-flex;align-items:center;border:2.5px solid var(--ink);border-radius:14px;background:#fff;text-decoration:none;box-shadow:0 3px 0 var(--ink)}
-.links a.main{background:var(--mari)}
-details{font-size:14px}
-summary{cursor:pointer;font-weight:700}
-details ul{margin:6px 0 0;padding-left:20px}
-.q li{margin-bottom:4px}
-.note{color:var(--muted);font-size:14px;margin-top:28px;max-width:70ch}
-.err{background:var(--sin);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;margin-top:12px;display:none}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+html{background:var(--bg)}
+body{margin:0;color:var(--txt);font:600 16px/1.45 "Rajdhani",system-ui,sans-serif;min-height:100vh;overflow-x:clip;
+  background:
+   radial-gradient(1200px 700px at 50% -10%,rgba(30,167,214,.18),transparent 60%),
+   linear-gradient(rgba(79,216,255,.05) 1px,transparent 1px) 0 0/40px 40px,
+   linear-gradient(90deg,rgba(79,216,255,.05) 1px,transparent 1px) 0 0/40px 40px,var(--bg)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+a{color:var(--cy);text-decoration:none}
+.mono{font-family:"Share Tech Mono",monospace}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 18px 40px}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:18px}
+.brand h1{margin:0;font:900 clamp(24px,4vw,40px)/1 "Orbitron",sans-serif;letter-spacing:.18em;color:var(--cy);text-shadow:0 0 18px rgba(79,216,255,.7)}
+.brand p{margin:6px 0 0;color:var(--dim);letter-spacing:.06em}
+.clock{text-align:right;font:700 clamp(22px,3vw,34px)/1 "Orbitron",sans-serif;color:var(--txt);text-shadow:0 0 12px rgba(79,216,255,.5)}
+.clock small{display:block;font:500 14px/1.4 "Share Tech Mono",monospace;color:var(--dim);margin-top:6px}
+.reactor{width:220px;height:220px;position:relative}
+.reactor svg{width:100%;height:100%;overflow:visible}
+.reactor .val{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.reactor .val b{font:900 40px/1 "Orbitron",sans-serif;color:var(--txt);text-shadow:0 0 16px var(--cy)}
+.reactor .val span{font:500 12px/1.6 "Share Tech Mono",monospace;color:var(--dim);letter-spacing:.2em}
+.spin{transform-origin:110px 110px;animation:spin 24s linear infinite}.spin.r{animation-duration:40s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin:22px 0}
+.stat{border:1px solid var(--line);background:var(--panel);padding:12px 14px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.stat b{display:block;font:700 26px/1.1 "Orbitron",sans-serif}
+.stat span{color:var(--dim);font-size:14px;letter-spacing:.05em}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
+.btn{font:700 14px/1 "Orbitron",sans-serif;letter-spacing:.12em;color:var(--cy);background:rgba(79,216,255,.08);border:1px solid var(--cy);min-height:44px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-transform:uppercase;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:background .2s,box-shadow .2s}
+.btn:hover{background:rgba(79,216,255,.2);box-shadow:0 0 18px rgba(79,216,255,.45)}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--amb);outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}header{grid-template-columns:minmax(0,1fr)}.clock{text-align:left}.reactor{margin:0 auto}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);padding:16px 16px 14px;backdrop-filter:blur(4px);display:flex;flex-direction:column;gap:10px;animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.card::before,.card::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--cy)}
+.card::before{top:-1px;left:-1px;border-right:0;border-bottom:0}.card::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.card.blocked{border-color:rgba(255,77,94,.55)}.card.blocked::before,.card.blocked::after{border-color:var(--red)}
+.card.done::before,.card.done::after{border-color:var(--ok)}
+.head{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center}
+.ring{width:58px;height:58px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;font:700 13px "Orbitron",sans-serif}
+.name{margin:0;font:700 19px/1.15 "Orbitron",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.summary{margin:2px 0 0;color:var(--dim);font-size:15px}
+.state{display:inline-flex;align-items:center;gap:7px;font:500 13px "Share Tech Mono",monospace;letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim);box-shadow:0 0 8px currentColor}
+.working .dot{background:var(--cy);color:var(--cy);animation:pulse 1.6s ease-in-out infinite}
+.done .dot{background:var(--ok);color:var(--ok)}.blocked .dot{background:var(--red);color:var(--red);animation:pulse .8s infinite}.waiting .dot{background:var(--amb);color:var(--amb)}
+@keyframes pulse{50%{opacity:.25}}
+.now{font:500 15px/1.45 "Share Tech Mono",monospace;color:var(--txt);border-left:2px solid var(--cy);padding:6px 10px;background:rgba(79,216,255,.06)}
+.now::before{content:"> ";color:var(--cy)}
+.now .cur{display:inline-block;width:8px;height:15px;background:var(--cy);vertical-align:-2px;margin-left:3px;animation:pulse 1s steps(1) infinite}
+.does{margin:0;color:#a9cddc;font-size:15px}
+details{font-size:15px}summary{cursor:pointer;color:var(--cy);font-weight:700;letter-spacing:.04em}
+details ul{margin:6px 0 0;padding-left:18px;color:#a9cddc}
+.q summary{color:var(--amb)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 12.5px "Share Tech Mono",monospace;color:var(--dim)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{font:700 12px/1 "Orbitron",sans-serif;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:0 12px;min-height:38px;display:inline-flex;align-items:center;background:rgba(79,216,255,.05);transition:all .2s}
+.links a:hover{border-color:var(--cy);box-shadow:0 0 12px rgba(79,216,255,.35)}
+.links a.primary{border-color:var(--cy);color:var(--bg);background:var(--cy)}
+aside{position:sticky;top:16px;border:1px solid var(--line);background:var(--panel);padding:14px}
+aside h2{margin:0 0 10px;font:700 15px "Orbitron",sans-serif;letter-spacing:.16em;color:var(--cy)}
+.feed{list-style:none;margin:0;padding:0;max-height:70vh;overflow:auto;font:500 13.5px/1.45 "Share Tech Mono",monospace}
+.feed li{padding:7px 0;border-bottom:1px dashed rgba(79,216,255,.15)}
+.feed time{color:var(--amb);margin-right:6px}.feed b{color:var(--cy);font-weight:500}
+.alert{display:none;border:1px solid var(--red);color:var(--red);padding:10px 14px;margin:12px 0;font-family:"Share Tech Mono",monospace}
+.foot{color:var(--dim);font-size:14px;margin-top:22px;max-width:80ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>তামাশা · Agent board</h1>
-    <p class="sub" id="updated">Loading…</p>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>J.A.R.V.I.S.</h1>
+      <p>Tamasha build agents · live status</p>
+    </div>
+    <div class="reactor" aria-label="Overall progress">
+      <svg viewBox="0 0 220 220" aria-hidden="true">
+        <defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <circle cx="110" cy="110" r="104" fill="none" stroke="rgba(79,216,255,.18)" stroke-width="1"/>
+        <g class="spin"><circle cx="110" cy="110" r="96" fill="none" stroke="#4fd8ff" stroke-width="2" stroke-dasharray="4 10" opacity=".6"/></g>
+        <g class="spin r"><circle cx="110" cy="110" r="84" fill="none" stroke="#1ea7d6" stroke-width="6" stroke-dasharray="60 24 10 24" opacity=".45"/></g>
+        <circle cx="110" cy="110" r="70" fill="none" stroke="rgba(79,216,255,.15)" stroke-width="8"/>
+        <circle id="arc" cx="110" cy="110" r="70" fill="none" stroke="#4fd8ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 440" transform="rotate(-90 110 110)" filter="url(#glow)" style="transition:stroke-dasharray 1s"/>
+        <circle cx="110" cy="110" r="52" fill="rgba(79,216,255,.06)" stroke="rgba(79,216,255,.35)"/>
+      </svg>
+      <div class="val"><b id="pct">--</b><span>COMPLETE</span></div>
+    </div>
+    <div class="clock"><span id="clock">--:--</span><small id="updated">Connecting…</small></div>
+  </header>
+
+  <div class="controls">
+    <button class="btn" id="refresh" type="button">⟳ Refresh</button>
+    <a class="btn" href="https://claude.ai/code/routines">Cloud tasks</a>
+    <a class="btn" href="https://github.com/ashzaeen/tamasha/blob/main/docs/OPEN-QUESTIONS.md">Open questions</a>
+    <a class="btn" href="https://github.com/ashzaeen/tamasha">Repository</a>
   </div>
-  <div class="bar">
-    <button id="refresh" type="button">↻ Refresh</button>
-    <a class="btn quiet" href="https://claude.ai/code/routines">All cloud tasks</a>
-    <a class="btn quiet" href="https://github.com/ashzaeen/tamasha">Repo</a>
+
+  <div class="alert" id="err" role="alert"></div>
+  <section class="stats" id="stats"></section>
+
+  <div class="layout">
+    <section class="grid" id="grid" aria-label="Agents"></section>
+    <aside>
+      <h2>ACTIVITY LOG</h2>
+      <ul class="feed" id="feed"><li>Waiting for the first push…</li></ul>
+    </aside>
   </div>
-</header>
-<main>
-  <div class="err" id="err"></div>
-  <section class="strip" id="strip"></section>
-  <section class="grid" id="grid"></section>
-  <p class="note">This board reads the repo: each agent's status file on its branch, pull requests, and CI. It refreshes every 5 minutes. To start an agent again or watch it work, open <b>Session</b> on its card. To answer agents' questions, open <b>Open questions</b> and edit the Answer column, or tell Claude.</p>
-</main>
+
+  <p class="foot">Data comes from the public repo: each agent's status file on its branch, pull requests, CI and push events. Refreshes every 5 minutes. <b>Live</b> opens the agent's cloud session to watch it or message it; <b>Task</b> opens its scheduled task, where you can run it again.</p>
+</div>
 <script>
 {
 const REPO = 'ashzaeen/tamasha';
@@ -76,118 +131,129 @@ const RAW = `https://raw.githubusercontent.com/${REPO}`;
 const API = `https://api.github.com/repos/${REPO}`;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hhmm = (d) => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const ago = (iso) => {
-  if (!iso) return '';
   const m = Math.round((Date.now() - new Date(iso)) / 60000);
   if (m < 1) return 'just now';
-  if (m < 60) return `${m} min ago`;
+  if (m < 60) return `${m}m ago`;
   const h = Math.round(m / 60);
-  return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+  return h < 48 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
 };
+const tick = () => { $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
+tick(); setInterval(tick, 1000);
 
-async function getText(url) {
-  const r = await fetch(url, { cache: 'no-store' });
-  return r.ok ? r.text() : null;
-}
+async function getText(url) { const r = await fetch(url, { cache: 'no-store' }); return r.ok ? r.text() : null; }
 async function getJson(url) {
   const r = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
-  if (r.status === 403) throw new Error('GitHub rate limit reached. The board will catch up within the hour.');
+  if (r.status === 403 || r.status === 429) throw new Error('GitHub rate limit reached. Data resumes within the hour.');
   return r.ok ? r.json() : null;
 }
 
 function parseStatus(md) {
   if (!md) return null;
   const line = (k) => (md.match(new RegExp(`^${k}:\\s*(.+)$`, 'mi')) || [])[1]?.trim();
-  const section = (title) => {
-    const m = md.split(/^## /m).find((s) => s.toLowerCase().startsWith(title.toLowerCase()));
-    return m ? m.split('\n').slice(1).filter((l) => /^\s*-\s/.test(l)) : [];
+  const section = (t) => {
+    const s = md.split(/^## /m).find((x) => x.toLowerCase().startsWith(t.toLowerCase()));
+    return s ? s.split('\n').slice(1).filter((l) => /^\s*-\s/.test(l)) : [];
   };
-  const progress = section('Progress');
-  const done = progress.filter((l) => /\[x\]/i.test(l)).length;
+  const progress = section('Progress').map((l) => ({ done: /\[x\]/i.test(l), text: l.replace(/^\s*-\s*\[[ x]\]\s*/i, '') }));
+  const done = progress.filter((p) => p.done).length;
   return {
     status: (line('Status') || 'working').toLowerCase(),
     now: line('Now') || '',
-    progress: progress.map((l) => ({ done: /\[x\]/i.test(l), text: l.replace(/^\s*-\s*\[[ x]\]\s*/i, '') })),
+    progress, done,
     pct: progress.length ? Math.round((done / progress.length) * 100) : 0,
     questions: section('Questions').map((l) => l.replace(/^\s*-\s*/, '')),
     notes: section('Notes from the Integrator').map((l) => l.replace(/^\s*-\s*/, '')),
   };
 }
 
-function card(a, st, pr, lastPush) {
+const ring = (pct, color) => {
+  const c = 2 * Math.PI * 24;
+  return `<div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="rgba(79,216,255,.15)" stroke-width="5"/><circle cx="29" cy="29" r="24" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(pct / 100) * c} ${c}" style="filter:drop-shadow(0 0 4px ${color})"/></svg><b>${pct}%</b></div>`;
+};
+
+function card(a, st, pr, lastPush, i) {
   const isMain = a.branch === 'main';
-  const state = isMain ? 'waiting' : st ? st.status : 'starting';
-  const label = { working: 'Working', done: 'Done', blocked: 'Blocked', starting: 'Starting up', waiting: 'Scheduled' }[state] || state;
-  const now = isMain ? 'Runs every 3 hours: merges branches marked done and syncs the rest.' : st?.now || 'Has not pushed its first status yet.';
+  const state = isMain ? 'waiting' : st ? st.status : 'waiting';
+  const label = isMain ? 'Scheduled' : !st ? 'Booting' : { working: 'Online · working', done: 'Complete', blocked: 'Blocked' }[state] || state;
+  const color = { done: '#5cffb0', blocked: '#ff4d5e', waiting: '#ffb340' }[state] || '#4fd8ff';
+  const pct = isMain ? 0 : st?.pct ?? 0;
+  const now = isMain ? 'Every 3 hours: merge finished branches, sync the rest, collect questions.' : st?.now || 'Session booting. No status pushed yet.';
   const links = [
-    a.routine ? `<a class="main" href="${esc(a.routine)}">Session</a>` : '',
-    !isMain ? `<a href="https://github.com/${REPO}/tree/${esc(a.branch)}">Branch</a>` : `<a href="https://github.com/${REPO}/commits/main">Main</a>`,
-    pr ? `<a href="${esc(pr.html_url)}">PR #${pr.number}${pr.merged_at ? ' · merged' : pr.draft ? ' · draft' : ''}</a>` : '',
-    !isMain ? `<a href="https://github.com/${REPO}/compare/main...${esc(a.branch)}">Changes</a>` : '',
+    a.session ? `<a class="primary" href="${esc(a.session)}">Live</a>` : '',
+    a.routine ? `<a href="${esc(a.routine)}">Task</a>` : '',
+    pr ? `<a href="${esc(pr.html_url)}">PR #${pr.number}${pr.merged_at ? ' ✓' : ''}</a>` : '',
+    !isMain ? `<a href="https://github.com/${REPO}/compare/main...${esc(a.branch)}">Diff</a>` : `<a href="https://github.com/${REPO}/commits/main">Main</a>`,
   ].join('');
-  const prog = st?.progress?.length
-    ? `<div class="prog" title="${st.pct}% of its checklist"><i style="width:${st.pct}%"></i></div>
-       <details><summary>Checklist · ${st.progress.filter((p) => p.done).length}/${st.progress.length}</summary><ul>${st.progress.map((p) => `<li>${p.done ? '✓' : '○'} ${esc(p.text)}</li>`).join('')}</ul></details>`
-    : '';
-  const qs = st?.questions?.length
-    ? `<details class="q"><summary>${st.questions.length} question${st.questions.length > 1 ? 's' : ''} for you</summary><ul>${st.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></details>`
-    : '';
-  const notes = st?.notes?.length ? `<details><summary>Integrator notes</summary><ul>${st.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>` : '';
-  return `<article class="card">
-    <div class="top"><div><h2 class="name">${esc(a.name)}</h2><p class="summary">${esc(a.summary)}</p></div><span class="chip ${esc(state)}">${esc(label)}</span></div>
-    <div class="now"><small>Doing now</small>${esc(now)}</div>
-    ${prog}
+  return `<article class="card ${esc(state)}" style="animation-delay:${i * 60}ms">
+    <div class="head">${ring(pct, color)}<div>
+      <h3 class="name">${esc(a.name)}</h3>
+      <p class="summary">${esc(a.summary)}</p>
+      <div class="state ${esc(state)}"><span class="dot"></span>${esc(label)}</div>
+    </div></div>
+    <div class="now">${esc(now)}${state === 'working' ? '<span class="cur"></span>' : ''}</div>
+    ${st?.progress?.length ? `<details><summary>Checklist ${st.done}/${st.progress.length}</summary><ul>${st.progress.map((p) => `<li>${p.done ? '■' : '□'} ${esc(p.text)}</li>`).join('')}</ul></details>` : ''}
+    ${st?.questions?.length ? `<details class="q"><summary>${st.questions.length} question${st.questions.length > 1 ? 's' : ''} for you</summary><ul>${st.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></details>` : ''}
+    ${st?.notes?.length ? `<details><summary>Integrator notes</summary><ul>${st.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}
     <p class="does">${esc(a.does)}</p>
-    ${qs}${notes}
-    <div class="meta"><span>${esc(a.where)}</span><span>${esc(a.model)}</span>${lastPush ? `<span>Last push ${esc(ago(lastPush))}</span>` : ''}</div>
+    <div class="meta"><span>${esc(a.where)}</span><span>${esc(a.model)}</span><span>${esc(a.branch)}</span>${lastPush ? `<span>push ${esc(ago(lastPush))}</span>` : ''}</div>
     <div class="links">${links}</div>
   </article>`;
 }
 
 async function load() {
   $('err').style.display = 'none';
-  $('updated').textContent = 'Refreshing…';
+  $('updated').textContent = 'Syncing…';
   try {
     const roster = JSON.parse(await getText(`${RAW}/main/.agents/roster.json`));
-    const [pulls, runs, events, questionsMd] = await Promise.all([
+    const [pulls, runs, events, qmd] = await Promise.all([
       getJson(`${API}/pulls?state=all&per_page=50`),
       getJson(`${API}/actions/runs?branch=main&per_page=1`),
       getJson(`${API}/events?per_page=100`),
       getText(`${RAW}/main/docs/OPEN-QUESTIONS.md`),
     ]);
-    const lastPush = {};
+    const byBranch = Object.fromEntries(roster.agents.map((a) => [a.branch, a.name]));
+    const lastPush = {}, feed = [];
     for (const e of events || []) {
       if (e.type !== 'PushEvent') continue;
       const b = e.payload.ref.replace('refs/heads/', '');
       if (!lastPush[b]) lastPush[b] = e.created_at;
+      const msg = e.payload.commits?.at(-1)?.message?.split('\n')[0];
+      feed.push({ t: e.created_at, who: byBranch[b] || b, msg: msg || `${e.payload.size ?? ''} commit(s)` });
     }
-    const statuses = await Promise.all(
-      roster.agents.map((a) => (a.branch === 'main' ? null : getText(`${RAW}/${a.branch}/.agents/status/${a.slug}.md`).then(parseStatus)))
-    );
+    const statuses = await Promise.all(roster.agents.map((a) => (a.branch === 'main' ? null : getText(`${RAW}/${a.branch}/.agents/status/${a.slug}.md`).then(parseStatus))));
     const prFor = (b) => (pulls || []).find((p) => p.head.ref === b);
+    $('grid').innerHTML = roster.agents.map((a, i) => card(a, statuses[i], prFor(a.branch), lastPush[a.branch], i)).join('');
 
-    $('grid').innerHTML = roster.agents.map((a, i) => card(a, statuses[i], prFor(a.branch), lastPush[a.branch])).join('');
+    const builders = statuses.filter((_, i) => roster.agents[i].branch !== 'main');
+    const overall = builders.length ? Math.round(builders.reduce((s, x) => s + (x ? (x.status === 'done' ? 100 : x.pct) : 0), 0) / builders.length) : 0;
+    $('pct').textContent = `${overall}%`;
+    $('arc').setAttribute('stroke-dasharray', `${(overall / 100) * 440} 440`);
 
-    const counts = { working: 0, done: 0, blocked: 0 };
-    statuses.forEach((s) => s && (counts[s.status] = (counts[s.status] || 0) + 1));
+    const n = (k) => builders.filter((s) => s?.status === k).length;
     const ci = runs?.workflow_runs?.[0];
-    const ciText = !ci ? 'No runs yet' : ci.status !== 'completed' ? 'Running' : ci.conclusion === 'success' ? 'Passing' : 'Failing';
-    const openQ = (questionsMd || '').split('\n').filter((l) => /^\|\s*\d+/.test(l) && /\|\s*\|\s*$/.test(l)).length;
-    $('strip').innerHTML = [
-      [`${counts.working}`, 'agents working'],
-      [`${counts.done}`, 'finished, waiting to merge'],
-      [`${counts.blocked}`, 'blocked'],
-      [ciText, `<a href="https://github.com/${REPO}/actions">main CI</a>`],
-      [`${openQ}`, `<a href="https://github.com/${REPO}/blob/main/docs/OPEN-QUESTIONS.md">open questions</a>`],
-    ].map(([b, s]) => `<div class="tile"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
-    $('updated').textContent = `${roster.agents.length} agents · updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    const ciTxt = !ci ? 'NO RUNS' : ci.status !== 'completed' ? 'RUNNING' : ci.conclusion === 'success' ? 'NOMINAL' : 'FAILING';
+    const openQ = (qmd || '').split('\n').filter((l) => /^\|\s*\d+/.test(l) && /\|\s*\|\s*$/.test(l)).length;
+    $('stats').innerHTML = [
+      [n('working'), 'agents online', '#4fd8ff'],
+      [builders.filter((s) => !s).length, 'booting', '#ffb340'],
+      [n('done'), 'complete · awaiting merge', '#5cffb0'],
+      [n('blocked'), 'blocked', n('blocked') ? '#ff4d5e' : '#6f9bb0'],
+      [ciTxt, 'main build', ciTxt === 'NOMINAL' ? '#5cffb0' : ciTxt === 'FAILING' ? '#ff4d5e' : '#ffb340'],
+      [openQ, 'open questions', openQ ? '#ffb340' : '#6f9bb0'],
+    ].map(([b, s, c]) => `<div class="stat"><b style="color:${c};text-shadow:0 0 10px ${c}">${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+    $('feed').innerHTML = feed.length
+      ? feed.slice(0, 40).map((f) => `<li><time>${esc(hhmm(f.t))}</time><b>${esc(f.who)}</b> ${esc(f.msg)}</li>`).join('')
+      : '<li>No pushes yet.</li>';
+    $('updated').textContent = `${roster.agents.length} agents · synced ${hhmm(Date.now())}`;
   } catch (e) {
-    $('err').textContent = e.message || 'Could not reach GitHub.';
+    $('err').textContent = `⚠ ${e.message || 'Cannot reach GitHub.'}`;
     $('err').style.display = 'block';
-    $('updated').textContent = 'Last refresh failed';
+    $('updated').textContent = 'Sync failed';
   }
 }
-
 $('refresh').addEventListener('click', load);
 load();
 setInterval(load, 5 * 60 * 1000);

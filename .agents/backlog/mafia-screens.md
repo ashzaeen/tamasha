@@ -16,7 +16,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Roles step: Party / Balanced preset from the engine, deck by team, lopsided warning, setup checks incl. roles not built yet (Setup step 3)
 - [x] Roles step: swap any role in a preset (−/+ per card, add any built card, Masons as a pair), lopsided warning, setup checks (Default setups: "The host can swap any role")
 - [x] House rules step: every row of the House rules table with engine defaults, phones-only rows hidden on one phone, PIN entry (Setup step 4)
-- [ ] Remember last game's setup choices on the device (Setup "last game's choices are remembered")
+- [x] Remember last game's setup choices on the device: players, preset, swapped deck, house rules; not the PIN (Setup "last game's choices are remembered")
 - [x] Wire Deal to engine dealing (card face from engine.view for that player only; redeal reshuffles in the engine)
 - [x] PIN unlock after the deal (Dealing on one phone step 5)
 - [x] Host lock: lock on background and after 5 min idle, reset PIN by a 3 s hold with a warning to the table (Host mode)
@@ -27,7 +27,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Day screen: timer from house rules, +1 min, time's up, who is alive, talk-only day one (Screen flows 7)
 - [ ] Day: alarm sound at time up; host tools behind the PIN on the table-safe screen (Screen flows 7; Table rulings: Discussion timer)
 - [x] Vote: host taps who is out or nobody; votes needed for majority; revealed Mayor counts extra; revote candidates (Voting, Screen flows 8)
-- [ ] Vote: reminders of who cannot vote (silenced, sent away) once those roles are built
+- [x] Vote: reminders of who cannot vote (silenced, sent away) and the Hammerer's secret extra vote; marks on the day screen (Voting; Day step 2)
 - [x] Proxy step-in before the reveal (every vote-out passes the same screen); Mayor reveal (Table rulings: Proxy; Roles: Mayor)
 - [x] Last words timer for the voted-out player, 30 s (Table rulings: Last words)
 - [x] Reveal / hide dead card per house rule (House rules)

@@ -29,7 +29,7 @@ import { PlayersScreen } from './screens/PlayersScreen';
 import { RolesScreen } from './screens/RolesScreen';
 import { c } from './screens/parts';
 import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
-import { clearSave, loadSave, writeSave } from './screens/useSave';
+import { clearSave, loadLastSetup, loadSave, writeLastSetup, writeSave } from './screens/useSave';
 import { numberedName, s } from './strings';
 
 type Step =
@@ -71,8 +71,13 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
   // Resume a game the app was closed on (spec "Saving and reconnecting").
   useEffect(() => {
     let live = true;
-    loadSave().then((save) => {
-      if (live) setStep(isResumable(save) ? { kind: 'resume', save } : { kind: 'players' });
+    Promise.all([loadSave(), loadLastSetup()]).then(([save, last]) => {
+      if (!live) return;
+      setDraft(last.draft);
+      setPreset(last.preset);
+      setCustomDeck(last.customDeck);
+      setRules(last.rules);
+      setStep(isResumable(save) ? { kind: 'resume', save } : { kind: 'players' });
     });
     return () => {
       live = false;
@@ -129,6 +134,7 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
       houseRules: rules,
     };
     const state = startGame(settings, players, seed(), Date.now());
+    writeLastSetup({ draft, preset, customDeck, rules });
     setGame(state);
     setStep({ kind: 'deal', deal: startDeal(state.players.length) });
   };

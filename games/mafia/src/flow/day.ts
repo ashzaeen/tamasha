@@ -1,5 +1,5 @@
 import type { PlayerId } from '@tamasha/core';
-import { mafiaEngine, proxyCanStepIn, voteWeight, votesThatCanBeCast, type GameEvent, type MafiaPublicView, type MafiaState } from '../engine';
+import { mafiaEngine, proxyCanStepIn, voteWeight, votesThatCanBeCast, type DayMark, type GameEvent, type MafiaPublicView, type MafiaState } from '../engine';
 
 /**
  * Day on one phone with a host (spec "Day", "Voting", "Screen flows: stage 1"
@@ -35,18 +35,32 @@ export interface VoteFacts {
   readonly total: number;
   /** Majority: more than half of `total` (Voting). */
   readonly majority: number;
-  /** Players whose vote counts extra, with the weight (Voting: Mayor). */
-  readonly extra: readonly { readonly player: PlayerId; readonly weight: number }[];
+  /** Players whose vote counts extra, with the weight (Voting: Mayor and Hammerer). `secret` is host-only knowledge. */
+  readonly extra: readonly { readonly player: PlayerId; readonly weight: number; readonly secret: boolean }[];
+  /** Players who cannot vote today, and why (Day step 2: silenced or sent away). */
+  readonly barred: readonly { readonly player: PlayerId; readonly mark: DayMark }[];
 }
 
-/** Reminders for the host while hands are counted (Screen flows: Vote). Only public extras: a revealed Mayor. */
+/**
+ * Reminders for the host while hands are counted (Screen flows: Vote: "the app
+ * reminds the host of extra votes and of players who cannot vote"). Host only:
+ * a Hammerer's extra vote is secret from the table.
+ */
 export function voteFacts(state: MafiaState): VoteFacts {
-  const total = votesThatCanBeCast(state.players, state.settings.limits, state.revealed);
+  const marks = (state.dayMarks ?? {}) as Readonly<Record<string, DayMark>>;
+  const barred = Object.entries(marks).map(([player, mark]) => ({ player: player as PlayerId, mark }));
+  const out = barred.map((b) => b.player);
+  const total = votesThatCanBeCast(state.players, state.settings.limits, state.revealed, out);
   const extra = state.players
-    .filter((p) => p.alive && state.revealed[p.id] !== undefined)
-    .map((p) => ({ player: p.id, weight: voteWeight(p, state.settings.limits, state.revealed) }))
+    .filter((p) => p.alive && !out.includes(p.id))
+    .map((p) => ({ player: p.id, weight: voteWeight(p, state.settings.limits, state.revealed), secret: p.role === 'hammerer' }))
     .filter((x) => x.weight > 1);
-  return { total, majority: Math.floor(total / 2) + 1, extra };
+  return { total, majority: Math.floor(total / 2) + 1, extra, barred };
+}
+
+/** Today's public marks, for the table-safe day screen (Day step 2). */
+export function dayMarks(state: MafiaState): Readonly<Record<string, DayMark>> {
+  return (mafiaEngine.view(state, { kind: 'public' }) as MafiaPublicView).dayMarks ?? {};
 }
 
 /** The living Proxy who may step in for `accused`, if any (Day step 5; Table rulings: Proxy). Host only. */

@@ -3,7 +3,7 @@ import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ROLE_CATALOG, votingAllowedToday, type MafiaAction, type MafiaState, type RoleId } from '../engine';
-import { clock, morningNews, proxyFor, revealedCard, secondsLeft, unrevealedMayors, voteFacts } from '../flow/day';
+import { clock, dayMarks, morningNews, proxyFor, revealedCard, secondsLeft, unrevealedMayors, voteFacts } from '../flow/day';
 import { num, s } from '../strings';
 import { c, PaperCard } from './parts';
 
@@ -87,7 +87,14 @@ export function DayScreen({ locale, game, dispatch, onHostTools }: DayScreenProp
           {game.settings.houseRules.votesNeeded === 'majority' ? `${s.votesNeeded[locale]}: ${num(facts.majority, locale)}` : s.mostVotes[locale]}
         </Text>
         {facts.extra.map((x) => (
-          <Text key={x.player} style={[type.label, styles.warn]}>{`${name(x.player)} ${s.countsAs[locale]} ${num(x.weight, locale)}`}</Text>
+          <Text key={x.player} style={[type.label, styles.warn]}>
+            {`${name(x.player)} ${s.countsAs[locale]} ${num(x.weight, locale)}${x.secret ? ` ${s.secretly[locale]}` : ''}`}
+          </Text>
+        ))}
+        {facts.barred.map((b) => (
+          <Text key={b.player} style={[type.label, styles.warn]}>
+            {`${name(b.player)}: ${s.cannotVote[locale]} (${s[`mark_${b.mark}`][locale]})`}
+          </Text>
         ))}
         <View style={styles.grid}>
           {candidates.map((id) => (
@@ -130,6 +137,7 @@ function Discussion({ locale, game, dispatch, tag, onHostTools }: DayScreenProps
   const left = secondsLeft(endsAt, now);
   const canVote = votingAllowedToday(game);
   const alive = game.players.filter((p) => p.alive);
+  const marks = dayMarks(game);
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       {tag}
@@ -142,6 +150,7 @@ function Discussion({ locale, game, dispatch, tag, onHostTools }: DayScreenProps
         {alive.map((p) => (
           <View key={p.id} style={styles.aliveChip}>
             <Text style={[type.body, styles.paper]}>{p.name}</Text>
+            {marks[p.id] && <Text style={[type.label, styles.warn]}>{s[`mark_${marks[p.id]!}`][locale]}</Text>}
           </View>
         ))}
       </View>

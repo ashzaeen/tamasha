@@ -1,14 +1,14 @@
 import type { Locale, PlayerId, RemoteScreenProps } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { MafiaAction, MafiaPlayerView, MafiaPublicView } from '../engine';
 import { knowsFrom } from '../flow/game';
 import { headlineText } from '../flow/news';
-import { aliveList, phoneStage, voteTargets } from '../flow/phone';
+import { aliveList, canWriteWill, dayWills, phoneStage, voteTargets } from '../flow/phone';
 import { NARRATOR } from '../lines/narrator';
 import { REACTION_FACES } from '../lines/reactions';
-import { REACTIONS } from '../engine';
+import { REACTIONS, WILL_MAX } from '../engine';
 import { num, s } from '../strings';
 import { Knows } from './DealScreen';
 import { c, PaperCard } from './parts';
@@ -97,9 +97,18 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
           {stage.news.map((h, i) => (
             <PaperCard key={i}>
               <Text style={[type.key, styles.ink]}>{headlineText(h, i, view.nightCount, true, locale)}</Text>
+              {h.kind === 'death' && h.will && <Text style={[type.body, styles.ink]}>{`${s.willLabel[locale]}: “${h.will}”`}</Text>}
             </PaperCard>
           ))}
           {view.silentDay && <Text style={[type.key, styles.warn]}>{s.silentDay[locale]}</Text>}
+          {dayWills(view).length > 0 && (
+            <PaperCard>
+              <Text style={[type.label, styles.ink]}>{s.todaysWills[locale]}</Text>
+              {dayWills(view).map((w, i) => (
+                <Text key={i} style={[type.body, styles.ink]}>{`${w.name}: “${w.will}”`}</Text>
+              ))}
+            </PaperCard>
+          )}
           {stage.voting && me.alive && (
             <View style={styles.block}>
               <Text accessibilityRole="header" style={[type.title, styles.paper]}>{s.voteNow[locale]}</Text>
@@ -132,6 +141,13 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
       {stage.kind === 'over' && view.outcome && <Text style={[type.title, styles.paper]}>{winText(view, locale)}</Text>}
       {!me.alive && me.lounge && stage.kind !== 'over' && <Reactions locale={locale} onReact={(reaction) => send({ type: 'ghost-react', from: me.id, reaction })} />}
       <HoldCard locale={locale} view={view} onSeen={() => setSeen(true)} />
+      {canWriteWill(view) && <WillBox key={me.id} locale={locale} saved={me.will ?? ''} onSave={(text) => send({ type: 'set-will', player: me.id, text })} />}
+      {!me.alive && me.will && (
+        <View style={styles.block}>
+          <Text style={[type.label, styles.muted]}>{s.willLocked[locale]}</Text>
+          <Text style={[type.body, styles.paper]}>{`“${me.will}”`}</Text>
+        </View>
+      )}
       <Text style={[type.label, styles.muted]}>{`${s.alive[locale]} (${num(aliveList(view).length, locale)})`}</Text>
       <View style={styles.grid}>
         {aliveList(view).map((p) => (
@@ -209,6 +225,22 @@ function winText(view: Pick<MafiaPublicView, 'outcome'>, locale: Locale): string
   return { town: s.winTown, mafia: s.winMafia, 'third-party': s.winThird, draw: s.winDraw }[o.result][locale];
 }
 
+/** Spec "Player screens": Will, editable while alive, locked at death; up to 280 characters. */
+function WillBox({ locale, saved, onSave }: { locale: Locale; saved: string; onSave: (text: string) => Promise<void> }) {
+  const [text, setText] = useState(saved);
+  const [failed, setFailed] = useState(false);
+  const unchanged = text === saved;
+  return (
+    <View style={styles.block}>
+      <Text accessibilityRole="header" style={[type.key, styles.paper]}>{`${s.yourWill[locale]} (${num(text.length, locale)}/${num(WILL_MAX, locale)})`}</Text>
+      <Text style={[type.label, styles.muted]}>{s.willHint[locale]}</Text>
+      <TextInput value={text} onChangeText={setText} maxLength={WILL_MAX} multiline accessibilityLabel={s.yourWill[locale]} style={[type.body, styles.will]} />
+      <Key label={(unchanged ? s.willSaved : s.saveWill)[locale]} variant="quiet" disabled={unchanged} onPress={() => onSave(text).then(() => setFailed(false), () => setFailed(true))} />
+      {failed && <Text style={[type.label, styles.warn]}>{s.sendFailed[locale]}</Text>}
+    </View>
+  );
+}
+
 /**
  * Spec "Player screens": Out of the game (human host only): harmless reactions to the host phone, with
  * the host's cooldown. A key rests for a moment after each tap; a refusal says to wait.
@@ -254,6 +286,7 @@ function Reactions({ locale, onReact }: { locale: Locale; onReact: (reaction: st
 const REACTION_REST_MS = 3000;
 
 const styles = StyleSheet.create({
+  will: { minHeight: minTap * 2, borderWidth: stroke.control, borderColor: c.ink, borderRadius: radius.switch, backgroundColor: c.paper, color: c.ink, paddingHorizontal: space[3], paddingVertical: space[2], textAlignVertical: 'top' },
   react: { minWidth: minTap, minHeight: minTap, alignItems: 'center', justifyContent: 'center', borderRadius: radius.switch, borderWidth: stroke.control, borderColor: c.paper },
   resting: { opacity: 0.5 },
   emoji: { fontSize: type.title.fontSize },

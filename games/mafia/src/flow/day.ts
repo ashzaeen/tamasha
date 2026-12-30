@@ -7,7 +7,7 @@ import { mafiaEngine, proxyCanStepIn, voteWeight, votesThatCanBeCast, type DayMa
  */
 
 export type Headline =
-  | { readonly kind: 'death'; readonly player: PlayerId; readonly name: string; readonly revealed: string | null }
+  | { readonly kind: 'death'; readonly player: PlayerId; readonly name: string; readonly revealed: string | null; readonly will?: string | null }
   | { readonly kind: 'nobody-died' }
   | { readonly kind: 'quiet' }
   /** Load-shedding hit last night (spec "Drama"). The table learns only that the lights went out, never whose power failed. */
@@ -31,7 +31,7 @@ export function newsFromView(view: Pick<MafiaPublicView, 'events' | 'players'>):
   const out: Headline[] = [];
   for (const e of since as GameEvent[]) {
     if (e.kind === 'blackout') out.unshift({ kind: 'blackout' });
-    if (e.kind === 'death' && e.when === 'night') out.push({ kind: 'death', player: e.player, name: name(e.player), revealed: e.revealedRole });
+    if (e.kind === 'death' && e.when === 'night') out.push({ kind: 'death', player: e.player, name: name(e.player), revealed: e.revealedRole, ...(e.will ? { will: e.will } : {}) });
     if (e.kind === 'nobody-died') out.push({ kind: 'nobody-died' });
   }
   return out.length ? out : [{ kind: 'quiet' }];

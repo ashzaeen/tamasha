@@ -80,6 +80,8 @@ export interface MafiaPlayerView extends Omit<MafiaPublicView, 'kind'> {
     readonly cult: readonly PlayerId[];
     /** The player's own will. */
     readonly will: string | null;
+    /** The Wills house rule is on, so this phone may write one while alive (spec, "Wills"). */
+    readonly willsOn: boolean;
     /** Open chats this player may read tonight. */
     readonly chats: readonly ChatView[];
     /** The Ghost Lounge, for the dead only. */
@@ -176,6 +178,7 @@ export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerVi
       partners: me.role === 'mason' ? state.players.filter((p) => p.role === 'mason' && p.id !== me.id).map((p) => p.id) : [],
       cult: state.cult?.includes(me.id) ? [...state.cult] : [],
       will: state.wills?.[me.id] ?? null,
+      willsOn: state.settings.houseRules.wills,
       chats: chatsFor(state, me.id),
       lounge: me.alive ? null : (state.lounge ?? { messages: [], bets: {}, lastReaction: {} }),
       night: me.alive ? nightTask(state, me.id) : null,

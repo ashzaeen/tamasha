@@ -53,3 +53,25 @@ export function voteTargets(view: MafiaPlayerView): PlayerId[] {
   if (step?.kind === 'voting' && step.candidates) return [...step.candidates];
   return view.players.filter((p) => p.alive).map((p) => p.id);
 }
+
+/**
+ * Wills of players who died today, by day (voted out, or the Proxy in their place), read out with
+ * the news (spec "Wills"; "Day" step 1). Public events only. Night deaths carry theirs in the paper.
+ */
+export function dayWills(view: Pick<MafiaPlayerView, 'events' | 'players'>): readonly { readonly name: string; readonly will: string }[] {
+  let start = -1;
+  view.events.forEach((e, i) => {
+    if (e.kind === 'phase' && e.phase === 'day') start = i;
+  });
+  if (start === -1) return [];
+  const out: { name: string; will: string }[] = [];
+  for (const e of view.events.slice(start + 1)) {
+    if (e.kind === 'death' && e.when === 'day' && e.will) out.push({ name: view.players.find((p) => p.id === e.player)?.name ?? '', will: e.will });
+  }
+  return out;
+}
+
+/** Can this phone write a will right now? Alive, the house rule on, and the game under way (spec "Wills"). */
+export function canWriteWill(view: MafiaPlayerView): boolean {
+  return view.me.alive && view.me.willsOn && (view.phase.kind === 'night' || view.phase.kind === 'day');
+}

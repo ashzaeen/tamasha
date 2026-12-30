@@ -83,6 +83,7 @@ export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly 
               {headlineText(h, headline, game.nightCount, familyFriendly, locale)}
             </Text>
             {h.kind === 'death' && h.revealed && <Text style={[type.body, styles.ink]}>{`${s.wasCard[locale]} ${roleName(h.revealed)}`}</Text>}
+            {h.kind === 'death' && h.will && <Text style={[type.body, styles.ink]}>{`${s.willLabel[locale]}: “${h.will}”`}</Text>}
           </PaperCard>
         </View>
         <Key label={last ? s.toDay[locale] : s.nextHeadline[locale]} onPress={() => setHeadline(headline + 1)} />

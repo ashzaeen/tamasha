@@ -63,3 +63,12 @@ describe("Everyone's phones: Disconnects (spec: the game pauses for the player, 
     }
   });
 });
+
+describe('app narrator: the creator plays, so the pause list hides who has a power', () => {
+  it('at night every away living player is listed, power or not', () => {
+    const s = night();
+    const everyone = trackAway({}, players.map((p) => p.id), 0);
+    expect(pausedFor(s, everyone, 0, true).map((p) => p.id)).toEqual(s.players.filter((p) => p.alive).map((p) => p.id));
+    expect(pausedFor(s, everyone, 0).length).toBeLessThan(players.length);
+  });
+});

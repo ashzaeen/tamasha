@@ -39,6 +39,8 @@ export function CreatorScreen({ locale, game, me, dispatch }: { locale: Locale; 
     // The discussion clock does not run while paused.
     const endsAt = dayEndsAt(game);
     if (paused !== null && endsAt !== null) dispatch({ type: 'set-day-timer', endsAt: endsAt + (Date.now() - paused) });
+    // A fresh window for the step the game was in (a Proxy's chance is not used up by the pause).
+    since.current = { key: stepKey(game), at: Date.now() };
     setPaused(null);
   };
   const stalled = game.phase.kind === 'night' && pendingActors(game).length > 0;

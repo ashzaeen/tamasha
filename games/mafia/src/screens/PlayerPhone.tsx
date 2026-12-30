@@ -290,8 +290,8 @@ function DayClock({ locale, endsAt }: { locale: Locale; endsAt: number }) {
 
 /**
  * Spec "Little Girl on phones" 1-2: hold to see the Mafia's picks without names; the longer the hold,
- * the likelier the Mafia are warned. The press registers the peek at once (no risk at 0 s) so the
- * picks can show while held; the release sends how long it lasted.
+ * the likelier the Mafia are warned. The press registers the peek at once (as one second held) so the
+ * picks can show while held; the release sends the rest of the hold.
  */
 function Peek({ locale, view, name, send }: { locale: Locale; view: MafiaPlayerView; name: (id: PlayerId) => string; send: (a: MafiaAction) => Promise<void> }) {
   const [held, setHeld] = useState<number | null>(null);
@@ -304,10 +304,11 @@ function Peek({ locale, view, name, send }: { locale: Locale; view: MafiaPlayerV
         accessibilityHint={s.peekRisk[locale]}
         onPressIn={() => {
           setHeld(Date.now());
-          send({ type: 'phone-peek', from: me, seconds: 0 }).catch(() => {});
+          // The press itself counts as one second held, so a peek is never free (spec: the longer, the riskier).
+          send({ type: 'phone-peek', from: me, seconds: 1 }).catch(() => {});
         }}
         onPressOut={() => {
-          if (held !== null) send({ type: 'phone-peek', from: me, seconds: Math.round((Date.now() - held) / 100) / 10 }).catch(() => {});
+          if (held !== null) send({ type: 'phone-peek', from: me, seconds: Math.max(0, Math.round((Date.now() - held) / 100) / 10 - 1) }).catch(() => {});
           setHeld(null);
         }}
         style={styles.back}

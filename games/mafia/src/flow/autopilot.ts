@@ -1,4 +1,4 @@
-import { dayEndsAt, liveVoteView, pendingActors, votingAllowedToday, type MafiaAction, type MafiaState } from '../engine';
+import { dayEndsAt, liveVoteView, mafiaAgreement, pendingActors, votingAllowedToday, type MafiaAction, type MafiaState } from '../engine';
 import { readyGate } from './lobby';
 
 /**
@@ -33,7 +33,8 @@ export function autopilot(state: MafiaState, now: number, stepSince: number): Au
       return readyGate(state).all ? act({ type: 'start' }) : { kind: 'idle' };
     case 'night':
       // Night: results resolve automatically once every choice is in ("Slow night": no timer).
-      return pendingActors(state).length === 0 ? act({ type: 'resolve-night' }) : { kind: 'idle' };
+      // The Mafia must agree first (spec "Night": Mafia kill); the creator can force the night on.
+      return pendingActors(state).length === 0 && mafiaAgreement(state).agreed ? act({ type: 'resolve-night' }) : { kind: 'idle' };
     case 'over':
       return { kind: 'idle' };
     case 'day': {

@@ -13,6 +13,8 @@ export function ModeScreen({
   onNext,
   onBack,
   onHowToPlay,
+  onSameTable,
+  sameTableNote,
 }: {
   locale: Locale;
   mode: ModeChoice;
@@ -20,6 +22,10 @@ export function ModeScreen({
   onNext: () => void;
   onBack: () => void;
   onHowToPlay?: () => void;
+  /** Shown when the last game's setup can be dealt as it stands (Done when: deal within two minutes). */
+  onSameTable?: () => void;
+  /** What "Same table again" would deal, for example "10 players · Party". */
+  sameTableNote?: string;
 }) {
   const built = isBuilt(mode);
   const option = (label: LocalizedText, hint: LocalizedText, picked: boolean, soon: boolean, onPress: () => void) => (
@@ -49,6 +55,12 @@ export function ModeScreen({
         {option(s.appNarrator, s.appNarratorHint, mode.narrator === 'app', true, () => onMode({ ...mode, narrator: 'app' }))}
       </View>
       <Key label={built ? s.next[locale] : s.comingSoon[locale]} onPress={onNext} disabled={!built} />
+      {built && onSameTable && (
+        <View style={styles.same}>
+          <Key label={s.sameTable[locale]} variant="ready" onPress={onSameTable} />
+          <Text style={[type.label, styles.muted]}>{`${sameTableNote ? `${sameTableNote}. ` : ''}${s.sameTableHint[locale]}`}</Text>
+        </View>
+      )}
       {onHowToPlay && <Key label={s.howToPlay[locale]} variant="quiet" onPress={onHowToPlay} />}
       <Key label={s.back[locale]} variant="quiet" onPress={onBack} />
     </ScrollView>
@@ -59,6 +71,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.wall },
   content: { padding: space[4], gap: space[4], paddingBottom: space[6] },
   paper: { color: c.paper },
+  muted: { color: c.textMuted },
+  same: { gap: space[1] },
   row: { flexDirection: 'row', gap: space[3] },
   choice: { flex: 1, minHeight: minTap * 2, borderRadius: radius.switch, borderWidth: stroke.control, padding: space[3], gap: space[1] },
   picked: { backgroundColor: c.marigold, borderColor: c.ink },

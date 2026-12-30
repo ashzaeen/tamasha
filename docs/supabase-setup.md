@@ -16,7 +16,7 @@ Players join over the internet through Supabase Realtime (DECISIONS.md #1). Join
    | --- | --- |
    | `EXPO_PUBLIC_SUPABASE_URL` | the Project URL |
    | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | the anon / public key |
-   | `EXPO_PUBLIC_JOIN_BASE_URL` | the address the join page is hosted at, such as `https://play.example.com` (no trailing slash). On the web build it defaults to the page's own address. |
+   | `EXPO_PUBLIC_JOIN_BASE_URL` | the address the join page is hosted at, such as `https://play.example.com` (no trailing slash). Unset, it defaults to `https://ashzaeen.github.io/tamasha/app` (DECISIONS #31). |
 
    `EXPO_PUBLIC_` values are bundled into the app and visible to anyone, so only public values go here. **New key for AGENTS.md:** `EXPO_PUBLIC_JOIN_BASE_URL` (Core should add it to the list there).
 5. Host the web build (`pnpm --filter @tamasha/mobile exec expo export --platform web`, the `dist/` folder) on any static host with a "send every path to index.html" rule, so `/join/K7M2` opens the join page. Use the address from step 4 as `EXPO_PUBLIC_JOIN_BASE_URL`.

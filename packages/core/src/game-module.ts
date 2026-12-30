@@ -47,6 +47,12 @@ export interface GameEngine<State, Action, Settings, View> {
    */
   view(state: State, viewer: Viewer): View;
   isOver(state: State): boolean;
+  /**
+   * Optional late-join hook (DECISIONS #30). Called on the host when someone joins a game already in
+   * progress; return the state with the new player added, or throw to refuse (the phone sees "started").
+   * Without it, a game in progress takes no new players.
+   */
+  join?(state: State, player: Player, ctx: EngineContext): State;
 }
 
 export interface GameScreenProps {

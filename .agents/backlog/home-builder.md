@@ -33,7 +33,7 @@ from what is on main. A duplicate port from this session was reverted on `home/a
 ## Phase 5: first run, empty states, polish
 - [x] First run: the crow introduces itself and points at today's game once; remembered
 - [x] Coming back from a game, the crow teases the game just played
-- [ ] Offline / empty states use the shop or the sleeping cat with one line
+- [x] Offline / empty states use the shop or the sleeping cat with one line (packs: the shut shop; unknown link or game: the sleeping cat; home itself needs no network)
 - [ ] Paper-grain overlay from the mock (a small bundled noise image), off if it costs frames
 - [ ] Performance pass: static art memoised, loops paused off screen, scroll at 60fps on a low-cost Android
 - [ ] Accessibility pass: scenery hidden from screen readers, tappable scenery labelled, 44px targets, focus order

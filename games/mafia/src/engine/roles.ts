@@ -70,6 +70,8 @@ export const STAGE2_BUILT_ROLE_IDS = [
   'announcer',
   'little-girl',
   'mason',
+  'prince',
+  'tough-guy',
 ] as const;
 export type Stage2BuiltRoleId = (typeof STAGE2_BUILT_ROLE_IDS)[number];
 
@@ -116,6 +118,9 @@ const LATER_ROLE_IDS_ALL = [
   'arsonist',
   'cult-leader',
   'lone-wolf',
+  // Added after the spec's roster (spec, "Table rulings": Add later)
+  'prince',
+  'tough-guy',
 ] as const;
 
 export type LaterRoleId = (typeof LATER_ROLE_IDS_ALL)[number];
@@ -170,7 +175,9 @@ export type Power =
   | 'seance'
   | 'announce'
   | 'peek'
-  | 'masons';
+  | 'masons'
+  | 'survive-vote'
+  | 'delayed-death';
 
 export type Timing = 'night' | 'day' | 'passive' | 'none';
 
@@ -388,6 +395,14 @@ export const ROLES: Readonly<Record<BuiltRoleId, RoleDef>> = {
     id: 'mason', team: 'town', name: { bn: 'জিগরি দোস্ত', en: 'Masons' }, stage: 2,
     power: 'masons', timing: 'passive', nightStep: null, canTargetSelf: false, detectiveReads: 'town',
   },
+  'prince': {
+    id: 'prince', team: 'town', name: { bn: 'ভিআইপি', en: 'Prince' }, stage: 2,
+    power: 'survive-vote', timing: 'passive', nightStep: null, canTargetSelf: false, detectiveReads: 'town',
+  },
+  'tough-guy': {
+    id: 'tough-guy', team: 'town', name: { bn: 'লোহার শরীর', en: 'Tough Guy' }, stage: 2,
+    power: 'delayed-death', timing: 'passive', nightStep: null, canTargetSelf: false, detectiveReads: 'town',
+  },
 };
 
 /** Roles whose night action names two players: a swap, or "this player, now aim at that one" (spec, "Night resolution order": redirect). */
@@ -450,6 +465,8 @@ export interface RoleLimits {
   readonly forger: { readonly uses: number };
   /** Spec, Town table, Retributionist: once, from night 3. */
   readonly retributionist: { readonly uses: number; readonly fromNight: number };
+  /** Spec, "Table rulings": Add later. The Prince survives being voted out once. */
+  readonly prince: { readonly uses: number };
   /** Spec, Cult Leader: 1 recruit a night. */
 }
 
@@ -472,6 +489,7 @@ export const DEFAULT_LIMITS: RoleLimits = {
   janitor: { uses: 1 },
   forger: { uses: 1 },
   retributionist: { uses: 1, fromNight: 3 },
+  prince: { uses: 1 },
 };
 
 export function teamOf(role: RoleId): Team {

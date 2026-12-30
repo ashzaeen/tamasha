@@ -180,6 +180,7 @@ export interface NightResolution {
   readonly players: readonly PlayerState[];
   /** Players still doused after tonight. */
   readonly doused: readonly PlayerId[];
+  readonly doomed: readonly PlayerId[];
   readonly cult: readonly PlayerId[];
   readonly wills: Readonly<Record<string, string>>;
   readonly cleaned: readonly PlayerId[];
@@ -267,6 +268,9 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
   // blocked earlier in the order does not block (DECISIONS #9).
   // Escort acts before Chatterbox (spec, resolution order step 2).
   const blocked = new Set<PlayerId>();
+  // Load-shedding: the one power that failed tonight is blocked, so it is not spent and does not visit.
+  const blackout = state.choices.blackout;
+  if (blackout && blackout !== 'mafia') for (const p of state.players) if (p.alive && p.role === blackout) blocked.add(p.id);
   const blocksLanded = new Set<PlayerId>();
   for (const a of [...actsBy('jailor'), ...actsBy('escort'), ...actsBy('chatterbox')]) {
     if (blocked.has(a.actor.id)) continue;
@@ -281,7 +285,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
       : roleOf(a) === 'strongman' || !blocked.has(a.actor.id);
 
   let nextDoused: readonly PlayerId[] = state.doused ?? [];
-  const killLands = killer !== null && killTarget !== null && !blocked.has(killer.id) && get(killTarget).alive;
+  const killLands = blackout !== 'mafia' && killer !== null && killTarget !== null && !blocked.has(killer.id) && get(killTarget).alive;
 
   // 3. Disguise.
   const framed = new Set<PlayerId>(actsBy('framer').filter(carriedOut).map((a) => a.target.id));
@@ -406,6 +410,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
 
   const attacks: Attack[] = [];
   const deaths: PlayerId[] = [];
+  const wounded: PlayerId[] = [];
   for (const p of state.players) {
     const entry = attackMap.get(p.id);
     if (!entry) continue;
@@ -415,6 +420,10 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     const effective = protectedIds.has(p.id) ? entry.piercing : entry.attackers.length;
     if (effective === 0) {
       outcome = 'protected';
+    } else if (target.role === 'tough-guy' && !(state.doomed ?? []).includes(p.id) && target.extraLives === 0) {
+      // Spec, "Table rulings": the Tough Guy dies a day after being attacked.
+      outcome = 'wounded';
+      wounded.push(p.id);
     } else if (target.extraLives >= effective) {
       // "Godfather or Bulletproof is attacked": loses a life; dies when none are left.
       outcome = 'life-lost';
@@ -576,6 +585,8 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     ignited,
     marks,
     caught,
+    blackout: state.choices.blackout ?? null,
+    wounded,
     chats: chatLog(state),
     recruited,
     cleaned,
@@ -593,7 +604,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
   };
   // An Amnesiac who became a Guardian Angel or Executioner gets an assigned player.
   const players = assignGoals(state.players.map((p) => get(p.id)), undefined, remembered.map((r) => r.player));
-  return { record, players, doused: nextDoused, cult: nextCult, wills: nextWills, cleaned: [...(state.cleaned ?? []), ...cleaned] };
+  return { record, players, doomed: [...(state.doomed ?? []), ...wounded], doused: nextDoused, cult: nextCult, wills: nextWills, cleaned: [...(state.cleaned ?? []), ...cleaned] };
 }
 
 /**
@@ -608,8 +619,8 @@ export function detectiveReading(target: PlayerState, framed: boolean): Reading 
 
 /** Resolves the night, applies deaths, checks for a win and moves to the morning. */
 export function finishNight(state: MafiaState, ctx: EngineContext): MafiaState {
-  const { record, players, doused, cult, wills, cleaned } = resolveNight(state, ctx);
-  const withLives: MafiaState = { ...state, players, doused, ...(state.cult ? { cult } : {}), wills, cleaned };
+  const { record, players, doused, doomed, cult, wills, cleaned } = resolveNight(state, ctx);
+  const withLives: MafiaState = { ...state, players, doused, doomed, ...(state.cult ? { cult } : {}), wills, cleaned };
   const dead = applyDeaths(withLives, record.deaths, 'night');
   const caughtEvent: GameEvent[] = record.caught ? [{ kind: 'little-girl-caught', visibility: 'host', player: record.caught }] : [];
   const hostEvents: GameEvent[] = record.attacks

@@ -25,4 +25,4 @@ Area: games/mafia/src/engine. Public API stays additive. Spec: docs/games/mafia/
 ## Later
 - [ ] Custom cards (rules side)
 - [ ] Story replay data
-- [ ] Load-shedding events, Prince and Tough Guy (spec "Add later")
+- [x] Load-shedding events, Prince and Tough Guy (spec "Add later")

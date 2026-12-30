@@ -24,10 +24,10 @@ describe('Roles (spec, "Roles")', () => {
     for (const id of STAGE1_ROLE_IDS) expect(ROLES[id].stage).toBe(1);
   });
 
-  it('Names: every role in the three spec tables is in the catalog (24 Town, 13 Mafia, 10 Third Party)', () => {
+  it('Names: every role in the three spec tables is in the catalog (24 Town plus Prince and Tough Guy, 13 Mafia, 10 Third Party)', () => {
     const all = Object.values(ROLE_CATALOG);
     expect(all).toHaveLength(STAGE1_ROLE_IDS.length + STAGE2_BUILT_ROLE_IDS.length + LATER_ROLE_IDS.length);
-    expect(all.filter((r) => r.team === 'town')).toHaveLength(24);
+    expect(all.filter((r) => r.team === 'town')).toHaveLength(26);
     expect(all.filter((r) => r.team === 'mafia')).toHaveLength(13);
     expect(all.filter((r) => r.team === 'third-party')).toHaveLength(10);
     for (const r of all) {
@@ -114,16 +114,17 @@ describe('Roles (spec, "Roles")', () => {
       janitor: { uses: 1 },
       forger: { uses: 1 },
       retributionist: { uses: 1, fromNight: 3 },
+      prince: { uses: 1 },
     });
   });
 
   it('isRoleId knows every catalog role and nothing else', () => {
     expect(isRoleId('serial-killer')).toBe(true);
     expect(isRoleId('toString')).toBe(false);
-    expect(isRoleId('prince')).toBe(false);
+    expect(isRoleId('wizard')).toBe(false);
     expect(isStage1Role('escort')).toBe(false);
     expect(isBuiltRole('escort')).toBe(true);
     expect(isBuiltRole('cupid')).toBe(true);
-    expect(isBuiltRole('prince')).toBe(false);
+    expect(isBuiltRole('wizard')).toBe(false);
   });
 });

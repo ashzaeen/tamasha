@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 1, host Players grid (eliminate/revive/undo), then role help and resume
+Now: Phase 1, role help and how to play, then resume after close and host lock
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -8,7 +8,8 @@ Now: Phase 1, host Players grid (eliminate/revive/undo), then role help and resu
 - [x] Deal: pass-the-phone model + hold-to-reveal screen with redeal and host hand-off
 - [x] Roles step (Party/Balanced from the engine), House rules step with PIN, real deal through engine.view, PIN unlock
 - [x] One phone, human host is playable end to end: night script with result signals, morning news, discussion timer, vote, Proxy, Mayor, last words, end screen with all cards
-- [ ] Phase 1 remaining: host Players grid, lock on idle, role help, how to play, resume after close, swap roles, mode step
+- [x] Host Players grid (eliminate/revive/undo); two-target night picks
+- [ ] Phase 1 remaining: lock on idle, role help, how to play, resume after close, swap roles, mode step
 - [ ] Phase 2: stage 1 polish (replay, scoreboard, ghosts)
 - [ ] Phase 3: stage 2 (all roles, app narrator on one phone, custom cards)
 - [ ] Phase 4: everyone's phones, human host

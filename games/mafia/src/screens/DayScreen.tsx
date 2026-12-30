@@ -14,6 +14,8 @@ export interface DayScreenProps {
   locale: Locale;
   game: MafiaState;
   dispatch: (action: MafiaAction) => void;
+  /** Opens the host's Players tool. */
+  onHostTools?: () => void;
 }
 
 /** Ticks once a second while mounted; the clock is read here, never inside the engine. */
@@ -32,7 +34,7 @@ function useNow(active: boolean): number {
  * morning news one headline at a time, then a table-safe discussion screen,
  * then the host taps who is out.
  */
-export function DayScreen({ locale, game, dispatch }: DayScreenProps) {
+export function DayScreen({ locale, game, dispatch, onHostTools }: DayScreenProps) {
   const [headline, setHeadline] = useState(0);
   const news = morningNews(game);
   const step = game.phase.kind === 'day' ? game.phase.step : null;
@@ -70,7 +72,7 @@ export function DayScreen({ locale, game, dispatch }: DayScreenProps) {
     );
   }
 
-  if (step.kind === 'discussion') return <Discussion locale={locale} game={game} dispatch={dispatch} tag={tag} />;
+  if (step.kind === 'discussion') return <Discussion locale={locale} game={game} dispatch={dispatch} tag={tag} onHostTools={onHostTools} />;
 
   // 4. The vote: the group counts hands and the host taps who is out, or nobody.
   if (step.kind === 'voting') {
@@ -122,7 +124,7 @@ export function DayScreen({ locale, game, dispatch }: DayScreenProps) {
   return <AfterVote locale={locale} game={game} dispatch={dispatch} tag={tag} eliminated={step.eliminated} lastWords={step.lastWords} name={name} roleName={roleName} />;
 }
 
-function Discussion({ locale, game, dispatch, tag }: DayScreenProps & { tag: React.ReactNode }) {
+function Discussion({ locale, game, dispatch, tag, onHostTools }: DayScreenProps & { tag: React.ReactNode }) {
   const [endsAt, setEndsAt] = useState(() => Date.now() + game.settings.houseRules.discussionMinutes * 60_000);
   const now = useNow(true);
   const left = secondsLeft(endsAt, now);
@@ -151,6 +153,7 @@ function Discussion({ locale, game, dispatch, tag }: DayScreenProps & { tag: Rea
           <Key label={s.endDay[locale]} onPress={() => dispatch({ type: 'end-day' })} />
         </>
       )}
+      {onHostTools && <Key label={s.hostPlayers[locale]} variant="quiet" onPress={onHostTools} />}
     </ScrollView>
   );
 }

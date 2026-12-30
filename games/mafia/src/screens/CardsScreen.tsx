@@ -2,7 +2,7 @@ import type { Locale } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { isHostOnly, ROLE_CATALOG, TEAM_NAMES, type BuiltRoleId, type CardProblem, type CustomCard, type Team } from '../engine';
+import { ROLE_CATALOG, TEAM_NAMES, type BuiltRoleId, type CardProblem, type CustomCard, type Team } from '../engine';
 import {
   CARD_NAME_MAX,
   CUSTOM_DESCRIPTION_MAX,
@@ -70,11 +70,14 @@ export function CardsScreen({ locale, box, onBox, onClose }: { locale: Locale; b
       <Text style={[type.body, styles.muted]}>{s.myCardsHint[locale]}</Text>
       {box.cards.length === 0 && <Text style={[type.body, styles.muted]}>{s.noCardsYet[locale]}</Text>}
       {box.cards.map((card) => (
-        <PaperCard key={card.id}>
-          <Text style={[type.key, styles.ink]}>{card.name.en || card.name.bn}</Text>
-          <Text style={[type.label, card.team === 'mafia' ? styles.sindoor : styles.inkMuted]}>{TEAM_NAMES[card.team][locale]}</Text>
-          <Text style={[type.body, styles.ink]}>{powerLine(card, locale)}</Text>
-          {!!(card.description.en || card.description.bn) && <Text style={[type.label, styles.inkMuted]}>{card.description.en || card.description.bn}</Text>}
+        <View key={card.id} style={styles.group}>
+          <PaperCard>
+            <Text style={[type.key, styles.ink]}>{card.name.en || card.name.bn}</Text>
+            <Text style={[type.label, card.team === 'mafia' ? styles.sindoor : styles.inkMuted]}>{TEAM_NAMES[card.team][locale]}</Text>
+            <Text style={[type.body, styles.ink]}>{powerLine(card, locale)}</Text>
+            {!!(card.description.en || card.description.bn) && <Text style={[type.label, styles.inkMuted]}>{card.description.en || card.description.bn}</Text>}
+          </PaperCard>
+          {/* Keys sit on the wall, not on the card, so the quiet keys stay readable. */}
           {confirmDelete === card.id ? (
             <View style={styles.row}>
               <View style={styles.grow}>
@@ -100,7 +103,7 @@ export function CardsScreen({ locale, box, onBox, onClose }: { locale: Locale; b
               </View>
             </View>
           )}
-        </PaperCard>
+        </View>
       ))}
       <Key label={s.makeCard[locale]} variant="start" onPress={() => setEditing({ id: newId(), draft: EMPTY_DRAFT })} />
       <Key label={s.back[locale]} variant="quiet" onPress={onClose} />
@@ -174,7 +177,6 @@ function CardEditor({ locale, draft: start, onSave, onCancel }: { locale: Locale
         <Text style={[type.key, styles.ink]}>{d.name.trim() || '—'}</Text>
         <Text style={[type.label, d.team === 'mafia' ? styles.sindoor : styles.inkMuted]}>{TEAM_NAMES[d.team][locale]}</Text>
         <Text style={[type.body, styles.ink]}>{powerLine(d, locale)}</Text>
-        {isHostOnly(toCard(d, 'preview')) && <Text style={[type.label, styles.sindoor]}>{s.cardHostOnly[locale]}</Text>}
       </PaperCard>
 
       {problems.map((p) => (

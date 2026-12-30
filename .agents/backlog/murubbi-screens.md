@@ -69,4 +69,4 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [ ] Avatar on the join page itself, before the game starts (the join page is Core's; needs the join to carry an avatar)
 - [ ] Selfies (on the phones only, deleted after the game, never on the share card): needs a camera library in the app (expo-image-picker or expo-camera)
 - [ ] Sound board for the host-only game master
-- [ ] Polish pass: motion, reduced motion, both languages on every screen
+- [ ] Polish pass: motion, reduced motion, both languages on every screen (setup and the hold-to-see turn checked in a browser in both languages; setup hint now says the first Murubbi is random, per spec "Turn order"; reveal, pick, result and end still to walk through)

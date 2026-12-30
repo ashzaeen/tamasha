@@ -51,7 +51,7 @@ export const copy = {
   removeCard: ((text: string) => ({ bn: `বাদ: ${text}`, en: `Remove: ${text}` })) as Fn<[string]>,
   customLocal: { bn: 'এই কার্ডগুলো এখন শুধু এই ফোনে থাকে।', en: 'These cards stay on this phone for now.' },
   playersLabel: { bn: 'কে কে আছে?', en: "Who's playing?" },
-  playersHint: { bn: 'যে ক্রমে লিখবে, সেই ক্রমে মুরুব্বি হবে।', en: 'The Murubbi role goes round in this order.' },
+  playersHint: { bn: 'প্রথম মুরুব্বি লটারিতে, তারপর এই ক্রমে ঘুরবে।', en: 'The first Murubbi is drawn at random, then the role goes round in this order.' },
   namePlaceholder: ((n: number) => ({ bn: `খেলোয়াড় ${num(n, 'bn')}`, en: `Player ${n}` })) as Fn<[number]>,
   nameLabel: ((n: number) => ({ bn: `খেলোয়াড় ${num(n, 'bn')} এর নাম`, en: `Player ${n} name` })) as Fn<[number]>,
   addPlayer: { bn: 'আরেকজন', en: 'Add one' },

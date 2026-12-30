@@ -1,0 +1,110 @@
+import { createRng, HostRoom, MemoryHub, PlayerSession, playerId, type PlayerId } from '@tamasha/core';
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_SETTINGS, mafiaEngine, type MafiaAction, type MafiaPlayerView, type MafiaSettings, type MafiaState, type MafiaView } from '../engine';
+import { endNightAction, hostStage, lobbyCheck, phoneSettings, seatsIn } from './lobby';
+import { authorizeFor } from './rooms';
+
+const bytes = (seed: number) => {
+  const rng = createRng(seed);
+  return (n: number) => Uint8Array.from({ length: n }, () => rng.int(256));
+};
+
+async function table(n: number) {
+  const hub = new MemoryHub();
+  let hostId: PlayerId | null = null;
+  const room = await HostRoom.open<MafiaState, MafiaAction, MafiaSettings, MafiaView>({
+    transport: hub.transport('host'),
+    engine: mafiaEngine,
+    gameId: 'mafia',
+    maxPlayers: 21,
+    random: bytes(7),
+    createContext: () => ({ rng: createRng(3), now: 0 }),
+    authorize: authorizeFor(() => hostId),
+  });
+  hostId = room.addLocalPlayer('Host').id;
+  const phones: PlayerSession[] = [];
+  for (let i = 0; i < n; i++) {
+    const session = new PlayerSession({
+      transport: hub.transport(`p${i}`),
+      code: room.code,
+      roomKey: room.roomKey,
+      name: `Player ${i + 1}`,
+      deviceId: `dev${i}`,
+      random: bytes(100 + i),
+      schedule: () => () => {},
+    });
+    await session.start();
+    await hub.settle();
+    phones.push(session);
+  }
+  return { hub, room, hostId: hostId!, phones };
+}
+
+describe('everyone\'s phones lobby (spec "Dealing on everyone\'s phones")', () => {
+  it('needs 5 to 20 players, the host not counted (meta: 5-20)', () => {
+    expect(lobbyCheck(3)).toEqual({ count: 3, missing: 2, issue: 'too-few' });
+    expect(lobbyCheck(5)).toEqual({ count: 5, missing: 0, issue: null });
+    expect(lobbyCheck(21).issue).toBe('too-many');
+  });
+
+  it('the host seat is in the room but not among the players who get a card', async () => {
+    const { room, hostId } = await table(5);
+    const seats = seatsIn(room.info(), hostId);
+    expect(seats).toHaveLength(5);
+    expect(seats.some((p) => p.id === hostId)).toBe(false);
+  });
+
+  it('start deals only the joined phones; each phone receives only its own card (Done when: no hidden information)', async () => {
+    const { hub, room, hostId, phones } = await table(6);
+    room.start(phoneSettings(DEFAULT_SETTINGS, hostId));
+    await hub.settle();
+    const state = room.snapshot().state!;
+    expect(state.players).toHaveLength(6);
+    expect(state.players.some((p) => p.id === hostId)).toBe(false);
+    for (const phone of phones) {
+      const view = phone.getState().sync?.view as MafiaPlayerView;
+      expect(view.kind).toBe('player');
+      const me = state.players.find((p) => p.id === view.me.id)!;
+      expect(view.me.role).toBe(me.role);
+      // The phone holds exactly that player's engine.view, never the host's state (view tests cover its contents).
+      expect(view).toEqual(JSON.parse(JSON.stringify(mafiaEngine.view(state, { kind: 'player', playerId: me.id }))));
+      const got = JSON.stringify(hub.deliveries.filter((d) => d.to === `p${phones.indexOf(phone)}`));
+      expect(got).not.toContain('"kind":"host"');
+    }
+  });
+
+  it('the host drives the game: start, then a night that waits for phones and can be forced (Everyone\'s phones: Slow night)', async () => {
+    const { hub, room, hostId } = await table(6);
+    room.start(phoneSettings(DEFAULT_SETTINGS, hostId));
+    await hub.settle();
+    expect(hostStage(room.snapshot().state!).kind).toBe('deal');
+    room.dispatch(hostId, { type: 'start' });
+    let state = room.snapshot().state!;
+    const stage = hostStage(state);
+    if (stage.kind === 'night') {
+      expect(stage.waiting.length).toBeGreaterThan(0);
+      expect(endNightAction(stage.waiting)).toEqual({ type: 'force-end-night' });
+      room.dispatch(hostId, endNightAction(stage.waiting));
+      state = room.snapshot().state!;
+      expect(state.phase.kind).not.toBe('night');
+    } else {
+      // House rules can start with day.
+      expect(stage.kind).toBe('day');
+    }
+  });
+
+  it('a joined phone cannot send host actions (Host mode: only the host overrides)', async () => {
+    const { hub, room, hostId, phones } = await table(5);
+    room.start(phoneSettings(DEFAULT_SETTINGS, hostId));
+    await hub.settle();
+    await phones[0]!.dispatch({ type: 'start' });
+    await hub.settle();
+    expect(room.snapshot().state!.phase.kind).toBe('deal');
+    expect(phones[0]!.getState().lastError).toBeDefined();
+  });
+
+  it('every choice in resolves the night at once', () => {
+    expect(endNightAction([])).toEqual({ type: 'resolve-night' });
+    expect(endNightAction([playerId('p1')])).toEqual({ type: 'force-end-night' });
+  });
+});

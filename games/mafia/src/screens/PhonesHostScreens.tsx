@@ -1,0 +1,201 @@
+import type { GameRooms, Locale, PlayerId, RoomInfo } from '@tamasha/core';
+import { Key, minTap, PlayerCup, PlayerCups, radius, Sky, SKY_SIZE, space, stroke, type, Wall } from '@tamasha/ui';
+import type { ReactNode } from 'react';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { endNightAction, lobbyCheck, seatsIn } from '../flow/lobby';
+import type { MafiaAction, MafiaState } from '../engine';
+import { num, s } from '../strings';
+import type { MafiaRoom } from './useHostRoom';
+import { c, PaperCard } from './parts';
+
+/** An arrival screen: the full scene behind the content (design system: arrival screens). */
+function Scene({ children }: { children: ReactNode }) {
+  const { width, height } = useWindowDimensions();
+  return (
+    <View style={styles.night}>
+      <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Sky width={width} />
+        <Wall width={width} height={Math.max(0, height - (width * SKY_SIZE.height) / SKY_SIZE.width)} seed={7} ledge />
+      </View>
+      {children}
+    </View>
+  );
+}
+
+/**
+ * Lobby on the host phone (spec "Dealing on everyone's phones" 1-2; DECISIONS #1): the QR code and
+ * room code, joiners waiting for approval, who is in, and Next once there are 5-20 players.
+ */
+export function LobbyScreen({
+  locale,
+  rooms,
+  room,
+  info,
+  hostId,
+  failed,
+  onRetry,
+  onBack,
+  onNext,
+}: {
+  locale: Locale;
+  rooms: GameRooms;
+  room: MafiaRoom | null;
+  info: RoomInfo | null;
+  hostId: PlayerId | null;
+  failed: boolean;
+  onRetry: () => void;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  if (failed || !room || !info) {
+    return (
+      <Scene>
+        <View style={styles.centre}>
+          <PaperCard>
+            <Text accessibilityLiveRegion="polite" style={[type.title, styles.ink]}>
+              {failed ? s.lobbyFailed[locale] : s.lobbyOpening[locale]}
+            </Text>
+          </PaperCard>
+          {failed && <Key label={s.tryAgain[locale]} onPress={onRetry} />}
+          <Key label={s.back[locale]} variant="quiet" onPress={onBack} />
+        </View>
+      </Scene>
+    );
+  }
+  const link = rooms.joinLink(room);
+  const seats = seatsIn(info, hostId);
+  const check = lobbyCheck(seats.length);
+  return (
+    <Scene>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text accessibilityRole="header" style={[type.title, styles.paper]}>
+          {s.lobbyTitle[locale]}
+        </Text>
+        {!rooms.online && <Text style={[type.body, styles.warn]}>{s.lobbyOffline[locale]}</Text>}
+        <PaperCard>
+          <View style={styles.qr}>
+            {link ? <rooms.QrCode link={link} code={room.code} size={200} locale={locale} /> : <Text style={[type.body, styles.ink]}>{s.lobbyNoLink[locale]}</Text>}
+            {!link && <Text style={[type.headline, styles.ink]}>{room.code.split('').join(' ')}</Text>}
+          </View>
+          <Text style={[type.body, styles.ink]}>{s.lobbyScan[locale]}</Text>
+        </PaperCard>
+        <Text style={[type.label, styles.muted]}>{s.lobbyHostNote[locale]}</Text>
+        {info.pending.map((req) => (
+          <View key={req.id} style={styles.request} accessibilityLiveRegion="polite">
+            <Text style={[type.key, styles.paper]}>{`${req.name} ${req.kind === 'rejoin' ? s.wantsBack[locale] : s.wantsIn[locale]}`}</Text>
+            <View style={styles.row}>
+              <View style={styles.grow}>
+                <Key label={s.keepOut[locale]} variant="quiet" onPress={() => room.deny(req.id)} />
+              </View>
+              <View style={styles.grow}>
+                <Key label={s.letIn[locale]} variant="ready" onPress={() => room.approve(req.id)} />
+              </View>
+            </View>
+          </View>
+        ))}
+        <Text style={[type.label, styles.muted]}>{`${s.joined[locale]}: ${num(seats.length, locale)}`}</Text>
+        <PlayerCups>
+          {seats.map((p, i) => (
+            <PlayerCup
+              key={p.id}
+              name={p.name}
+              fill={p.connected ? 1 : 0.3}
+              status={p.connected ? s.joined[locale] : s.away[locale]}
+              enterDelay={i * 60}
+            />
+          ))}
+        </PlayerCups>
+        {check.issue === 'too-few' && <Text style={[type.body, styles.warn]}>{`${s.waitingFor[locale]}: ${num(check.missing, locale)}`}</Text>}
+        {check.issue === 'too-many' && <Text style={[type.body, styles.warn]}>{s.tooMany[locale]}</Text>}
+        <Key label={s.next[locale]} variant="start" disabled={check.issue !== null} onPress={onNext} />
+        <Key label={s.closeRoom[locale]} variant="quiet" onPress={onBack} />
+      </ScrollView>
+    </Scene>
+  );
+}
+
+/** After the deal (spec "Dealing on everyone's phones" 3-4): each phone holds its own card; the host starts. */
+export function CardsOutScreen({ locale, onStart }: { locale: Locale; onStart: () => void }) {
+  return (
+    <View style={[styles.wall, styles.centre]}>
+      <Text accessibilityRole="header" style={[type.title, styles.paper]}>
+        {s.cardsOut[locale]}
+      </Text>
+      <Text style={[type.body, styles.muted]}>{s.cardsOutHint[locale]}</Text>
+      <Key label={s.startPlay[locale]} variant="start" onPress={onStart} />
+    </View>
+  );
+}
+
+/**
+ * The host's night on everyone's phones (spec "Night": all players act at once, results resolve
+ * automatically; "Slow night": no timer, the host can force it on). Shows who is still choosing,
+ * by name only: never what anyone picked.
+ */
+export function PhonesNightScreen({
+  locale,
+  game,
+  waiting,
+  dispatch,
+  onHostTools,
+}: {
+  locale: Locale;
+  game: MafiaState;
+  waiting: readonly PlayerId[];
+  dispatch: (action: MafiaAction) => void;
+  onHostTools: () => void;
+}) {
+  const night = game.phase.kind === 'night' ? game.phase.night : game.nightCount;
+  const name = (id: PlayerId) => game.players.find((p) => p.id === id)?.name ?? '';
+  return (
+    <ScrollView style={styles.wall} contentContainerStyle={styles.content}>
+      <Text style={[type.label, styles.muted]}>{`${s.night[locale]} ${num(night, locale)}`}</Text>
+      <Text accessibilityRole="header" style={[type.title, styles.paper]}>
+        {s.phonesNight[locale]}
+      </Text>
+      <View style={styles.panel} accessibilityLiveRegion="polite">
+        {waiting.length === 0 ? (
+          <Text style={[type.body, styles.paper]}>{s.allChosen[locale]}</Text>
+        ) : (
+          <>
+            <Text style={[type.label, styles.warn]}>{`${s.stillChoosing[locale]} (${num(waiting.length, locale)})`}</Text>
+            <View style={styles.chips}>
+              {waiting.map((id) => (
+                <View key={id} style={styles.chip}>
+                  <Text style={[type.body, styles.paper]}>{name(id)}</Text>
+                </View>
+              ))}
+            </View>
+          </>
+        )}
+      </View>
+      {waiting.length === 0 ? (
+        <Key label={s.toMorning[locale]} variant="start" onPress={() => dispatch(endNightAction(waiting))} />
+      ) : (
+        <>
+          <Text style={[type.label, styles.muted]}>{s.forceHint[locale]}</Text>
+          <Key label={s.forceMorning[locale]} variant="quiet" onPress={() => dispatch(endNightAction(waiting))} />
+        </>
+      )}
+      <Key label={s.hostPlayers[locale]} variant="quiet" onPress={onHostTools} />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  night: { flex: 1, backgroundColor: c.night },
+  wall: { flex: 1, backgroundColor: c.wall },
+  centre: { flex: 1, padding: space[4], gap: space[4], justifyContent: 'center', width: '100%', maxWidth: 560, alignSelf: 'center' },
+  content: { padding: space[4], gap: space[4], paddingBottom: space[6], width: '100%', maxWidth: 560, alignSelf: 'center' },
+  qr: { alignItems: 'center', gap: space[2] },
+  request: { gap: space[2], padding: space[3], borderRadius: radius.switch, borderWidth: stroke.detail, borderColor: c.marigold },
+  row: { flexDirection: 'row', gap: space[3] },
+  grow: { flex: 1 },
+  panel: { gap: space[2], padding: space[3], borderRadius: radius.switch, borderWidth: stroke.detail, borderColor: c.paper, borderStyle: 'dashed' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  chip: { minHeight: minTap, justifyContent: 'center', paddingHorizontal: space[3], borderRadius: radius.small, borderWidth: stroke.detail, borderColor: c.paper },
+  paper: { color: c.paper },
+  ink: { color: c.ink },
+  muted: { color: c.textMuted },
+  warn: { color: c.marigold },
+});

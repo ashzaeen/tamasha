@@ -16,6 +16,7 @@ export function ModeScreen({
   onSameTable,
   sameTableNote,
   onPractice,
+  canJoin = false,
 }: {
   locale: Locale;
   mode: ModeChoice;
@@ -29,8 +30,10 @@ export function ModeScreen({
   sameTableNote?: string;
   /** Opens the two-minute practice round (spec "Beginners"). */
   onPractice?: () => void;
+  /** The app can open a room for everyone's phones (GameScreenProps.rooms). */
+  canJoin?: boolean;
 }) {
-  const built = isBuilt(mode);
+  const built = isBuilt(mode, canJoin);
   const option = (label: LocalizedText, hint: LocalizedText, picked: boolean, soon: boolean, onPress: () => void) => (
     <Pressable
       accessibilityRole="radio"
@@ -51,14 +54,14 @@ export function ModeScreen({
       </Text>
       <View style={styles.row} accessibilityRole="radiogroup">
         {option(s.onePhone, s.onePhoneHint, mode.phones === 'one-phone', false, () => onMode({ ...mode, phones: 'one-phone' }))}
-        {option(s.ownPhones, s.ownPhonesHint, mode.phones === 'own-phones', true, () => onMode({ ...mode, phones: 'own-phones' }))}
+        {option(s.ownPhones, s.ownPhonesHint, mode.phones === 'own-phones', !canJoin, () => onMode({ ...mode, phones: 'own-phones' }))}
       </View>
       <View style={styles.row} accessibilityRole="radiogroup">
-        {option(s.humanHost, s.humanHostHint, mode.narrator === 'host', mode.phones !== 'one-phone', () => onMode({ ...mode, narrator: 'host' }))}
-        {option(s.appNarrator, s.appNarratorHint, mode.narrator === 'app', mode.phones !== 'one-phone', () => onMode({ ...mode, narrator: 'app' }))}
+        {option(s.humanHost, s.humanHostHint, mode.narrator === 'host', !isBuilt({ ...mode, narrator: 'host' }, canJoin), () => onMode({ ...mode, narrator: 'host' }))}
+        {option(s.appNarrator, s.appNarratorHint, mode.narrator === 'app', !isBuilt({ ...mode, narrator: 'app' }, canJoin), () => onMode({ ...mode, narrator: 'app' }))}
       </View>
       <Key label={built ? s.next[locale] : s.comingSoon[locale]} onPress={onNext} disabled={!built} />
-      {built && onSameTable && (
+      {built && mode.phones === 'one-phone' && onSameTable && (
         <View style={styles.same}>
           <Key label={s.sameTable[locale]} variant="ready" onPress={onSameTable} />
           <Text style={[type.label, styles.muted]}>{`${sameTableNote ? `${sameTableNote}. ` : ''}${s.sameTableHint[locale]}`}</Text>

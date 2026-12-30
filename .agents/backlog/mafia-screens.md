@@ -72,13 +72,15 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 
 ## Phase 4: stage 3 (everyone's phones, human host)
 
-- [ ] Lobby: QR join through Supabase joining API, names, host start (Dealing on everyone's phones; DECISIONS #1) [needs Networker API]
+- [x] Lobby: QR join through the joining API (HostRoom), approve or keep out joiners, who is in, 5-20 gate, host seat with no card, then Roles and House rules for the joined count and start (Dealing on everyone's phones; DECISIONS #1)
 - [x] Player phone home: hold to see my card (with who it knows), alive list, today's news; renders only engine.view for that player (RemoteScreen)
 - [ ] Ready gate before the first phase; host can skip the wait
 - [x] Player night task: same layout and length for every role, no sounds or vibration (Player screens: Night); shared TurnForm with the narrated night
 - [ ] Mafia live picks and agreement; forced end picks randomly (Night: Mafia kill)
-- [ ] Public live vote with voters per name; host starts and ends the vote (Voting) [phone side done: vote chips with live counts; host side waits on the lobby]
-- [ ] Host Night screen watching choices arrive live
+- [x] Public live vote with voters per name; host starts and ends the vote (Voting): host day screen shows counts, voters, who has not voted, End the vote
+- [x] Host Night screen watching choices arrive live: who is still choosing (names only), Bring the morning, or force it with the random Mafia pick (Everyone's phones: Slow night)
+- [ ] Host Night on phones: free-text power rulings before the bulletin, blackout button, result log for the host
+- [ ] Everyone's phones: save the room (HostSnapshot) and resume after the host app closes; same players deal again without rescanning
 - [ ] Disconnect pause with skip; rejoin by name, host approves new device (Saving and reconnecting)
 - [ ] Out-of-game reactions to the host with cooldown (Player screens)
 

@@ -10,7 +10,11 @@ export interface ModeChoice {
 
 export const DEFAULT_MODE: ModeChoice = { phones: 'one-phone', narrator: 'host' };
 
-/** Which setups can be played today: one phone, with a human host (stage 1) or the app narrating (stage 2, spec "Build order"). */
-export function isBuilt(mode: ModeChoice): boolean {
-  return mode.phones === 'one-phone';
+/**
+ * Which setups can be played today (spec "Build order"): one phone with a human host (stage 1) or the
+ * app narrating (stage 2), and everyone's phones with a human host (stage 3) when the app can open a room.
+ */
+export function isBuilt(mode: ModeChoice, canJoin = false): boolean {
+  if (mode.phones === 'one-phone') return true;
+  return canJoin && mode.narrator === 'host';
 }

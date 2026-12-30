@@ -11,4 +11,8 @@ describe('Mode step (spec: Modes; Setup step 1; Build order)', () => {
     expect(isBuilt({ phones: 'own-phones', narrator: 'host' })).toBe(false);
     expect(isBuilt({ phones: 'own-phones', narrator: 'app' })).toBe(false);
   });
+  it('everyone\'s phones with a human host is playable once the app can open a room (stage 3, DECISIONS #1)', () => {
+    expect(isBuilt({ phones: 'own-phones', narrator: 'host' }, true)).toBe(true);
+    expect(isBuilt({ phones: 'own-phones', narrator: 'app' }, true)).toBe(false);
+  });
 });

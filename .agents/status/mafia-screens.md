@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 4 next: host lobby on everyone's phones (open room, QR, approve joiners, start with hostId), then the host's live night and vote controls. Sounds wait on an audio player (see Questions)
+Now: Phase 4: ready gate before the first phase, then disconnect pause and rejoin approval, then save and resume a room
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -26,6 +26,7 @@ Now: Phase 4 next: host lobby on everyone's phones (open room, QR, approve joine
 - [x] Held card shows who it knows (Cupid's lovers, Masons, assigned player, Mafia teammates)
 - [x] Setup library: make your own, edit, copy, delete, share as a file, import by paste with preview, checks
 - [x] Everyone's phones, player side: RemoteScreen with card, night turn (shared TurnForm), news, live vote; host seat (engine hostId) and phone permissions
+- [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen
 - [ ] Phase 2: stage 1 polish (sounds, Ghost Lounge QR, shareable newspaper)
 - [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
 - [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)
@@ -51,6 +52,10 @@ Now: Phase 4 next: host lobby on everyone's phones (open room, QR, approve joine
 - Q: On a player's turn, a Mafia member with their own power (Framer, Chatterbox) sees two lists; everyone else sees one. | Options: keep (the screen is private and every turn lasts at least 7 s) / give everyone a second decoy list | Chose: keep for now
 - Q: Importing a setup file: the phone has no file picker yet. | Options: add expo-document-picker to open .json files / paste the file's text for now | Chose: paste for now; sharing uses the system share sheet. Will add the picker if you approve the dependency
 - Q: Can a player vote for themselves on their own phone? | Options: yes (the engine allows it; a Jester may want to) / no | Chose: yes
+
+- Q: On everyone's phones, does the host phone need the PIN and lock? | Options: no, it is the host's own phone / yes, as on one phone | Chose: no PIN on phones; the host keeps their phone. Will add the lock if you want it
+- Q: "Same players, deal again" on everyone's phones: a room deals once (HostRoom.start only from the lobby). | Options: open a fresh room and everyone scans again / ask Core for a "restart in the same room" call | Chose: fresh room for now; a same-room restart would be a small Core addition, flagged for the Networker
+- Q: Mode step: everyone's phones with the app narrating stays "coming soon" (Phase 5). | Chose: yes
 
 ## Questions for the Mafia Engineer
 - I added an optional `hostId` to MafiaSettings (setup leaves that seat out of the deal), with engine/hostSeat.test.ts. It lets a human host sit in the room on everyone's phones without playing, like Murubbi's host-only game master. Shout if you want it shaped differently.

@@ -1,8 +1,9 @@
 # Murubbi Engineer
 Status: done
-Now: Finished. Engine, tests and docs are on murubbi/engine, pnpm check is green (draft PR #6). Waiting for the Integrator to merge.
+Now: Order #chat-2 handled: backlog written, #29 freeze tested. Only launch content (from PM) remains.
 
 ## Progress
+- Order #chat-2: wrote backlog covering the whole area; engine already complete, so status stays done pending launch content
 - [x] Types, settings, the four presets, validation (settings.test.ts)
 - [x] Decks as data, the spec's test deck in both languages, themes, family friendly and mature tags, built-in/custom/both, removed cards, reshuffle, two-blank prompts (deck.test.ts)
 - [x] Rounds, anonymous shuffled answers, reveal, pick, scoring, refill, Murubbi rotation, host-only (round.test.ts)

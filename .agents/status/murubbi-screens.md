@@ -1,20 +1,21 @@
 # Murubbi Screens
 Status: working
-Now: order #chat-2 (English name per DECISIONS #26), then familyFriendly (#27)
+Now: Phase 5 (avatars and selfies, polish pass); waiting on Core for late join (#30), host-only dispatch and a live Supabase test
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
-- [ ] Phase 2: the rest of one phone. Done: group vote on one phone, the settings sheet (setup and mid-game), custom cards, game master controls, saved setups and groups, the tutorial. Next: remove a card, sudden death check
+- [x] Phase 2: the rest of one phone: group vote, the settings sheet with presets and twist points (setup and mid-game), custom cards, game master controls (remove a prompt or an answer card), saved setups and groups, the tutorial, best answers inside their prompt, a "Sudden death" round label
 - [ ] Phase 3: twists. Done on one phone: entrances (explained the first time), Current Gese, Choto Bhai, Mehman Ashche, Bua, Pasher Basar Aunty, Rishta Uncle vote, fire a twist. Left: Murubbi Ashche! (own phones only)
-- [ ] Phase 4: everyone's phones. Done: lobby with QR and approvals, the player phone for every phase (shared with the host phone), the TV first pass, presence to disconnect/rejoin, a room test proving each phone gets only its own view. Not yet tested live: no Supabase project exists
-- [ ] Phase 5: finish
+- [ ] Phase 4: everyone's phones. Done: lobby with QR and approvals, the player phone for every phase (shared with the host phone), heckle reactions, the TV (timer, nodding Murubbi, scoreboard), the mid-game settings sheet, presence to disconnect/rejoin, a room test proving each phone gets only its own view. Left: late join (needs Core hook, #30), host-only game master (needs HostRoom host dispatch), a live test (no Supabase project yet)
+- [ ] Phase 5: finish. Done: the share card for the line of the night (shares as text). Left: share as an image, avatars and selfies, sound board, polish pass
 - Order #chat-2: English name back to Uncle Heard That on the game's screens (DECISIONS #26); kept the one-phone Nalish freeze (#29); added the optional `familyFriendly` prop to GameScreenProps and passed it from the app; setup starts from it (#27)
 
-## Spec review (this run)
+## Spec review (earlier run)
 - Fixed: the one-phone "who shouted?" list left out the writer (a leak); engine errors showed in English (now one localized line); own-phone Nalish key showed after the window was taken; own-phone vote listed your own answer and ignored the Current Gese dark; ad hoc sizes replaced with tokens; TV names joined per language
 - Kept: on one phone, tapping a voter's own card is refused, which tells the table it was theirs (the voter pointed at it). See Questions for the Murubbi Engineer
 
 ## Questions for the product manager
+- Q: Sharing the top answer as an image needs react-native-view-shot and expo-sharing in the app | Options: add both (app dependency change) / keep sharing as text | Chose: text for now; the share card is built so capture can be added in one place
 - Q: Two-finger use for hold-to-see: the thumb holds the key and another finger taps a card | Options: keep (spec: "hold to see the hand, tap a card") / tap to toggle | Chose: keep, as the spec says; screen readers get a toggle
 
 - Q: DECISIONS #2 says custom cards are uploaded with a consent notice, but no upload service exists yet | Options: keep them on the device until Core ships uploads / block custom cards | Chose: on the device, with a line saying so; the upload hooks in when Core has it

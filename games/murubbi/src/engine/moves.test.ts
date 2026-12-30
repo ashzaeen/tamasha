@@ -53,6 +53,19 @@ describe('Player moves: Nalish', () => {
     expect(g.state.phase).toBe('result');
   });
 
+  it('Nalish window (DECISIONS #29): pausing freezes the 5 seconds and resuming continues them', () => {
+    const g = new Game({}, 4);
+    const [w, caller] = g.answerers;
+    g.pickWinner(w);
+    g.advance(3000);
+    g.do({ type: 'pause' });
+    g.advance(60_000);
+    expect(g.state.phase).toBe('nalish');
+    g.do({ type: 'resume' });
+    g.do({ type: 'nalish', playerId: caller as never, accused: w as never });
+    expect(g.state.phase).toBe('result');
+  });
+
   it('Nalish window: a call after the window is refused', () => {
     const g = new Game({}, 4);
     const [w, caller] = g.answerers;

@@ -1,6 +1,6 @@
 # Networker
-Status: working
-Now: Only the live Supabase test remains, blocked (no project)
+Status: blocked
+Now: Only the live Supabase test remains, blocked (no Supabase project; needs the product manager to follow docs/supabase-setup.md)
 
 ## Progress
 - [x] Transport interface, in-memory transport, Supabase Realtime transport (lazy-loaded)

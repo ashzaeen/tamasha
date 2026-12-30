@@ -41,6 +41,9 @@ import { c } from './screens/parts';
 import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
 import { clearSave, loadHangout, loadLastSetup, loadLibrary, loadSave, writeHangout, writeLastSetup, writeLibrary, writeSave } from './screens/useSave';
 import { LibraryScreen } from './screens/LibraryScreen';
+import { CardsOutScreen, LobbyScreen, PhonesNightScreen } from './screens/PhonesHostScreens';
+import { useHostRoom } from './screens/useHostRoom';
+import { hostStage, phoneSettings, seatsIn } from './flow/lobby';
 import { numberedName, playerCountLabel, s } from './strings';
 
 type Step =
@@ -48,11 +51,15 @@ type Step =
   | { kind: 'resume'; save: SavedGame }
   | { kind: 'mode' }
   | { kind: 'players' }
+  /** Everyone's phones: the room's lobby, in place of typing names. */
+  | { kind: 'lobby' }
   | { kind: 'roles' }
   | { kind: 'rules' }
   | { kind: 'deal'; deal: DealState }
   | { kind: 'unlock' }
-  | { kind: 'play' };
+  | { kind: 'play' }
+  /** Everyone's phones, human host: the game runs in the room; this phone is the host's control room. */
+  | { kind: 'phones' };
 
 /** Fresh randomness for each deal. Read here, outside the engine, and passed in through EngineContext. */
 const seed = () => Math.floor(Math.random() * 2 ** 31);
@@ -62,7 +69,7 @@ const seed = () => Math.floor(Math.random() * 2 ** 31);
  * One phone, human host: Players -> Roles -> House rules + PIN -> Deal -> PIN unlock
  * -> night and day until someone wins -> End.
  */
-export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScreenProps) {
+export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: GameScreenProps) {
   const [mode, setMode] = useState<ModeChoice>(DEFAULT_MODE);
   const [draft, setDraft] = useState<PlayersDraft>(emptyDraft);
   const [preset, setPreset] = useState<PresetId>('party');
@@ -89,6 +96,11 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
   const [locked, setLocked] = useState(false);
   const [pinWarning, setPinWarning] = useState(false);
   const lastTouch = useRef(Date.now());
+  // Everyone's phones (DECISIONS #1): the room stays open from the lobby through the end of the game.
+  const onPhones = mode.phones === 'own-phones';
+  const roomOpen = onPhones && (step.kind === 'lobby' || step.kind === 'roles' || step.kind === 'rules' || step.kind === 'phones');
+  const host = useHostRoom(rooms, roomOpen, s.hostSeat[locale]);
+  const phonesGame = step.kind === 'phones' ? host.game : null;
   // Hangout scoreboard: each finished game scores once.
   const [hangout, setHangout] = useState<Hangout>(EMPTY_HANGOUT);
   const scored = useRef<MafiaState | null>(null);
@@ -97,14 +109,15 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
     loadLibrary().then(setLibrary);
   }, []);
   useEffect(() => {
-    if (!game || game.phase.kind !== 'over' || scored.current === game) return;
-    scored.current = game;
+    const done = phonesGame ?? game;
+    if (!done || done.phase.kind !== 'over' || scored.current === done) return;
+    scored.current = done;
     setHangout((h) => {
-      const next = addGame(h, game);
+      const next = addGame(h, done);
       writeHangout(next);
       return next;
     });
-  }, [game]);
+  }, [game, phonesGame]);
 
   // Resume a game the app was closed on (spec "Saving and reconnecting").
   useEffect(() => {
@@ -170,7 +183,26 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
     setPlace(parsePlace(save.place));
     setStep(save.step.kind === 'deal' ? { kind: 'deal', deal: save.step.deal } : save.game.settings.narrator === 'app' ? { kind: 'play' } : { kind: 'unlock' });
   };
-  const players = toPlayers(draft, (i) => numberedName(i, locale));
+  const players = step.kind === 'lobby' || ((step.kind === 'roles' || step.kind === 'rules') && onPhones)
+    ? (host.info ? seatsIn(host.info, host.hostId) : []).map((p) => ({ id: p.id, name: p.name }))
+    : toPlayers(draft, (i) => numberedName(i, locale));
+
+  const chosenSettings = () => ({
+    ...DEFAULT_SETTINGS,
+    setup: customDeck && deckSize(customDeck) === players.length ? ({ kind: 'custom', roles: customDeck } as const) : ({ kind: 'preset', preset } as const),
+    houseRules: rules,
+    limits,
+    narrator: mode.narrator,
+  });
+
+  /** Everyone's phones: deal to the room; each phone gets only its own view. */
+  const startPhones = () => {
+    if (!host.hostId) return;
+    writeLastSetup({ draft, preset, customDeck, rules, mode });
+    setHostNotes(EMPTY_NOTES);
+    setPlace(null);
+    if (host.start(phoneSettings(chosenSettings(), host.hostId))) setStep({ kind: 'phones' });
+  };
 
   const deal = () => {
     const settings = {
@@ -204,12 +236,14 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
     if (help !== 'roles') return null;
     // During play: the cards actually dealt. Before the deal: the chosen setup's cards.
     const roles: RoleId[] =
-      game && step.kind === 'play'
+      phonesGame
+        ? [...new Set(phonesGame.players.map((p) => p.role))]
+        : game && step.kind === 'play'
         ? [...new Set(game.players.map((p) => p.role))]
         : (Object.keys(customDeck ?? presetDeck(preset, players.length) ?? {}) as RoleId[]);
     return <RoleHelpScreen locale={locale} roles={roles} onClose={() => setHelp(null)} />;
   })();
-  if (helpScreen && step.kind !== 'play') return helpScreen;
+  if (helpScreen && step.kind !== 'play' && step.kind !== 'phones') return helpScreen;
   const warning = pinWarning ? <PinResetWarning locale={locale} onDone={() => setPinWarning(false)} /> : null;
   if (warning && step.kind !== 'play') return warning;
 
@@ -243,7 +277,8 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
           onBack={onExit}
           onHowToPlay={() => setHelp('how')}
           onPractice={() => setHelp('practice')}
-          onNext={() => setStep({ kind: 'players' })}
+          onNext={() => setStep({ kind: onPhones ? 'lobby' : 'players' })}
+          canJoin={!!rooms}
           onSameTable={
             canDealSameSetup({ draft, preset, customDeck, rules, mode })
               ? () => {
@@ -253,6 +288,24 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
               : undefined
           }
           sameTableNote={`${playerCountLabel(players.length, locale)} · ${s[preset][locale]}${customDeck && deckSize(customDeck) === players.length ? ` (${s.swapped[locale]})` : ''}`}
+        />
+      );
+    case 'lobby':
+      if (!rooms) return null;
+      return (
+        <LobbyScreen
+          locale={locale}
+          rooms={rooms}
+          room={host.room}
+          info={host.info}
+          hostId={host.hostId}
+          failed={host.failed}
+          onRetry={host.retry}
+          onBack={() => setStep({ kind: 'mode' })}
+          onNext={() => {
+            if (customDeck && deckSize(customDeck) !== players.length) setCustomDeck(null);
+            setStep({ kind: 'roles' });
+          }}
         />
       );
     case 'players':
@@ -311,7 +364,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
           onDeck={setCustomDeck}
           onLibrary={() => setShowLibrary(true)}
           blocked={mode.narrator === 'app' ? appBlockedRoles(customDeck ?? presetDeck(preset, players.length) ?? {}) : []}
-          onBack={() => setStep({ kind: 'players' })}
+          onBack={() => setStep({ kind: onPhones ? 'lobby' : 'players' })}
           onNext={() => setStep({ kind: 'rules' })}
         />
       );
@@ -320,13 +373,13 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
         <HouseRulesScreen
           locale={locale}
           mode={mode.phones}
-          needsPin={mode.narrator === 'host'}
+          needsPin={mode.narrator === 'host' && !onPhones}
           rules={rules}
           onRules={setRules}
           pin={pin}
           onPin={setPin}
           onBack={() => setStep({ kind: 'roles' })}
-          onNext={deal}
+          onNext={onPhones ? startPhones : deal}
         />
       );
     case 'deal':
@@ -369,6 +422,66 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
           }}
         />
       );
+    case 'phones': {
+      if (!phonesGame) return <View style={styles.wall} />;
+      const pg = phonesGame;
+      const stage = hostStage(pg);
+      const tools = (
+        <>
+          {hostTools && (
+            <View style={StyleSheet.absoluteFill}>
+              <HostPlayersScreen
+                locale={locale}
+                game={pg}
+                dispatch={host.dispatch}
+                onClose={() => setHostTools(false)}
+                onRoleHelp={() => setHelp('roles')}
+                notes={hostNotes}
+                onNotes={setHostNotes}
+              />
+            </View>
+          )}
+          {helpScreen && <View style={StyleSheet.absoluteFill}>{helpScreen}</View>}
+        </>
+      );
+      if (stage.kind === 'deal') return <CardsOutScreen locale={locale} onStart={() => host.dispatch({ type: 'start' })} />;
+      if (stage.kind === 'night')
+        return (
+          <View style={styles.fill}>
+            <PhonesNightScreen locale={locale} game={pg} waiting={stage.waiting} dispatch={host.dispatch} onHostTools={() => setHostTools(true)} />
+            {tools}
+          </View>
+        );
+      if (stage.kind === 'day')
+        return (
+          <View style={styles.fill}>
+            <DayScreen key={`phones-day-${pg.phase.kind === 'day' ? pg.phase.day : 0}`} locale={locale} game={pg} familyFriendly={familyFriendly} dispatch={host.dispatch} phones onHostTools={() => setHostTools(true)} />
+            {tools}
+          </View>
+        );
+      return (
+        <EndScreen
+          locale={locale}
+          game={pg}
+          hangout={hangout}
+          familyFriendly={familyFriendly}
+          onNewHangout={() => {
+            setHangout(EMPTY_HANGOUT);
+            writeHangout(EMPTY_HANGOUT);
+          }}
+          // A room deals once: the next game opens a fresh room, and the table scans in again.
+          onAgain={() => {
+            setHostTools(false);
+            host.retry();
+            setStep({ kind: 'lobby' });
+          }}
+          onPlayers={() => {
+            setHostTools(false);
+            setStep({ kind: 'mode' });
+          }}
+        />
+      );
+    }
     case 'play':
       if (!game) return null;
       if (game.phase.kind === 'night' || game.phase.kind === 'day') {

@@ -2,7 +2,7 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ROLE_CATALOG, votingAllowedToday, type MafiaAction, type MafiaState, type RoleId } from '../engine';
+import { liveVoteView, ROLE_CATALOG, votingAllowedToday, type MafiaAction, type MafiaState, type RoleId } from '../engine';
 import { clock, dayMarks, morningNews, proxyFor, revealedCard, secondsLeft, unrevealedMayors, voteFacts } from '../flow/day';
 import { canSilentDay, isSilentDay, loadSheddingOn, silentDayRolls } from '../flow/loadShedding';
 import { headlineText } from '../flow/news';
@@ -27,6 +27,8 @@ export interface DayScreenProps {
   onPlace?: (place: DayPlace) => void;
   /** The app narrates on one phone: the whole table sees this screen, so nothing host-only shows. */
   narrated?: boolean;
+  /** Everyone's phones: players vote on their own phones; the host watches the count and ends the vote (Host screens: Day). */
+  phones?: boolean;
 }
 
 /** Ticks once a second while mounted; the clock is read here, never inside the engine. */
@@ -45,7 +47,7 @@ function useNow(active: boolean): number {
  * morning news one headline at a time, then a table-safe discussion screen,
  * then the host taps who is out.
  */
-export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly = true, resume, onPlace, narrated = false }: DayScreenProps) {
+export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly = true, resume, onPlace, narrated = false, phones = false }: DayScreenProps) {
   const [headline, setHeadline] = useState(resume?.headline ?? 0);
   // The discussion timer's end; kept across a resume (Saving and reconnecting).
   const [endsAt, setEndsAt] = useState<number | null>(resume?.endsAt ?? null);
@@ -113,12 +115,16 @@ export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly 
             {`${name(b.player)}: ${s.cannotVote[locale]} (${s[`mark_${b.mark}`][locale]})`}
           </Text>
         ))}
-        <View style={styles.grid}>
-          {candidates.map((id) => (
-            <Tap key={id} label={name(id)} onPress={() => dispatch({ type: 'vote-out', target: id })} />
-          ))}
-          <Tap label={s.nobody[locale]} dashed onPress={() => dispatch({ type: 'vote-out', target: null })} />
-        </View>
+        {phones ? (
+          <PhoneVotes locale={locale} game={game} candidates={candidates} name={name} onClose={() => dispatch({ type: 'close-vote' })} />
+        ) : (
+          <View style={styles.grid}>
+            {candidates.map((id) => (
+              <Tap key={id} label={name(id)} onPress={() => dispatch({ type: 'vote-out', target: id })} />
+            ))}
+            <Tap label={s.nobody[locale]} dashed onPress={() => dispatch({ type: 'vote-out', target: null })} />
+          </View>
+        )}
         {narrated
           ? // The table sees this screen: the Mayor claims it out loud, and the key names nobody.
             // It shows whenever the deck has a Mayor, so its presence says nothing about who is left.
@@ -230,6 +236,30 @@ function Discussion({
   );
 }
 
+/** The live count as votes arrive from phones: each name with its count and voters, who has not voted, and the host's end key (spec "Voting"; "Player screens": Vote). */
+function PhoneVotes({ locale, game, candidates, name, onClose }: { locale: Locale; game: MafiaState; candidates: readonly PlayerId[]; name: (id: PlayerId) => string; onClose: () => void }) {
+  const live = liveVoteView(game);
+  const abstained = live.votes.filter((v) => v.choice === null).map((v) => name(v.voter));
+  return (
+    <View style={styles.panel} accessibilityLiveRegion="polite">
+      {candidates.map((id) => {
+        const voters = live.votes.filter((v) => v.choice === id).map((v) => name(v.voter));
+        return (
+          <View key={id} style={styles.voteRow}>
+            <Text style={[type.key, styles.paper]}>{`${name(id)} · ${num(live.counts[id] ?? 0, locale)}`}</Text>
+            {voters.length > 0 && <Text style={[type.label, styles.muted]}>{voters.join(', ')}</Text>}
+          </View>
+        );
+      })}
+      {abstained.length > 0 && <Text style={[type.label, styles.muted]}>{`${s.nobody[locale]}: ${abstained.join(', ')}`}</Text>}
+      <Text style={[type.label, live.waiting.length ? styles.warn : styles.muted]}>
+        {live.waiting.length ? `${s.notVotedYet[locale]}: ${live.waiting.map(name).join(', ')}` : s.allVoted[locale]}
+      </Text>
+      <Key label={s.closeVote[locale]} variant="start" onPress={onClose} />
+    </View>
+  );
+}
+
 function clockText(seconds: number, locale: Locale): string {
   const t = clock(seconds);
   return locale === 'bn' ? t.replace(/\d/g, (d) => num(Number(d), 'bn')) : t;
@@ -298,6 +328,7 @@ const styles = StyleSheet.create({
   tap: { minHeight: minTap + space[3], minWidth: minTap * 2, paddingHorizontal: space[4], borderRadius: radius.switch, borderWidth: stroke.control, borderColor: c.paper, justifyContent: 'center', alignItems: 'center' },
   dashed: { borderStyle: 'dashed' },
   silent: { backgroundColor: c.marigold, borderColor: c.ink, borderWidth: stroke.control, borderRadius: radius.switch, padding: space[3] },
+  voteRow: { minHeight: minTap, justifyContent: 'center', gap: space[1] },
   panel: { gap: space[2], padding: space[3], borderRadius: radius.switch, borderWidth: stroke.detail, borderColor: c.paper, borderStyle: 'dashed' },
   masthead: { borderBottomWidth: stroke.control, borderColor: c.ink, paddingBottom: space[2], gap: space[1] },
 });

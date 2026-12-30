@@ -1,9 +1,11 @@
 import type { Locale } from '@tamasha/core';
 import { Key, space, type } from '@tamasha/ui';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { mafiaEngine, ROLE_CATALOG, TEAM_NAMES, type MafiaPublicView, type MafiaState } from '../engine';
 import { s } from '../strings';
 import { c, PaperCard } from './parts';
+import { ReplayScreen } from './ReplayScreen';
 
 /**
  * End of the game (spec "Winning"; "Screen flows: stage 1" step 9): the winner,
@@ -11,7 +13,9 @@ import { c, PaperCard } from './parts';
  * and story replay arrive in later slices.
  */
 export function EndScreen({ locale, game, onAgain, onPlayers }: { locale: Locale; game: MafiaState; onAgain: () => void; onPlayers: () => void }) {
+  const [replaying, setReplaying] = useState(false);
   const view = mafiaEngine.view(game, { kind: 'public' }) as MafiaPublicView;
+  if (replaying) return <ReplayScreen locale={locale} game={game} onClose={() => setReplaying(false)} />;
   const outcome = view.outcome;
   const title = !outcome ? s.winTitle : { town: s.winTown, mafia: s.winMafia, 'third-party': s.winThird, draw: s.winDraw }[outcome.result];
   const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? '';
@@ -35,6 +39,7 @@ export function EndScreen({ locale, game, onAgain, onPlayers }: { locale: Locale
           );
         })}
       </PaperCard>
+      <Key label={s.replay[locale]} onPress={() => setReplaying(true)} />
       <Key label={s.sameAgain[locale]} variant="start" onPress={onAgain} />
       <Key label={s.backToPlayers[locale]} variant="quiet" onPress={onPlayers} />
     </ScrollView>

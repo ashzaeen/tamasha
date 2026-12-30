@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 2, story replay
+Now: Phase 2, hangout scoreboard, host notes and markers
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -14,7 +14,8 @@ Now: Phase 2, story replay
 - [x] Swap roles in a preset; remember the last setup; who-cannot-vote and Hammerer reminders
 - [x] Mode step
 - [ ] Phase 1 remaining (polish): mode step
-- [ ] Phase 2: stage 1 polish (replay, scoreboard, ghosts)
+- [x] Story replay with awards
+- [ ] Phase 2: stage 1 polish (scoreboard, notes, sounds, ghosts, newspaper)
 - [ ] Phase 3: stage 2 (all roles, app narrator on one phone, custom cards)
 - [ ] Phase 4: everyone's phones, human host
 - [ ] Phase 5: app narrator on phones, chats, wills

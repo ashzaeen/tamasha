@@ -1,5 +1,5 @@
 import type { PlayerId, RoomInfo } from '@tamasha/core';
-import { mafiaEngine, type MafiaAction, type MafiaSettings, type MafiaState } from '../engine';
+import { mafiaAgreement, mafiaEngine, type MafiaAction, type MafiaSettings, type MafiaState } from '../engine';
 import { meta } from '../meta';
 
 /**
@@ -48,7 +48,7 @@ export function phoneSettings(base: MafiaSettings, hostId: PlayerId): MafiaSetti
  */
 export type HostStage =
   | { readonly kind: 'deal' }
-  | { readonly kind: 'night'; readonly night: number; readonly waiting: readonly PlayerId[] }
+  | { readonly kind: 'night'; readonly night: number; readonly waiting: readonly PlayerId[]; readonly mafiaAgreed: boolean }
   | { readonly kind: 'day' }
   | { readonly kind: 'over' };
 
@@ -58,7 +58,11 @@ export function hostStage(state: MafiaState): HostStage {
       return { kind: 'deal' };
     case 'night': {
       const view = mafiaEngine.view(state, { kind: 'host' });
-      return { kind: 'night', night: state.phase.night, waiting: view.kind === 'host' ? view.pending : [] };
+      const pending = view.kind === 'host' ? view.pending : [];
+      // Spec "Night": the Mafia must agree, so members still disagreeing are still choosing.
+      const team = mafiaAgreement(state);
+      const waiting = team.agreed ? pending : state.players.map((p) => p.id).filter((id) => pending.includes(id) || team.members.includes(id));
+      return { kind: 'night', night: state.phase.night, waiting, mafiaAgreed: team.agreed };
     }
     case 'day':
       return { kind: 'day' };

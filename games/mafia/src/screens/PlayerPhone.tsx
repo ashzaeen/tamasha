@@ -6,6 +6,7 @@ import type { MafiaAction, MafiaPlayerView, MafiaPublicView } from '../engine';
 import { knowsFrom } from '../flow/game';
 import { headlineText } from '../flow/news';
 import { aliveList, phoneStage, voteTargets } from '../flow/phone';
+import { NARRATOR } from '../lines/narrator';
 import { num, s } from '../strings';
 import { Knows } from './DealScreen';
 import { c, PaperCard } from './parts';
@@ -70,6 +71,25 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       {header}
       {stage.kind === 'night' && <Text style={[type.title, styles.paper]}>{(me.alive ? s.eyesShut : s.youAreOut)[locale]}</Text>}
+      {stage.kind === 'night' && me.alive && me.mafia && (
+        // Spec "Night": Mafia kill: members see the picks live (no names) and must agree; they can change theirs until dawn.
+        <View style={styles.block} accessibilityLiveRegion="polite">
+          <Text accessibilityRole="header" style={[type.key, styles.warn]}>{s.changeTeamPick[locale]}</Text>
+          <Text style={[type.body, me.mafia.agreed ? styles.paper : styles.warn]}>{(me.mafia.agreed ? s.teamAgreed : s.teamNotAgreed)[locale]}</Text>
+          {me.livePicks.length > 0 && (
+            <Text style={[type.label, styles.muted]}>
+              {`${NARRATOR.teamSoFar[locale]}: ${me.livePicks.map((l) => `${name(l.target)} (${num(l.votes, locale)})`).join(', ')}`}
+            </Text>
+          )}
+          <View style={styles.grid}>
+            {me.mafia.targets.map((id) => (
+              <Chip key={id} label={name(id)} picked={me.mafia?.myPick === id} onPress={() => send({ type: 'phone-mafia-pick', from: me.id, target: id }).then(() => setFailed(false), () => setFailed(true))} />
+            ))}
+            <Chip label={s.nobody[locale]} dashed picked={me.mafia.myPick === null} onPress={() => send({ type: 'phone-mafia-pick', from: me.id, target: null }).then(() => setFailed(false), () => setFailed(true))} />
+          </View>
+          {failed && <Text style={[type.label, styles.warn]}>{s.sendFailed[locale]}</Text>}
+        </View>
+      )}
       {stage.kind === 'day' && (
         <>
           {stage.news.map((h, i) => (

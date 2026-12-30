@@ -76,7 +76,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Player phone home: hold to see my card (with who it knows), alive list, today's news; renders only engine.view for that player (RemoteScreen)
 - [x] Ready gate before the first phase; host can skip the wait (engine `phone-ready`, Ready waits until the card was held, auto-start when all are ready)
 - [x] Player night task: same layout and length for every role, no sounds or vibration (Player screens: Night); shared TurnForm with the narrated night
-- [ ] Mafia live picks and agreement; forced end picks randomly (Night: Mafia kill)
+- [x] Mafia live picks and agreement; forced end picks randomly (Night: Mafia kill): Mafia phones keep the team panel after sending (live picks, agreed or not, change pick until dawn); host waits on members who disagree; engine `mafiaAgreement` + `forcedMafiaKill`
 - [x] Public live vote with voters per name; host starts and ends the vote (Voting): host day screen shows counts, voters, who has not voted, End the vote
 - [x] Host Night screen watching choices arrive live: who is still choosing (names only), Bring the morning, or force it with the random Mafia pick (Everyone's phones: Slow night)
 - [ ] Host Night on phones: free-text power rulings before the bulletin, blackout button, result log for the host

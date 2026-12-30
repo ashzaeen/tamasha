@@ -134,3 +134,29 @@ describe('everyone\'s phones lobby (spec "Dealing on everyone\'s phones")', () =
     expect(endNightAction([playerId('p1')])).toEqual({ type: 'force-end-night' });
   });
 });
+
+describe('host night on phones: the Mafia must agree (spec "Night": Mafia kill)', () => {
+  it('members who disagree stay on the waiting list until they agree', async () => {
+    const { act, startGame } = await import('./game');
+    const { mafiaAgreement, pendingActors } = await import('../engine');
+    const { skipActions } = await import('./disconnects');
+    const seats = Array.from({ length: 8 }, (_, i) => ({ id: playerId(`p${i + 1}`), name: `P${i + 1}` }));
+    let state = act(startGame({ ...DEFAULT_SETTINGS, houseRules: { ...DEFAULT_SETTINGS.houseRules, startsWith: 'night' } }, seats, 4, 0), { type: 'start' }, 1, 0);
+    const { members } = mafiaAgreement(state);
+    expect(members.length).toBeGreaterThan(1);
+    // Everyone else is done for the night.
+    for (const id of pendingActors(state)) if (!members.includes(id)) state = skipActions(state, id).reduce((s, a) => act(s, a, 1, 0), state);
+    const towns = seats.map((p) => p.id).filter((id) => !members.includes(id));
+    // Members also clear their own powers, if any, then pick different players.
+    for (const id of members) {
+      for (const a of skipActions(state, id)) if (a.type !== 'phone-mafia-pick') state = act(state, a, 1, 0);
+    }
+    members.forEach((id, i) => (state = act(state, { type: 'phone-mafia-pick', from: id, target: towns[i % towns.length]! }, 1, 0)));
+    let stage = hostStage(state);
+    expect(stage).toMatchObject({ kind: 'night', mafiaAgreed: false });
+    expect(stage.kind === 'night' && members.every((m) => stage.kind === 'night' && stage.waiting.includes(m))).toBe(true);
+    for (const id of members) state = act(state, { type: 'phone-mafia-pick', from: id, target: towns[0]! }, 1, 0);
+    stage = hostStage(state);
+    expect(stage).toMatchObject({ kind: 'night', mafiaAgreed: true, waiting: [] });
+  });
+});

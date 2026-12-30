@@ -527,7 +527,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
         return (
           <View style={styles.fill}>
             {banner}
-            <PhonesNightScreen locale={locale} game={pg} waiting={stage.waiting} dispatch={host.dispatch} onHostTools={() => setHostTools(true)} />
+            <PhonesNightScreen locale={locale} game={pg} waiting={stage.waiting} mafiaAgreed={stage.mafiaAgreed} dispatch={host.dispatch} onHostTools={() => setHostTools(true)} />
             {tools}
           </View>
         );

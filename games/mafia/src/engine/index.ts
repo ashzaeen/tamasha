@@ -107,6 +107,8 @@ export { chooseKiller, detectiveReading, mafiaMayKill, nightScript, resolveNight
 export * from './phones';
 export { CHAT_MAX, CHAT_PRESETS, channelMembers, chatsFor, type ChatView } from './chats';
 export * from './lounge';
+export * from './replay';
+export * from './balance';
 export { BLACKOUT_CHANCE } from './events';
 export { barredVoters, liveVoteView, type LiveVoteView } from './phoneVotes';
 export * from './wills';

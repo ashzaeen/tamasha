@@ -3,6 +3,7 @@ import { votingAllowedToday } from './day';
 import { countsAsMafia, findPlayer } from './helpers';
 import { snapshot } from './host';
 import { nightScript, type ScriptStep } from './night';
+import { buildReplay, type ReplayFrame } from './replay';
 import { chatsFor, type ChatView } from './chats';
 import { betResults, type BetResult } from './lounge';
 import { liveVoteView, type LiveVoteView } from './phoneVotes';
@@ -48,6 +49,8 @@ export interface MafiaPublicView {
   /** Every card, only once the game is over (spec, "Winning": recap of all cards). */
   readonly recap: readonly CardReveal[] | null;
   /** Every will, only once the game is over (a Janitor's hidden wills come out with the recap). */
+  /** The story replay, only once the game is over. */
+  readonly replay: readonly ReplayFrame[] | null;
   readonly recapWills: Readonly<Record<string, string>> | null;
 }
 
@@ -128,6 +131,7 @@ export function publicView(state: MafiaState): MafiaPublicView {
     dayMarks: state.phase.kind === 'day' ? (state.dayMarks ?? {}) : {},
     outcome: state.outcome,
     recap: over ? allCards(state) : null,
+    replay: over ? buildReplay(state) : null,
     recapWills: over ? (state.wills ?? {}) : null,
   };
 }

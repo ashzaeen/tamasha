@@ -177,3 +177,17 @@ describe('memory on this phone (spec, "Screen flow (one phone)" step 1 and "Sett
     expect(parseMemory(JSON.stringify({ groups: [['A', 3, 'B']], tutorialSeen: true })).groups).toEqual([['A', 'B']]);
   });
 });
+
+describe('game master: remove a card (spec, "Cards and decks": remove any card)', () => {
+  it('skipping then removing the current prompt takes it out of the game for good', () => {
+    let g = start();
+    const old = g.state.round!.prompt.id;
+    g = apply(g, { type: 'skipPrompt' }, 2_000).game;
+    const r = apply(g, { type: 'removeCard', cardId: old }, 2_000);
+    expect(r.ok).toBe(true);
+    const piles = [...r.game.state.prompts.draw, ...r.game.state.prompts.discard].map((p) => p.id);
+    expect(piles).not.toContain(old);
+    expect(r.game.state.round!.prompt.id).not.toBe(old);
+    expect(r.game.state.settings.removedCardIds).toContain(old);
+  });
+});

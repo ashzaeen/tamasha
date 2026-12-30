@@ -263,6 +263,7 @@ export const copy = {
   extendTimer: { bn: '+৩০ সেকেন্ড', en: '+30 seconds' },
   restartRound: { bn: 'রাউন্ড আবার', en: 'Restart round' },
   endGame: { bn: 'এখনই গেম শেষ', en: 'End the game now' },
+  removePrompt: { bn: 'এই প্রম্পট চিরতরে বাদ', en: 'Remove this prompt for good' },
   endGameSure: { bn: 'যে এগিয়ে আছে সে জিতবে। শেষ করবে?', en: 'Whoever leads wins. End it?' },
   endGameYes: { bn: 'হ্যাঁ, শেষ', en: 'Yes, end it' },
   adjustHead: { bn: 'স্কোর ঠিক করো', en: 'Fix scores' },

@@ -275,7 +275,7 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen,
         />
       ) : null}
       <Sheet visible={gmOpen} onClose={() => setGmOpen(false)} closeLabel={L(copy.close)}>
-        <GameMasterPanel locale={locale} table={table} dispatch={dispatch} onDone={() => setGmOpen(false)} />
+        <GameMasterPanel locale={locale} table={table} dispatch={dispatch} onDone={() => setGmOpen(false)} promptId={game.state.round?.prompt.id ?? null} />
       </Sheet>
       <Sheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} title={L(copy.settingsNextRound)} closeLabel={L(copy.done)}>
         <SettingsPanel

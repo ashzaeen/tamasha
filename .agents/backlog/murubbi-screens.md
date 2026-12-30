@@ -27,7 +27,8 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [ ] Settings: twist points (adjustable) and presets inside the mid-game sheet; TV screen switch with everyone's phones
 - [x] Saved setups and saved groups (on the device); custom cards remembered too
 - [x] Custom cards: add prompts and answers before a game (on the device; upload per DECISIONS #2 waits for Core)
-- [ ] Remove a card (game master): from the pick screen or the round menu
+- [x] Remove a card (game master): the current prompt, from the game master menu (one phone)
+- [ ] Remove an answer card (card ids are hidden from views; needs a host-side list)
 - [x] Game master controls: skip prompt, extend timer, restart round, adjust scores, end game
 - [ ] Host-only game master
 - [x] Tutorial: three skippable cards the first time; how to play from setup

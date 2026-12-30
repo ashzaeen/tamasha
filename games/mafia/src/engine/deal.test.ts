@@ -41,7 +41,7 @@ describe('Dealing (spec, "Setup and dealing")', () => {
   it('Setup step 3: blocks a setup that does not fit, and says why', () => {
     const settings: MafiaSettings = { ...DEFAULT_SETTINGS, setup: { kind: 'custom', roles: { goon: 1, 'vanilla-townie': 3 } } };
     expect(() => mafiaEngine.setup(settings, players(5), ctx())).toThrow(/count-mismatch/);
-    expect(() => mafiaEngine.setup({ ...DEFAULT_SETTINGS, setup: { kind: 'custom', roles: { goon: 1, jailor: 1, 'vanilla-townie': 3 } } }, players(5), ctx())).toThrow(/not-in-stage-1/);
+    expect(() => mafiaEngine.setup({ ...DEFAULT_SETTINGS, setup: { kind: 'custom', roles: { goon: 1, cupid: 1, 'vanilla-townie': 3 } } }, players(5), ctx())).toThrow(/not-in-stage-1/);
     expect(() => mafiaEngine.setup(DEFAULT_SETTINGS, players(4), ctx())).toThrow(/player-count-out-of-range/);
   });
 

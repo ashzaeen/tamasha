@@ -16,8 +16,15 @@ export function voteWeight(player: PlayerState, limits: RoleLimits, revealed: Re
 }
 
 /** Every vote the living players could cast, weighted ("Majority": more than half of the votes that can be cast). */
-export function votesThatCanBeCast(players: readonly PlayerState[], limits: RoleLimits, revealed: Revealed): number {
-  return living(players).reduce((n, p) => n + voteWeight(p, limits, revealed), 0);
+export function votesThatCanBeCast(
+  players: readonly PlayerState[],
+  limits: RoleLimits,
+  revealed: Revealed,
+  excluded: readonly PlayerId[] = [],
+): number {
+  return living(players)
+    .filter((p) => !excluded.includes(p.id))
+    .reduce((n, p) => n + voteWeight(p, limits, revealed), 0);
 }
 
 const NOBODY = '__nobody__';
@@ -47,12 +54,15 @@ export function tallyVotes(
   round: 1 | 2,
   candidates: readonly PlayerId[] | null,
   revealed: Revealed = {},
+  /** Players who may not vote today (silenced or sent away). */
+  excluded: readonly PlayerId[] = [],
 ): Tally {
   const seen = new Set<PlayerId>();
   const counts = new Map<string, number>();
   for (const v of votes) {
     const voter = requireAlive({ players }, v.voter);
     if (seen.has(v.voter)) throw new Error(`${voter.name} voted twice`);
+    if (excluded.includes(v.voter)) throw new Error(`${voter.name} cannot vote today`);
     seen.add(v.voter);
     if (v.choice === null) {
       if (!rules.voteForNobody) throw new Error('Voting for nobody is not allowed');
@@ -75,7 +85,7 @@ export function tallyVotes(
   if (leaders.length === 0) return done({ kind: 'nobody' });
   if (leaders.length === 1) {
     const [only] = leaders as [string];
-    const enough = rules.votesNeeded === 'most' || top > votesThatCanBeCast(players, limits, revealed) / 2;
+    const enough = rules.votesNeeded === 'most' || top > votesThatCanBeCast(players, limits, revealed, excluded) / 2;
     if (!enough || only === NOBODY) return done({ kind: 'nobody' });
     return done({ kind: 'out', target: only as PlayerId });
   }

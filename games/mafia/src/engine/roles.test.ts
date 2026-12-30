@@ -105,6 +105,10 @@ describe('Roles (spec, "Roles")', () => {
       bodyguard: { killsAttacker: false },
       veteran: { alerts: 3 },
       strongman: { uses: 1 },
+      jailor: { executions: 1 },
+      townSilencer: { noSameTargetTwice: true, speakButNotVote: false },
+      silencer: { speakButNotVote: false },
+      oldHag: { noSameTargetTwice: true },
     });
   });
 
@@ -114,6 +118,6 @@ describe('Roles (spec, "Roles")', () => {
     expect(isRoleId('prince')).toBe(false);
     expect(isStage1Role('escort')).toBe(false);
     expect(isBuiltRole('escort')).toBe(true);
-    expect(isBuiltRole('jailor')).toBe(false);
+    expect(isBuiltRole('cupid')).toBe(false);
   });
 });

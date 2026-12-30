@@ -3,10 +3,11 @@ import { colors, IconKey, Key, PlayerCup, PlayerCups, Sheet, space, type } from 
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { copy } from '../copy';
-import type { MurubbiAction, MurubbiSettings, MurubbiState, MurubbiView } from '../engine';
+import { mergeSettings, type DeepPartial, type MurubbiAction, type MurubbiSettings, type MurubbiState, type MurubbiView } from '../engine';
 import { authorizeFor, tickDue } from '../flow/own-phones';
 import { MIN_PLAYERS } from '../flow/setup';
 import { GameMasterPanel } from '../one-phone/GameMasterPanel';
+import { SettingsPanel } from '../screens/SettingsPanel';
 import { Stage } from '../ui/Stage';
 import { PlayerPhone } from './PlayerPhone';
 
@@ -33,6 +34,7 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
   const [info, setInfo] = useState<RoomInfo | null>(null);
   const [failed, setFailed] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [, setVersion] = useState(0);
   const hostId = useRef<PlayerId | null>(null);
 
@@ -161,6 +163,8 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
   const view = room.viewFor({ kind: 'player', playerId: me });
   const table = room.viewFor({ kind: 'host' });
   if (!view || !table) return null;
+  // The host phone holds the full state; only this phone's settings sheet reads it.
+  const full = settingsOpen ? room.snapshot().state : null;
   return (
     <View style={styles.fill}>
       <PlayerPhone
@@ -184,8 +188,30 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
             }}
           />
         ) : null}
+        {table.phase !== 'over' ? (
+          <Key
+            label={L(copy.settingsNextRound)}
+            variant="quiet"
+            onPress={() => {
+              setMenu(false);
+              setSettingsOpen(true);
+            }}
+          />
+        ) : null}
         {table.phase !== 'over' ? <GameMasterPanel locale={locale} table={table} dispatch={act} onDone={() => setMenu(false)} /> : null}
         <Key label={L(copy.leave)} variant="ready" onPress={onExit} />
+      </Sheet>
+      <Sheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} title={L(copy.settingsNextRound)} closeLabel={L(copy.done)}>
+        {full ? (
+          <SettingsPanel
+            locale={locale}
+            midGame
+            settings={mergeSettings(full.settings, (full.pendingSettings ?? {}) as DeepPartial<MurubbiSettings>)}
+            onChange={(patch) => act({ type: 'updateSettings', changes: patch })}
+            onPreset={(id) => act({ type: 'preset', id })}
+          />
+        ) : null}
+        <Key label={L(copy.done)} variant="primary" onPress={() => setSettingsOpen(false)} />
       </Sheet>
     </View>
   );

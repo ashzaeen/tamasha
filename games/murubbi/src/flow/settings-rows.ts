@@ -197,6 +197,17 @@ export function rows(s: MurubbiSettings): Row[] {
       ],
     },
 
+    {
+      // DECISIONS #28: once a round by default; a host can make them once a game.
+      id: 'moveLimit',
+      section: 'rounds',
+      label: { bn: 'নালিশ আর ঘুষ', en: 'Nalish and Ghush' },
+      choices: [
+        { label: { bn: 'প্রতি রাউন্ডে একবার', en: 'Once a round' }, patch: { moveLimit: null }, on: (x) => x.moveLimit === null },
+        { label: { bn: 'পুরো গেমে একবার', en: 'Once a game' }, patch: { moveLimit: 1 }, on: (x) => x.moveLimit === 1 },
+      ],
+    },
+
     // Twists
     {
       id: 'twists',
@@ -231,7 +242,36 @@ export function rows(s: MurubbiSettings): Row[] {
       })),
     },
 
+    // Spec, "Settings and defaults": twist points are adjustable.
+    ...(
+      [
+        ['rishtaUp', 'rishta-uncle', { bn: 'রিশতা আঙ্কেল: থাম্বস আপ', en: 'Rishta Uncle: thumbs up' }],
+        ['rishtaDown', 'rishta-uncle', { bn: 'রিশতা আঙ্কেল: থাম্বস ডাউন (কাটা)', en: 'Rishta Uncle: thumbs down (taken off)' }],
+        ['auntyNalish', 'pasher-basar-aunty', { bn: 'আন্টিকে ধরলে', en: 'Catching Aunty' }],
+      ] as const
+    ).map(([key, twist, label]): Row => ({
+      id: `points.${key}`,
+      section: 'twists',
+      label,
+      visible: (x) => twistsOn(x) && x.twists.toggles[twist],
+      choices: [1, 2, 3].map((n) => ({
+        label: both(n),
+        patch: { twists: { points: { [key]: n } } } as DeepPartial<MurubbiSettings>,
+        on: (x: MurubbiSettings) => x.twists.points[key] === n,
+      })),
+    })),
+
     // Room
+    {
+      id: 'tv',
+      section: 'room',
+      label: { bn: 'টিভি স্ক্রিন', en: 'TV screen' },
+      ownPhonesOnly: true,
+      choices: [
+        { label: ON, patch: { tv: true }, on: (x) => x.tv },
+        { label: OFF, patch: { tv: false }, on: (x) => !x.tv },
+      ],
+    },
     {
       id: 'hostRole',
       section: 'room',

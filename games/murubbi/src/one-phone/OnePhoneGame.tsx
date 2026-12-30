@@ -283,6 +283,7 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen,
           midGame
           settings={mergeSettings(game.state.settings, (game.state.pendingSettings ?? {}) as DeepPartial<MurubbiSettings>)}
           onChange={(patch) => dispatch({ type: 'updateSettings', changes: patch })}
+          onPreset={(id) => dispatch({ type: 'preset', id })}
         />
         <Key label={L(copy.done)} variant="primary" onPress={() => setSettingsOpen(false)} />
       </Sheet>

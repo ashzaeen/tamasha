@@ -24,7 +24,7 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [x] Group vote on one phone: count of three, host taps the result per player; result shows vote counts
 - [x] Sudden death round (tied leaders, non-tied Murubbi): the result screen announces it, every round screen says "Sudden death" while it is played
 - [x] Settings sheet: Cards, Rounds, Twists, Room sections; every setting from the spec table; mid-game changes apply next round, mode and language locked
-- [ ] Settings: twist points (adjustable) and presets inside the mid-game sheet; TV screen switch with everyone's phones
+- [x] Settings: twist points (adjustable) and presets inside the mid-game sheet; TV screen switch with everyone's phones; Nalish and Ghush limit (DECISIONS #28); mid-game sheet on the everyone's-phones host
 - [x] Saved setups and saved groups (on the device); custom cards remembered too
 - [x] Custom cards: add prompts and answers before a game (on the device; upload per DECISIONS #2 waits for Core)
 - [x] Remove a card (game master): the current prompt, from the game master menu (one phone)

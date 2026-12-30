@@ -1,0 +1,54 @@
+name: PM answers
+
+# The agent board's answer buttons open a prefilled issue titled "[answer] ...".
+# "[order] ..." issues file free-text orders. When the repo owner files either, record it in
+# docs/PM-ANSWERS.md or docs/PM-ORDERS.md and close the issue. Builders and the Manager read both.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: pm-answers
+
+jobs:
+  record:
+    if: (startsWith(github.event.issue.title, '[answer]') || startsWith(github.event.issue.title, '[order]')) && github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Append the answer
+        env:
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
+          NUMBER: ${{ github.event.issue.number }}
+          WHEN: ${{ github.event.issue.created_at }}
+        run: |
+          case "$TITLE" in
+            "[order]"*) f=docs/PM-ORDERS.md; head='# Orders from the product manager\n\nFiled from the agent board. Every builder reads this file at the start of every run and follows the orders addressed to it or to everyone. Newest last.\n\n'; text="${TITLE#\[order\] }" ;;
+            *) f=docs/PM-ANSWERS.md; head='# Answers from the product manager\n\nFiled from the agent board. The Manager agent records each one in docs/DECISIONS.md and tells the builders.\n\n'; text="${TITLE#\[answer\] }" ;;
+          esac
+          [ -f "$f" ] || printf "$head" > "$f"
+          {
+            printf '## #%s · %s\n\n' "$NUMBER" "$WHEN"
+            printf '%s\n\n' "$text"
+            printf '%s\n\n' "$BODY" | sed 's/^/> /'
+          } >> "$f"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$f"
+          git commit -m "docs: record PM input from issue #$NUMBER"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+      - name: Close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY" --comment "Recorded. Builders and the Manager pick it up on their next run."
+      - name: Refresh the agent board
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run dashboard.yml --ref main --repo "$GITHUB_REPOSITORY"

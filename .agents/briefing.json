@@ -1,0 +1,16 @@
+{
+  "updatedAt": "2026-12-30T08:15:00Z",
+  "author": "Claude (setup)",
+  "headline": "Six builders now wake every 2 hours until Home, Mafia and Murubbi are built end to end.",
+  "summary": "Mafia's stage 1 rules engine (185 tests), the design system and the joining layer are merged into main. Home and Murubbi's engine are mid-build. The first Manager run will replace this briefing with a real report.",
+  "highlights": [
+    "Mafia stage 1 engine merged with your 17 rulings (DECISIONS #8-24).",
+    "Design system components, motion presets and the joining layer merged.",
+    "Recurring builders created: Home Builder, Mafia Engineer, Mafia Screens, Murubbi Engineer, Murubbi Screens, Networker, plus the Integrator and this Manager.",
+    "Six test images were made in your Gemini app from the art style guide."
+  ],
+  "risks": [
+    "The Supabase project does not exist yet, so everyone's-phones mode runs on the in-memory backend until you create it (see docs/supabase-setup.md)."
+  ],
+  "questions": []
+}

@@ -6,10 +6,14 @@ The product manager's goal: **the Home screen, the whole Mafia game and the whol
 
 ## 1. Start
 
-1. Read AGENTS.md, CLAUDE.md, docs/DECISIONS.md, and your area's `AGENTS.md`. Skim only the spec sections your next items need.
+1. Read AGENTS.md, CLAUDE.md, docs/DECISIONS.md, **docs/PM-ORDERS.md** (if it exists) and your area's `AGENTS.md`. Skim only the spec sections your next items need.
 2. `git fetch origin`. Check out your branch (create it from `origin/main` if missing) and merge `origin/main` into it.
 3. **Overlap guard:** if your status file says `Status: working` and your branch's last commit is less than 40 minutes old, another run of you is probably still going. Stop now without changing anything.
 4. If your status file says `Status: done` and nothing in your backlog is unchecked, stop now.
+
+## Orders from the product manager
+
+`docs/PM-ORDERS.md` holds orders the product manager filed from the agent board, newest last. An order addressed to you by name or to everyone ("All") overrides your backlog order and this runbook's defaults, never AGENTS.md's safety rules (no secrets, no force-push, never a red main). Follow every order you have not acted on yet: reorder or add backlog items, pause (stop the run after updating your status), change direction. Record each order you acted on in your status file as `- Order #<issue>: <what you did>` under Progress, so you never act on it twice and the Manager can report it.
 
 ## 2. Backlog
 

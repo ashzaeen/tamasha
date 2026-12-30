@@ -179,6 +179,8 @@ function resultText(r: NightResult, locale: Locale, name: (id: PlayerId) => stri
       return `${name(r.target)}. ${s.visited[locale]} ${list(r.visited)}`;
     case 'consigliere':
       return `${name(r.target)}. ${s.theirRole[locale]} ${ROLE_CATALOG[r.role].name[locale]}`;
+    case 'jailed':
+      return locale === 'bn' ? 'আপনাকে জেলে রাখা হয়েছিল।' : 'You were locked up tonight.';
   }
 }
 

@@ -1,6 +1,6 @@
 # Mafia Screens
-Status: working
-Now: remaining items wait on others (audio player and sound files, a QR drawer, an image picker, the upload service, role card art approval); next run: polish and play-test the phones modes
+Status: blocked
+Now: every buildable item is done; the rest waits on decisions or other areas (see Blocked on)
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -35,6 +35,15 @@ Now: remaining items wait on others (audio player and sound files, a QR drawer, 
 
 - Order #chat-1: role cards use a plain placeholder face (team colour, name, power, description) with an empty art slot; art drops into ROLE_ART per role later
 - Order #chat-2: building one-phone screens first
+
+## Blocked on
+- Sounds (time-up alarm, sounds board, night ambient, reaction sounds): an audio player (expo-audio in the app, a small playSound helper in @tamasha/ui) and sound files. Approve that and I'll add it, or the Artist/Core can.
+- Role card art: the PM's pick of a style (DECISIONS #25, order #chat-1).
+- Shareable newspaper image: a view-to-image dependency (react-native-view-shot) in the app.
+- Open a setup or card file from the phone: a document picker (expo-document-picker).
+- Card art or photo: an image picker; share a card by QR: a generic QR drawer (GameRooms.QrCode only draws join links).
+- Custom card upload with consent (DECISIONS #2): the Core upload service.
+- Ghost Lounge QR on one phone: a room that serves views from a game held outside it (Core/Networker).
 
 ## Questions for the product manager
 - Q: Which mode combos to offer before they are built? | Options: show all four, unbuilt ones marked "coming soon" / hide unbuilt | Chose: show all, unbuilt marked coming soon (built)

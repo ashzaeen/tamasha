@@ -2,6 +2,8 @@ import type { GameRooms, Locale, PlayerId, RoomInfo } from '@tamasha/core';
 import { Key, minTap, PlayerCup, PlayerCups, radius, Sky, SKY_SIZE, space, stroke, type, Wall } from '@tamasha/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { loungeSize, nextReaction, REACTION_SHOW_MS } from '../flow/reactions';
+import { REACTION_FACES } from '../lines/reactions';
 import { pausedFor, skipActions, trackAway, type AwaySince } from '../flow/disconnects';
 import { endNightAction, lobbyCheck, readyGate, roomAlerts, seatsIn } from '../flow/lobby';
 import type { MafiaAction, MafiaState } from '../engine';
@@ -297,7 +299,47 @@ export function PausePanel({
   );
 }
 
+/**
+ * Spec "Player screens": Out of the game: reactions arrive on the host phone. The newest shows for a
+ * moment over the host's screen and never takes a tap. Ghost chat never shows here.
+ */
+export function ReactionToast({ locale, game }: { locale: Locale; game: MafiaState }) {
+  const seen = useRef(loungeSize(game));
+  const [shown, setShown] = useState<{ name: string; reaction: string; key: number } | null>(null);
+  useEffect(() => {
+    const next = nextReaction(game, seen.current);
+    seen.current = loungeSize(game);
+    if (!next) return;
+    const name = game.players.find((p) => p.id === next.message.from)?.name ?? '';
+    setShown({ name, reaction: next.message.text, key: next.seen });
+  }, [game]);
+  useEffect(() => {
+    if (!shown) return;
+    const t = setTimeout(() => setShown(null), REACTION_SHOW_MS);
+    return () => clearTimeout(t);
+  }, [shown]);
+  if (!shown) return null;
+  const face = REACTION_FACES[shown.reaction as keyof typeof REACTION_FACES];
+  if (!face) return null;
+  return (
+    <View style={styles.toast} pointerEvents="none" accessibilityLiveRegion="polite">
+      <Text style={[type.key, styles.ink]}>{`${face.emoji} ${shown.name} ${s.reactedBy[locale]}: ${face.label[locale]}`}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  toast: {
+    position: 'absolute',
+    left: space[4],
+    right: space[4],
+    bottom: space[6],
+    padding: space[3],
+    backgroundColor: c.paper,
+    borderColor: c.ink,
+    borderWidth: stroke.control,
+    borderRadius: radius.switch,
+  },
   pauseRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: minTap },
   banner: { gap: space[2], padding: space[3], backgroundColor: c.night, borderBottomWidth: stroke.detail, borderColor: c.marigold },
   bannerReq: { gap: space[2] },

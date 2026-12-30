@@ -1,7 +1,8 @@
 import type { GameRooms, Locale, PlayerId, RoomInfo } from '@tamasha/core';
 import { Key, minTap, PlayerCup, PlayerCups, radius, Sky, SKY_SIZE, space, stroke, type, Wall } from '@tamasha/ui';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { pausedFor, skipActions, trackAway, type AwaySince } from '../flow/disconnects';
 import { endNightAction, lobbyCheck, readyGate, roomAlerts, seatsIn } from '../flow/lobby';
 import type { MafiaAction, MafiaState } from '../engine';
 import { num, s } from '../strings';
@@ -237,7 +238,63 @@ export function RoomBanner({ locale, room, info, hostId }: { locale: Locale; roo
   );
 }
 
+/**
+ * Everyone's phones, "Disconnects" (spec): when the game waits on a player whose phone dropped off,
+ * the host sees the pause, and after a short wait a Skip key that sends "nobody" (or Ready) for them.
+ */
+export function PausePanel({
+  locale,
+  game,
+  info,
+  hostId,
+  dispatch,
+}: {
+  locale: Locale;
+  game: MafiaState;
+  info: RoomInfo;
+  hostId: PlayerId | null;
+  dispatch: (action: MafiaAction) => void;
+}) {
+  const awayIds = seatsIn(info, hostId)
+    .filter((p) => !p.connected)
+    .map((p) => p.id);
+  const awayKey = awayIds.join(',');
+  const [since, setSince] = useState<AwaySince>({});
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const ids = awayKey ? (awayKey.split(',') as PlayerId[]) : [];
+    setSince((prev) => trackAway(prev, ids, Date.now()));
+  }, [awayKey]);
+  const paused = pausedFor(game, since, now);
+  const ticking = paused.some((p) => !p.canSkip);
+  useEffect(() => {
+    if (!ticking) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [ticking]);
+  if (paused.length === 0) return null;
+  const name = (id: PlayerId) => game.players.find((p) => p.id === id)?.name ?? '';
+  return (
+    <View style={styles.banner} accessibilityLiveRegion="polite">
+      <Text style={[type.label, styles.warn]}>{s.pausedFor[locale]}</Text>
+      {paused.map((p) => (
+        <View key={p.id} style={styles.pauseRow}>
+          <Text style={[type.body, styles.paper, styles.grow]}>{name(p.id)}</Text>
+          {p.canSkip ? (
+            <View style={styles.grow}>
+              <Key label={s.skipPlayer[locale]} variant="quiet" onPress={() => skipActions(game, p.id).forEach(dispatch)} />
+            </View>
+          ) : (
+            <Text style={[type.label, styles.muted]}>{s.skipIn[locale].replace('{n}', num(Math.ceil(p.skipIn / 1000), locale))}</Text>
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  pauseRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: minTap },
   banner: { gap: space[2], padding: space[3], backgroundColor: c.night, borderBottomWidth: stroke.detail, borderColor: c.marigold },
   bannerReq: { gap: space[2] },
   night: { flex: 1, backgroundColor: c.night },

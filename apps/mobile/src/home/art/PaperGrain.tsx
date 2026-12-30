@@ -5,7 +5,7 @@ import grain from '../../../assets/paper-grain.png';
 /**
  * The mock's paper grain (an feTurbulence noise at 16% over the whole screen).
  * react-native-svg has no feTurbulence, so a 128px tileable noise image is
- * repeated instead: one static, non-interactive layer the GPU composites
+ * repeated instead, inside the scroll content so it moves with the wall: one static, non-interactive layer the GPU composites
  * once, with no blend mode and no animation, so it costs no frames.
  * Light and dark speckles carry their own alpha, so plain compositing
  * stands in for the mock's overlay blend.

@@ -30,10 +30,11 @@ export interface PlayersScreenProps {
   onChange: (draft: PlayersDraft) => void;
   onNext: () => void;
   onBack: () => void;
+  onHowToPlay?: () => void;
 }
 
 /** Setup step 2 / Screen flows 1: add or remove names, or play with numbers only. A working screen: wall, calm. */
-export function PlayersScreen({ locale, draft, onChange, onNext, onBack }: PlayersScreenProps) {
+export function PlayersScreen({ locale, draft, onChange, onNext, onBack, onHowToPlay }: PlayersScreenProps) {
   const [typed, setTyped] = useState('');
   const problems = issues(draft);
   const clash = isDuplicate(draft, typed);
@@ -106,6 +107,7 @@ export function PlayersScreen({ locale, draft, onChange, onNext, onBack }: Playe
       ))}
 
       <Key label={s.next[locale]} onPress={onNext} disabled={problems.length > 0} />
+      {onHowToPlay && <Key label={s.howToPlay[locale]} variant="quiet" onPress={onHowToPlay} />}
       <Key label={s.back[locale]} variant="quiet" onPress={onBack} />
     </ScrollView>
   );

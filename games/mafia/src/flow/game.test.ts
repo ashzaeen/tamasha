@@ -11,6 +11,7 @@ describe('game bridge', () => {
     state.players.forEach((p, i) => {
       const card = seatCard(state, i);
       expect(card?.role).toEqual(ROLE_CATALOG[p.role].name);
+      expect(card?.roleId).toBe(p.role);
       expect(card?.teamId).toBe(ROLE_CATALOG[p.role].team);
     });
     expect(seatCard(state, 99)).toBeNull();
@@ -19,7 +20,7 @@ describe('game bridge', () => {
   it('a seat card carries only role and team, nothing about other seats', () => {
     const state = startGame(DEFAULT_SETTINGS, players(9), 3, 0);
     const card = seatCard(state, 0)!;
-    expect(Object.keys(card).sort()).toEqual(['role', 'team', 'teamId']);
+    expect(Object.keys(card).sort()).toEqual(['role', 'roleId', 'team', 'teamId']);
   });
 
   it('redeal reshuffles through the engine (Dealing on one phone, step 4)', () => {

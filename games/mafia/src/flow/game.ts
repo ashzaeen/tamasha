@@ -36,6 +36,7 @@ export function act(state: MafiaState, action: MafiaAction, seed: number, now: n
 }
 
 export interface SeatCard {
+  readonly roleId: RoleId;
   readonly role: LocalizedText;
   readonly team: LocalizedText;
   readonly teamId: Team;
@@ -47,7 +48,7 @@ export function seatCard(state: MafiaState, index: number): SeatCard | null {
   if (!seat) return null;
   const view = mafiaEngine.view(state, { kind: 'player', playerId: seat.id }) as MafiaPlayerView;
   const card = ROLE_CATALOG[view.me.role];
-  return { role: card.name, team: TEAM_NAMES[card.team], teamId: card.team };
+  return { roleId: view.me.role, role: card.name, team: TEAM_NAMES[card.team], teamId: card.team };
 }
 
 export interface DeckLine {

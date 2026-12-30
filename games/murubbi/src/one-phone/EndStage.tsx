@@ -1,6 +1,7 @@
 import type { Locale, PlayerId } from '@tamasha/core';
 import { Chip, ChipRow, colors, Key, ScoreBoard, SKY_SIZE, space, Stamp, type } from '@tamasha/ui';
 import { Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useAvatarOf } from '../ui/avatars';
 import { copy, joinNames, num } from '../copy';
 import { TITLES, type MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
@@ -30,6 +31,7 @@ export interface EndStageProps {
  */
 export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, darePicker, keys = true }: EndStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
+  const avatarOf = useAvatarOf();
   const { width } = useWindowDimensions();
   // The winner's stamp hangs in the sky; everything to read starts on the wall below it.
   const skyRoom = (width * SKY_SIZE.height) / SKY_SIZE.width - space[6] - space[4];
@@ -63,7 +65,7 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, dar
         rows={[...table.players]
           .filter((p) => p.status !== 'left')
           .sort((a, b) => b.score - a.score)
-          .map((p) => ({ id: p.id, name: p.name, score: p.score, display: num(p.score, locale) }))}
+          .map((p) => ({ id: p.id, name: p.name, score: p.score, display: num(p.score, locale), avatar: avatarOf(p.id) }))}
         rowLabel={(r) => L(copy.scoreRow(r.name, r.score))}
       />
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedProps,
@@ -31,6 +31,8 @@ export interface ScoreRow {
   score: number;
   /** What to print as the number, e.g. Bangla digits. */
   display?: string;
+  /** Drawn before the name, e.g. an Avatar at 28px. */
+  avatar?: ReactNode;
 }
 
 export interface ScoreBoardProps {
@@ -80,6 +82,7 @@ function ScoreLine({ row, leader, label }: { row: ScoreRow; leader: boolean; lab
   const fromMarks = Math.min(from, row.score);
   return (
     <View accessible accessibilityLabel={label ?? `${row.name} ${row.display ?? row.score}`} style={styles.line}>
+      {row.avatar ?? null}
       <Text style={styles.name} numberOfLines={1}>
         {row.name}
       </Text>

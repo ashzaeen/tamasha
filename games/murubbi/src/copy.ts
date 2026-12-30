@@ -1,4 +1,5 @@
 import type { Locale, LocalizedText } from '@tamasha/core';
+import type { AvatarId } from '@tamasha/ui';
 import type { PresetId } from './engine';
 
 /**
@@ -55,6 +56,25 @@ export const copy = {
   nameLabel: ((n: number) => ({ bn: `খেলোয়াড় ${num(n, 'bn')} এর নাম`, en: `Player ${n} name` })) as Fn<[number]>,
   addPlayer: { bn: 'আরেকজন', en: 'Add one' },
   removePlayer: ((name: string) => ({ bn: `${name} বাদ`, en: `Remove ${name}` })) as Fn<[string]>,
+  avatarHint: { bn: 'গোল বোতামে চাপলে অবতার বদলায়। না চাইলে থাক।', en: 'Tap the circle to pick an avatar. Optional.' },
+  avatarKey: ((who: string, avatar: L | null) =>
+    avatar
+      ? { bn: `${who}: ${avatar.bn}। বদলাতে চাপো`, en: `${who}: ${avatar.en}. Tap to change` }
+      : { bn: `${who}: অবতার নেই। বাছতে চাপো`, en: `${who}: no avatar. Tap to pick one` }) as Fn<[string, L | null]>,
+  avatars: {
+    cha: { bn: 'চায়ের কাপ', en: 'Cup of cha' },
+    mango: { bn: 'আম', en: 'Mango' },
+    ilish: { bn: 'ইলিশ', en: 'Hilsa' },
+    ghuri: { bn: 'ঘুড়ি', en: 'Kite' },
+    chhata: { bn: 'ছাতা', en: 'Umbrella' },
+    hariken: { bn: 'হারিকেন', en: 'Lantern' },
+    paan: { bn: 'পান', en: 'Paan' },
+    chand: { bn: 'চাঁদ', en: 'Moon' },
+    ball: { bn: 'ক্রিকেট বল', en: 'Cricket ball' },
+    shapla: { bn: 'শাপলা', en: 'Water lily' },
+    tiffin: { bn: 'টিফিন বাটি', en: 'Tiffin carrier' },
+    tara: { bn: 'তারা', en: 'Star' },
+  } satisfies Record<AvatarId, L>,
   start: { bn: 'শুরু করো', en: 'Start' },
   problem: {
     language: { bn: 'আগে ডেকের ভাষা বাছো।', en: 'Pick a deck first.' },

@@ -1,11 +1,11 @@
 import type { Locale } from '@tamasha/core';
-import { Chip, ChipRow, colors, IconKey, Key, minTap, radius, Sheet, space, stroke, type } from '@tamasha/ui';
+import { AvatarButton, Chip, ChipRow, colors, IconKey, Key, minTap, radius, Sheet, space, stroke, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { copy } from '../copy';
 import { PRESETS } from '../engine';
-import { MAX_NAME, MAX_PLAYERS, mergeChanges, previewSettings, setupProblems, type SetupDraft } from '../flow/setup';
-import { forgetSetup, saveSetup, type Memory } from '../flow/memory';
+import { MAX_NAME, MAX_PLAYERS, mergeChanges, previewSettings, removeRow, setRowAvatar, setupProblems, type SetupDraft } from '../flow/setup';
+import { cycleAvatar, forgetSetup, recallAvatars, saveSetup, type Memory } from '../flow/memory';
 import { CustomCards } from './CustomCards';
 import { SettingsPanel } from './SettingsPanel';
 import { Stage } from '../ui/Stage';
@@ -38,7 +38,8 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToP
   const problems = setupProblems(draft);
   const set = (patch: Partial<SetupDraft>) => onChange({ ...draft, ...patch });
   const setName = (i: number, name: string) => set({ names: draft.names.map((n, j) => (j === i ? name : n)) });
-  const removeName = (i: number) => set({ names: draft.names.filter((_, j) => j !== i) });
+  const removeName = (i: number) => onChange(removeRow(draft, i));
+  const pickAvatar = (i: number) => onChange(setRowAvatar(draft, i, cycleAvatar(draft.avatars[i] ?? null, draft.avatars.filter((_, j) => j !== i))));
   const first = problems[0];
   const [sheet, setSheet] = useState(false);
   const [cards, setCards] = useState(false);
@@ -128,19 +129,24 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToP
           />
         </Section>
       ) : (
-      <Section label={L(copy.playersLabel)} hint={L(copy.playersHint)}>
+      <Section label={L(copy.playersLabel)} hint={`${L(copy.playersHint)} ${L(copy.avatarHint)}`}>
         {memory.groups.length > 0 ? (
           <>
             <Text style={styles.hint}>{L(copy.lastGroups)}</Text>
             <ChipRow>
               {memory.groups.map((g) => (
-                <Chip key={g.join('|')} label={g.join(', ')} selected={false} onPress={() => set({ names: [...g] })} />
+                <Chip key={g.join('|')} label={g.join(', ')} selected={false} onPress={() => set({ names: [...g], avatars: recallAvatars(memory, g) })} />
               ))}
             </ChipRow>
           </>
         ) : null}
         {draft.names.map((name, i) => (
           <View key={i} style={styles.nameRow}>
+            <AvatarButton
+              id={draft.avatars[i] ?? null}
+              onPress={() => pickAvatar(i)}
+              accessibilityLabel={L(copy.avatarKey(name.trim() || L(copy.namePlaceholder(i + 1)), draft.avatars[i] ? copy.avatars[draft.avatars[i]!] : null))}
+            />
             <TextInput
               value={name}
               onChangeText={(t) => setName(i, t)}
@@ -159,7 +165,7 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToP
           </View>
         ))}
         {draft.names.length < MAX_PLAYERS ? (
-          <Key label={`+ ${L(copy.addPlayer)}`} variant="quiet" onPress={() => set({ names: [...draft.names, ''] })} />
+          <Key label={`+ ${L(copy.addPlayer)}`} variant="quiet" onPress={() => set({ names: [...draft.names, ''], avatars: [...draft.names.map((_, j) => draft.avatars[j] ?? null), null] })} />
         ) : null}
       </Section>
       )}

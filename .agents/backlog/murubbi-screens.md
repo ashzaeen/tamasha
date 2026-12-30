@@ -64,6 +64,8 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 ## Phase 5: finish
 - [x] Shareable top answer: a share card on the end screen (names off by default) and a Share key sending the line as text
 - [ ] Share as an image: capture the share card (needs react-native-view-shot and expo-sharing in the app)
-- [ ] Avatars and selfies (on the phones only, deleted after the game)
+- [x] Avatars on one phone: drawn `Avatar` and `AvatarButton` in `@tamasha/ui` (12 everyday things, no faces), tap-to-cycle at setup (no two the same), remembered per name with saved groups, shown on the scoreboards and beside the writer's stamp
+- [ ] Avatars on everyone's phones: pick one in the lobby (needs the avatar carried by the join, or an additive engine action), shown on the TV and every phone
+- [ ] Selfies (on the phones only, deleted after the game, never on the share card): needs a camera library in the app (expo-image-picker or expo-camera)
 - [ ] Sound board for the host-only game master
 - [ ] Polish pass: motion, reduced motion, both languages on every screen

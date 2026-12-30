@@ -1,3 +1,4 @@
+import type { AvatarId } from '@tamasha/ui';
 import { hasUniqueNames, playerId, type Locale, type Player } from '@tamasha/core';
 import { applyPreset, makeSettings, mergeSettings, validateSettings, type DeepPartial, type MurubbiSettings, type PresetId } from '../engine';
 
@@ -14,6 +15,8 @@ export interface SetupDraft {
   readonly deckLanguage: Locale | null;
   readonly preset: PresetId;
   readonly names: readonly string[];
+  /** Optional avatar per name row, same index as `names` (spec, "Screen flow (one phone)" step 1). */
+  readonly avatars: readonly (AvatarId | null)[];
   readonly familyFriendly: boolean;
   /** Changes made in the settings sheet on top of the preset. Choosing a preset clears them. */
   readonly changes: DeepPartial<MurubbiSettings>;
@@ -27,6 +30,7 @@ export const EMPTY_DRAFT: SetupDraft = {
   deckLanguage: null,
   preset: 'classic',
   names: ['', '', ''],
+  avatars: [],
   familyFriendly: true,
   changes: {},
   customPrompts: [],
@@ -79,6 +83,29 @@ export function setupProblems(draft: SetupDraft): SetupProblem[] {
 /** Players in the order typed: that is the join order the Murubbi role follows. */
 export function draftPlayers(draft: SetupDraft): Player[] {
   return filledNames(draft).map((name, i) => ({ id: playerId(`p${i + 1}`), name }));
+}
+
+/** Avatars by player id, for the players `draftPlayers` makes. Rows without a name are skipped. */
+export function draftAvatars(draft: SetupDraft): Record<string, AvatarId> {
+  const out: Record<string, AvatarId> = {};
+  let n = 0;
+  draft.names.forEach((raw, i) => {
+    if (!cleanName(raw)) return;
+    n += 1;
+    const a = draft.avatars[i];
+    if (a) out[`p${n}`] = a;
+  });
+  return out;
+}
+
+/** Name rows with their avatars: removing a row removes its avatar too. */
+export function removeRow(draft: SetupDraft, i: number): SetupDraft {
+  return { ...draft, names: draft.names.filter((_, j) => j !== i), avatars: draft.avatars.filter((_, j) => j !== i) };
+}
+
+export function setRowAvatar(draft: SetupDraft, i: number, avatar: AvatarId | null): SetupDraft {
+  const avatars = draft.names.map((_, j) => (j === i ? avatar : (draft.avatars[j] ?? null)));
+  return { ...draft, avatars };
 }
 
 /** Full engine settings from the draft: defaults, then the preset, then the room, then the sheet's changes. */

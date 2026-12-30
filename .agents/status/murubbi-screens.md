@@ -1,13 +1,13 @@
 # Murubbi Screens
 Status: working
-Now: Phase 5 (avatars and selfies, polish pass); waiting on Core for late join (#30), host-only dispatch and a live Supabase test
+Now: Phase 5 (avatars on everyone's phones, polish pass); waiting on Core for late join (#30), host-only dispatch, a camera library for selfies and a live Supabase test
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
 - [x] Phase 2: the rest of one phone: group vote, the settings sheet with presets and twist points (setup and mid-game), custom cards, game master controls (remove a prompt or an answer card), saved setups and groups, the tutorial, best answers inside their prompt, a "Sudden death" round label
 - [ ] Phase 3: twists. Done on one phone: entrances (explained the first time), Current Gese, Choto Bhai, Mehman Ashche, Bua, Pasher Basar Aunty, Rishta Uncle vote, fire a twist. Left: Murubbi Ashche! (own phones only)
 - [ ] Phase 4: everyone's phones. Done: lobby with QR and approvals, the player phone for every phase (shared with the host phone), heckle reactions, the TV (timer, nodding Murubbi, scoreboard), the mid-game settings sheet, presence to disconnect/rejoin, a room test proving each phone gets only its own view. Left: late join (needs Core hook, #30), host-only game master (needs HostRoom host dispatch), a live test (no Supabase project yet)
-- [ ] Phase 5: finish. Done: the share card for the line of the night (shares as text). Left: share as an image, avatars and selfies, sound board, polish pass
+- [ ] Phase 5: finish. Done: the share card for the line of the night (shares as text); avatars on one phone (setup picker, remembered per name, on scoreboards and the writer's stamp). Left: share as an image, avatars on everyone's phones, selfies, sound board, polish pass
 - Order #chat-2: English name back to Uncle Heard That on the game's screens (DECISIONS #26); kept the one-phone Nalish freeze (#29); added the optional `familyFriendly` prop to GameScreenProps and passed it from the app; setup starts from it (#27)
 
 ## Spec review (earlier run)
@@ -26,6 +26,9 @@ Now: Phase 5 (avatars and selfies, polish pass); waiting on Core for late join (
 - Q: The spec's default mode is own phones, but no server exists yet | Options: default to own phones / default to one phone until Supabase is live | Chose: setup starts on one phone; flip the default once joining works live
 - Q: Host-only game master on own phones: HostRoom only takes actions from a player on the host phone | Options: add `HostRoom.hostDispatch` (Core) / host always plays | Chose: the host always plays for now
 - Q: Joining mid-game: HostRoom refuses joins after the start ("started"), the engine supports them | Options: Core adds a join hook / lobby only | Chose: lobby only until Core adds it
+
+- Q: Selfies need a camera or photo library in the app | Options: add expo-image-picker (app dependency, PM approval) / avatars only for now | Chose: drawn avatars now; selfies wait for the dependency. Avatars are everyday things (cha, mango, hilsa, kite...), never faces, so nobody is teased for looks
+- Q: Avatars added to `@tamasha/ui` (`Avatar`, `AvatarButton`, `AVATAR_IDS`, and an optional `avatar` on `ScoreRow`) | Options: keep in ui so Mafia can use them / keep in the game | Chose: ui, additive only; Murubbi reads the ids from `@tamasha/ui/src/lib/avatar` so its tests avoid loading React Native
 
 ## Questions for the Murubbi Engineer
 - Q: One-phone group vote: tapping a voter's own card is refused with "You cannot vote for your own card", which tells the room whose card it is | Options: accept (the voter gave it away by pointing at it) / the engine ignores own-card votes quietly | Chose: accept for now

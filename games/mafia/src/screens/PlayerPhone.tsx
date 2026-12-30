@@ -125,6 +125,17 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
               ))}
             </PaperCard>
           )}
+          {!stage.voting && view.phase.kind === 'day' && view.phase.step.kind === 'discussion' && me.alive && (
+            // Spec "Everyone's phones": Early vote. Most of the living ready opens the vote.
+            <View style={styles.block}>
+              <Text style={[type.label, styles.muted]}>{`${s.readyToVoteCount[locale]}: ${num(view.voteReady.length, locale)}/${num(aliveList(view).length, locale)}`}</Text>
+              {view.voteReady.includes(me.id) ? (
+                <Text style={[type.body, styles.paper]}>{s.youAreReadyToVote[locale]}</Text>
+              ) : (
+                <Key label={s.readyToVote[locale]} variant="quiet" onPress={() => send({ type: 'ready-to-vote', from: me.id }).then(() => setFailed(false), () => setFailed(true))} />
+              )}
+            </View>
+          )}
           {stage.voting && me.alive && (
             <View style={styles.block}>
               <Text accessibilityRole="header" style={[type.title, styles.paper]}>{s.voteNow[locale]}</Text>

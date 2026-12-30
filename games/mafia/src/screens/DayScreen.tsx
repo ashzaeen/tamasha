@@ -2,7 +2,7 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { liveVoteView, ROLE_CATALOG, votingAllowedToday, type MafiaAction, type MafiaState, type RoleId } from '../engine';
+import { liveVoteView, ROLE_CATALOG, votingAllowedToday, voteReadyToday, type MafiaAction, type MafiaState, type RoleId } from '../engine';
 import { clock, dayMarks, morningNews, proxyFor, revealedCard, secondsLeft, unrevealedMayors, voteFacts } from '../flow/day';
 import { canSilentDay, isSilentDay, loadSheddingOn, silentDayRolls } from '../flow/loadShedding';
 import { headlineText } from '../flow/news';
@@ -92,7 +92,7 @@ export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly 
   }
 
   if (step.kind === 'discussion')
-    return <Discussion locale={locale} game={game} dispatch={dispatch} tag={tag} onHostTools={onHostTools} endsAt={endsAt} onEndsAt={setEndsAt} />;
+    return <Discussion locale={locale} game={game} dispatch={dispatch} tag={tag} onHostTools={onHostTools} endsAt={endsAt} onEndsAt={setEndsAt} phones={phones} />;
 
   // 4. The vote: the group counts hands and the host taps who is out, or nobody.
   if (step.kind === 'voting') {
@@ -172,6 +172,7 @@ function Discussion({
   onHostTools,
   endsAt: savedEndsAt,
   onEndsAt: setEndsAt,
+  phones = false,
 }: DayScreenProps & { tag: React.ReactNode; endsAt: number | null; onEndsAt: (t: number) => void }) {
   // The timer starts when talk starts; a resumed day keeps its saved end.
   const [startedEnd] = useState(() => Date.now() + game.settings.houseRules.discussionMinutes * 60_000);
@@ -208,6 +209,10 @@ function Discussion({
           </View>
         ))}
       </View>
+      {phones && canVote && (
+        // Everyone's phones, "Early vote": the vote opens by itself once most of the living are ready.
+        <Text style={[type.label, styles.muted]}>{`${s.readyToVoteCount[locale]}: ${num(voteReadyToday(game).length, locale)}/${num(alive.length, locale)}`}</Text>
+      )}
       {canVote ? (
         <Key label={s.startVote[locale]} onPress={() => dispatch({ type: 'start-vote' })} />
       ) : (

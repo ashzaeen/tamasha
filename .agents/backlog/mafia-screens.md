@@ -99,5 +99,5 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Chats: Jailor-prisoner, Medium-dead, Mason pair, Mafia full chat; typed and preset lines; close at dawn (phones send by chat kind, engine resolves the channel, so the prisoner never sees the Jailor's key)
 - [x] Wills (280 chars), locked at death: will box on the player's phone, wills read with the morning paper (phones and host day screen) and for today's day deaths (Forger's rewrite is applied by the engine)
 - [x] Little Girl peeking: hold to see picks (no names), warning chance grows with the hold, warned Mafia get one guess on their phones
-- [ ] Early vote: discussion ends when most living tap Ready to vote
+- [x] Early vote: discussion ends when most living tap Ready to vote (engine `ready-to-vote`, phones' Ready key, count on the host's day screen)
 - [x] Ghost Lounge on phones: a dead player's phone becomes the lounge (chat, bets on the Mafia, all cards if the host allows); bets shown on the end screen

@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 5: early vote, then app narrator on everyone's phones
+Now: Phase 5: app narrator on everyone's phones (creator plays; pause and remove players)
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -27,7 +27,7 @@ Now: Phase 5: early vote, then app narrator on everyone's phones
 - [x] Setup library: make your own, edit, copy, delete, share as a file, import by paste with preview, checks
 - [x] Everyone's phones, player side: RemoteScreen with card, night turn (shared TurnForm), news, live vote; host seat (engine hostId) and phone permissions
 - [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen; ready gate (phones tap Ready after holding their card, host can skip); away list and rejoin approvals during play; the room saves after every change and reopens after the app closes (same code, phones reconnect by token); disconnect pause with Skip after 30 s; Mafia live picks must agree (phones can change their pick until dawn; a forced night takes one of their picks at random); out-of-game reactions to the host with the host's cooldown; host night on phones has the blackout button and a folded log of tonight's picks; same players deal again in the same room
-- [x] My cards: custom card editor (name, description, team, ready-made or Host-only free-text power); custom cards go into decks and show their own face when dealt; free-text powers wake by name and the host rules on them before the morning; share a card as a file and import it with a preview; wills on players' phones; night chats on players' phones; Ghost Lounge on dead players' phones, bets at the end; Little Girl peeking and the Mafia's guess
+- [x] My cards: custom card editor (name, description, team, ready-made or Host-only free-text power); custom cards go into decks and show their own face when dealt; free-text powers wake by name and the host rules on them before the morning; share a card as a file and import it with a preview; wills on players' phones; night chats on players' phones; Ghost Lounge on dead players' phones, bets at the end; Little Girl peeking and the Mafia's guess; early vote
 - [ ] Phase 2: stage 1 polish (sounds, Ghost Lounge QR, shareable newspaper)
 - [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
 - [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)
@@ -71,6 +71,8 @@ Now: Phase 5: early vote, then app narrator on everyone's phones
 
 - Q: When does a free-text card wake on one phone? | Options: last, after the script / at a set place in the order | Chose: last, by its own name; a dead holder gets a fake call. The ruling is a note; the host applies any death or save with the Players tool
 
+- Q: Early vote: does it also apply with a human host on phones? | Options: yes, the vote opens by itself / only with the app narrating | Chose: yes; the host can still start the vote any time. "Most" = more than half of the living
+
 ## Questions for the Mafia Engineer
 - I added a `phone-ready` action (deal phase only, idempotent, cleared by a redeal) with `state.ready` and a public `ready` list in every view, tested in engine/ready.test.ts, for the spec's ready gate. Shout if you want it shaped differently.
 - I added an optional `hostId` to MafiaSettings (setup leaves that seat out of the deal), with engine/hostSeat.test.ts. It lets a human host sit in the room on everyone's phones without playing, like Murubbi's host-only game master. Shout if you want it shaped differently.
@@ -79,4 +81,5 @@ Now: Phase 5: early vote, then app narrator on everyone's phones
 - I added an optional `reactionCooldown` house rule ('short' | 'medium' | 'long' = 3/10/30 s, default short) with `REACTION_COOLDOWNS` and `reactionCooldownMs`; ghostReact uses it (engine/reactions.test.ts). The defaults test in setups.test.ts now lists it.
 - I added `willsOn` to the player view's `me` (the Wills house rule, not a secret) so a phone knows whether to offer the will box.
 - I let `chat` take a channel kind ('jail' | 'medium') from a phone; sendChat resolves it to the sender's own channel (engine/chatKinds.test.ts). The player view never carries the jail channel key, which would name the Jailor.
+- I added an early-vote action `ready-to-vote` (engine/earlyVote.ts, tested): more than half of the living ready opens the vote; `voteReady` in every view (public, like raised hands); state.voteReady is kept per day.
 - Party presets from 13 players up (Silencer, Old Hag, Cupid, Masons, Hammerer, Executioner) and Balanced from 13 (Masons) include roles not built yet, so those tables cannot be dealt; the Roles screen lists the missing cards and blocks Next. Fine for now, flagging in case a stage-1 fallback is wanted.

@@ -8,6 +8,7 @@ const PLAYER_ACTIONS = new Set<MafiaAction['type']>([
   'phone-peek',
   'phone-mafia-guess',
   'phone-ready',
+  'ready-to-vote',
   'cast-vote',
   'chat',
   'ghost-chat',

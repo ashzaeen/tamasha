@@ -2,6 +2,7 @@ import type { EngineContext, GameEngine, Player, Viewer } from '@tamasha/core';
 import { confirmVoteOut, endDay, hostVoteOut, proxyStepIn, revealMayor, startDay, startNight, startVote, submitVotes } from './day';
 import { phoneReady, redeal, setupGame } from './deal';
 import { setWill } from './wills';
+import { readyToVote } from './earlyVote';
 import { lateJoin } from './lateJoin';
 import { triggerBlackout, triggerSilentDay } from './events';
 import { sendChat } from './chats';
@@ -27,6 +28,8 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
       return state.settings.houseRules.startsWith === 'night' ? startNight(state) : startDay(state);
     case 'phone-ready':
       return phoneReady(state, action.from);
+    case 'ready-to-vote':
+      return readyToVote(state, action.from);
     case 'night-action':
       return recordNightAction(state, action.actor, action.target, action.second, action.execute, action.mode, action.text);
     case 'mafia-kill':
@@ -110,6 +113,7 @@ export const mafiaEngine: GameEngine<MafiaState, MafiaAction, MafiaSettings, Maf
 };
 
 export { lateJoin } from './lateJoin';
+export { voteReadyToday } from './earlyVote';
 export { checkWin } from './win';
 export { chooseKiller, detectiveReading, freeTextTasks, mafiaMayKill, nightScript, resolveNight, type NightResolution, type ScriptStep } from './night';
 export * from './phones';

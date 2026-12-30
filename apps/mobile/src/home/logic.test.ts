@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { backLines, introLine } from './strings';
 import { cycle, greetingSlot, nextCutDelay, nextSeason, POWER, seasonForMonth, SHELF_SETS } from './logic';
 
 // Home - Alive mock: greeting by time of day.
@@ -50,5 +51,22 @@ describe('tap lines', () => {
   it('cycles lines on repeated taps', () => {
     const lines = ['a', 'b', 'c'];
     expect([0, 1, 2, 3].map((n) => cycle(lines, n))).toEqual(['a', 'b', 'c', 'a']);
+  });
+});
+
+describe('first run and coming back', () => {
+  it('the intro is in both languages and names Crow Mia', () => {
+    expect(introLine.bn).toContain('কাক মিয়া');
+    expect(introLine.en).toContain('Crow Mia');
+  });
+  it('every registered game has a coming-back tease in both languages, never খেলা', () => {
+    // The three launch games (apps/mobile/src/games.ts; importing it here would pull in the game screens).
+    for (const id of ['ashtesi', 'murubbi', 'mafia']) {
+      const line = backLines[id];
+      expect(line, id).toBeDefined();
+      expect(line!.bn.length).toBeGreaterThan(0);
+      expect(line!.en.length).toBeGreaterThan(0);
+      expect(line!.bn).not.toContain('খেলা');
+    }
   });
 });

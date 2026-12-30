@@ -101,6 +101,16 @@ export const tapLines = {
 
 export type TapKey = keyof typeof tapLines;
 
+/** First run only: the crow introduces itself and points at today's game. */
+export const introLine = t('আমি কাক মিয়া। আজকের গেম নিচে, টিপ দাও।', "I'm Crow Mia. Tonight's game is below. Tap it.");
+
+/** Coming back home from a game, the crow teases the game just played. */
+export const backLines: Readonly<Record<string, LocalizedText>> = {
+  ashtesi: t('excuse টা কাজে লাগলো?', 'So, did the excuse work?'),
+  murubbi: t('মুরুব্বি কিছু শুনে নাই তো?', 'Did Uncle hear anything?'),
+  mafia: t('বন্ধুত্ব এখনো টিকে আছে?', 'Friendships still alive?'),
+};
+
 export const shopLines = {
   idle: t('দোকান বন্ধ, গল্প চালু।', 'Shop shut. Gossip open 24/7.'),
   tapped: [t('দোকান এখনো খুলে নাই।', 'Shutter down. Bhai is napping.'), t('ধাক্কাধাক্কি করে লাভ নাই।', "Pushing won't help.")],

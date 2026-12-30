@@ -1,6 +1,6 @@
 # Home Builder
 Status: working
-Now: first run (crow introduces itself once), then the crow teasing the game just played
+Now: offline / empty states, then the paper-grain overlay and the performance and accessibility passes
 
 ## Progress
 - [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing
@@ -15,6 +15,7 @@ Now: first run (crow introduces itself once), then the crow teasing the game jus
 
 - [x] Settings screen with the Family friendly mirror and the language switch (DECISIONS #3); the settings key opens it
 - [x] Packs key opens the shut shop as the pack library's coming-soon and empty state
+- [x] First run: the crow introduces itself once (remembered); coming back from a game it teases the game just played
 - [ ] Phase 4-5 from .agents/backlog/home-builder.md: Settings mirror, packs screen, first run, empty states, polish
 
 ## Questions for the product manager
@@ -30,3 +31,4 @@ Now: first run (crow introduces itself once), then the crow teasing the game jus
 - Q: The setup chip has no slot in @tamasha/ui GameCard | Options: carry it in the art slot / add a prop to GameCard (Core) | Chose: carried in the art slot so it sinks with the card; a `meta` slot on GameCard would be cleaner if the PM wants it
 - Q: Settings has only Family friendly and Language so far; content deletion requests and the analytics opt-out (PRD) belong to the Settings owner and have no builder | Options: add them here later / leave for a Settings builder | Chose: leave them for the Settings owner; the screen has room for more cards
 - Q: Family friendly is not passed to games yet | Options: add an optional `familyFriendly` prop to GameScreenProps (additive Core change) / games read the app setting another way | Chose: propose the optional prop; not wired until the PM approves
+- Q: First-run intro and coming-back lines are new copy (not in the mock) | Options: keep / rewrite / drop | Chose: keep, in the crow's voice: "আমি কাক মিয়া। আজকের গেম নিচে, টিপ দাও।" and one tease per game

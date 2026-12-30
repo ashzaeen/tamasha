@@ -18,7 +18,7 @@ import {
   Wall,
 } from '@tamasha/ui';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
@@ -34,7 +34,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { findGame } from '../games';
-import { setFamilyFriendly, setLocale, useSettings } from '../state/settings';
+import { setFamilyFriendly, setLocale, settingsLoaded, updateSettings, useSettings } from '../state/settings';
 import { Notices } from './art/Notices';
 import { SeasonDecor, WallDecor } from './art/SceneDecor';
 import { GameCards } from './GameCards';
@@ -42,7 +42,7 @@ import { FamilySwitch, IconKey, LangSwitch, Logo, SeasonChip } from './Header';
 import type { ShelfObject } from './logic';
 import { Blackout, Confetti, Rain } from './Overlays';
 import { Press } from './press';
-import { a11y, eventLines, homeText, seasonNames } from './strings';
+import { a11y, backLines, eventLines, homeText, introLine, seasonNames } from './strings';
 import { useHomeScene } from './useHomeScene';
 
 const c = colors('blackout');
@@ -104,9 +104,17 @@ export function HomeScreen() {
   // Pause timers and loops when home is covered by a game or the app is in the background.
   const [focused, setFocused] = useState(true);
   const [foreground, setForeground] = useState(AppState.currentState !== 'background');
+  const lastGame = useRef<GameId | null>(null);
+  const [backFrom, setBackFrom] = useState<{ id: GameId; n: number } | null>(null);
   useFocusEffect(
     useCallback(() => {
       setFocused(true);
+      // Back from a game: the crow teases the game just played.
+      const id = lastGame.current;
+      if (id) {
+        lastGame.current = null;
+        setBackFrom((b) => ({ id, n: (b?.n ?? 0) + 1 }));
+      }
       return () => setFocused(false);
     }, []),
   );
@@ -116,6 +124,19 @@ export function HomeScreen() {
   }, []);
   const active = focused && foreground;
   const scene = useHomeScene(active);
+  const { setLine } = scene;
+  useEffect(() => {
+    const line = backFrom ? backLines[backFrom.id] : undefined;
+    if (line) setLine(line);
+  }, [backFrom, setLine]);
+  // First run: the crow introduces itself once, after the remembered settings load.
+  const { introSeen } = useSettings();
+  useEffect(() => {
+    if (settingsLoaded() && !introSeen) {
+      setLine(introLine);
+      updateSettings({ introSeen: true });
+    }
+  }, [introSeen, setLine]);
   const [crowHop, pokeCrow] = usePoke();
   const [kiteHop, pokeKite] = usePoke();
   const [clothHop, pokeCloth] = usePoke();
@@ -148,6 +169,7 @@ export function HomeScreen() {
   const skyPaused = !active || !skyOnScreen;
   const open = (id: GameId) => {
     scene.say(id === 'ashtesi' ? 'ras' : id === 'murubbi' ? 'mur' : 'maf');
+    lastGame.current = id;
     router.push(`/game/${id}`);
   };
   const toggleFamily = () => {

@@ -2,6 +2,17 @@
   "repo": "ashzaeen/tamasha",
   "agents": [
     {
+      "name": "Manager",
+      "summary": "Reporting to you every hour",
+      "does": "Reads every agent's status, backlog and commits, writes the briefing at the top of this board, asks you the decisions that matter, and turns your answers into docs/DECISIONS.md for the builders.",
+      "area": "core",
+      "branch": "main",
+      "model": "Opus 5.5",
+      "where": "Cloud, every hour at :50 UTC",
+      "slug": "manager",
+      "routine": "https://claude.ai/code/routines/trig_01RMaAsyobkhjuZAyZ88unzX"
+    },
+    {
       "name": "Home Builder",
       "summary": "Building the whole home screen",
       "does": "The Home - Alive scene end to end: sky, wall, shelf, shop, seasons, load-shedding, crow and cat, game shelf into each game, language and Family friendly switches.",

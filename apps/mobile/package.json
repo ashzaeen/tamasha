@@ -9,11 +9,13 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "eslint src",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@expo-google-fonts/anek-bangla": "^0.4.1",
     "@expo-google-fonts/hind-siliguri": "^0.4.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "@tamasha/ashtesi": "workspace:*",
     "@tamasha/core": "workspace:*",
     "@tamasha/mafia": "workspace:*",

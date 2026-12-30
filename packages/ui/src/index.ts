@@ -16,3 +16,4 @@ export * from './ScoreBoard';
 export * from './ShopSign';
 export * from './Verdicts';
 export * from './WallNotices';
+export * from './scene';

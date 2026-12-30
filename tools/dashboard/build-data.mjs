@@ -13,6 +13,10 @@ const api = async (path, accept) => {
 
 const roster = JSON.parse(await readFile('.agents/roster.json', 'utf8'));
 const questionsMd = await readFile('docs/OPEN-QUESTIONS.md', 'utf8').catch(() => '');
+const briefing = JSON.parse(await readFile('.agents/briefing.json', 'utf8').catch(() => 'null'));
+// Answers filed from the board land in docs/PM-ANSWERS.md as "## #<issue> · <time>" then "<id>: <label>".
+const answersMd = await readFile('docs/PM-ANSWERS.md', 'utf8').catch(() => '');
+const answered = Object.fromEntries([...answersMd.matchAll(/^(M\d+): (.+)$/gm)].map((m) => [m[1], m[2].trim()]));
 
 const statuses = {};
 for (const a of roster.agents) {
@@ -36,5 +40,5 @@ const seen = new Set();
 events.sort((a, b) => b.t.localeCompare(a.t));
 const feed = events.filter((e) => !seen.has(e.sha) && seen.add(e.sha));
 
-await writeFile('tools/dashboard/data.json', JSON.stringify({ generatedAt: new Date().toISOString(), roster, statuses, pulls, ci, events: feed.slice(0, 40), questionsMd }));
+await writeFile('tools/dashboard/data.json', JSON.stringify({ generatedAt: new Date().toISOString(), roster, statuses, pulls, ci, events: feed.slice(0, 40), questionsMd, briefing, answered }));
 console.log(`data.json: ${roster.agents.length} agents, ${pulls.length} PRs, ${feed.length} commits`);

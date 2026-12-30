@@ -5,40 +5,37 @@ Scope: the whole Home screen per the PRD ("Core app flow" 1), the design system 
 plus DECISIONS #3 (Family friendly switch on home, mirrored in Settings).
 Area: `apps/mobile` shell (home, routing into games, web build) and additive `packages/ui` scene pieces.
 
-## Phase 1: a usable home
-- [ ] Backlog and status file
-- [ ] Home strings: every home word and character line in one bn/en table (`apps/mobile/src/home/strings.ts`), with a test that every entry has both languages and Bangla never says খেলা
-- [ ] Home layout from the mock: night sky ground, logo + TAMASHA chip, বাং | EN pill under the top keys, packs and settings icon keys, crow greeting bubble by time of day, today's game (large card) + two small cards, wall below; tap a card to open its game. Both languages
-- [ ] Time-of-day greeting rule (late / morning / afternoon / evening) as a pure function with tests
-- [ ] Language choice remembered on the device (web: localStorage; native: a key-value store)
+Phases 1-3 landed in PR #3 (an earlier Home Builder session); this backlog was rebuilt on 2026-12-30
+from what is on main. A duplicate port from this session was reverted on `home/alive` and not merged.
 
-## Phase 2: the scene (port the mock's art to react-native-svg)
-- [ ] Mock-to-SVG converter script so art is ported exactly, colours mapped to tokens or the art palette
-- [ ] Sky: stars, moon, two rows of rooftops, wires with bulbs, ferris wheel (40s turn), bulbs blink 2.3s
-- [ ] Cast on the sky: crow on the wire, sleeping cat on the ledge with tail flick 3.2s, clothesline, kite
-- [ ] Wall: bricks in four close purples, wavy ink ledge, lantern pool of light, drawn grain
-- [ ] Wall notices: "NO POSTERS" painted warning, coaching poster, TO-LET poster with tear strips, gully cricket chalk tally
-- [ ] Shelf with era objects (TV, cassette, brick phone): two of three shown, tap swaps the set with a line
-- [ ] Shutted shop (তামাশা স্টোর): sign, awning, half shutter "new game soon", eyes peek, jars, cat on counter, counter joke, its own bubble and tap lines
-- [ ] Everything answers back: crow, kite, clothesline, cat, shop and shelf each cycle their lines in the speech bubble (pop from the corner)
+## Phase 1: a usable home (done in #3)
+- [x] Home layout from the mock on a 390-wide board scaled to the phone: sky, logo, keys, বাং | EN, crow bubble, three game cards, wall
+- [x] Game cards open `/game/<id>`; cards land and sink under the finger
+- [x] Every home string in Bangla and English (`apps/mobile/src/home/strings.ts`)
+- [x] Language and Family friendly remembered on the device (`apps/mobile/src/state/settings.ts`, AsyncStorage)
 
-## Phase 3: alive
-- [ ] Load-shedding: random blackout every 14-30s, dims to a warm pool of light for ~5s with "যাহ! কারেন্ট গেল।", then current returns with confetti once and a cheer line. Off under reduced motion
-- [ ] Seasons: পৌষ kites, বর্ষা rain, বৈশাখ alpona, ঈদ crescent and star lanterns; season picked from the date (Bangla calendar; Eid by a lunar date table) as a tested pure function; the season chip previews the next one
-- [ ] Game card taps: card sinks, then opens the game; coming back home the crow teases the game you just played
-- [ ] Card meta: player count and setup type on each card (PRD Core app flow 1) without breaking the mock's look
+## Phase 2: the scene (done in #3)
+- [x] Sky with turning wheel and blinking bulbs, crow, kite, clothesline, cat with tail flick
+- [x] Wall, notices, shelf with swap, shutted shop with lines
+- [x] Tap lines for crow, kite, clothesline, cat, shop, shelf and cards
 
-## Phase 4: Family friendly switch (DECISIONS #3)
-- [ ] Family friendly switch on home (on by default), with its lines; remembered on the device
-- [ ] App-wide family setting available to games (proposal for an additive Core prop; see Questions)
-- [ ] Settings screen (wall background) with the Family friendly mirror and the language switch; settings key opens it
-- [ ] Packs key opens the shutted shop "coming soon" state (empty state for the pack library)
+## Phase 3: alive (done in #3)
+- [x] Load-shedding every 14-30s with a warm pool of light, current returns with confetti once
+- [x] Seasons by month, season chip previews the next; Eid only from the chip
+- [x] Card meta chips: player range and setup type (PRD Core app flow 1)
+
+## Phase 4: Family friendly and the keys
+- [x] Family friendly switch on home, on by default (DECISIONS #3)
+- [ ] Settings screen (wall background) with the Family friendly mirror and the language switch; the settings key opens it (DECISIONS #3)
+- [ ] Packs key opens the shutted shop "coming soon" screen (empty state for the pack library)
+- [ ] Family setting reaches games: propose an additive `familyFriendly` prop on `GameScreenProps` (Core) under Questions; wire it once approved
 
 ## Phase 5: first run, empty states, polish
 - [ ] First run: the crow introduces itself and points at today's game once; remembered
-- [ ] Empty and offline states use the shop or sleeping cat with one line
-- [ ] Reduced motion pass: no loops, no random blackout, fades instead of movement
-- [ ] Performance pass: static art rasterised/memoised, animations on the UI thread only, scroll stays at 60fps on a low-cost Android
+- [ ] Coming back from a game, the crow teases the game just played
+- [ ] Offline / empty states use the shop or the sleeping cat with one line
+- [ ] Paper-grain overlay from the mock (a small bundled noise image), off if it costs frames
+- [ ] Performance pass: static art memoised, loops paused off screen, scroll at 60fps on a low-cost Android
 - [ ] Accessibility pass: scenery hidden from screen readers, tappable scenery labelled, 44px targets, focus order
-- [ ] Web build: `expo export --web` and screenshots of home in both languages compared against the mock
+- [ ] Web build screenshots of home and settings in both languages, reduced motion on and off
 - [ ] Check on a real Android device or emulator (needs a person)

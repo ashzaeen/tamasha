@@ -79,6 +79,27 @@ aside h2{margin:0 0 10px;font:700 15px "Orbitron",sans-serif;letter-spacing:.16e
 .feed time{color:var(--amb);margin-right:6px}.feed b{color:var(--cy);font-weight:500}
 .alert{display:none;border:1px solid var(--red);color:var(--red);padding:10px 14px;margin:12px 0;font-family:"Share Tech Mono",monospace}
 .foot{color:var(--dim);font-size:14px;margin-top:22px;max-width:80ch}
+.brief{position:relative;margin:22px 0 4px;border:1px solid var(--cy);background:linear-gradient(135deg,rgba(79,216,255,.12),rgba(6,24,38,.8));padding:18px 20px;box-shadow:0 0 28px rgba(79,216,255,.18)}
+.brief:empty{display:none}
+.brief .tag{font:700 12px "Orbitron",sans-serif;letter-spacing:.2em;color:var(--cy)}
+.brief h2{margin:6px 0 6px;font:700 clamp(18px,2.4vw,24px)/1.25 "Rajdhani",sans-serif;color:var(--txt)}
+.brief p{margin:0 0 10px;color:#a9cddc}
+.brief .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 24px}
+.brief ul{margin:4px 0 0;padding-left:18px;color:#a9cddc}
+.brief h3{margin:12px 0 0;font:700 13px "Orbitron",sans-serif;letter-spacing:.14em;color:var(--dim)}
+.newpill{display:inline-block;margin-left:10px;padding:2px 10px;border:1px solid var(--amb);color:var(--amb);font:600 13px "Share Tech Mono",monospace}
+.qs{display:grid;gap:12px;margin-top:10px}
+.qcard{border:1px solid rgba(255,179,64,.5);background:rgba(255,179,64,.06);padding:12px 14px}
+.qcard.done{opacity:.55;border-color:var(--line)}
+.qcard b{color:var(--txt);font-size:17px}
+.qcard small{display:block;color:var(--dim);margin:2px 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts a{display:flex;flex-direction:column;gap:2px;min-height:44px;justify-content:center;padding:8px 12px;border:1px solid var(--line);background:rgba(79,216,255,.06);color:var(--txt);max-width:340px}
+.opts a:hover{border-color:var(--cy);box-shadow:0 0 12px rgba(79,216,255,.35)}
+.opts a.rec{border-color:var(--amb)}
+.opts a span{font-size:13px;color:var(--dim)}
+.feed li.new b::after{content:" ●";color:var(--amb)}
+.stale{color:var(--amb)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -106,12 +127,14 @@ aside h2{margin:0 0 10px;font:700 15px "Orbitron",sans-serif;letter-spacing:.16e
 
   <div class="controls">
     <button class="btn" id="refresh" type="button">⟳ Refresh</button>
+    <a class="btn" id="orderAll" target="_blank" rel="noopener">✦ Give an order</a>
     <a class="btn" href="https://claude.ai/code/routines">Cloud tasks</a>
     <a class="btn" href="https://github.com/ashzaeen/tamasha/blob/main/docs/OPEN-QUESTIONS.md">Open questions</a>
     <a class="btn" href="https://github.com/ashzaeen/tamasha">Repository</a>
   </div>
 
   <div class="alert" id="err" role="alert"></div>
+  <section class="brief" id="brief" aria-label="Briefing from the Manager"></section>
   <section class="stats" id="stats"></section>
 
   <div class="layout">
@@ -122,7 +145,7 @@ aside h2{margin:0 0 10px;font:700 15px "Orbitron",sans-serif;letter-spacing:.16e
     </aside>
   </div>
 
-  <p class="foot">Data comes from the public repo: each agent's status file on its branch, pull requests, CI and push events. Refreshes every 5 minutes. <b>Live</b> opens the agent's cloud session to watch it or message it; <b>Task</b> opens its scheduled task, where you can run it again.</p>
+  <p class="foot">Data comes from the public repo: each agent's status file on its branch, pull requests, CI and push events. Refreshes every 5 minutes. <b>Task</b> opens an agent's scheduled task, where you can watch its runs or run it now. <b>Order</b> and <b>Give an order</b> file an instruction that the agent follows on its next run; answer buttons in the briefing do the same for decisions. Both open a GitHub issue for you to submit, and only issues you file count.</p>
 </div>
 <script>
 {
@@ -183,6 +206,7 @@ function card(a, st, pr, lastPush, i) {
   const links = [
     a.session ? `<a class="primary" href="${esc(a.session)}">Live</a>` : '',
     a.routine ? `<a href="${esc(a.routine)}">Task</a>` : '',
+    `<a href="${esc(orderUrl(a.name))}" target="_blank" rel="noopener">Order</a>`,
     pr ? `<a href="${esc(pr.html_url)}">PR #${pr.number}${pr.merged_at ? ' ✓' : ''}</a>` : '',
     !isMain ? `<a href="https://github.com/${REPO}/compare/main...${esc(a.branch)}">Diff</a>` : `<a href="https://github.com/${REPO}/commits/main">Main</a>`,
   ].join('');
@@ -200,6 +224,42 @@ function card(a, st, pr, lastPush, i) {
     <div class="meta"><span>${esc(a.where)}</span><span>${esc(a.model)}</span><span>${esc(a.branch)}</span>${lastPush ? `<span>push ${esc(ago(lastPush))}</span>` : ''}</div>
     <div class="links">${links}</div>
   </article>`;
+}
+
+// "New since your last visit": remembered per browser.
+const VISIT_KEY = 'tamasha-board-last-visit';
+const lastVisit = localStorage.getItem(VISIT_KEY) ? new Date(localStorage.getItem(VISIT_KEY)) : null;
+const saveVisit = () => localStorage.setItem(VISIT_KEY, new Date().toISOString());
+addEventListener('pagehide', saveVisit);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveVisit());
+
+// Answer buttons open a prefilled GitHub issue; the "PM answers" workflow records it.
+const answerUrl = (q, label) => {
+  const body = `question: ${q.id}\nanswer: ${label}\n\n**${q.question}**\n\nNotes (optional, write anything below):\n`;
+  return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`[answer] ${q.id}: ${label}`)}&body=${encodeURIComponent(body)}`;
+};
+
+// Orders: free-text instructions to one agent or to all, recorded in docs/PM-ORDERS.md.
+const orderUrl = (who) => `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`[order] ${who}: `)}&body=${encodeURIComponent(`Write your order here. ${who === 'All' ? 'Every builder' : who} follows it on its next run.\n\n`)}`;
+$('orderAll').href = orderUrl('All');
+
+function renderBriefing(b, answered, newCount) {
+  if (!b) { $('brief').innerHTML = ''; return; }
+  const list = (title, items) => (items?.length ? `<div><h3>${title}</h3><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
+  const qs = (b.questions || []).map((q) => {
+    const done = answered[q.id];
+    const opts = done
+      ? `<small>Answered: ${esc(done)}. The Manager records it on its next run.</small>`
+      : `<div class="opts">${(q.options || []).map((o, i) => `<a class="${i === 0 && o.recommended !== false ? 'rec' : ''}" href="${esc(answerUrl(q, o.label))}" target="_blank" rel="noopener">${esc(o.label)}${i === 0 && o.recommended !== false ? ' (recommended)' : ''}<span>${esc(o.description || '')}</span></a>`).join('')}<a href="${esc(answerUrl(q, 'Other: see notes'))}" target="_blank" rel="noopener">Something else<span>Write your own answer</span></a></div>`;
+    return `<div class="qcard ${done ? 'done' : ''}"><b>${esc(q.id)} · ${esc(q.question)}</b><small>${esc(q.context || '')}${q.askedBy ? ` · from ${esc(q.askedBy)}` : ''}</small>${opts}</div>`;
+  }).join('');
+  const open = (b.questions || []).filter((q) => !answered[q.id]).length;
+  $('brief').innerHTML = `
+    <div class="tag">MANAGER BRIEFING · ${esc(b.author || 'Manager')} · ${esc(ago(b.updatedAt))}${newCount ? `<span class="newpill">${newCount} new since your last visit</span>` : ''}</div>
+    <h2>${esc(b.headline || '')}</h2>
+    <p>${esc(b.summary || '')}</p>
+    <div class="cols">${list('PROGRESS', b.highlights)}${list('RISKS', b.risks)}</div>
+    ${b.questions?.length ? `<h3>${open ? `NEEDS YOUR CALL · ${open} OPEN` : 'ALL ANSWERED'}</h3><div class="qs">${qs}</div>` : ''}`;
 }
 
 async function load() {
@@ -237,10 +297,14 @@ async function load() {
       [openQ, 'open questions', openQ ? '#ffb340' : '#6f9bb0'],
     ].map(([b, s, c]) => `<div class="stat"><b style="color:${c};text-shadow:0 0 10px ${c}">${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 
+    const isNew = (t) => lastVisit && new Date(t) > lastVisit;
     $('feed').innerHTML = feed.length
-      ? feed.slice(0, 40).map((f) => `<li><time>${esc(hhmm(f.t))}</time><b>${esc(f.who)}</b> ${esc(f.msg)}</li>`).join('')
+      ? feed.slice(0, 40).map((f) => `<li class="${isNew(f.t) ? 'new' : ''}"><time>${esc(hhmm(f.t))}</time><b>${esc(f.who)}</b> ${esc(f.msg)}</li>`).join('')
       : '<li>No pushes yet.</li>';
-    $('updated').textContent = `${roster.agents.length} agents · data from ${hhmm(data.generatedAt)}`;
+    renderBriefing(data.briefing, data.answered || {}, feed.filter((f) => isNew(f.t)).length);
+    const ageMin = Math.round((Date.now() - new Date(data.generatedAt)) / 60000);
+    $('updated').innerHTML = `${roster.agents.length} agents · data from ${esc(hhmm(data.generatedAt))}` +
+      (ageMin > 20 ? ` · <a class="stale" href="https://github.com/${REPO}/actions/workflows/dashboard.yml">${ageMin} min old: run "Agent board" to sync</a>` : '');
   } catch (e) {
     $('err').textContent = `⚠ ${e.message || 'Cannot reach GitHub.'}`;
     $('err').style.display = 'block';

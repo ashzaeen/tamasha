@@ -1,6 +1,6 @@
 # Home Builder
 Status: working
-Now: web screenshots of home and settings in both languages, reduced motion on and off
+Now: waiting on two items that need the product manager: approval of the `familyFriendly` prop on GameScreenProps (Q below) and a check on a real Android phone
 
 ## Progress
 - [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing
@@ -20,7 +20,9 @@ Now: web screenshots of home and settings in both languages, reduced motion on a
 - [x] Paper grain over home: a bundled tileable noise image at 10%, static, so it costs no frames
 - [x] Performance: a new bubble line, blackout or season no longer redraws the cards, header, shelf or overlays (memo + stable handlers)
 - [x] Accessibility: ~25 unlabelled scenery images hidden from screen readers; reading order is title, keys, switches, bubble, games, then scenery; tap zones 48 board units; header controls get hitSlop through a new optional `hitSlop` on @tamasha/ui usePress (additive)
-- [ ] Phase 4-5 from .agents/backlog/home-builder.md: Settings mirror, packs screen, first run, empty states, polish
+- [x] Web screenshots of home, settings and packs in both languages, reduced motion on and off, in docs/design/screenshots/home
+- [x] Phase 4-5 from .agents/backlog/home-builder.md, except the two items below
+- [ ] Family setting reaches games (waits on the PM approving the Core prop)
 
 ## Questions for the product manager
 - Q: Home is drawn on a 390 board scaled to the phone, so 44-unit controls are 41px on a 360-wide phone | Options: hitSlop (touch grows, look unchanged) / draw controls bigger than the mock | Chose: hitSlop via a new optional `hitSlop` on @tamasha/ui usePress (additive Core change) and 48-unit invisible tap zones

@@ -1,6 +1,6 @@
 # Mafia Engineer
 Status: working
-Now: Writing tests
+Now: Merging main and running pnpm check
 
 ## Progress
 - [x] Roles, setup presets and house rules as data
@@ -8,7 +8,7 @@ Now: Writing tests
 - [x] Night resolution in spec order
 - [x] Day: voting, Proxy, Mayor, last words, reveal
 - [x] Host tools, undo, views and engine wiring
-- [ ] Tests for every rule, clash ruling and view
+- [x] Tests for every rule, clash ruling and view
 - [ ] Merge main, pnpm check green, open PR
 
 ## Questions for the product manager

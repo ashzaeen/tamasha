@@ -7,7 +7,7 @@ import { freeTextTasks, nightScript, type ScriptStep } from './night';
 import { buildReplay, type ReplayFrame } from './replay';
 import { chatsFor, type ChatView } from './chats';
 import { betResults, type BetResult } from './lounge';
-import { voteReadyToday } from './earlyVote';
+import { dayEndsAt, voteReadyToday } from './earlyVote';
 import { liveVoteView, type LiveVoteView } from './phoneVotes';
 import { livePicks, mafiaTask, nightTask, pendingActors, type MafiaTask, type NightTask } from './phones';
 import type { BuiltRoleId, RoleId } from './roles';
@@ -43,6 +43,8 @@ export interface MafiaPublicView {
   readonly ready: readonly PlayerId[];
   /** Everyone's phones, "Early vote": who tapped Ready to vote today (public, like raised hands). */
   readonly voteReady: readonly PlayerId[];
+  /** Everyone's phones: when today's discussion ends (clock ms), so every phone shows the timer. */
+  readonly dayEndsAt: number | null;
   /** A Silent Day is on: gestures only (spec, "Drama"). */
   readonly silentDay: boolean;
   /** Live votes on everyone's phones while a vote is open: public, with each name's count (spec, "Voting"). */
@@ -141,6 +143,7 @@ export function publicView(state: MafiaState): MafiaPublicView {
     votingAllowed: state.phase.kind === 'day' && votingAllowedToday(state),
     ready: state.phase.kind === 'deal' ? (state.ready ?? []) : [],
     voteReady: voteReadyToday(state),
+    dayEndsAt: dayEndsAt(state),
     silentDay: state.phase.kind === 'day' && (state.silentDay ?? false),
     liveVotes: liveVoteView(state).votes,
     liveCounts: liveVoteView(state).counts,

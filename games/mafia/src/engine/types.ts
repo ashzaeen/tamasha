@@ -294,6 +294,8 @@ export interface MafiaState {
   readonly ready?: readonly PlayerId[];
   /** Everyone's phones, "Early vote": living players who tapped Ready to vote, for one day. */
   readonly voteReady?: { readonly day: number; readonly players: readonly PlayerId[] };
+  /** Everyone's phones: when today's discussion ends, set by the host phone so every phone shows the same clock. */
+  readonly dayTimer?: { readonly day: number; readonly endsAt: number };
   readonly dayMarks?: Readonly<Record<string, DayMark>>;
   readonly outcome: Outcome | null;
   readonly events: readonly GameEvent[];
@@ -334,6 +336,8 @@ export type MafiaAction =
   | { readonly type: 'phone-ready'; readonly from: PlayerId }
   /** Everyone's phones, "Early vote": a living player is ready to vote; most living ready opens the vote. */
   | { readonly type: 'ready-to-vote'; readonly from: PlayerId }
+  /** Everyone's phones: the host phone sets (or moves) when today's discussion ends, as a clock time in ms. */
+  | { readonly type: 'set-day-timer'; readonly endsAt: number }
   /** The night timer ran out: resolve with whatever was sent (spec, "Everyone's phones": forced end of night). */
   | { readonly type: 'force-end-night' }
   /** A chat message from a phone. Exactly one of `text` or `preset`. Chats close when night ends. */

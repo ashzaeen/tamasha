@@ -12,6 +12,7 @@ export * from './GameCard';
 export { RickshawArt, MurubbiArt, MafiaArt } from './art/GameArt';
 export * from './CoilTimer';
 export * from './PlayerCups';
+export * from './Avatar';
 export * from './ScoreBoard';
 export * from './ShopSign';
 export * from './Verdicts';

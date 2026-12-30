@@ -2,6 +2,7 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { Chip, ChipRow, colors, Key, ScoreBoard, space, Stamp, type } from '@tamasha/ui';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useAvatarOf } from '../ui/avatars';
 import { copy, joinNames, num, signed, roundLabel } from '../copy';
 import type { MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
@@ -28,6 +29,7 @@ export interface ResultStageProps {
  */
 export function ResultStage({ locale, table, corner, onNext, onRishtaVote, canNext = true, rishtaVoters }: ResultStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
+  const avatarOf = useAvatarOf();
   const result = table.result;
   const prompt = table.prompt;
   if (!result || !prompt) return null;
@@ -61,13 +63,15 @@ export function ResultStage({ locale, table, corner, onNext, onRishtaVote, canNe
         return (
           <View key={w.answerId} style={styles.winner}>
             <PromptCard text={prompt.text} fill={parts} />
-            <Stamp
-              text={w.writer === 'aunty' ? L(copy.aunty) : L(copy.wroteIt(name(w.writer)))}
-              tone={w.writer === 'aunty' ? 'caught' : 'suspect'}
-              rotate={i % 2 === 0 ? -4 : 3}
-              delay={250 + i * 200}
-              style={styles.stamp}
-            />
+            <View style={styles.stampRow}>
+              {w.writer !== 'aunty' ? avatarOf(w.writer, 48) : null}
+              <Stamp
+                text={w.writer === 'aunty' ? L(copy.aunty) : L(copy.wroteIt(name(w.writer)))}
+                tone={w.writer === 'aunty' ? 'caught' : 'suspect'}
+                rotate={i % 2 === 0 ? -4 : 3}
+                delay={250 + i * 200}
+              />
+            </View>
           </View>
         );
       })}
@@ -132,7 +136,7 @@ export function ResultStage({ locale, table, corner, onNext, onRishtaVote, canNe
         title={L(copy.scores)}
         rows={table.players
           .filter((p) => p.status !== 'left')
-          .map((p) => ({ id: p.id, name: p.name, score: p.score, display: num(p.score, locale) }))}
+          .map((p) => ({ id: p.id, name: p.name, score: p.score, display: num(p.score, locale), avatar: avatarOf(p.id) }))}
         rowLabel={(r) => L(copy.scoreRow(r.name, r.score))}
       />
     </Stage>
@@ -144,7 +148,7 @@ const styles = StyleSheet.create({
   line: { ...type.key, color: c.paper },
   muted: { ...type.body, color: c.textMuted },
   winner: { gap: space[2] },
-  stamp: { marginTop: -space[4] },
+  stampRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: -space[4] },
   deltas: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
   delta: { ...type.title },
   rishta: { gap: space[3] },

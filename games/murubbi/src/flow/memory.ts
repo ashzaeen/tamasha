@@ -1,3 +1,4 @@
+import { AVATAR_IDS, isAvatarId, type AvatarId } from '@tamasha/ui/src/lib/avatar';
 import { TWIST_IDS, type DeepPartial, type MurubbiSettings, type PresetId, type TwistId } from '../engine';
 
 /**
@@ -20,9 +21,11 @@ export interface Memory {
   readonly setups: readonly SavedSetup[];
   readonly customPrompts: readonly string[];
   readonly customAnswers: readonly string[];
+  /** Each name's last avatar, keyed by the name in lower case. Stays on this phone. */
+  readonly avatars: Readonly<Record<string, AvatarId>>;
 }
 
-export const EMPTY_MEMORY: Memory = { tutorialSeen: false, twistsSeen: [], groups: [], setups: [], customPrompts: [], customAnswers: [] };
+export const EMPTY_MEMORY: Memory = { tutorialSeen: false, twistsSeen: [], groups: [], setups: [], customPrompts: [], customAnswers: [], avatars: {} };
 export const MAX_GROUPS = 5;
 export const MAX_SETUPS = 6;
 
@@ -43,10 +46,51 @@ export function parseMemory(raw: string | null): Memory {
         .slice(0, MAX_SETUPS),
       customPrompts: strings(v.customPrompts),
       customAnswers: strings(v.customAnswers),
+      avatars: parseAvatars(v.avatars),
     };
   } catch {
     return EMPTY_MEMORY;
   }
+}
+
+function parseAvatars(v: unknown): Record<string, AvatarId> {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const out: Record<string, AvatarId> = {};
+  for (const [k, a] of Object.entries(v as Record<string, unknown>)) if (isAvatarId(a)) out[k] = a;
+  return out;
+}
+
+const avatarKey = (name: string) => name.trim().toLocaleLowerCase();
+
+/** Remember who picked which avatar, so a saved group comes back with them. A row without one forgets it. */
+export function rememberAvatars(m: Memory, names: readonly string[], avatars: readonly (AvatarId | null)[]): Memory {
+  const next: Record<string, AvatarId> = { ...m.avatars };
+  names.forEach((name, i) => {
+    const key = avatarKey(name);
+    if (!key) return;
+    const a = avatars[i];
+    if (a) next[key] = a;
+    else delete next[key];
+  });
+  return { ...m, avatars: next };
+}
+
+/** The avatars remembered for these names, in the same order. */
+export function recallAvatars(m: Memory, names: readonly string[]): (AvatarId | null)[] {
+  return names.map((n) => m.avatars[avatarKey(n)] ?? null);
+}
+
+/**
+ * The setup's avatar circle: none, then each avatar nobody else in the group
+ * has, then back to none.
+ */
+export function cycleAvatar(current: AvatarId | null, others: readonly (AvatarId | null)[]): AvatarId | null {
+  const start = current ? AVATAR_IDS.indexOf(current) + 1 : 0;
+  for (let i = start; i < AVATAR_IDS.length; i++) {
+    const a = AVATAR_IDS[i]!;
+    if (!others.includes(a)) return a;
+  }
+  return null;
 }
 
 const sameGroup = (a: readonly string[], b: readonly string[]) =>

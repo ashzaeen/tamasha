@@ -135,6 +135,9 @@ importers:
 
   games/mafia:
     dependencies:
+      '@react-native-async-storage/async-storage':
+        specifier: '*'
+        version: 2.2.0(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
       '@tamasha/core':
         specifier: workspace:*
         version: link:../../packages/core

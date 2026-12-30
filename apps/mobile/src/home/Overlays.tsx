@@ -16,6 +16,9 @@ import { timing } from '@tamasha/ui';
 
 const c = colors('blackout');
 
+/** Weather and light are drawing only: screen readers skip them. */
+const HIDDEN = { 'aria-hidden': true, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } as const;
+
 /** Load-shedding dims over 350 ms, as in the mock. */
 const DIM = { duration: 350, easing: Easing.inOut(Easing.quad) };
 
@@ -33,7 +36,7 @@ export const Blackout = memo(function Blackout({ dark }: { dark: boolean }) {
   }, [dark, o]);
   const style = useAnimatedStyle(() => ({ opacity: o.value }));
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
+    <Animated.View pointerEvents="none" {...HIDDEN} style={[StyleSheet.absoluteFill, style]}>
       <Svg width="100%" height="100%" viewBox={BOARD} preserveAspectRatio="xMidYMid slice">
         <Defs>
           <RadialGradient id="pool" cx={195} cy={760} r={640} gradientUnits="userSpaceOnUse">
@@ -55,7 +58,7 @@ export const Rain = memo(function Rain({ paused }: { paused: boolean }) {
     transform: [{ translateX: 8 * (1 - t.value) }, { translateY: -26 * (1 - t.value) }],
   }));
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, fall]}>
+    <Animated.View pointerEvents="none" {...HIDDEN} style={[StyleSheet.absoluteFill, fall]}>
       <Svg width="100%" height="100%" viewBox={BOARD} preserveAspectRatio="xMidYMid slice">
         {RAIN_PATHS}
       </Svg>
@@ -82,7 +85,7 @@ export const Confetti = memo(function Confetti({ burst }: { burst: number }) {
   }));
   if (burst === 0) return null;
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
+    <Animated.View pointerEvents="none" {...HIDDEN} style={[StyleSheet.absoluteFill, style]}>
       <Svg width="100%" height="100%" viewBox={BOARD} preserveAspectRatio="xMidYMid slice">
         {CONFETTI.map((q, i) => (
           <Rect key={i} x={q.x} y={q.y} width={8} height={8} rx={2} fill={q.fill} />

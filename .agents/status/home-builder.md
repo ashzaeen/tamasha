@@ -1,6 +1,6 @@
 # Home Builder
 Status: working
-Now: accessibility pass, then web screenshots in both languages
+Now: web screenshots of home and settings in both languages, reduced motion on and off
 
 ## Progress
 - [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing
@@ -19,9 +19,11 @@ Now: accessibility pass, then web screenshots in both languages
 - [x] Empty states: an unknown link or game id lands on the sleeping cat with one line and a key home (was a silent redirect during render)
 - [x] Paper grain over home: a bundled tileable noise image at 10%, static, so it costs no frames
 - [x] Performance: a new bubble line, blackout or season no longer redraws the cards, header, shelf or overlays (memo + stable handlers)
+- [x] Accessibility: ~25 unlabelled scenery images hidden from screen readers; reading order is title, keys, switches, bubble, games, then scenery; tap zones 48 board units; header controls get hitSlop through a new optional `hitSlop` on @tamasha/ui usePress (additive)
 - [ ] Phase 4-5 from .agents/backlog/home-builder.md: Settings mirror, packs screen, first run, empty states, polish
 
 ## Questions for the product manager
+- Q: Home is drawn on a 390 board scaled to the phone, so 44-unit controls are 41px on a 360-wide phone | Options: hitSlop (touch grows, look unchanged) / draw controls bigger than the mock | Chose: hitSlop via a new optional `hitSlop` on @tamasha/ui usePress (additive Core change) and 48-unit invisible tap zones
 - Q: Offline state for home | Options: a crow line when offline (needs a network-info package) / none, home needs no network | Chose: none for home, since every home feature works offline; joining by phone is the Networker's and shows its own error
 - Q: The mock's art uses ~35 shades that are not tokens (brick shades, crow body, wheel, skin). Add them to tokens.json? | Options: keep as an art-only palette / add to tokens / recolour to nearest token | Chose: art-only palette in packages/ui/src/scene/art.ts, never used for screens, so the art matches the mock exactly
 - Q: Bangla inside drawn art (shop sign, posters, cassette) | Options: SVG text / real Text over the SVG | Chose: real Text overlays, since SVG text can break Bangla conjuncts on Android and real text stays readable to screen readers

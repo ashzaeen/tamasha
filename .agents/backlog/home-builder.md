@@ -36,6 +36,6 @@ from what is on main. A duplicate port from this session was reverted on `home/a
 - [x] Offline / empty states use the shop or the sleeping cat with one line (packs: the shut shop; unknown link or game: the sleeping cat; home itself needs no network)
 - [x] Paper-grain overlay from the mock (a 128px tileable noise image, static, no blend mode)
 - [x] Performance pass: static art memoised (cards, header, shelf, overlays, stable handlers), loops paused off screen and in the background; the 60fps measurement waits on the real-device item
-- [ ] Accessibility pass: scenery hidden from screen readers, tappable scenery labelled, 44px targets, focus order
+- [x] Accessibility pass: scenery hidden from screen readers, tappable scenery labelled, 44px targets (48 board units or hitSlop, so 44px on a 360-wide phone), focus order (title, switches, games, then scenery)
 - [ ] Web build screenshots of home and settings in both languages, reduced motion on and off
-- [ ] Check on a real Android device or emulator (needs a person)
+- [ ] Check on a real Android device or emulator (needs a person): motion at 60fps, and that the header hitSlop grows touch areas (RNGH web cannot show it)

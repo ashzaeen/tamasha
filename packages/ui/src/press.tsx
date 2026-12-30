@@ -16,7 +16,15 @@ export interface PressOptions {
   disabled?: boolean | undefined;
   /** Haptic on touch-down. Default 'tap'. */
   haptic?: HapticKind | 'none' | undefined;
+  /**
+   * Grows the touch area past the visible face without moving anything, for
+   * surfaces drawn smaller than 44px or scaled down with a board.
+   */
+  hitSlop?: PressHitSlop | undefined;
 }
+
+/** Extra touch area: px on every side, or per side. */
+export type PressHitSlop = number | { top?: number; bottom?: number; left?: number; right?: number };
 
 export interface A11yPressProps {
   accessible: true;
@@ -28,13 +36,14 @@ export interface A11yPressProps {
   onAccessibilityAction: (e: AccessibilityActionEvent) => void;
 }
 
-export function usePress({ onPress, disabled, haptic = 'tap' }: PressOptions) {
+export function usePress({ onPress, disabled, haptic = 'tap', hitSlop }: PressOptions) {
   const progress = useSharedValue(0);
   const gesture = useTapGesture({
     enabled: !disabled && !!onPress,
     // A slow, deliberate press still counts; moving away cancels.
     maxDuration: 30_000,
     maxDistance: 24,
+    hitSlop,
     onBegin: () => {
       'worklet';
       progress.value = withSpring(1, spring.press);

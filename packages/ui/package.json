@@ -11,6 +11,12 @@
   },
   "peerDependencies": {
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "expo-haptics": "*",
+    "react-native-gesture-handler": "*",
+    "react-native-reanimated": "*",
+    "react-native-svg": "*",
+    "react-native-worklets": "*",
+    "react-native-safe-area-context": "*"
   }
 }

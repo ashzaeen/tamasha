@@ -1,6 +1,6 @@
 # Murubbi Screens
 Status: working
-Now: Phase 4 follow-ups (timer coil and heckles on own phones, TV extras), then Phase 5
+Now: order #chat-2 (English name per DECISIONS #26), then familyFriendly (#27)
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
@@ -8,15 +8,13 @@ Now: Phase 4 follow-ups (timer coil and heckles on own phones, TV extras), then 
 - [ ] Phase 3: twists. Done on one phone: entrances (explained the first time), Current Gese, Choto Bhai, Mehman Ashche, Bua, Pasher Basar Aunty, Rishta Uncle vote, fire a twist. Left: Murubbi Ashche! (own phones only)
 - [ ] Phase 4: everyone's phones. Done: lobby with QR and approvals, the player phone for every phase (shared with the host phone), the TV first pass, presence to disconnect/rejoin, a room test proving each phone gets only its own view. Not yet tested live: no Supabase project exists
 - [ ] Phase 5: finish
+- Order #chat-2: English name back to Uncle Heard That on the game's screens (DECISIONS #26); kept the one-phone Nalish freeze (#29); added the optional `familyFriendly` prop to GameScreenProps and passed it from the app; setup starts from it (#27)
 
 ## Spec review (this run)
 - Fixed: the one-phone "who shouted?" list left out the writer (a leak); engine errors showed in English (now one localized line); own-phone Nalish key showed after the window was taken; own-phone vote listed your own answer and ignored the Current Gese dark; ad hoc sizes replaced with tokens; TV names joined per language
 - Kept: on one phone, tapping a voter's own card is refused, which tells the table it was theirs (the voter pointed at it). See Questions for the Murubbi Engineer
 
 ## Questions for the product manager
-- Q: Passing the phone takes longer than the 5-second Nalish window on one phone | Options: freeze the window once someone taps "Nalish!" / keep it strict at 5 s | Chose: freeze it (the screen pauses the game while the caller picks a name, and "Nobody" resumes it), so the 5 seconds are for shouting, not passing
-- Q: The game's English name: meta and the design system say "Uncle Heard That", but this builder's brief says the game is never called by any other name | Options: "Murubbi Shune Felbe" in both languages / keep "Uncle Heard That" in English | Chose: the game's own screens say "Murubbi Shune Felbe" in English; meta.ts (shown on home) is unchanged until you rule
-- Q: The Family friendly switch lives on home (DECISIONS #3), but GameScreenProps does not pass it to games | Options: add `familyFriendly` to GameScreenProps (Core change) / games read it some other way | Chose: the game starts with Family friendly on (the default) until Core passes it in
 - Q: Two-finger use for hold-to-see: the thumb holds the key and another finger taps a card | Options: keep (spec: "hold to see the hand, tap a card") / tap to toggle | Chose: keep, as the spec says; screen readers get a toggle
 
 - Q: DECISIONS #2 says custom cards are uploaded with a consent notice, but no upload service exists yet | Options: keep them on the device until Core ships uploads / block custom cards | Chose: on the device, with a line saying so; the upload hooks in when Core has it

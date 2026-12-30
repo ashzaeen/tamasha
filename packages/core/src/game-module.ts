@@ -55,6 +55,8 @@ export interface GameScreenProps {
   readonly onExit: () => void;
   /** Everyone's-phones joining, when the app provides it. Absent in tests and previews. */
   readonly rooms?: GameRooms;
+  /** The home Family friendly switch (DECISIONS #3, #27): the game's starting Family friendly value. Absent means on. */
+  readonly familyFriendly?: boolean;
 }
 
 /** The app's joining services, handed to a game's root screen (DECISIONS #1: Supabase, host-authoritative). */

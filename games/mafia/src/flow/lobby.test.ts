@@ -160,3 +160,23 @@ describe('host night on phones: the Mafia must agree (spec "Night": Mafia kill)'
     expect(stage).toMatchObject({ kind: 'night', mafiaAgreed: true, waiting: [] });
   });
 });
+
+describe('same players, deal again on everyone\'s phones (spec "Winning": Same players, deal again)', () => {
+  it('the room deals afresh with the same settings; the host seat still gets no card; phones need no new scan', async () => {
+    const { hub, room, hostId, phones } = await table(6);
+    room.start(phoneSettings(DEFAULT_SETTINGS, hostId));
+    await hub.settle();
+    const first = room.snapshot().state!;
+    room.restart(first.settings);
+    await hub.settle();
+    const again = room.snapshot().state!;
+    expect(again.phase.kind).toBe('deal');
+    expect(again.players.map((p) => p.id)).toEqual(first.players.map((p) => p.id));
+    expect(again.players.some((p) => p.id === hostId)).toBe(false);
+    for (const phone of phones) {
+      const view = phone.getState().sync?.view as MafiaPlayerView;
+      expect(phone.getState().status).toBe('joined');
+      expect(view.me.role).toBe(again.players.find((p) => p.id === view.me.id)!.role);
+    }
+  });
+});

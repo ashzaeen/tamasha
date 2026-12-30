@@ -82,7 +82,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Host Night on phones: blackout button (roll or cut, host sees the failed power), tonight's picks log for the host (folded by default)
 - [ ] Host Night on phones: free-text power rulings before the bulletin [needs custom cards with free-text powers: Phase 3 editor]
 - [x] Everyone's phones: save the room (HostSnapshot) after every change and resume after the host app closes (same code; phones with their token come back on their own)
-- [ ] Everyone's phones: same players deal again without rescanning [needs a same-room restart in Core]
+- [x] Everyone's phones: same players deal again without rescanning (additive Core `HostRoom.restart`)
 - [x] Rejoin by name, host approves the new device from a banner over every host screen; who is away shown (Saving and reconnecting)
 - [x] Disconnect pause for the player with a skip button after a short wait (Everyone's phones: Disconnects): host sees who the game is paused for during the deal and night; Skip after 30 s sends nobody (or Ready) for them
 - [x] Out-of-game reactions to the host with cooldown (Player screens): six reactions on a dead player's phone, a toast on the host phone, house rule "Reaction cooldown" 3/10/30 s (phones only)

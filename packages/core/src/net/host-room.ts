@@ -190,6 +190,20 @@ export class HostRoom<State, Action, Settings, View> {
     void this.broadcast();
   }
 
+  /**
+   * Same table again: deals a fresh game to everyone already in the room, so nobody scans in again.
+   * Allowed once a game has started (usually after it ends); phones keep their tokens and simply get
+   * the new view. Listeners are told, so the host's screen can follow.
+   */
+  restart(settings: Settings): void {
+    if (this.phase === 'lobby') throw new Error('The game has not started.');
+    const roster: Player[] = [...this.players.values()].map((p) => ({ id: p.id, name: p.name }));
+    this.state = this.o.engine.setup(settings, roster, this.context());
+    this.phase = this.o.engine.isOver(this.state) ? 'over' : 'playing';
+    void this.broadcast();
+    this.changed();
+  }
+
   /** An action from a player on the host phone. Remote players use their own phones. */
   dispatch(sender: PlayerId, action: Action): void {
     const rec = this.players.get(sender);

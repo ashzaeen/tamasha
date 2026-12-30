@@ -97,7 +97,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 
 - [ ] App narrator on everyone's phones; creator sees own card plus pause and remove player
 - [ ] Chats: Jailor-prisoner, Medium-dead, Mason pair, Mafia full chat; typed and preset lines; close at dawn
-- [ ] Wills (280 chars), locked at death; Forger
+- [x] Wills (280 chars), locked at death: will box on the player's phone, wills read with the morning paper (phones and host day screen) and for today's day deaths (Forger's rewrite is applied by the engine)
 - [ ] Little Girl peeking: hold to see picks, warning chance, Mafia guess
 - [ ] Early vote: discussion ends when most living tap Ready to vote
 - [ ] Ghost Lounge auto-join with chat and bets

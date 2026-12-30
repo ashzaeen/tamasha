@@ -2,7 +2,7 @@ import { playerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, mafiaEngine, newGame, type BuiltRoleId, type MafiaPlayerView, type MafiaSettings, type MafiaState } from '../engine';
 import { act } from './game';
-import { aliveList, phoneStage, voteTargets } from './phone';
+import { aliveList, canWriteWill, dayWills, phoneStage, voteTargets } from './phone';
 
 const id = (n: number) => playerId(`p${n}`);
 const ROLES: BuiltRoleId[] = ['goon', 'detective', 'vanilla-townie', 'doctor', 'vanilla-townie', 'vanilla-townie'];
@@ -64,5 +64,41 @@ describe("A player's own phone (spec: Player screens; Dealing on everyone's phon
     s = run(run(s, { type: 'mafia-kill', target: id(6) }), { type: 'resolve-night' });
     s = run(s, { type: 'end-day' });
     expect(phoneStage(viewOf(s, 6))).toEqual({ kind: 'night', turn: null, sent: true });
+  });
+});
+
+describe('Wills on phones (spec "Wills": up to 280 characters, editable while alive, locked at death)', () => {
+  it('a living player may write once the game is on, only with the house rule on', async () => {
+    const s = dealt();
+    expect(canWriteWill(viewOf(s, 3))).toBe(false); // still dealing
+    const night = run(s, { type: 'start' });
+    expect(canWriteWill(viewOf(night, 3))).toBe(true);
+    const off = { ...night, settings: { ...night.settings, houseRules: { ...night.settings.houseRules, wills: false } } };
+    expect(canWriteWill(viewOf(off, 3))).toBe(false);
+  });
+
+  it("a will stays private until its writer dies, then is read with the news", async () => {
+    const { newsFromView } = await import('./day');
+    let s = run(dealt(), { type: 'start' });
+    s = run(s, { type: 'set-will', player: id(3), text: 'It was the tea seller.' });
+    expect(viewOf(s, 3).me.will).toBe('It was the tea seller.');
+    expect(JSON.stringify(viewOf(s, 4))).not.toContain('tea seller');
+    s = run(s, { type: 'mafia-kill', target: id(3) });
+    s = run(s, { type: 'resolve-night' });
+    const news = newsFromView(viewOf(s, 4));
+    expect(news).toContainEqual(expect.objectContaining({ kind: 'death', player: id(3), will: 'It was the tea seller.' }));
+    expect(canWriteWill(viewOf(s, 3))).toBe(false);
+  });
+
+  it("a player voted out by day has their will read with today's news", () => {
+    let s = run(dealt(), { type: 'start' });
+    s = run(s, { type: 'set-will', player: id(5), text: 'Check P1.' });
+    s = run(s, { type: 'mafia-kill', target: null });
+    s = run(s, { type: 'resolve-night' });
+    expect(dayWills(viewOf(s, 2))).toEqual([]);
+    s = run(s, { type: 'start-vote' });
+    s = run(s, { type: 'vote-out', target: id(5) });
+    if (s.phase.kind === 'day' && s.phase.step.kind !== 'discussion') s = run(s, { type: 'confirm-vote-out' });
+    expect(dayWills(viewOf(s, 2))).toEqual([{ name: 'P5', will: 'Check P1.' }]);
   });
 });

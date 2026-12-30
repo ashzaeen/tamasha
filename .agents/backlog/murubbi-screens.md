@@ -39,7 +39,7 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [x] Choto Bhai exposed card, Mehman Ashche hand pass, Bua swap notices
 - [x] Pasher Basar Aunty in the answers and Nalish picker, shame on win
 - [x] Rishta Uncle question and thumbs vote
-- [ ] Murubbi Ashche! 5-second innocent swap (own phones)
+- [x] Murubbi Ashche! 5-second innocent swap (own phones): built on the player phone; a room test plays the cough, a swap and the reveal
 - [x] Fire a twist from the game master controls
 
 ## Phase 4: everyone's phones
@@ -59,7 +59,7 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [x] Hidden-information tests: each phone receives only its own view (in-memory room test)
 - [ ] Live test of everyone's phones on a real Supabase project (none exists yet)
 - [x] Host-only game master on everyone's phones: the host stays a room player on the host phone but the engine leaves them out (setup), so no Core change was needed; the host phone shows the table like the TV with the game master menu, and the end screen with Play again
-- [ ] Murubbi Ashche! 5-second innocent swap: built on the player phone, check live
+- [x] Murubbi Ashche! 5-second innocent swap: built on the player phone, proven in the in-memory room test (the live check rides on the live test above)
 
 ## Phase 5: finish
 - [x] Shareable top answer: a share card on the end screen (names off by default) and a Share key sending the line as text

@@ -71,11 +71,11 @@ export function Key({
           style={[
             styles.face,
             size === 'wide' && styles.faceWide,
-            quiet ? styles.quiet : { backgroundColor: bg },
+            quiet ? styles.quiet : { backgroundColor: disabled ? c.textMuted : bg },
             face,
           ]}
         >
-          <Text style={[size === 'wide' ? styles.labelWide : type.key, { color: fg }]} numberOfLines={2}>
+          <Text style={[size === 'wide' ? styles.labelWide : type.key, { color: disabled && !quiet ? c.ink : fg }]} numberOfLines={2}>
             {label}
           </Text>
         </Animated.View>
@@ -220,7 +220,8 @@ export function HoldKey({
 
 const styles = StyleSheet.create({
   hit: { minHeight: minTap + drop.paste, alignSelf: 'stretch', paddingBottom: drop.paste },
-  disabled: { opacity: 0.45 },
+  // Disabled keys go flat grey-lilac: the label still reads, nothing invites a press.
+  disabled: { opacity: 0.6 },
   drop: {
     position: 'absolute',
     left: 0,
@@ -232,7 +233,7 @@ const styles = StyleSheet.create({
   },
   face: {
     minHeight: minTap + space[3],
-    paddingHorizontal: space[5],
+    paddingHorizontal: space[3],
     paddingVertical: space[2],
     borderWidth: stroke.control,
     borderColor: c.ink,

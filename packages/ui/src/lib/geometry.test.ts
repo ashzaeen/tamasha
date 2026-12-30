@@ -50,3 +50,14 @@ describe('ScoreBoard tallies (design system, ScoreBoard: chalk like a gully cric
     expect(tallyOverflows(20, 4)).toBe(false);
   });
 });
+
+import { fitFont } from './fit';
+
+describe('fitFont (both languages fit fixed art)', () => {
+  it('keeps short text at its size and shrinks long text, not below the floor', () => {
+    expect(fitFont('ভর্তি চলছে!', 18, 12)).toBe(18);
+    expect(fitFont('Admission open!', 18, 12)).toBe(14);
+    expect(fitFont('a'.repeat(100), 18, 12)).toBe(12);
+    expect(fitFont('a'.repeat(100), 8, 12, 6)).toBe(6);
+  });
+});

@@ -1,6 +1,6 @@
 # Designer
 Status: working
-Now: exporting the web build and checking screenshots against the previews
+Now: polish pass after the web check (key padding, disabled look, poster text fit, sheet drop)
 
 ## Progress
 - [x] motion.ts spring presets (press, release, popIn, sheet, stamp, page), timings, ambient
@@ -18,7 +18,7 @@ Now: exporting the web build and checking screenshots against the previews
 - [x] Verdicts: Stamp slams down with squash, ink settles, firm haptic, rubber specks
 - [x] WallNotices: PaintedWarning, Poster (coaching Sir silhouette, tape, torn edge, halftone), ToLetPoster (tap to tear strips)
 - [x] Gallery route apps/mobile/src/app/dev/ui.tsx, every component and state, বাং | EN switch
-- [ ] Web export screenshots checked against each preview.html
+- [x] Web export screenshots checked against each preview.html in both languages; press, hold, switch, sheet checked in the browser
 
 ## Questions for the product manager
 - Q: GestureHandlerRootView must wrap the app for gesture presses. Where? | Options: root _layout.tsx / each screen | Chose: root _layout.tsx (Core file, one-line wrap; every screen needs it)

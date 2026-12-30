@@ -15,6 +15,7 @@ import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Halftone, Tape } from './art/Paper';
 import { art } from './art/palette';
 import { spring, timing } from './motion';
+import { fitFont } from './lib/fit';
 import { a11yPress, usePress } from './press';
 import { colors, fonts, pressSink, type } from './tokens';
 
@@ -132,11 +133,11 @@ export function Poster({ title, heading, subheading, fine, punchline, art: poste
       <View style={styles.halftone} pointerEvents="none">
         <Halftone width={40} height={30} color={c.ink} opacity={0.18} />
       </View>
-      <PosterText style={[styles.band, styles.bandText]}>{title}</PosterText>
-      <PosterText style={[styles.heading, { top: 46 }]}>{heading}</PosterText>
-      {subheading ? <PosterText style={[styles.heading, styles.subheading]}>{subheading}</PosterText> : null}
-      {fine ? <PosterText style={styles.fine}>{fine}</PosterText> : null}
-      <PosterText style={styles.punchline}>{punchline}</PosterText>
+      <PosterText style={[styles.band, styles.bandText, { fontSize: fitFont(title, 18, 12) }]}>{title}</PosterText>
+      <PosterText style={[styles.heading, { top: 46, fontSize: fitFont(heading, 14, 8) }]}>{heading}</PosterText>
+      {subheading ? <PosterText style={[styles.heading, styles.subheading, { fontSize: fitFont(subheading, 13, 9) }]}>{subheading}</PosterText> : null}
+      {fine ? <PosterText style={[styles.fine, { fontSize: fitFont(fine, 8, 14, 6) }]}>{fine}</PosterText> : null}
+      <PosterText style={[styles.punchline, { fontSize: fitFont(punchline, 12, 20, 10) }]}>{punchline}</PosterText>
       <Tape width={34} rotate={-35} style={styles.tapeL} />
       <Tape width={34} rotate={30} style={styles.tapeR} />
     </Animated.View>

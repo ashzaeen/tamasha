@@ -234,7 +234,7 @@ export default function Gallery() {
               <Key
                 key={id}
                 variant="quiet"
-                label={`+ ${names[id]}`}
+                label={`${names[id]} +${num(1)}`}
                 onPress={() => setScores((s) => ({ ...s, [id]: s[id] + 1 }))}
                 style={styles.flex}
               />

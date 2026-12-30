@@ -111,14 +111,16 @@ export function Sheet({ visible, onClose, title, children, closeLabel, dismissib
               accessibilityViewIsModal
               style={[styles.sheetWrap, { paddingBottom: Math.max(insets.bottom, space[4]) }, paper]}
             >
-              <View style={styles.drop} />
-              <View style={[styles.sheet, style]}>
-                {title ? (
-                  <Text accessibilityRole="header" style={styles.title}>
-                    {title}
-                  </Text>
-                ) : null}
-                {children}
+              <View style={styles.paper}>
+                <View style={styles.drop} />
+                <View style={[styles.sheet, style]}>
+                  {title ? (
+                    <Text accessibilityRole="header" style={styles.title}>
+                      {title}
+                    </Text>
+                  ) : null}
+                  {children}
+                </View>
               </View>
               <Tape style={styles.tape} />
             </Animated.View>
@@ -133,12 +135,13 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   scrim: { backgroundColor: c.ink },
   bottom: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: space[3] },
+  paper: { paddingBottom: drop.paste },
   sheetWrap: { paddingTop: space[3], width: '100%', maxWidth: 520, alignSelf: 'center' },
   drop: {
     position: 'absolute',
     left: 0,
     right: 0,
-    top: space[3] + drop.paste,
+    top: drop.paste,
     bottom: 0,
     borderRadius: radius.card,
     backgroundColor: c.ink,
@@ -152,7 +155,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[5] - 4,
     paddingBottom: space[5],
     gap: space[4] - 2,
-    marginBottom: drop.paste,
   },
   title: { ...type.title, color: c.ink },
   tape: { position: 'absolute', top: 0, alignSelf: 'center' },

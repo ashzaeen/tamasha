@@ -1,0 +1,141 @@
+import type { Locale } from '@tamasha/core';
+import { Chip, ChipRow, colors, IconKey, Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { copy } from '../copy';
+import { PRESETS } from '../engine';
+import { MAX_NAME, MAX_PLAYERS, setupProblems, type SetupDraft } from '../flow/setup';
+import { Stage } from '../ui/Stage';
+
+const c = colors('blackout');
+
+export interface SetupScreenProps {
+  locale: Locale;
+  draft: SetupDraft;
+  onChange: (next: SetupDraft) => void;
+  onStart: () => void;
+  onExit: () => void;
+  /** The engine's reason, if starting failed. */
+  error: string | null;
+}
+
+/**
+ * Spec, "Screen flow (one phone)" step 1 and "Settings screen": pick the
+ * phones, the deck language (every game), a preset and type the names.
+ */
+export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }: SetupScreenProps) {
+  const L = (t: { bn: string; en: string }) => t[locale];
+  const problems = setupProblems(draft);
+  const set = (patch: Partial<SetupDraft>) => onChange({ ...draft, ...patch });
+  const setName = (i: number, name: string) => set({ names: draft.names.map((n, j) => (j === i ? name : n)) });
+  const removeName = (i: number) => set({ names: draft.names.filter((_, j) => j !== i) });
+  const first = problems[0];
+
+  return (
+    <Stage
+      eyebrow={L(copy.gameName)}
+      corner={<IconKey icon="back" accessibilityLabel={L(copy.back)} onPress={onExit} tone="dark" />}
+      footer={
+        <>
+          {first || error ? (
+            <Text style={styles.problem} accessibilityLiveRegion="polite">
+              {first ? L(copy.problem[first]) : error}
+            </Text>
+          ) : null}
+          <Key label={L(copy.start)} variant="start" size="wide" onPress={onStart} disabled={problems.length > 0} />
+        </>
+      }
+    >
+      <Text accessibilityRole="header" style={styles.title}>
+        {L(copy.setupTitle)}
+      </Text>
+
+      <Section label={L(copy.modeLabel)}>
+        <ChipRow>
+          <Chip label={L(copy.modeOne)} selected={draft.mode === 'one-phone'} onPress={() => set({ mode: 'one-phone' })} />
+          <Chip label={L(copy.modeOwnSoon)} selected={false} disabled />
+        </ChipRow>
+      </Section>
+
+      <Section label={L(copy.deckLabel)} hint={L(copy.deckHint)}>
+        <ChipRow>
+          <Chip label={L(copy.deckBn)} selected={draft.deckLanguage === 'bn'} onPress={() => set({ deckLanguage: 'bn' })} />
+          <Chip label={L(copy.deckEn)} selected={draft.deckLanguage === 'en'} onPress={() => set({ deckLanguage: 'en' })} />
+        </ChipRow>
+      </Section>
+
+      <Section label={L(copy.presetLabel)}>
+        <ChipRow>
+          {PRESETS.map((p) => (
+            <Chip
+              key={p.id}
+              label={L(copy.presets[p.id])}
+              accessibilityLabel={`${L(copy.presets[p.id])}: ${L(p.summary)}`}
+              selected={draft.preset === p.id}
+              onPress={() => set({ preset: p.id })}
+            />
+          ))}
+        </ChipRow>
+        <Text style={styles.hint}>{L(PRESETS.find((p) => p.id === draft.preset)?.summary ?? PRESETS[0]!.summary)}</Text>
+      </Section>
+
+      <Section label={L(copy.playersLabel)} hint={L(copy.playersHint)}>
+        {draft.names.map((name, i) => (
+          <View key={i} style={styles.nameRow}>
+            <TextInput
+              value={name}
+              onChangeText={(t) => setName(i, t)}
+              placeholder={L(copy.namePlaceholder(i + 1))}
+              placeholderTextColor={c.tinLight}
+              accessibilityLabel={L(copy.nameLabel(i + 1))}
+              maxLength={MAX_NAME}
+              autoCapitalize="words"
+              autoCorrect={false}
+              returnKeyType="next"
+              style={styles.input}
+            />
+            {draft.names.length > 3 ? (
+              <IconKey icon="close" accessibilityLabel={L(copy.removePlayer(name || L(copy.namePlaceholder(i + 1))))} onPress={() => removeName(i)} tone="dark" />
+            ) : null}
+          </View>
+        ))}
+        {draft.names.length < MAX_PLAYERS ? (
+          <Key label={`+ ${L(copy.addPlayer)}`} variant="quiet" onPress={() => set({ names: [...draft.names, ''] })} />
+        ) : null}
+      </Section>
+    </Stage>
+  );
+}
+
+function Section({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <Text accessibilityRole="header" style={styles.label}>
+        {label}
+      </Text>
+      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { ...type.headline, color: c.paper },
+  section: { gap: space[2] },
+  label: { ...type.title, color: c.paper },
+  hint: { ...type.body, color: c.textMuted },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  input: {
+    ...type.title,
+    flex: 1,
+    minWidth: 0,
+    width: '100%',
+    minHeight: minTap + space[2],
+    paddingHorizontal: space[3],
+    color: c.ink,
+    backgroundColor: c.paper,
+    borderWidth: stroke.control,
+    borderColor: c.ink,
+    borderRadius: radius.small + 6,
+  },
+  problem: { ...type.body, color: c.marigold, textAlign: 'center' },
+});

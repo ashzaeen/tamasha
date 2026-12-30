@@ -1,0 +1,166 @@
+import type { Locale, LocalizedText } from '@tamasha/core';
+import type { PresetId } from './engine';
+
+/**
+ * Every string the Murubbi Shune Felbe screens show, in Bangla and English.
+ * Voice: a cheeky best friend. In Bangla a game is গেম, never খেলা.
+ * Card text, dares and Rishta questions come from the deck, never from here.
+ */
+type L = LocalizedText;
+type Fn<A extends unknown[]> = (...args: A) => L;
+
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+
+/** Numbers in the reader's script. */
+export function num(n: number, locale: Locale): string {
+  const s = String(n);
+  return locale === 'bn' ? s.replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)] as string) : s;
+}
+
+/** A signed score change: +1, -1. */
+export function signed(n: number, locale: Locale): string {
+  return `${n > 0 ? '+' : n < 0 ? '−' : ''}${num(Math.abs(n), locale)}`;
+}
+
+export const copy = {
+  // Setup
+  /** The game is only ever called this, in both languages. */
+  gameName: { bn: 'মুরুব্বি শুনে ফেলবে', en: 'Murubbi Shune Felbe' },
+  back: { bn: 'ফিরে যাও', en: 'Back' },
+  setupTitle: { bn: 'আসর সাজাও', en: 'Set the table' },
+  modeLabel: { bn: 'ফোন কয়টা?', en: 'How many phones?' },
+  modeOne: { bn: 'এক ফোন, হাতে হাতে', en: 'One phone, passed around' },
+  modeOwn: { bn: 'সবার ফোনে', en: "Everyone's phones" },
+  modeOwnSoon: { bn: 'সবার ফোনে: শীঘ্রই আসছে', en: "Everyone's phones: coming soon" },
+  deckLabel: { bn: 'কার্ড কোন ভাষায়?', en: 'Which deck?' },
+  deckHint: { bn: 'প্রতি গেমের আগে বেছে নিতে হয়।', en: 'Pick one before every game.' },
+  deckBn: { bn: 'বাংলা ডেক', en: 'Bangla deck' },
+  deckEn: { bn: 'ইংরেজি ডেক', en: 'English deck' },
+  presetLabel: { bn: 'কেমন গেম?', en: 'What kind of game?' },
+  playersLabel: { bn: 'কে কে আছে?', en: "Who's playing?" },
+  playersHint: { bn: 'যে ক্রমে লিখবে, সেই ক্রমে মুরুব্বি হবে।', en: 'The Murubbi role goes round in this order.' },
+  namePlaceholder: ((n: number) => ({ bn: `খেলোয়াড় ${num(n, 'bn')}`, en: `Player ${n}` })) as Fn<[number]>,
+  nameLabel: ((n: number) => ({ bn: `খেলোয়াড় ${num(n, 'bn')} এর নাম`, en: `Player ${n} name` })) as Fn<[number]>,
+  addPlayer: { bn: 'আরেকজন', en: 'Add one' },
+  removePlayer: ((name: string) => ({ bn: `${name} বাদ`, en: `Remove ${name}` })) as Fn<[string]>,
+  start: { bn: 'শুরু করো', en: 'Start' },
+  problem: {
+    language: { bn: 'আগে ডেকের ভাষা বাছো।', en: 'Pick a deck first.' },
+    few: { bn: 'কমপক্ষে ৩ জন লাগবে। একা একা হাসবা নাকি?', en: 'Need at least 3. Laughing alone is a different hobby.' },
+    many: { bn: '১০ জনের বেশি না।', en: 'Ten players at most.' },
+    duplicate: { bn: 'দুইজনের এক নাম? একটু বদলাও।', en: 'Two people, one name? Tweak one.' },
+  } satisfies Record<string, L>,
+  presets: {
+    classic: { bn: 'ক্লাসিক', en: 'Classic' },
+    'pura-pagol': { bn: 'পুরা পাগল', en: 'Pura Pagol' },
+    'quick-adda': { bn: 'কুইক আড্ডা', en: 'Quick Adda' },
+    'dawat-safe': { bn: 'দাওয়াত সেইফ', en: 'Dawat Safe' },
+  } satisfies Record<PresetId, L>,
+
+  // Round
+  round: ((n: number) => ({ bn: `রাউন্ড ${num(n, 'bn')}`, en: `Round ${n}` })) as Fn<[number]>,
+  murubbiIs: ((name: string) => ({ bn: `মুরুব্বি: ${name}`, en: `Murubbi: ${name}` })) as Fn<[string]>,
+  readAloud: ((name: string) => ({ bn: `${name}, জোরে পড়ো।`, en: `${name}, read it out loud.` })) as Fn<[string]>,
+  lookAway: ((name: string) => ({ bn: `${name}, অন্যদিকে তাকাও। উঁকি দিলে ধরা।`, en: `${name}, look away. No peeking, we can see you.` })) as Fn<[string]>,
+  twoBlanks: { bn: 'দুইটা কার্ড লাগবে, ক্রম মেনে।', en: 'Two cards, in order.' },
+  holdToSee: ((name: string) => ({ bn: `${name}: চেপে ধরো`, en: `${name}: hold to see` })) as Fn<[string]>,
+  holdHint: { bn: 'ধরে থাকো, কার্ড দেখো। ছাড়লেই লুকাবে।', en: 'Keep holding to see your cards. Let go and they hide.' },
+  heldLabel: { bn: 'ছাড়লেই লুকাবে', en: 'Let go to hide' },
+  passTo: ((name: string) => ({ bn: `ফোনটা ${name} কে দাও`, en: `Pass the phone to ${name}` })) as Fn<[string]>,
+  pickedCount: ((n: number, of: number) => ({ bn: `${num(n, 'bn')}/${num(of, 'bn')} বাছা হলো`, en: `${n}/${of} picked` })) as Fn<[number, number]>,
+  playIt: { bn: 'এইটাই দিলাম', en: 'Play it' },
+  playThem: { bn: 'এই দুইটাই', en: 'Play these' },
+  hidden: { bn: 'লুকানো', en: 'Hidden' },
+  clear: { bn: 'আবার বাছি', en: 'Pick again' },
+  blankCard: { bn: 'নিজে লিখি', en: 'Write my own' },
+  blankLeft: ((n: number | null) =>
+    n === null
+      ? { bn: 'যত খুশি', en: 'As many as you like' }
+      : { bn: `আর ${num(n, 'bn')} বার`, en: `${n} left` }) as Fn<[number | null]>,
+  blankNone: { bn: 'নিজে লেখার কোটা শেষ', en: 'No write-your-owns left' },
+  blankTitle: { bn: 'নিজের উত্তর', en: 'Your own answer' },
+  blankBonus: { bn: '৩০ সেকেন্ড বোনাস। মাথা খাটাও।', en: '+30 seconds. Make it count.' },
+  blankPlaceholder: { bn: 'যা মনে আসে…', en: 'Whatever comes to mind…' },
+  blankUse: { bn: 'এইটা দিলাম', en: 'Use this' },
+  ghush: { bn: 'ঘুষ দাও (১ পয়েন্ট)', en: 'Pay Ghush (1 point)' },
+  ghushPaid: { bn: 'ঘুষ দেওয়া হয়েছে। চুপ থাকো।', en: 'Bribe paid. Act natural.' },
+  ghushHint: { bn: 'মুরুব্বি টাকার ট্যাগ দেখবে, কে দিল দেখবে না। জিতলে ২।', en: "The Murubbi sees a money tag, not who paid. Wins score 2." },
+  swap: { bn: 'কার্ড বদলাও', en: 'Swap cards' },
+  swapTitle: { bn: 'কোনগুলো বদলাবে? (৩টা পর্যন্ত)', en: 'Swap which? (up to 3)' },
+  swapDo: ((n: number) => ({ bn: `${num(n, 'bn')}টা বদলাও`, en: `Swap ${n}` })) as Fn<[number]>,
+  swapOnce: { bn: 'পুরো গেমে একবারই।', en: 'Once a game.' },
+  cancel: { bn: 'থাক', en: 'Never mind' },
+  done: { bn: 'হয়ে গেছে', en: 'Done' },
+  timeLeft: ((s: number) => ({ bn: `${num(s, 'bn')} সেকেন্ড বাকি`, en: `${s} seconds left` })) as Fn<[number]>,
+  noTimer: { bn: 'টাইমার বন্ধ', en: 'No timer' },
+  missed: ((names: string) => ({ bn: `সময় শেষ: ${names}`, en: `Out of time: ${names}` })) as Fn<[string]>,
+  shamedLine: ((names: string) => ({ bn: `${names} ঘুমিয়ে গেছিল। সবাই মিলে লজ্জা দাও।`, en: `${names} fell asleep. Everyone, shame them.` })) as Fn<[string]>,
+
+  // Reveal and pick
+  handBack: ((name: string) => ({ bn: `ফোনটা মুরুব্বি ${name} কে দাও`, en: `Give the phone to Murubbi ${name}` })) as Fn<[string]>,
+  answersIn: ((n: number) => ({ bn: `${num(n, 'bn')}টা উত্তর এসেছে। নাম নাই, শুধু কাণ্ড।`, en: `${n} answers in. No names, just chaos.` })) as Fn<[number]>,
+  showNext: { bn: 'পরেরটা দেখাও', en: 'Show the next one' },
+  showFirst: { bn: 'প্রথমটা দেখাও', en: 'Show the first one' },
+  answerOf: ((n: number, of: number) => ({ bn: `উত্তর ${num(n, 'bn')}/${num(of, 'bn')}`, en: `Answer ${n} of ${of}` })) as Fn<[number, number]>,
+  pickTitle: { bn: 'মুরুব্বি, কোনটা সেরা?', en: 'Murubbi, which one wins?' },
+  pickConfirm: { bn: 'এইটাই জিতল', en: 'This one wins' },
+  bribeTag: { bn: 'ঘুষ', en: 'Bribe' },
+  heckles: [
+    { bn: 'মুরুব্বি, চা ঠান্ডা হয়ে যাচ্ছে।', en: 'Murubbi, the cha is getting cold.' },
+    { bn: 'এত ভাবলে তো বিয়ের তারিখও পার হয়ে যাবে।', en: 'At this rate the wedding date will pass.' },
+    { bn: 'একটা বাছেন, সবাই অপেক্ষায়।', en: 'Pick one, the whole room is waiting.' },
+  ] satisfies L[],
+
+  // Nalish
+  nalishTitle: { bn: 'নালিশ আছে?', en: 'Any Nalish?' },
+  nalishHint: { bn: 'কে লিখেছে জানো? প্রথমে চিৎকার দিলে ফোন তোমার। ঠিক হলে পয়েন্ট তোমার, ভুল হলে ১ কাটা।', en: 'Know who wrote it? First to shout gets the phone. Right steals the point; wrong costs 1.' },
+  nalishShout: { bn: 'নালিশ!', en: 'Nalish!' },
+  nalishWho: { bn: 'কে চিৎকার দিল?', en: 'Who shouted?' },
+  nalishAccuse: ((name: string) => ({ bn: `${name}, কে লিখেছে?`, en: `${name}, who wrote it?` })) as Fn<[string]>,
+  nalishNone: { bn: 'কেউ না, এগোও', en: 'Nobody, carry on' },
+  aunty: { bn: 'পাশের বাসার আন্টি', en: 'Pasher Basar Aunty' },
+
+  // Result
+  wroteIt: ((name: string) => ({ bn: `${name} লিখেছে!`, en: `${name} wrote it!` })) as Fn<[string]>,
+  auntyWon: { bn: 'আন্টি জিতে গেছে! কেউ পয়েন্ট পাবে না। সবার লজ্জা।', en: 'Aunty won. Nobody scores. Shame on the whole room.' },
+  nalishRight: ((by: string) => ({ bn: `${by} এর নালিশ ঠিক! পয়েন্ট চুরি।`, en: `${by} called it! Point stolen.` })) as Fn<[string]>,
+  nalishWrong: ((by: string) => ({ bn: `${by} এর নালিশ ভুল। মিথ্যা মামলা।`, en: `${by} got it wrong. False case.` })) as Fn<[string]>,
+  noWinner: { bn: 'এই রাউন্ডে কেউ জিতল না।', en: 'Nobody won this round.' },
+  scores: { bn: 'স্কোর', en: 'Score' },
+  scoreRow: ((name: string, n: number) => ({ bn: `${name}, ${num(n, 'bn')} পয়েন্ট`, en: `${name}, ${n} points` })) as Fn<[string, number]>,
+  nextMurubbi: ((name: string) => ({ bn: `পরের মুরুব্বি ${name}। শুরু করো।`, en: `${name} judges next. Tap to start.` })) as Fn<[string]>,
+  nextRound: ((name: string) => ({ bn: `${name}, শুরু করো`, en: `${name}, start` })) as Fn<[string]>,
+  nextRoundPlain: { bn: 'পরের রাউন্ড', en: 'Next round' },
+  suddenDeath: ((names: string) => ({ bn: `টাই! ${names}, এক প্রম্পটে ফয়সালা।`, en: `Tie! ${names}, one prompt to settle it.` })) as Fn<[string]>,
+  seeResults: { bn: 'ফলাফল দেখো', en: 'See results' },
+
+  // End
+  gameOver: { bn: 'গেম শেষ!', en: 'Game over!' },
+  winnerIs: ((names: string) => ({ bn: `${names} জিতেছে!`, en: `${names} wins!` })) as Fn<[string]>,
+  titlesHead: { bn: 'খেতাব', en: 'Titles' },
+  bestHead: { bn: 'সেরা উত্তরগুলো', en: 'Best answers' },
+  dareHead: { bn: 'হারুপার্টির ডেয়ার', en: "Loser's dare" },
+  dareFor: ((losers: string, winner: string) => ({ bn: `${losers} এর জন্য। ${winner} বাছবে।`, en: `For ${losers}. ${winner} picks.` })) as Fn<[string, string]>,
+  dareChosen: { bn: 'এইটাই করতে হবে:', en: 'The dare is:' },
+  playAgain: { bn: 'আবার গেম', en: 'Play again' },
+  home: { bn: 'বাড়ি যাও', en: 'Home' },
+
+  // Pause and leave
+  menu: { bn: 'মেনু', en: 'Menu' },
+  paused: { bn: 'বিরতি। চা খাও।', en: 'Paused. Have some cha.' },
+  pausedFew: { bn: '৩ জনের কম। কেউ ফিরে আসো।', en: 'Fewer than 3 players. Someone come back.' },
+  pause: { bn: 'বিরতি', en: 'Pause' },
+  resume: { bn: 'আবার চালাও', en: 'Resume' },
+  leave: { bn: 'গেম ছেড়ে যাও', en: 'Leave the game' },
+  leaveSure: { bn: 'সত্যি? স্কোর সব হারাবে।', en: 'Sure? The scores will be lost.' },
+  leaveYes: { bn: 'হ্যাঁ, যাই', en: 'Yes, leave' },
+  close: { bn: 'বন্ধ', en: 'Close' },
+  oops: { bn: 'ওটা হবে না:', en: "Can't do that:" },
+} as const;
+
+/** Join names the way people say them: "A, B and C". */
+export function joinNames(names: readonly string[], locale: Locale): string {
+  if (names.length <= 1) return names[0] ?? '';
+  const and = locale === 'bn' ? ' আর ' : ' and ';
+  return `${names.slice(0, -1).join(', ')}${and}${names[names.length - 1]}`;
+}

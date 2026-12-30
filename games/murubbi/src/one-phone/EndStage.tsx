@@ -1,0 +1,119 @@
+import type { Locale, PlayerId } from '@tamasha/core';
+import { Chip, ChipRow, colors, Key, ScoreBoard, space, Stamp, type } from '@tamasha/ui';
+import { StyleSheet, Text, View } from 'react-native';
+import { copy, joinNames, num } from '../copy';
+import { TITLES, type MurubbiView } from '../engine';
+import { nameIn } from '../flow/game';
+import { AnswerCard, PromptCard } from '../ui/Cards';
+import { Stage } from '../ui/Stage';
+
+const c = colors('blackout');
+
+export interface EndStageProps {
+  locale: Locale;
+  table: MurubbiView;
+  onChooseDare: (by: PlayerId, dare: number) => void;
+  onPlayAgain: () => void;
+  onExit: () => void;
+}
+
+/**
+ * Spec, "Ending and edge cases": the winner, funny titles, a replay of the
+ * winning lines and the loser's dare, picked by the winner. Each part follows
+ * its End screen toggle (the view leaves it null when off).
+ */
+export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit }: EndStageProps) {
+  const L = (t: { bn: string; en: string }) => t[locale];
+  const end = table.end;
+  if (!end) return null;
+  const name = (id: PlayerId | 'aunty') => (id === 'aunty' ? L(copy.aunty) : nameIn(table, id));
+  const winners = joinNames(end.winnerIds.map(name), locale);
+  const picker = end.winnerIds[0];
+  const dare = end.loserDare;
+
+  return (
+    <Stage
+      eyebrow={L(copy.gameOver)}
+      footer={
+        <View style={styles.keys}>
+          <Key label={L(copy.home)} variant="quiet" onPress={onExit} style={styles.key} />
+          <Key label={L(copy.playAgain)} variant="primary" onPress={onPlayAgain} style={styles.key} />
+        </View>
+      }
+    >
+      <Stamp text={L(copy.winnerIs(winners))} tone="cleared" size="large" rotate={-3} style={styles.stamp} />
+
+      <ScoreBoard
+        title={L(copy.scores)}
+        rows={[...table.players]
+          .filter((p) => p.status !== 'left')
+          .sort((a, b) => b.score - a.score)
+          .map((p) => ({ id: p.id, name: p.name, score: p.score, display: num(p.score, locale) }))}
+        rowLabel={(r) => L(copy.scoreRow(r.name, r.score))}
+      />
+
+      {end.titles && end.titles.length > 0 ? (
+        <View style={styles.block}>
+          <Text accessibilityRole="header" style={styles.head}>
+            {L(copy.titlesHead)}
+          </Text>
+          {end.titles.map((t) => (
+            <View key={t.title} style={styles.title} accessible>
+              <Text style={styles.titleName}>{L(TITLES[t.title].name)}</Text>
+              <Text style={styles.titleWho}>{joinNames(t.playerIds.map(name), locale)}</Text>
+              <Text style={styles.muted}>{L(TITLES[t.title].blurb)}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {end.bestAnswers && end.bestAnswers.length > 0 ? (
+        <View style={styles.block}>
+          <Text accessibilityRole="header" style={styles.head}>
+            {L(copy.bestHead)}
+          </Text>
+          {end.bestAnswers.map((b, i) => (
+            <View key={`${b.round}-${i}`} style={styles.best}>
+              <Text style={styles.muted}>{b.promptText}</Text>
+              <AnswerCard text={b.text} tag={name(b.writer)} tagTone="teal" enterDelay={i * 50} />
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {dare && picker && end.loserIds.length > 0 ? (
+        <View style={styles.block}>
+          <Text accessibilityRole="header" style={styles.head}>
+            {L(copy.dareHead)}
+          </Text>
+          <Text style={styles.muted}>{L(copy.dareFor(joinNames(end.loserIds.map(name), locale), name(picker)))}</Text>
+          {dare.chosen === null ? (
+            <ChipRow>
+              {dare.options.map((d, i) => (
+                <Chip key={i} label={d} selected={false} onPress={() => onChooseDare(picker, i)} />
+              ))}
+            </ChipRow>
+          ) : (
+            <>
+              <Text style={styles.muted}>{L(copy.dareChosen)}</Text>
+              <PromptCard text={dare.options[dare.chosen] ?? ''} />
+            </>
+          )}
+        </View>
+      ) : null}
+    </Stage>
+  );
+}
+
+const styles = StyleSheet.create({
+  stamp: { marginVertical: space[4] },
+  block: { gap: space[3] },
+  head: { ...type.title, color: c.marigold },
+  title: { gap: 2 },
+  titleName: { ...type.title, color: c.paper },
+  titleWho: { ...type.body, color: c.paper },
+  muted: { ...type.body, color: c.textMuted },
+  best: { gap: space[1] },
+  keys: { flexDirection: 'row', gap: space[3] },
+  key: { flex: 1 },
+});

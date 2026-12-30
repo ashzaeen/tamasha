@@ -1,0 +1,113 @@
+import type { Locale } from '@tamasha/core';
+import { colors, Key, ScoreBoard, space, Stamp, type } from '@tamasha/ui';
+import type { ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { copy, joinNames, num, signed } from '../copy';
+import type { MurubbiView } from '../engine';
+import { nameIn } from '../flow/game';
+import { PromptCard } from '../ui/Cards';
+import { Stage } from '../ui/Stage';
+
+const c = colors('blackout');
+
+export interface ResultStageProps {
+  locale: Locale;
+  table: MurubbiView;
+  corner: ReactNode;
+  onNext: () => void;
+}
+
+/**
+ * Spec, "Each round" step 5 and "Screen flow (one phone)" step 8: the writer
+ * is revealed and scores, then the next Murubbi taps to start.
+ */
+export function ResultStage({ locale, table, corner, onNext }: ResultStageProps) {
+  const L = (t: { bn: string; en: string }) => t[locale];
+  const result = table.result;
+  const prompt = table.prompt;
+  if (!result || !prompt) return null;
+  const name = (id: Parameters<typeof nameIn>[1]) => (id === 'aunty' ? L(copy.aunty) : nameIn(table, id));
+  const next = table.upcomingMurubbiId;
+  const waitingOnRishta = table.phase === 'rishta';
+  const changes = Object.entries(result.deltas).filter(([, d]) => d !== 0);
+
+  return (
+    <Stage
+      eyebrow={L(copy.round(table.roundNumber))}
+      corner={corner}
+      footer={
+        <>
+          {next && !waitingOnRishta ? <Text style={styles.muted}>{L(copy.nextMurubbi(nameIn(table, next)))}</Text> : null}
+          <Key
+            label={next ? L(copy.nextRound(nameIn(table, next))) : L(copy.nextRoundPlain)}
+            variant="start"
+            size="wide"
+            disabled={waitingOnRishta}
+            onPress={onNext}
+          />
+        </>
+      }
+    >
+      {result.winners.length === 0 ? <Text style={styles.big}>{L(copy.noWinner)}</Text> : null}
+      {result.winners.map((w, i) => {
+        const parts = table.answers.find((a) => a.id === w.answerId)?.parts ?? [w.text];
+        return (
+          <View key={w.answerId} style={styles.winner}>
+            <PromptCard text={prompt.text} fill={parts} />
+            <Stamp
+              text={w.writer === 'aunty' ? L(copy.aunty) : L(copy.wroteIt(name(w.writer)))}
+              tone={w.writer === 'aunty' ? 'caught' : 'suspect'}
+              rotate={i % 2 === 0 ? -4 : 3}
+              delay={250 + i * 200}
+              style={styles.stamp}
+            />
+          </View>
+        );
+      })}
+
+      {table.suddenDeath ? <Text style={styles.big}>{L(copy.suddenDeath(joinNames(table.suddenDeath.map(name), locale)))}</Text> : null}
+      {result.auntyWon ? <Text style={styles.line}>{L(copy.auntyWon)}</Text> : null}
+      {result.nalish ? (
+        <Text style={styles.line}>
+          {result.nalish.correct ? L(copy.nalishRight(name(result.nalish.by))) : L(copy.nalishWrong(name(result.nalish.by)))}
+        </Text>
+      ) : null}
+      {result.missed.length > 0 ? <Text style={styles.muted}>{L(copy.missed(joinNames(result.missed.map(name), locale)))}</Text> : null}
+      {result.shamed.length > 0 ? <Text style={styles.line}>{L(copy.shamedLine(joinNames(result.shamed.map(name), locale)))}</Text> : null}
+
+      {changes.length > 0 ? (
+        <View style={styles.deltas}>
+          {changes.map(([id, d]) => (
+            <Text key={id} style={[styles.delta, { color: d > 0 ? c.teal : c.sindoor }]}>
+              {name(id as Parameters<typeof nameIn>[1])} {signed(d, locale)}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+
+      {waitingOnRishta && table.twist?.rishta ? (
+        <Text style={styles.line}>
+          {nameIn(table, table.twist.rishta.target)}: {table.twist.rishta.question ?? ''}
+        </Text>
+      ) : null}
+
+      <ScoreBoard
+        title={L(copy.scores)}
+        rows={table.players
+          .filter((p) => p.status !== 'left')
+          .map((p) => ({ id: p.id, name: p.name, score: p.score, display: num(p.score, locale) }))}
+        rowLabel={(r) => L(copy.scoreRow(r.name, r.score))}
+      />
+    </Stage>
+  );
+}
+
+const styles = StyleSheet.create({
+  big: { ...type.title, color: c.paper },
+  line: { ...type.title, fontSize: 19, lineHeight: 26, color: c.paper },
+  muted: { ...type.body, color: c.textMuted },
+  winner: { gap: space[2] },
+  stamp: { marginTop: -space[4] },
+  deltas: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
+  delta: { ...type.title },
+});

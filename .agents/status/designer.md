@@ -1,6 +1,6 @@
 # Designer
 Status: working
-Now: WallNotices, then the gallery route
+Now: exporting the web build and checking screenshots against the previews
 
 ## Progress
 - [x] motion.ts spring presets (press, release, popIn, sheet, stamp, page), timings, ambient
@@ -16,8 +16,8 @@ Now: WallNotices, then the gallery route
 - [x] ScoreBoard: chalk tallies in fives drawn stroke by stroke, number pops, leader in marigold
 - [x] ShopSign: frame, red panel, rivets, code spacing, swings in from its nails
 - [x] Verdicts: Stamp slams down with squash, ink settles, firm haptic, rubber specks
-- [ ] WallNotices
-- [ ] Gallery route apps/mobile/src/app/dev/ui.tsx, both languages
+- [x] WallNotices: PaintedWarning, Poster (coaching Sir silhouette, tape, torn edge, halftone), ToLetPoster (tap to tear strips)
+- [x] Gallery route apps/mobile/src/app/dev/ui.tsx, every component and state, বাং | EN switch
 - [ ] Web export screenshots checked against each preview.html
 
 ## Questions for the product manager

@@ -2,7 +2,7 @@ import { playerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, mafiaEngine, newGame, type BuiltRoleId, type MafiaPlayerView, type MafiaSettings, type MafiaState } from '../engine';
 import { act } from './game';
-import { aliveList, canWriteWill, dayWills, phoneStage, voteTargets } from './phone';
+import { aliveList, canPeek, canWriteWill, dayWills, guessTargets, phoneStage, voteTargets } from './phone';
 
 const id = (n: number) => playerId(`p${n}`);
 const ROLES: BuiltRoleId[] = ['goon', 'detective', 'vanilla-townie', 'doctor', 'vanilla-townie', 'vanilla-townie'];
@@ -100,5 +100,37 @@ describe('Wills on phones (spec "Wills": up to 280 characters, editable while al
     s = run(s, { type: 'vote-out', target: id(5) });
     if (s.phase.kind === 'day' && s.phase.step.kind !== 'discussion') s = run(s, { type: 'confirm-vote-out' });
     expect(dayWills(viewOf(s, 2))).toEqual([{ name: 'P5', will: 'Check P1.' }]);
+  });
+});
+
+describe('Little Girl on phones (spec "Little Girl on phones" 1-3)', () => {
+  const GIRL: BuiltRoleId[] = ['goon', 'goon', 'little-girl', 'vanilla-townie', 'vanilla-townie', 'vanilla-townie'];
+  const night = () => {
+    const deck: Partial<Record<BuiltRoleId, number>> = {};
+    for (const r of GIRL) deck[r] = (deck[r] ?? 0) + 1;
+    const settings: MafiaSettings = { ...DEFAULT_SETTINGS, setup: { kind: 'custom', roles: deck } };
+    return run(newGame(settings, GIRL.map((_, i) => ({ id: id(i + 1), name: `P${i + 1}` })), deck, GIRL), { type: 'start' });
+  };
+
+  it('only a living Little Girl may peek, and only at night', () => {
+    const s = night();
+    expect(canPeek(viewOf(s, 3))).toBe(true);
+    expect(canPeek(viewOf(s, 4))).toBe(false);
+  });
+
+  it('the press shows the picks without names; nobody is warned at 0 s', () => {
+    let s = run(night(), { type: 'phone-mafia-pick', from: id(1), target: id(5) });
+    s = run(s, { type: 'phone-peek', from: id(3), seconds: 0 });
+    expect(viewOf(s, 3).me.livePicks).toEqual([{ target: id(5), votes: 1 }]);
+    expect(JSON.stringify(viewOf(s, 3).me.livePicks)).not.toContain('"p1"');
+    expect(guessTargets(viewOf(s, 1))).toEqual([]);
+  });
+
+  it('warned Mafia may guess any living player but themselves and their known teammates', () => {
+    const s0 = night();
+    const warned = { ...s0, choices: { ...s0.choices, peek: { girl: id(3), seconds: 9, warned: true } } };
+    const targets = guessTargets(viewOf(warned, 1));
+    expect(targets).toEqual([id(3), id(4), id(5), id(6)]);
+    expect(guessTargets(viewOf(warned, 4))).toEqual([]);
   });
 });

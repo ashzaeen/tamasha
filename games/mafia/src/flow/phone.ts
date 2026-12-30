@@ -75,3 +75,14 @@ export function dayWills(view: Pick<MafiaPlayerView, 'events' | 'players'>): rea
 export function canWriteWill(view: MafiaPlayerView): boolean {
   return view.me.alive && view.me.willsOn && (view.phase.kind === 'night' || view.phase.kind === 'day');
 }
+
+/** Spec "Little Girl on phones" 1: a living Little Girl may hold to peek at the Mafia's picks at night. */
+export function canPeek(view: MafiaPlayerView): boolean {
+  return view.phase.kind === 'night' && view.me.alive && view.me.role === 'little-girl';
+}
+
+/** Spec "Little Girl on phones" 3: warned Mafia get one guess at who peeked; any living player but yourself. */
+export function guessTargets(view: MafiaPlayerView): readonly PlayerId[] {
+  if (!view.me.warned) return [];
+  return view.players.filter((p) => p.alive && p.id !== view.me.id && !view.me.teammates.includes(p.id)).map((p) => p.id);
+}

@@ -1,0 +1,112 @@
+import type { Locale } from '@tamasha/core';
+import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ROLE_CATALOG, type PresetId, type SetupProblem } from '../engine';
+import { deckByTeam, isLopsided, presetDeck, setupProblems } from '../flow/game';
+import { num, playerCountLabel, s } from '../strings';
+import { c, PaperCard } from './parts';
+
+export interface RolesScreenProps {
+  locale: Locale;
+  playerCount: number;
+  preset: PresetId;
+  onPreset: (preset: PresetId) => void;
+  onNext: () => void;
+  onBack: () => void;
+}
+
+function problemText(p: SetupProblem, locale: Locale): string {
+  switch (p.code) {
+    case 'not-in-stage-1':
+      return `${s.notBuiltYet[locale]} ${p.roles.map((r) => ROLE_CATALOG[r].name[locale]).join(', ')}`;
+    case 'count-mismatch':
+    case 'player-count-out-of-range':
+      return s.countMismatch[locale];
+    case 'no-mafia':
+      return s.noMafia[locale];
+    case 'no-town':
+      return s.noTown[locale];
+    default:
+      return s.setupBroken[locale];
+  }
+}
+
+/** Setup step 3 / Screen flows 2: Party (default) or Balanced, sized to the table. */
+export function RolesScreen({ locale, playerCount, preset, onPreset, onNext, onBack }: RolesScreenProps) {
+  const deck = presetDeck(preset, playerCount) ?? {};
+  const problems = setupProblems(deck, playerCount);
+  const choices: { id: PresetId; label: typeof s.party; hint: typeof s.party }[] = [
+    { id: 'party', label: s.party, hint: s.partyHint },
+    { id: 'balanced', label: s.balanced, hint: s.balancedHint },
+  ];
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Text accessibilityRole="header" style={[type.title, styles.paper]}>
+        {s.rolesTitle[locale]}
+      </Text>
+      <Text style={[type.body, styles.muted]}>{playerCountLabel(playerCount, locale)}</Text>
+
+      <View style={styles.choices} accessibilityRole="radiogroup">
+        {choices.map((ch) => {
+          const picked = ch.id === preset;
+          return (
+            <Pressable
+              key={ch.id}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: picked }}
+              accessibilityLabel={`${ch.label[locale]}. ${ch.hint[locale]}`}
+              onPress={() => onPreset(ch.id)}
+              style={[styles.choice, picked ? styles.choicePicked : styles.choiceIdle]}
+            >
+              <Text style={[type.key, { color: picked ? c.ink : c.paper }]}>{ch.label[locale]}</Text>
+              <Text style={[type.label, { color: picked ? c.ink : c.textMuted }]}>{ch.hint[locale]}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <PaperCard>
+        {deckByTeam(deck).map((group) => (
+          <View key={group.team} style={styles.group}>
+            <Text style={[type.label, group.team === 'mafia' ? styles.sindoor : styles.inkMuted]}>{group.name[locale]}</Text>
+            {group.lines.map((line) => (
+              <View key={line.role} style={styles.line}>
+                <Text style={[type.body, styles.ink, styles.grow]}>{line.name[locale]}</Text>
+                {line.count > 1 && <Text style={[type.body, styles.ink]}>× {num(line.count, locale)}</Text>}
+              </View>
+            ))}
+          </View>
+        ))}
+      </PaperCard>
+
+      {isLopsided(deck) && <Text style={[type.label, styles.warn]}>{s.lopsided[locale]}</Text>}
+      {problems.map((p) => (
+        <Text key={p.code} style={[type.label, styles.warn]}>
+          {problemText(p, locale)}
+        </Text>
+      ))}
+
+      <Key label={s.next[locale]} onPress={onNext} disabled={problems.length > 0} />
+      <Key label={s.back[locale]} variant="quiet" onPress={onBack} />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: c.wall },
+  content: { padding: space[4], gap: space[3], paddingBottom: space[6] },
+  paper: { color: c.paper },
+  muted: { color: c.textMuted },
+  warn: { color: c.marigold },
+  ink: { color: c.ink },
+  inkMuted: { color: c.tin },
+  sindoor: { color: c.sindoor },
+  grow: { flex: 1 },
+  choices: { flexDirection: 'row', gap: space[3] },
+  choice: { flex: 1, minHeight: minTap * 2, borderRadius: radius.switch, borderWidth: stroke.control, padding: space[3], gap: space[1] },
+  choicePicked: { backgroundColor: c.marigold, borderColor: c.ink },
+  choiceIdle: { backgroundColor: 'transparent', borderColor: c.paper, borderStyle: 'dashed' },
+  group: { gap: space[1] },
+  line: { flexDirection: 'row', alignItems: 'center' },
+});

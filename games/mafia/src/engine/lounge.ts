@@ -10,7 +10,7 @@ export function reactionCooldownMs(state: Pick<MafiaState, 'settings'>): number 
   return REACTION_COOLDOWNS[state.settings.houseRules.reactionCooldown ?? 'short'] ?? REACTION_COOLDOWN_MS;
 }
 export const REACTIONS = ['clap', 'laugh', 'gasp', 'boo', 'fire', 'sob'] as const;
-const LOUNGE_MAX = 200;
+export const LOUNGE_MAX = 200;
 
 const empty: Lounge = { messages: [], bets: {}, lastReaction: {} };
 

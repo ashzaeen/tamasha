@@ -100,4 +100,4 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Wills (280 chars), locked at death: will box on the player's phone, wills read with the morning paper (phones and host day screen) and for today's day deaths (Forger's rewrite is applied by the engine)
 - [ ] Little Girl peeking: hold to see picks, warning chance, Mafia guess
 - [ ] Early vote: discussion ends when most living tap Ready to vote
-- [ ] Ghost Lounge auto-join with chat and bets
+- [x] Ghost Lounge on phones: a dead player's phone becomes the lounge (chat, bets on the Mafia, all cards if the host allows); bets shown on the end screen

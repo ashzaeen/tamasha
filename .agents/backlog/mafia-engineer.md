@@ -7,7 +7,7 @@ Area: games/mafia/src/engine. Public API stays additive. Spec: docs/games/mafia/
 
 ## Stage 2: roles (each with tests naming the spec section, plus a view test)
 - [x] Batch A: Escort, Bodyguard, Veteran, Tracker, Strongman, Consigliere, Serial Killer (+ Serial Killer win rules)
-- [ ] Batch B (redirects): Transporter, Mafia Driver, Witch (control); clash: Escort/Jailor on Witch or Transporter; Detective's target swapped
+- [x] Batch B (redirects): Transporter, Mafia Driver, Witch (control); clash: Escort/Jailor on Witch or Transporter; Detective's target swapped
 - [ ] Batch C (block/protect): Jailor (block + protect + chat + execute), Town Silencer, Silencer, Old Hag (silenced/sent-away marks, vote ban)
 - [ ] Batch D (third party goals): Guardian Angel, Executioner (+ Jester conversion), Survivor, Amnesiac, Lone Wolf, Minion
 - [ ] Batch E (kill variants): Arsonist (douse/ignite, ignores protection), Hammerer (secret double vote), Jack of All Trades, Jack of All Scums, Witch potions

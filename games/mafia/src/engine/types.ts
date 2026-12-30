@@ -36,6 +36,11 @@ export type Phase =
 export interface NightChoices {
   /** Each acting player's target, or null for "no action". */
   readonly byActor: Readonly<Record<string, PlayerId | null>>;
+  /**
+   * The second player for two-target roles (Transporter, Mafia Driver, Witch).
+   * Absent for everyone else.
+   */
+  readonly secondByActor?: Readonly<Record<string, PlayerId>>;
   /** The Mafia's agreed target, or null for no kill. Undefined until recorded. */
   readonly mafiaKill?: PlayerId | null;
 }
@@ -57,12 +62,22 @@ export interface Attack {
   readonly outcome: 'died' | 'protected' | 'life-lost';
 }
 
+/** A redirect that landed (spec, "Night resolution order", step 1). Host and replay only. */
+export interface Redirect {
+  readonly by: PlayerId;
+  readonly kind: 'swap' | 'control';
+  readonly a: PlayerId;
+  readonly b: PlayerId;
+}
+
 /** Everything that happened in one night, for the host log and story replay. */
 export interface NightRecord {
   readonly night: number;
   readonly choices: NightChoices;
   /** Who carried out the Mafia kill (Godfather, else a random Mafia member). */
   readonly killer: PlayerId | null;
+  /** Redirects that landed, in resolution order. */
+  readonly redirects: readonly Redirect[];
   readonly blocked: readonly PlayerId[];
   readonly framed: readonly PlayerId[];
   readonly protected: readonly PlayerId[];
@@ -152,7 +167,7 @@ export type MafiaAction =
   /** Dealing done: begin with night or day per the house rules. */
   | { readonly type: 'start' }
   /** Host records one role's night choice. */
-  | { readonly type: 'night-action'; readonly actor: PlayerId; readonly target: PlayerId | null }
+  | { readonly type: 'night-action'; readonly actor: PlayerId; readonly target: PlayerId | null; readonly second?: PlayerId }
   /** Host records the Mafia's agreed kill. */
   | { readonly type: 'mafia-kill'; readonly target: PlayerId | null }
   /** Resolve the night in spec order and move to the morning. */

@@ -1,7 +1,7 @@
 import type { EngineContext, PlayerId } from '@tamasha/core';
 import { applyDeaths, living, requireAlive, teamOfPlayer } from './helpers';
-import { NIGHT_ORDER, ROLES, type NightStep, type Reading, type BuiltRoleId } from './roles';
-import type { Attack, DeathCause, GameEvent, MafiaState, NightChoices, NightRecord, NightResult, PlayerState } from './types';
+import { NIGHT_ORDER, ROLES, TWO_TARGET_ROLES, type NightStep, type Reading, type BuiltRoleId } from './roles';
+import type { Attack, DeathCause, GameEvent, MafiaState, NightChoices, NightRecord, NightResult, PlayerState, Redirect } from './types';
 import { settleWin } from './win';
 
 function requireNight(state: MafiaState): number {
@@ -18,12 +18,23 @@ export function mafiaMayKill(state: MafiaState): boolean {
  * Host records one role's choice (spec, "Night", one phone with a host).
  * Checks the role's limits so the host cannot record an impossible move.
  */
-export function recordNightAction(state: MafiaState, actorId: PlayerId, targetId: PlayerId | null): MafiaState {
+export function recordNightAction(state: MafiaState, actorId: PlayerId, targetId: PlayerId | null, secondId?: PlayerId): MafiaState {
   requireNight(state);
   const actor = requireAlive(state, actorId);
   const def = ROLES[actor.role];
   if (def.timing !== 'night') throw new Error(`${def.name.en} has no night action`);
-  if (targetId !== null) {
+  const twoTargets = TWO_TARGET_ROLES.includes(actor.role);
+  if (targetId !== null && twoTargets) {
+    // Spec, Town/Mafia/Third Party tables: Transporter and Mafia Driver swap two targets; the Witch moves one player's action onto another.
+    if (secondId === undefined) throw new Error(`${def.name.en} needs two targets`);
+    requireAlive(state, targetId);
+    requireAlive(state, secondId);
+    if (targetId === secondId) throw new Error('The two targets must be different players');
+    if (targetId === actorId || secondId === actorId) throw new Error(`${def.name.en} cannot target themselves`);
+  } else if (secondId !== undefined) {
+    throw new Error(`${def.name.en} has a single target`);
+  }
+  if (targetId !== null && !twoTargets) {
     requireAlive(state, targetId);
     const self = targetId === actorId;
     if (self && !def.canTargetSelf) throw new Error(`${def.name.en} cannot target themselves`);
@@ -44,7 +55,14 @@ export function recordNightAction(state: MafiaState, actorId: PlayerId, targetId
     // Spec, Mafia table, Strongman: 1 time.
     if (actor.role === 'strongman' && actor.charges <= 0) throw new Error('Strongman has no kill left');
   }
-  const choices: NightChoices = { ...state.choices, byActor: { ...state.choices.byActor, [actorId]: targetId } };
+  const second = { ...(state.choices.secondByActor ?? {}) };
+  if (secondId !== undefined && targetId !== null) second[actorId] = secondId;
+  else delete second[actorId];
+  const choices: NightChoices = {
+    ...state.choices,
+    byActor: { ...state.choices.byActor, [actorId]: targetId },
+    secondByActor: second,
+  };
   return { ...state, choices };
 }
 
@@ -93,17 +111,56 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
   const byId = new Map(state.players.map((p) => [p.id as string, p]));
   const get = (id: PlayerId): PlayerState => byId.get(id) as PlayerState;
 
-  const acts: Act[] = [];
+  let acts: Act[] = [];
+  const redirectActs: { actor: PlayerState; a: PlayerState; b: PlayerState }[] = [];
   for (const p of state.players) {
     const t = state.choices.byActor[p.id];
     if (!p.alive || t === undefined || t === null) continue;
     const target = byId.get(t);
     if (!target || !target.alive) continue;
+    if (TWO_TARGET_ROLES.includes(p.role)) {
+      const second = byId.get(state.choices.secondByActor?.[p.id] ?? '');
+      if (second && second.alive) redirectActs.push({ actor: p, a: target, b: second });
+      continue;
+    }
     acts.push({ actor: p, target });
   }
   const actsBy = (role: BuiltRoleId) => acts.filter((a) => a.actor.role === role);
 
-  // 1. Redirect: no stage 1 role redirects.
+  // The Mafia kill, and who carries it out (rng is drawn once, before any redirect).
+  let killTarget = state.choices.mafiaKill ?? null;
+  const killer = killTarget !== null && mafiaMayKill(state) ? chooseKiller(state.players, ctx) : null;
+
+  // 1. Redirect (spec, resolution step 1), before blocks: Witch, then Transporter, then Mafia Driver.
+  // Redirects ignore blocks, so an Escort or Jailor on one of them has no effect ("Role clashes").
+  // The Veteran's alert stays on the Veteran. Each landed redirect is recorded for the host log.
+  const redirects: Redirect[] = [];
+  const redirectOrder: BuiltRoleId[] = ['witch', 'transporter', 'mafia-driver'];
+  for (const role of redirectOrder) {
+    for (const r of redirectActs.filter((x) => x.actor.role === role)) {
+      if (role === 'witch') {
+        // Spec, Third Party table, Witch: the victim's action now targets the second player.
+        if (killer && killer.id === r.a.id && killTarget !== null) killTarget = r.b.id;
+        acts = acts.flatMap((x) => {
+          if (x.actor.id !== r.a.id || x.actor.role === 'veteran') return [x];
+          return x.actor.id === r.b.id ? [] : [{ actor: x.actor, target: r.b }];
+        });
+        redirects.push({ by: r.actor.id, kind: 'control', a: r.a.id, b: r.b.id });
+      } else {
+        // Transporter and Mafia Driver: everything aimed at one lands on the other.
+        const swap = (t: PlayerState): PlayerState => (t.id === r.a.id ? r.b : t.id === r.b.id ? r.a : t);
+        if (killTarget === r.a.id) killTarget = r.b.id;
+        else if (killTarget === r.b.id) killTarget = r.a.id;
+        acts = acts.flatMap((x) => {
+          if (x.actor.role === 'veteran') return [x];
+          const t = swap(x.target);
+          return t.id === x.actor.id ? [] : [{ actor: x.actor, target: t }];
+        });
+        redirects.push({ by: r.actor.id, kind: 'swap', a: r.a.id, b: r.b.id });
+      }
+    }
+  }
+  if (killTarget !== null && !get(killTarget).alive) killTarget = null;
 
   // 2. Block, in wake order (seat order among blockers). A blocker who was
   // blocked earlier in the order does not block (DECISIONS #9).
@@ -122,8 +179,6 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
       ? blocksLanded.has(a.actor.id)
       : a.actor.role === 'strongman' || !blocked.has(a.actor.id);
 
-  const killTarget = state.choices.mafiaKill ?? null;
-  const killer = killTarget !== null && mafiaMayKill(state) ? chooseKiller(state.players, ctx) : null;
   const killLands = killer !== null && killTarget !== null && !blocked.has(killer.id) && get(killTarget).alive;
 
   // 3. Disguise.
@@ -268,6 +323,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     night,
     choices: state.choices,
     killer: killLands && killer ? killer.id : null,
+    redirects,
     blocked: state.players.filter((p) => blocked.has(p.id)).map((p) => p.id),
     framed: [...framed],
     protected: [...protectedIds],
@@ -324,7 +380,7 @@ export interface ScriptStep {
 }
 
 const SCRIPT_ROLES: Readonly<Record<NightStep, readonly (BuiltRoleId | 'mafia')[]>> = {
-  redirect: [],
+  redirect: ['witch', 'transporter', 'mafia-driver'],
   block: ['escort', 'chatterbox'],
   disguise: ['framer'],
   protect: ['doctor', 'bodyguard'],

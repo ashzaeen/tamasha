@@ -35,7 +35,18 @@ export const STAGE1_ROLE_IDS = [
 export type Stage1RoleId = (typeof STAGE1_ROLE_IDS)[number];
 
 /** Stage 2 roles built so far, in the order they were added (backlog: .agents/backlog/mafia-engineer.md). */
-export const STAGE2_BUILT_ROLE_IDS = ['escort', 'bodyguard', 'veteran', 'tracker', 'strongman', 'consigliere', 'serial-killer'] as const;
+export const STAGE2_BUILT_ROLE_IDS = [
+  'escort',
+  'bodyguard',
+  'veteran',
+  'tracker',
+  'strongman',
+  'consigliere',
+  'serial-killer',
+  'transporter',
+  'mafia-driver',
+  'witch',
+] as const;
 export type Stage2BuiltRoleId = (typeof STAGE2_BUILT_ROLE_IDS)[number];
 
 /** Every role the engine can deal and resolve today. */
@@ -112,7 +123,9 @@ export type Power =
   | 'track'
   | 'strong-kill'
   | 'read-role'
-  | 'serial-kill';
+  | 'serial-kill'
+  | 'swap'
+  | 'control';
 
 export type Timing = 'night' | 'day' | 'passive' | 'none';
 
@@ -224,13 +237,27 @@ export const ROLES: Readonly<Record<BuiltRoleId, RoleDef>> = {
     id: 'serial-killer', team: 'third-party', name: { bn: 'সাইকো', en: 'Serial Killer' }, stage: 2,
     power: 'serial-kill', timing: 'night', nightStep: 'kill', canTargetSelf: false, detectiveReads: 'anti-town',
   },
+  transporter: {
+    id: 'transporter', team: 'town', name: { bn: 'সিএনজি মামা', en: 'Transporter' }, stage: 2,
+    power: 'swap', timing: 'night', nightStep: 'redirect', canTargetSelf: false, detectiveReads: 'town',
+  },
+  'mafia-driver': {
+    id: 'mafia-driver', team: 'mafia', name: { bn: 'ড্রাইভার মামা', en: 'Mafia Driver' }, stage: 2,
+    power: 'swap', timing: 'night', nightStep: 'redirect', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  witch: {
+    id: 'witch', team: 'third-party', name: { bn: 'ডাইনি', en: 'Witch (control)' }, stage: 2,
+    power: 'control', timing: 'night', nightStep: 'redirect', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
 };
+
+/** Roles whose night action names two players: a swap, or "this player, now aim at that one" (spec, "Night resolution order": redirect). */
+export const TWO_TARGET_ROLES: readonly BuiltRoleId[] = ['transporter', 'mafia-driver', 'witch'];
 
 /** Every role in the spec, so presets and imported setups can name roles that are not built yet. */
 export const ROLE_CATALOG: Readonly<Record<RoleId, RoleCard>> = {
   ...ROLES,
   jailor: card('jailor', 'town', 'Jailor', 'জেলার'),
-  transporter: card('transporter', 'town', 'Transporter', 'সিএনজি মামা'),
   mason: card('mason', 'town', 'Masons', 'জিগরি দোস্ত'),
   announcer: card('announcer', 'town', 'Announcer', 'মাইকম্যান'),
   'jack-of-all-trades': card('jack-of-all-trades', 'town', 'Jack of All Trades', 'অলরাউন্ডার'),
@@ -241,7 +268,6 @@ export const ROLE_CATALOG: Readonly<Record<RoleId, RoleCard>> = {
   cupid: card('cupid', 'town', 'Cupid', 'ঘটক'),
   'old-hag': card('old-hag', 'town', 'Old Hag', 'আম্মু'),
   'town-silencer': card('town-silencer', 'town', 'Town Silencer', 'হেডমাস্টার'),
-  'mafia-driver': card('mafia-driver', 'mafia', 'Mafia Driver', 'ড্রাইভার মামা'),
   silencer: card('silencer', 'mafia', 'Silencer', 'স্কচটেপ'),
   hammerer: card('hammerer', 'mafia', 'Hammerer', 'হাতুড়ি'),
   'jack-of-all-scums': card('jack-of-all-scums', 'mafia', 'Jack of All Scums', 'ধান্দাবাজ'),
@@ -251,7 +277,6 @@ export const ROLE_CATALOG: Readonly<Record<RoleId, RoleCard>> = {
   'guardian-angel': card('guardian-angel', 'third-party', 'Guardian Angel', 'গার্ডিয়ান'),
   executioner: card('executioner', 'third-party', 'Executioner', 'হেটার'),
   survivor: card('survivor', 'third-party', 'Survivor', 'সুবিধাবাদী'),
-  witch: card('witch', 'third-party', 'Witch (control)', 'ডাইনি'),
   amnesiac: card('amnesiac', 'third-party', 'Amnesiac', 'ভুলোমন'),
   arsonist: card('arsonist', 'third-party', 'Arsonist', 'আগুনবাজ'),
   'cult-leader': card('cult-leader', 'third-party', 'Cult Leader', 'লিডার'),

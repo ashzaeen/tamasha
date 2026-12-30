@@ -44,7 +44,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 
 ## Phase 2: stage 1 polish
 
-- [ ] Story replay: tap through each night, who did what and who fooled whom (Drama: Story replay)
+- [x] Story replay: tap through the deal, each night and day, then the end with awards (Drama: Story replay; Screen flows 9)
 - [ ] Night scoreboard across a hangout and funny awards, following Family friendly (Across a hangout)
 - [ ] Host Notes (per player + auto night log) and Markers (Host screens)
 - [ ] Sounds board and night ambient track (Host screens: Sounds; Table rulings: Night sound)

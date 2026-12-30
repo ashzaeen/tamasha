@@ -1,4 +1,5 @@
 import { DEFAULT_HOUSE_RULES, type HouseRules, type PresetId, type RoleCounts } from '../engine';
+import { DEFAULT_MODE, type ModeChoice } from './mode';
 import { emptyDraft, type PlayersDraft } from './players';
 
 /**
@@ -10,9 +11,11 @@ export interface LastSetup {
   readonly preset: PresetId;
   readonly customDeck: RoleCounts | null;
   readonly rules: HouseRules;
+  /** Phones and narrator (Setup step 1). Older saves without it get the default. */
+  readonly mode: ModeChoice;
 }
 
-export const DEFAULT_SETUP: LastSetup = { draft: emptyDraft, preset: 'party', customDeck: null, rules: DEFAULT_HOUSE_RULES };
+export const DEFAULT_SETUP: LastSetup = { draft: emptyDraft, preset: 'party', customDeck: null, rules: DEFAULT_HOUSE_RULES, mode: DEFAULT_MODE };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -38,5 +41,10 @@ export function parseLastSetup(raw: string | null | undefined): LastSetup {
   const preset: PresetId = v.preset === 'balanced' ? 'balanced' : 'party';
   const customDeck = isObj(v.customDeck) && Object.values(v.customDeck).every((n) => typeof n === 'number') ? (v.customDeck as RoleCounts) : null;
   const rules = { ...DEFAULT_HOUSE_RULES, ...(isObj(v.rules) ? (v.rules as Partial<HouseRules>) : {}) };
-  return { draft, preset, customDeck, rules };
+  const m = v.mode;
+  const mode: ModeChoice =
+    isObj(m) && (m.phones === 'one-phone' || m.phones === 'own-phones') && (m.narrator === 'host' || m.narrator === 'app')
+      ? { phones: m.phones, narrator: m.narrator }
+      : DEFAULT_MODE;
+  return { draft, preset, customDeck, rules, mode };
 }

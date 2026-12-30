@@ -213,7 +213,7 @@ Each twist bursts in as a character (spec: "Twist entrance"). 160 x 160 at 1x, W
 | `murubbi/twists/mehman-ashche` | Mehman Ashche | A group of three silhouettes at a door with a tray of sweets |
 | `murubbi/twists/choto-bhai` | Choto Bhai | Small silhouette on tiptoes pointing, a card in hand |
 | `murubbi/twists/bua` | Bua | Silhouette with a broom and a duster, brisk |
-| `murubbi/twists/rishta-uncle` | Rishta Uncle | Silhouette with a folder and a wedding-card envelope, a polite smile cut-out as a paper tag |
+| `murubbi/twists/rishta-uncle` | Rishta Uncle | Silhouette with a folder and a wedding-card envelope, a paper tag on the folder (blank, text set in code) |
 
 These are teasing the situation, not the person. Never tie a twist character to a real group, a religion, a region or a body type.
 
@@ -313,7 +313,7 @@ ASPECT: 4:3
 SUBJECT: The Doctor role for a party game card: a flat ink silhouette of a para doctor carrying a small medicine bag.
 SILHOUETTE: A standing figure in a long coat, bag in one hand, seen from the front, no face.
 MATERIAL DETAIL: Cut-out stethoscope in paper #f3e7c9 hanging round the neck; stitched seam lines on the bag as short dashes.
-STORY DETAIL: A tiny teal cross-free medicine bottle sticking out of the pocket, and a torn paper prescription strip tucked in the bag.
+STORY DETAIL: A tiny teal medicine bottle sticking out of the pocket, and a torn paper prescription strip tucked in the bag.
 COLOURS: silhouette in ink #0d0b14, cut-outs in paper #f3e7c9 and teal #17a398 (one small teal accent), bag in wood #9a5a36.
 POSE / VIEW: Front view, standing straight, 1 degree tilt, square composition. Do not add a team background colour: the app adds it when the card is revealed.
 ASPECT: 1:1

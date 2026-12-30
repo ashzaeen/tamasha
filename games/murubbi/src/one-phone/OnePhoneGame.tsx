@@ -198,7 +198,7 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen,
       {body}
       {error ? (
         <View style={styles.toast} pointerEvents="none">
-          <SpeechBubble text={`${L(copy.oops)} ${error}`} tail="top-right" live />
+          <SpeechBubble text={L(copy.oops)} tail="top-right" live />
         </View>
       ) : null}
       <Sheet

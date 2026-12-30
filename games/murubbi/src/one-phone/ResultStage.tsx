@@ -141,7 +141,7 @@ export function ResultStage({ locale, table, corner, onNext, onRishtaVote, canNe
 
 const styles = StyleSheet.create({
   big: { ...type.title, color: c.paper },
-  line: { ...type.title, fontSize: 19, lineHeight: 26, color: c.paper },
+  line: { ...type.key, color: c.paper },
   muted: { ...type.body, color: c.textMuted },
   winner: { gap: space[2] },
   stamp: { marginTop: -space[4] },

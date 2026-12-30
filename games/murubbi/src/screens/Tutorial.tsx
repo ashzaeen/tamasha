@@ -1,5 +1,5 @@
 import type { Locale } from '@tamasha/core';
-import { colors, Key, space, type } from '@tamasha/ui';
+import { colors, Key, radius, space, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { copy } from '../copy';
@@ -48,8 +48,8 @@ export function Tutorial({ locale, onDone }: TutorialProps) {
 const styles = StyleSheet.create({
   card: { gap: space[4], paddingTop: space[4] },
   title: { ...type.headline, color: c.paper },
-  body: { ...type.title, fontSize: 19, lineHeight: 28, color: c.paper },
+  body: { ...type.title, color: c.paper },
   dots: { flexDirection: 'row', gap: space[2], justifyContent: 'center' },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.tin },
+  dot: { width: space[2], height: space[2], borderRadius: radius.round, backgroundColor: c.tin },
   dotOn: { backgroundColor: c.marigold },
 });

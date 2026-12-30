@@ -269,7 +269,8 @@ export const copy = {
   adjustHead: { bn: 'স্কোর ঠিক করো', en: 'Fix scores' },
   minusOne: ((name: string) => ({ bn: `${name} থেকে ১ কাটো`, en: `Take 1 from ${name}` })) as Fn<[string]>,
   plusOne: ((name: string) => ({ bn: `${name} কে ১ দাও`, en: `Give ${name} 1` })) as Fn<[string]>,
-  oops: { bn: 'ওটা হবে না:', en: "Can't do that:" },
+  oops: { bn: 'ওটা এখন হবে না। আবার দেখো।', en: "That move isn't allowed right now. Try another." },
+  startFailed: { bn: 'এই সেটআপে গেম শুরু হলো না। কার্ড বা সেটিংস দেখো।', en: "This setup won't start. Check the cards and settings." },
 } as const;
 
 /** Join names the way people say them: "A, B and C". */

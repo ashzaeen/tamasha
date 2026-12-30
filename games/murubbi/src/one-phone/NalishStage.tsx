@@ -39,6 +39,8 @@ export function NalishStage({ locale, table, now, corner, onShout, onCancel, onA
   const prompt = table.prompt;
   if (!prompt || !table.nalish) return null;
   const callers = table.nalish.callers;
+  // Everyone but the Murubbi is offered, writer included: leaving the writer out would name them.
+  const shouters = table.players.filter((p) => p.status === 'active' && p.id !== table.murubbiId).map((p) => p.id);
   const left = secondsLeft(table.deadline, now) ?? 0;
   const winning = table.answers.filter((a) => table.picked?.includes(a.id));
   const eyebrow = L(copy.round(table.roundNumber));
@@ -49,7 +51,7 @@ export function NalishStage({ locale, table, now, corner, onShout, onCancel, onA
         eyebrow={eyebrow}
         corner={corner}
         footer={
-          self && !callers.includes(self) ? undefined : (
+          self && !(callers.includes(self) && table.you?.canNalish) ? undefined : (
             <Key
               label={L(copy.nalishShout)}
               variant="start"
@@ -94,7 +96,7 @@ export function NalishStage({ locale, table, now, corner, onShout, onCancel, onA
           {L(copy.nalishWho)}
         </Text>
         <ChipRow>
-          {callers.map((id) => (
+          {shouters.map((id) => (
             <Chip
               key={id}
               label={nameIn(table, id)}

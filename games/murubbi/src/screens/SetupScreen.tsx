@@ -52,7 +52,7 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToP
         <>
           {first || error ? (
             <Text style={styles.problem} accessibilityLiveRegion="polite">
-              {first ? L(copy.problem[first]) : error}
+              {first ? L(copy.problem[first]) : L(copy.startFailed)}
             </Text>
           ) : null}
           <Key label={L(copy.start)} variant="start" size="wide" onPress={onStart} disabled={problems.length > 0} />
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     backgroundColor: c.paper,
     borderWidth: stroke.control,
     borderColor: c.ink,
-    borderRadius: radius.small + 6,
+    borderRadius: radius.small,
   },
   inputSmall: { ...type.body, minHeight: minTap },
   problem: { ...type.body, color: c.marigold, textAlign: 'center' },

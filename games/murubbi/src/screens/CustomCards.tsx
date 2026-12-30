@@ -99,6 +99,6 @@ const styles = StyleSheet.create({
     backgroundColor: c.paperBright,
     borderWidth: stroke.control,
     borderColor: c.ink,
-    borderRadius: radius.small + 6,
+    borderRadius: radius.small,
   },
 });

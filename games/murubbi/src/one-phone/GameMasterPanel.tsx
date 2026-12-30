@@ -103,6 +103,6 @@ const styles = StyleSheet.create({
   key: { flexGrow: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   name: { ...type.title, color: c.ink, flex: 1 },
-  score: { ...type.title, color: c.ink, minWidth: 28, textAlign: 'center' },
+  score: { ...type.title, color: c.ink, minWidth: space[5], textAlign: 'center' },
   body: { ...type.body, color: c.ink },
 });

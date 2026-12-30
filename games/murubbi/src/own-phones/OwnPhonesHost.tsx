@@ -110,6 +110,7 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
     const missing = Math.max(0, MIN_PLAYERS - info.players.length);
     return (
       <Stage
+        scene
         eyebrow={L(copy.gameName)}
         corner={<IconKey icon="back" accessibilityLabel={L(copy.back)} onPress={onExit} tone="dark" />}
         footer={

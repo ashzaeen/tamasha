@@ -6,8 +6,8 @@ describe('Mode step (spec: Modes; Setup step 1; Build order)', () => {
     expect(DEFAULT_MODE).toEqual({ phones: 'one-phone', narrator: 'host' });
     expect(isBuilt(DEFAULT_MODE)).toBe(true);
   });
-  it('the other three are not playable yet', () => {
-    expect(isBuilt({ phones: 'one-phone', narrator: 'app' })).toBe(false);
+  it('one phone with the app narrating is playable (stage 2); everyone\'s phones are not yet', () => {
+    expect(isBuilt({ phones: 'one-phone', narrator: 'app' })).toBe(true);
     expect(isBuilt({ phones: 'own-phones', narrator: 'host' })).toBe(false);
     expect(isBuilt({ phones: 'own-phones', narrator: 'app' })).toBe(false);
   });

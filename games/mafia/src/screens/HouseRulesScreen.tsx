@@ -10,6 +10,8 @@ import { c, IconTap } from './parts';
 export interface HouseRulesScreenProps {
   locale: Locale;
   mode: PlayMode;
+  /** Only a human host sets a PIN (spec Setup step 4). Default true. */
+  needsPin?: boolean;
   rules: HouseRules;
   onRules: (rules: HouseRules) => void;
   pin: string;
@@ -19,7 +21,7 @@ export interface HouseRulesScreenProps {
 }
 
 /** Setup step 4 / Screen flows 3: house rules and the host PIN. */
-export function HouseRulesScreen({ locale, mode, rules, onRules, pin, onPin, onNext, onBack }: HouseRulesScreenProps) {
+export function HouseRulesScreen({ locale, mode, needsPin = true, rules, onRules, pin, onPin, onNext, onBack }: HouseRulesScreenProps) {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[type.title, styles.paper]}>
@@ -59,7 +61,7 @@ export function HouseRulesScreen({ locale, mode, rules, onRules, pin, onPin, onN
         </View>
       </View>
 
-      <View style={styles.row}>
+      {needsPin && (<View style={styles.row}>
         <Text style={[type.body, styles.paper]}>{s.pinTitle[locale]}</Text>
         <Text style={[type.label, styles.muted]}>{s.pinHint[locale]}</Text>
         <TextInput
@@ -71,9 +73,9 @@ export function HouseRulesScreen({ locale, mode, rules, onRules, pin, onPin, onN
           accessibilityLabel={s.pinTitle[locale]}
           style={[type.title, styles.pin]}
         />
-      </View>
+      </View>)}
 
-      <Key label={s.deal[locale]} variant="start" onPress={onNext} disabled={!isValidPin(pin)} />
+      <Key label={s.deal[locale]} variant="start" onPress={onNext} disabled={needsPin && !isValidPin(pin)} />
       <Key label={s.back[locale]} variant="quiet" onPress={onBack} />
     </ScrollView>
   );

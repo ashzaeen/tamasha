@@ -22,15 +22,17 @@ export interface DealScreenProps {
   onChange: (deal: DealState) => void;
   /** Redeal pressed and confirmed: the caller reshuffles in the engine, then this state restarts. */
   onRedeal: (deal: DealState) => void;
-  /** Everyone has seen their card; the host takes the phone. */
+  /** Everyone has seen their card; the host takes the phone (or, with the app narrating, night starts). */
   onHandOff: () => void;
+  /** The app narrates: no host to hand to. */
+  narrated?: boolean;
 }
 
 /**
  * Dealing on one phone (spec, steps 1-5). A secret-reveal screen: wall, dimmed, no
  * scenery. Every card back looks the same until held (Host control and peeking).
  */
-export function DealScreen({ locale, names, deal, cardFor, onChange, onRedeal, onHandOff }: DealScreenProps) {
+export function DealScreen({ locale, names, deal, cardFor, onChange, onRedeal, onHandOff, narrated = false }: DealScreenProps) {
   const [holding, setHolding] = useState(false);
   const [confirmRedeal, setConfirmRedeal] = useState(false);
   const index = currentIndex(deal);
@@ -40,10 +42,10 @@ export function DealScreen({ locale, names, deal, cardFor, onChange, onRedeal, o
       <View style={styles.screen}>
         <View style={styles.middle}>
           <Text accessibilityRole="header" style={[type.title, styles.paper]}>
-            {s.toHost[locale]}
+            {(narrated ? s.everyoneHasCard : s.toHost)[locale]}
           </Text>
         </View>
-        <Key label={s.hostTakes[locale]} onPress={onHandOff} />
+        <Key label={(narrated ? s.startNight : s.hostTakes)[locale]} onPress={onHandOff} />
       </View>
     );
   }

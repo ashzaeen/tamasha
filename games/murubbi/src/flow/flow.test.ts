@@ -151,3 +151,29 @@ describe('custom cards (spec, "Cards and decks")', () => {
     expect(s.familyFriendly).toBe(true);
   });
 });
+
+describe('memory on this phone (spec, "Screen flow (one phone)" step 1 and "Settings and defaults")', () => {
+  it('remembers groups most recent first, without duplicates, up to five', async () => {
+    const { EMPTY_MEMORY, rememberGroup } = await import('./memory');
+    let m = EMPTY_MEMORY;
+    for (let i = 0; i < 7; i++) m = rememberGroup(m, [`A${i}`, 'B', 'C']);
+    m = rememberGroup(m, ['a6', 'b', 'c']);
+    expect(m.groups.length).toBe(5);
+    expect(m.groups[0]).toEqual(['a6', 'b', 'c']);
+    expect(m.groups.filter((g) => g[0]?.toLowerCase() === 'a6').length).toBe(1);
+  });
+
+  it('saves setups by name, replacing the same name', async () => {
+    const { EMPTY_MEMORY, saveSetup, forgetSetup } = await import('./memory');
+    let m = saveSetup(EMPTY_MEMORY, { name: 'Eid', preset: 'classic', changes: { judging: 'group-vote' } });
+    m = saveSetup(m, { name: 'Eid', preset: 'quick-adda', changes: {} });
+    expect(m.setups).toEqual([{ name: 'Eid', preset: 'quick-adda', changes: {} }]);
+    expect(forgetSetup(m, 'Eid').setups).toEqual([]);
+  });
+
+  it('reads broken storage as empty', async () => {
+    const { parseMemory, EMPTY_MEMORY } = await import('./memory');
+    expect(parseMemory('{nope')).toEqual(EMPTY_MEMORY);
+    expect(parseMemory(JSON.stringify({ groups: [['A', 3, 'B']], tutorialSeen: true })).groups).toEqual([['A', 'B']]);
+  });
+});

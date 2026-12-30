@@ -1,5 +1,5 @@
 import type { PlayerId } from '@tamasha/core';
-import { mafiaEngine, resolveNight, ROLES, TWO_TARGET_ROLES, type MafiaHostView, type MafiaState, type NightResult, type ScriptStep } from '../engine';
+import { MODAL_ROLES, NOTE_MAX, mafiaEngine, resolveNight, ROLES, TWO_TARGET_ROLES, type MafiaHostView, type PowerMode, type MafiaState, type NightResult, type ScriptStep } from '../engine';
 import { act, contextFor } from './game';
 
 /**
@@ -37,11 +37,61 @@ export function needsTwo(call: NightCall): boolean {
   return call.kind === 'act' && call.role !== 'mafia' && (TWO_TARGET_ROLES as readonly string[]).includes(call.role);
 }
 
-/** Record one pick. `target` null means no action (or no kill). Throws on an illegal pick. */
-export function recordCall(state: MafiaState, call: NightCall, target: PlayerId | null, seed: number, second?: PlayerId): MafiaState {
+/** One recorded night choice. `target` null means no action (or no kill). */
+export interface Pick {
+  readonly target: PlayerId | null;
+  /** Second player for two-target roles. */
+  readonly second?: PlayerId;
+  /** Jailor executes the prisoner; Arsonist ignites (with no target). */
+  readonly execute?: boolean;
+  /** Which power a Jack of All Trades / Scums or Witch potions uses tonight. */
+  readonly mode?: PowerMode;
+  /** The Announcer's note. */
+  readonly text?: string;
+}
+
+/** What extra the host must ask this call for, besides a target. */
+export type CallShape = 'one' | 'two' | 'modal' | 'jail' | 'arson' | 'note';
+
+export function callShape(call: NightCall): CallShape {
+  if (call.kind === 'fake' || call.role === 'mafia') return 'one';
+  if (call.role === 'announcer') return 'note';
+  if (call.role === 'jailor') return 'jail';
+  if (call.role === 'arsonist') return 'arson';
+  if (MODAL_ROLES[call.role]) return 'modal';
+  return needsTwo(call) ? 'two' : 'one';
+}
+
+export { NOTE_MAX };
+
+/** Powers a modal role may still use (spec, Town/Mafia tables: "each once"). */
+export function modesLeft(state: MafiaState, call: NightCall): PowerMode[] {
+  if (call.kind === 'fake' || call.actor === null || call.role === 'mafia') return [];
+  const modes = MODAL_ROLES[call.role];
+  if (!modes) return [];
+  const used = state.players.find((p) => p.id === call.actor)?.used ?? [];
+  return (Object.keys(modes) as PowerMode[]).filter((m) => !used.includes(m));
+}
+
+/** Record one pick. Throws on an illegal pick. */
+export function recordCall(state: MafiaState, call: NightCall, pick: Pick, seed: number): MafiaState {
   if (call.kind === 'fake') return state;
-  if (call.actor === null) return act(state, { type: 'mafia-kill', target }, seed, 0);
-  return act(state, { type: 'night-action', actor: call.actor, target, ...(second !== undefined ? { second } : {}) }, seed, 0);
+  if (call.actor === null) return act(state, { type: 'mafia-kill', target: pick.target }, seed, 0);
+  const { target, second, execute, mode, text } = pick;
+  return act(
+    state,
+    {
+      type: 'night-action',
+      actor: call.actor,
+      target,
+      ...(second !== undefined ? { second } : {}),
+      ...(execute ? { execute } : {}),
+      ...(mode !== undefined && target !== null ? { mode } : {}),
+      ...(text !== undefined ? { text } : {}),
+    },
+    seed,
+    0,
+  );
 }
 
 const legal = (fn: () => unknown): boolean => {
@@ -55,18 +105,23 @@ const legal = (fn: () => unknown): boolean => {
 
 /**
  * Living players this call may pick, found by asking the engine (so limits stay
- * in one place). For a two-target role, pass `first` to get the legal second picks.
+ * in one place). For a two-target role, pass `first` to get the legal second
+ * picks; for a modal role, pass the `mode` being used.
  */
-export function legalTargets(state: MafiaState, call: NightCall, first?: PlayerId): PlayerId[] {
-  if (call.kind === 'fake') return [];
+export function legalTargets(state: MafiaState, call: NightCall, opts: { first?: PlayerId; mode?: PowerMode; execute?: boolean } = {}): PlayerId[] {
+  if (call.kind === 'fake' || callShape(call) === 'note') return [];
+  const { first, mode, execute } = opts;
   const alive = state.players.filter((p) => p.alive).map((p) => p.id);
-  if (!needsTwo(call)) return alive.filter((t) => legal(() => recordCall(state, call, t, 1)));
-  if (first !== undefined) return alive.filter((t) => legal(() => recordCall(state, call, first, 1, t)));
-  return alive.filter((t) => alive.some((u) => legal(() => recordCall(state, call, t, 1, u))));
+  const ok = (target: PlayerId, second?: PlayerId) => legal(() => recordCall(state, call, { target, second, mode, execute }, 1));
+  if (!needsTwo(call)) return alive.filter((t) => ok(t));
+  if (first !== undefined) return alive.filter((t) => ok(first, t));
+  return alive.filter((t) => alive.some((u) => ok(t, u)));
 }
 
-/** Can this call pass with no pick? Veterans and the Mafia may sit a night out; so may anyone else. */
-export const canSkip = (_call: NightCall): boolean => true;
+/** Can the Jailor execute tonight? Asked of the engine with any legal prisoner. */
+export function canExecute(state: MafiaState, call: NightCall): boolean {
+  return callShape(call) === 'jail' && legalTargets(state, call, { execute: true }).length > 0;
+}
 
 /**
  * What the host signals back to an informing role right after their pick

@@ -119,6 +119,20 @@ describe('settings rows (spec, "Settings and defaults")', () => {
     expect(chosen.answerTimer).toEqual(['45s']);
     expect(chosen.twists).toEqual(['Off']);
     expect(chosen.handSize).toEqual(['Auto (4)']);
+    // DECISIONS #28: Nalish and Ghush once a round by default.
+    expect(chosen.moveLimit).toEqual(['Once a round']);
+    expect(chosen['points.rishtaUp']).toEqual(['1']);
+  });
+
+  it('twist points show only for the twists that are on (spec, "Settings and defaults": twist points)', async () => {
+    const { visibleRows } = await import('./settings-rows');
+    const { makeSettings } = await import('../engine');
+    const off = makeSettings({ deckLanguage: 'en' });
+    expect(visibleRows(off).map((r) => r.id)).not.toContain('points.rishtaUp');
+    const aunty = makeSettings({ deckLanguage: 'en', twists: { enabled: true, toggles: { 'rishta-uncle': false, 'pasher-basar-aunty': true } } });
+    const ids = visibleRows(aunty).map((r) => r.id);
+    expect(ids).toContain('points.auntyNalish');
+    expect(ids).not.toContain('points.rishtaDown');
   });
 
   it('sheet changes sit on top of the preset', () => {

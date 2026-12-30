@@ -4,14 +4,11 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 
+import { promptPieces } from './blanks';
+
+export { blankFill, promptPieces } from './blanks';
+
 const c = colors('blackout');
-const BLANK = /_{3,}/g;
-
-/** The prompt split around its blanks, so answers can be dropped in. */
-export function promptPieces(text: string): string[] {
-  return text.split(BLANK);
-}
-
 export interface PromptCardProps {
   text: string;
   /** Answers to drop into the blanks, in order. */

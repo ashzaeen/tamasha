@@ -108,6 +108,7 @@ export const copy = {
 
   // Round
   round: ((n: number) => ({ bn: `রাউন্ড ${num(n, 'bn')}`, en: `Round ${n}` })) as Fn<[number]>,
+  suddenRound: { bn: 'সাডেন ডেথ', en: 'Sudden death' },
   murubbiIs: ((name: string) => ({ bn: `মুরুব্বি: ${name}`, en: `Murubbi: ${name}` })) as Fn<[string]>,
   readAloud: ((name: string) => ({ bn: `${name}, জোরে পড়ো।`, en: `${name}, read it out loud.` })) as Fn<[string]>,
   lookAway: ((name: string) => ({ bn: `${name}, অন্যদিকে তাকাও। উঁকি দিলে ধরা।`, en: `${name}, look away. No peeking, we can see you.` })) as Fn<[string]>,
@@ -278,4 +279,13 @@ export function joinNames(names: readonly string[], locale: Locale): string {
   if (names.length <= 1) return names[0] ?? '';
   const and = locale === 'bn' ? ' আর ' : ' and ';
   return `${names.slice(0, -1).join(', ')}${and}${names[names.length - 1]}`;
+}
+
+/**
+ * The round's eyebrow: "Round 4", or "Sudden death" while a tie-break round
+ * is being played (spec, "Ending and edge cases": tied leaders).
+ */
+export function roundLabel(view: { roundNumber: number; suddenDeath: readonly unknown[] | null; phase: string }, locale: Locale): string {
+  const sudden = view.suddenDeath !== null && view.phase !== 'result' && view.phase !== 'over';
+  return sudden ? copy.suddenRound[locale] : copy.round(view.roundNumber)[locale];
 }

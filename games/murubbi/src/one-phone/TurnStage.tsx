@@ -2,7 +2,7 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { CoilTimer, colors, HoldKey, Key, minTap, radius, Sheet, space, SpeechBubble, stroke, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { copy, num } from '../copy';
+import { copy, num, roundLabel } from '../copy';
 import type { MurubbiView, Play } from '../engine';
 import { nameIn } from '../flow/game';
 import { secondsLeft } from '../flow/useHostGame';
@@ -90,7 +90,7 @@ export function TurnStage({ locale, table, mine, turn, now, totalSeconds, corner
 
   return (
     <Stage
-      eyebrow={`${L(copy.round(table.roundNumber))} · ${L(copy.murubbiIs(murubbi))}`}
+      eyebrow={`${roundLabel(table, locale)} · ${L(copy.murubbiIs(murubbi))}`}
       corner={corner}
       footer={
         <>

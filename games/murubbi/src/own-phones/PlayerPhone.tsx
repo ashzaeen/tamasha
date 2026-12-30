@@ -2,7 +2,7 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { colors, space, SpeechBubble, type } from '@tamasha/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { copy, joinNames, num } from '../copy';
+import { copy, joinNames, num, roundLabel } from '../copy';
 import type { MurubbiAction, MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
 import { canStartNext } from '../flow/own-phones';
@@ -66,7 +66,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
   };
   const total = useTotalSeconds(view.phase === 'submitting' ? view.deadline : null, now);
   const you = view.you;
-  const eyebrow = L(copy.round(view.roundNumber));
+  const eyebrow = roundLabel(view, locale);
   const key = `${view.roundNumber}`;
 
   let body: ReactNode;

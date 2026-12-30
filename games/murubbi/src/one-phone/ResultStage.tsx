@@ -2,7 +2,7 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { Chip, ChipRow, colors, Key, ScoreBoard, space, Stamp, type } from '@tamasha/ui';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { copy, joinNames, num, signed } from '../copy';
+import { copy, joinNames, num, signed, roundLabel } from '../copy';
 import type { MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
 import { AnswerCard, PromptCard } from '../ui/Cards';
@@ -38,7 +38,7 @@ export function ResultStage({ locale, table, corner, onNext, onRishtaVote, canNe
 
   return (
     <Stage
-      eyebrow={L(copy.round(table.roundNumber))}
+      eyebrow={roundLabel(table, locale)}
       corner={corner}
       footer={
         <>

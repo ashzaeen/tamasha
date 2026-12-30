@@ -1,6 +1,7 @@
 import type { HouseRules, MafiaState, PresetId } from '../engine';
 import type { DealState } from './deal';
 import type { HostNotes } from './notes';
+import type { Place } from './place';
 import type { PlayersDraft } from './players';
 
 /**
@@ -25,6 +26,8 @@ export interface SavedGame {
   readonly pinWasReset?: boolean;
   /** The host's notes and markers (Host screens: Notes, Markers). */
   readonly hostNotes?: HostNotes;
+  /** Where the host was inside the night or day (resume lands on the same call, timer kept). */
+  readonly place?: Place | null;
 }
 
 export function serialize(save: SavedGame): string {

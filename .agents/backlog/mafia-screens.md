@@ -41,7 +41,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [ ] Role card art per role once the PM approves a style (DECISIONS #25)
 - [x] How to play screen for the game (both languages)
 - [x] Resume after the app is closed: save after every action, reopen to the PIN (Saving and reconnecting; Done when)
-- [ ] Resume returns to the exact night call and keeps the discussion timer (today: night restarts at its intro with picks kept; the timer restarts)
+- [x] Resume returns to the exact night call and keeps the discussion timer (today: night restarts at its intro with picks kept; the timer restarts)
 
 ## Phase 2: stage 1 polish
 

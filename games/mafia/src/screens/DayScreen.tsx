@@ -1,10 +1,11 @@
 import type { Locale, PlayerId } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ROLE_CATALOG, votingAllowedToday, type MafiaAction, type MafiaState, type RoleId } from '../engine';
 import { clock, dayMarks, morningNews, proxyFor, revealedCard, secondsLeft, unrevealedMayors, voteFacts } from '../flow/day';
 import { headlineText } from '../flow/news';
+import type { DayPlace } from '../flow/place';
 import { MASTHEAD } from '../lines/news';
 import { num, s } from '../strings';
 import { c, PaperCard } from './parts';
@@ -20,6 +21,9 @@ export interface DayScreenProps {
   onHostTools?: () => void;
   /** Starting Family friendly value from home (DECISIONS #27); headlines follow it. */
   familyFriendly?: boolean;
+  /** Where the host was when the app closed: headlines read and the timer (Saving and reconnecting). */
+  resume?: DayPlace | null;
+  onPlace?: (place: DayPlace) => void;
 }
 
 /** Ticks once a second while mounted; the clock is read here, never inside the engine. */
@@ -38,8 +42,16 @@ function useNow(active: boolean): number {
  * morning news one headline at a time, then a table-safe discussion screen,
  * then the host taps who is out.
  */
-export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly = true }: DayScreenProps) {
-  const [headline, setHeadline] = useState(0);
+export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly = true, resume, onPlace }: DayScreenProps) {
+  const [headline, setHeadline] = useState(resume?.headline ?? 0);
+  // The discussion timer's end; kept across a resume (Saving and reconnecting).
+  const [endsAt, setEndsAt] = useState<number | null>(resume?.endsAt ?? null);
+  const dayNumber = game.phase.kind === 'day' ? game.phase.day : -1;
+  const placeRef = useRef(onPlace);
+  placeRef.current = onPlace;
+  useEffect(() => {
+    placeRef.current?.({ kind: 'day', day: dayNumber, headline, endsAt });
+  }, [dayNumber, headline, endsAt]);
   const news = morningNews(game);
   const step = game.phase.kind === 'day' ? game.phase.step : null;
   const dayNo = game.phase.kind === 'day' ? game.phase.day : game.dayCount;
@@ -73,7 +85,8 @@ export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly 
     );
   }
 
-  if (step.kind === 'discussion') return <Discussion locale={locale} game={game} dispatch={dispatch} tag={tag} onHostTools={onHostTools} />;
+  if (step.kind === 'discussion')
+    return <Discussion locale={locale} game={game} dispatch={dispatch} tag={tag} onHostTools={onHostTools} endsAt={endsAt} onEndsAt={setEndsAt} />;
 
   // 4. The vote: the group counts hands and the host taps who is out, or nobody.
   if (step.kind === 'voting') {
@@ -132,8 +145,21 @@ export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly 
   return <AfterVote locale={locale} game={game} dispatch={dispatch} tag={tag} eliminated={step.eliminated} lastWords={step.lastWords} name={name} roleName={roleName} />;
 }
 
-function Discussion({ locale, game, dispatch, tag, onHostTools }: DayScreenProps & { tag: React.ReactNode }) {
-  const [endsAt, setEndsAt] = useState(() => Date.now() + game.settings.houseRules.discussionMinutes * 60_000);
+function Discussion({
+  locale,
+  game,
+  dispatch,
+  tag,
+  onHostTools,
+  endsAt: savedEndsAt,
+  onEndsAt: setEndsAt,
+}: DayScreenProps & { tag: React.ReactNode; endsAt: number | null; onEndsAt: (t: number) => void }) {
+  // The timer starts when talk starts; a resumed day keeps its saved end.
+  const [startedEnd] = useState(() => Date.now() + game.settings.houseRules.discussionMinutes * 60_000);
+  const endsAt = savedEndsAt ?? startedEnd;
+  useEffect(() => {
+    if (savedEndsAt === null) setEndsAt(startedEnd);
+  }, [savedEndsAt, startedEnd, setEndsAt]);
   const now = useNow(true);
   const left = secondsLeft(endsAt, now);
   const canVote = votingAllowedToday(game);

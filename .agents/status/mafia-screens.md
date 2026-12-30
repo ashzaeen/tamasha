@@ -19,6 +19,7 @@ Now: Phase 2, Family friendly awards, morning newspaper headlines, host notes an
 - [x] Host Notes (note per player, night-by-night log) and Markers (auto from the game plus host tags), saved with the game
 - [x] Host tools from the day screen ask for the PIN first
 - [x] End: win alert on the full scene (sky, wall, crow), then the recap with awards, cards, scoreboard
+- [x] Resume lands on the exact night call (results worked out again) and keeps the headline and discussion timer
 - [ ] Phase 2: stage 1 polish (scoreboard, notes, sounds, ghosts, newspaper)
 - [ ] Phase 3: stage 2 (all roles, app narrator on one phone, custom cards)
 - [ ] Phase 4: everyone's phones, human host

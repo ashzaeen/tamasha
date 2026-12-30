@@ -1,6 +1,6 @@
 import type { Locale, PlayerId } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ROLE_CATALOG, TEAM_NAMES, type MafiaState, type NightResult, type PowerMode } from '../engine';
 import {
@@ -16,6 +16,7 @@ import {
   recordCall,
   type NightCall,
 } from '../flow/night';
+import type { NightAt, NightPlace } from '../flow/place';
 import { CLOSE_EYES, DAWN, GO_BACK_TO_SLEEP, WAKE_LINES, WHO_DEFAULT } from '../lines/night';
 import { num, s } from '../strings';
 import { c, ToggleRow } from './parts';
@@ -29,17 +30,32 @@ export interface NightScreenProps {
   onDawn: () => void;
   /** Opens the host's Players tool (between calls only). */
   onHostTools?: () => void;
+  /** Where the host was when the app closed (Saving and reconnecting). */
+  resume?: NightPlace | null;
+  /** Called whenever the host moves to another call, so the save can follow. */
+  onPlace?: (place: NightPlace) => void;
 }
 
 type Stage = { kind: 'intro' } | { kind: 'call'; index: number } | { kind: 'result'; index: number; result: NightResult } | { kind: 'dawn' };
+
+/** Back to where the host was: a result is worked out again from the recorded pick and the night's seed. */
+function resumeStage(at: NightAt | undefined, calls: readonly NightCall[], game: MafiaState, seed: number): Stage {
+  if (!at) return { kind: 'intro' };
+  if (!('index' in at)) return { kind: at.kind };
+  if (at.kind === 'call') return { kind: 'call', index: at.index };
+  const call = calls[at.index];
+  const result = call ? informResult(game, call, seed) : null;
+  if (result) return { kind: 'result', index: at.index, result };
+  return at.index + 1 < calls.length ? { kind: 'call', index: at.index + 1 } : { kind: 'dawn' };
+}
 
 /**
  * The host's night (spec "Screen flows: stage 1" step 5): one role per screen,
  * a large script line, tap a target, Next. A working screen: wall, calm.
  */
-export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools }: NightScreenProps) {
-  const [calls] = useState<NightCall[]>(() => nightCalls(game));
-  const [stage, setStage] = useState<Stage>({ kind: 'intro' });
+export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools, resume, onPlace }: NightScreenProps) {
+  const [calls] = useState<readonly NightCall[]>(() => resume?.calls ?? nightCalls(game));
+  const [stage, setStage] = useState<Stage>(() => resumeStage(resume?.at, calls, game, seed));
   const [pick, setPick] = useState<PlayerId | null | undefined>(undefined);
   // Second player for two-target roles (Transporter, Mafia Driver, Witch).
   const [second, setSecond] = useState<PlayerId | undefined>(undefined);
@@ -52,6 +68,14 @@ export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools }:
   const name = (id: PlayerId) => game.players.find((p) => p.id === id)?.name ?? '';
 
   const call = stage.kind === 'call' ? calls[stage.index] : undefined;
+  // Save where the host is after every move (onPlace is a fresh closure each render, so it is not a dependency).
+  const nightNumber = game.phase.kind === 'night' ? game.phase.night : -1;
+  const placeRef = useRef(onPlace);
+  placeRef.current = onPlace;
+  useEffect(() => {
+    const at: NightAt = stage.kind === 'intro' || stage.kind === 'dawn' ? { kind: stage.kind } : { kind: stage.kind, index: stage.index };
+    placeRef.current?.({ kind: 'night', night: nightNumber, calls, at });
+  }, [stage, calls, nightNumber]);
   useEffect(() => {
     if (call?.kind !== 'fake') return;
     setFakeReady(false);

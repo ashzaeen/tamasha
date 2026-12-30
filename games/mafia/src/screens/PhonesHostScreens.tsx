@@ -2,7 +2,7 @@ import type { GameRooms, Locale, PlayerId, RoomInfo } from '@tamasha/core';
 import { Key, minTap, PlayerCup, PlayerCups, radius, Sky, SKY_SIZE, space, stroke, type, Wall } from '@tamasha/ui';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { endNightAction, lobbyCheck, readyGate, seatsIn } from '../flow/lobby';
+import { endNightAction, lobbyCheck, readyGate, roomAlerts, seatsIn } from '../flow/lobby';
 import type { MafiaAction, MafiaState } from '../engine';
 import { num, s } from '../strings';
 import type { MafiaRoom } from './useHostRoom';
@@ -210,7 +210,36 @@ export function PhonesNightScreen({
   );
 }
 
+/**
+ * Over every host screen during play (spec "Saving and reconnecting"; "Everyone's phones": Disconnects):
+ * who has dropped off, and anyone asking back in by name, to let in or keep out.
+ */
+export function RoomBanner({ locale, room, info, hostId }: { locale: Locale; room: MafiaRoom; info: RoomInfo; hostId: PlayerId | null }) {
+  const { away, requests } = roomAlerts(info, hostId);
+  if (away.length === 0 && requests.length === 0) return null;
+  return (
+    <View style={styles.banner} accessibilityLiveRegion="polite">
+      {away.length > 0 && <Text style={[type.label, styles.warn]}>{`${s.away[locale]}: ${away.join(', ')}`}</Text>}
+      {requests.map((req) => (
+        <View key={req.id} style={styles.bannerReq}>
+          <Text style={[type.body, styles.paper]}>{`${req.name} ${req.kind === 'rejoin' ? s.wantsBack[locale] : s.wantsIn[locale]}`}</Text>
+          <View style={styles.row}>
+            <View style={styles.grow}>
+              <Key label={s.keepOut[locale]} variant="quiet" onPress={() => room.deny(req.id)} />
+            </View>
+            <View style={styles.grow}>
+              <Key label={s.letIn[locale]} variant="ready" onPress={() => room.approve(req.id)} />
+            </View>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  banner: { gap: space[2], padding: space[3], backgroundColor: c.night, borderBottomWidth: stroke.detail, borderColor: c.marigold },
+  bannerReq: { gap: space[2] },
   night: { flex: 1, backgroundColor: c.night },
   wall: { flex: 1, backgroundColor: c.wall },
   centre: { flex: 1, padding: space[4], gap: space[4], justifyContent: 'center', width: '100%', maxWidth: 560, alignSelf: 'center' },

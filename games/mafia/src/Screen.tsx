@@ -41,7 +41,7 @@ import { c } from './screens/parts';
 import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
 import { clearSave, loadHangout, loadLastSetup, loadLibrary, loadSave, writeHangout, writeLastSetup, writeLibrary, writeSave } from './screens/useSave';
 import { LibraryScreen } from './screens/LibraryScreen';
-import { CardsOutScreen, LobbyScreen, PhonesNightScreen } from './screens/PhonesHostScreens';
+import { CardsOutScreen, LobbyScreen, PhonesNightScreen, RoomBanner } from './screens/PhonesHostScreens';
 import { useHostRoom } from './screens/useHostRoom';
 import { hostStage, phoneSettings, seatsIn } from './flow/lobby';
 import { numberedName, playerCountLabel, s } from './strings';
@@ -429,6 +429,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
       if (!phonesGame) return <View style={styles.wall} />;
       const pg = phonesGame;
       const stage = hostStage(pg);
+      const banner = host.room && host.info ? <RoomBanner locale={locale} room={host.room} info={host.info} hostId={host.hostId} /> : null;
       const tools = (
         <>
           {hostTools && (
@@ -447,10 +448,17 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
           {helpScreen && <View style={StyleSheet.absoluteFill}>{helpScreen}</View>}
         </>
       );
-      if (stage.kind === 'deal') return <CardsOutScreen locale={locale} game={pg} onStart={startFirstPhase} />;
+      if (stage.kind === 'deal')
+        return (
+          <View style={styles.fill}>
+            {banner}
+            <CardsOutScreen locale={locale} game={pg} onStart={startFirstPhase} />
+          </View>
+        );
       if (stage.kind === 'night')
         return (
           <View style={styles.fill}>
+            {banner}
             <PhonesNightScreen locale={locale} game={pg} waiting={stage.waiting} dispatch={host.dispatch} onHostTools={() => setHostTools(true)} />
             {tools}
           </View>
@@ -458,6 +466,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
       if (stage.kind === 'day')
         return (
           <View style={styles.fill}>
+            {banner}
             <DayScreen key={`phones-day-${pg.phase.kind === 'day' ? pg.phase.day : 0}`} locale={locale} game={pg} familyFriendly={familyFriendly} dispatch={host.dispatch} phones onHostTools={() => setHostTools(true)} />
             {tools}
           </View>

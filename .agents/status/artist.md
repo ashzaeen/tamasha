@@ -1,6 +1,6 @@
 # Artist
-Status: blocked
-Now: Blocked on test images: GEMINI_API_KEY is not set in this session (checked without printing)
+Status: working
+Now: Generating six test images with gemini-3-pro-image (key accepted, model listed by the API)
 
 ## Progress
 - [x] Read AGENTS.md, DECISIONS.md, docs README, design system, PRD, specs, previews

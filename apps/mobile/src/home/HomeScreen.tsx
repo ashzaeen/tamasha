@@ -236,7 +236,7 @@ export function HomeScreen() {
             <Logo locale={locale} />
           </At>
           <View style={[styles.at, styles.keys, { right: 16, top: 16 }]}>
-            <IconKey icon="packs" label={a11y.packs[locale]} onPress={() => scene.setLine(eventLines.packsSoon)} />
+            <IconKey icon="packs" label={a11y.packs[locale]} onPress={() => router.push('/packs')} />
             <IconKey icon="settings" label={a11y.settings[locale]} onPress={() => router.push('/settings')} />
           </View>
           <View style={[styles.at, { right: 16, top: 68 }]}>

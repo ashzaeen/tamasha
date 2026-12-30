@@ -27,7 +27,7 @@ from what is on main. A duplicate port from this session was reverted on `home/a
 ## Phase 4: Family friendly and the keys
 - [x] Family friendly switch on home, on by default (DECISIONS #3)
 - [x] Settings screen (wall background) with the Family friendly mirror and the language switch; the settings key opens it (DECISIONS #3)
-- [ ] Packs key opens the shutted shop "coming soon" screen (empty state for the pack library)
+- [x] Packs key opens the shutted shop "coming soon" screen (empty state for the pack library)
 - [ ] Family setting reaches games: propose an additive `familyFriendly` prop on `GameScreenProps` (Core) under Questions; wire it once approved
 
 ## Phase 5: first run, empty states, polish

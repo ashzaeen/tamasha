@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import type { MafiaAction, MafiaPlayerView, MafiaPublicView } from '../engine';
 import { knowsFrom } from '../flow/game';
 import { headlineText } from '../flow/news';
-import { aliveList, canWriteWill, dayWills, phoneStage, voteTargets } from '../flow/phone';
+import { aliveList, canPeek, canWriteWill, dayWills, guessTargets, phoneStage, voteTargets } from '../flow/phone';
 import { NARRATOR } from '../lines/narrator';
 import { REACTION_FACES } from '../lines/reactions';
 import { REACTIONS, WILL_MAX } from '../engine';
@@ -75,6 +75,19 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       {header}
       {stage.kind === 'night' && <Text style={[type.title, styles.paper]}>{(me.alive ? s.eyesShut : s.youAreOut)[locale]}</Text>}
+      {canPeek(view) && <Peek locale={locale} view={view} name={name} send={send} />}
+      {guessTargets(view).length > 0 && (
+        // Spec "Little Girl on phones" 3: the warned Mafia get one guess at who peeked.
+        <View style={styles.block} accessibilityLiveRegion="polite">
+          <Text accessibilityRole="header" style={[type.key, styles.warn]}>{s.peekWarned[locale]}</Text>
+          <Text style={[type.label, styles.muted]}>{s.peekGuessHint[locale]}</Text>
+          <View style={styles.grid}>
+            {guessTargets(view).map((id) => (
+              <Chip key={id} label={name(id)} picked={false} onPress={() => send({ type: 'phone-mafia-guess', from: me.id, guess: id }).then(() => setFailed(false), () => setFailed(true))} />
+            ))}
+          </View>
+        </View>
+      )}
       {stage.kind === 'night' && me.chats.map((chat) => <ChatPanel key={chat.channel} locale={locale} me={me.id} chat={chat} name={name} send={send} />)}
       {stage.kind === 'night' && me.alive && me.mafia && (
         // Spec "Night": Mafia kill: members see the picks live (no names) and must agree; they can change theirs until dawn.
@@ -227,6 +240,43 @@ function winText(view: Pick<MafiaPublicView, 'outcome'>, locale: Locale): string
   const o = view.outcome;
   if (!o) return s.winTitle[locale];
   return { town: s.winTown, mafia: s.winMafia, 'third-party': s.winThird, draw: s.winDraw }[o.result][locale];
+}
+
+/**
+ * Spec "Little Girl on phones" 1-2: hold to see the Mafia's picks without names; the longer the hold,
+ * the likelier the Mafia are warned. The press registers the peek at once (no risk at 0 s) so the
+ * picks can show while held; the release sends how long it lasted.
+ */
+function Peek({ locale, view, name, send }: { locale: Locale; view: MafiaPlayerView; name: (id: PlayerId) => string; send: (a: MafiaAction) => Promise<void> }) {
+  const [held, setHeld] = useState<number | null>(null);
+  const me = view.me.id;
+  return (
+    <View style={styles.block}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={s.holdToPeek[locale]}
+        accessibilityHint={s.peekRisk[locale]}
+        onPressIn={() => {
+          setHeld(Date.now());
+          send({ type: 'phone-peek', from: me, seconds: 0 }).catch(() => {});
+        }}
+        onPressOut={() => {
+          if (held !== null) send({ type: 'phone-peek', from: me, seconds: Math.round((Date.now() - held) / 100) / 10 }).catch(() => {});
+          setHeld(null);
+        }}
+        style={styles.back}
+      >
+        {held === null ? (
+          <Text style={[type.key, styles.paper]}>{s.holdToPeek[locale]}</Text>
+        ) : (
+          <Text style={[type.body, styles.paper]}>
+            {view.me.livePicks.length ? view.me.livePicks.map((l) => `${name(l.target)} (${num(l.votes, locale)})`).join(', ') : s.noPicksYet[locale]}
+          </Text>
+        )}
+      </Pressable>
+      <Text style={[type.label, styles.muted]}>{s.peekRisk[locale]}</Text>
+    </View>
+  );
 }
 
 /** Spec "Player screens": Will, editable while alive, locked at death; up to 280 characters. */

@@ -146,6 +146,8 @@ describe('House rules (spec, "House rules")', () => {
       ghostsSee: 'public',
       masonChat: false,
       mafiaFullChat: false,
+      // Spec "Player screens": reactions "with a cooldown the host sets" (no default in the table; 3 s).
+      reactionCooldown: 'short',
     });
   });
 

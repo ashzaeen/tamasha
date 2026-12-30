@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 4: out-of-game reactions to the host, then host night tools on phones
+Now: Phase 4: host night tools on phones (free-text rulings, blackout button, result log)
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -26,7 +26,7 @@ Now: Phase 4: out-of-game reactions to the host, then host night tools on phones
 - [x] Held card shows who it knows (Cupid's lovers, Masons, assigned player, Mafia teammates)
 - [x] Setup library: make your own, edit, copy, delete, share as a file, import by paste with preview, checks
 - [x] Everyone's phones, player side: RemoteScreen with card, night turn (shared TurnForm), news, live vote; host seat (engine hostId) and phone permissions
-- [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen; ready gate (phones tap Ready after holding their card, host can skip); away list and rejoin approvals during play; the room saves after every change and reopens after the app closes (same code, phones reconnect by token); disconnect pause with Skip after 30 s; Mafia live picks must agree (phones can change their pick until dawn; a forced night takes one of their picks at random)
+- [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen; ready gate (phones tap Ready after holding their card, host can skip); away list and rejoin approvals during play; the room saves after every change and reopens after the app closes (same code, phones reconnect by token); disconnect pause with Skip after 30 s; Mafia live picks must agree (phones can change their pick until dawn; a forced night takes one of their picks at random); out-of-game reactions to the host with the host's cooldown
 - [ ] Phase 2: stage 1 polish (sounds, Ghost Lounge QR, shareable newspaper)
 - [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
 - [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)
@@ -62,9 +62,13 @@ Now: Phase 4: out-of-game reactions to the host, then host night tools on phones
 
 - Q: How long before Skip shows for a dropped phone? | Options: 15 s / 30 s / 60 s | Chose: 30 s. Skip sends "nobody" for their power and Mafia pick (or Ready during the deal), the same thing their own phone would send
 
+- Q: The spec gives reactions "a cooldown the host sets" but no options or default. | Options: 3/10/30 s, default 3 s / a free number | Chose: house rule "Reaction cooldown" 3, 10 or 30 s, default 3 s, everyone's phones only
+- Q: Reactions are emoji only for now; sound reactions need audio. | Chose: emoji now, sounds with the audio helper later
+
 ## Questions for the Mafia Engineer
 - I added a `phone-ready` action (deal phase only, idempotent, cleared by a redeal) with `state.ready` and a public `ready` list in every view, tested in engine/ready.test.ts, for the spec's ready gate. Shout if you want it shaped differently.
 - I added an optional `hostId` to MafiaSettings (setup leaves that seat out of the deal), with engine/hostSeat.test.ts. It lets a human host sit in the room on everyone's phones without playing, like Murubbi's host-only game master. Shout if you want it shaped differently.
 - Tracker and Lookout results are shown to the host right after their pick, from a dry run of resolveNight with tonight's seed. A Lookout woken before a later visitor is recorded would miss that visit; today Lookout wakes last, so it is fine. Tell me if the script order changes.
 - I added `mafiaAgreement` and `forcedMafiaKill` (engine/phones.ts, tested in engine/agreement.test.ts) and `agreed` on MafiaTask. `force-end-night` now takes one of the Mafia's picks at random when they have not agreed (spec "Night": Mafia kill); before, it used the most-picked target. One phone is unchanged (no phone picks). Shout if you want it shaped differently.
+- I added an optional `reactionCooldown` house rule ('short' | 'medium' | 'long' = 3/10/30 s, default short) with `REACTION_COOLDOWNS` and `reactionCooldownMs`; ghostReact uses it (engine/reactions.test.ts). The defaults test in setups.test.ts now lists it.
 - Party presets from 13 players up (Silencer, Old Hag, Cupid, Masons, Hammerer, Executioner) and Balanced from 13 (Masons) include roles not built yet, so those tables cannot be dealt; the Roles screen lists the missing cards and blocks Next. Fine for now, flagging in case a stage-1 fallback is wanted.

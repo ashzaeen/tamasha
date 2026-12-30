@@ -1,12 +1,14 @@
 import type { Locale, PlayerId, RemoteScreenProps } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { MafiaAction, MafiaPlayerView, MafiaPublicView } from '../engine';
 import { knowsFrom } from '../flow/game';
 import { headlineText } from '../flow/news';
 import { aliveList, phoneStage, voteTargets } from '../flow/phone';
 import { NARRATOR } from '../lines/narrator';
+import { REACTION_FACES } from '../lines/reactions';
+import { REACTIONS } from '../engine';
 import { num, s } from '../strings';
 import { Knows } from './DealScreen';
 import { c, PaperCard } from './parts';
@@ -128,6 +130,7 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
           </View>
         ))}
       {stage.kind === 'over' && view.outcome && <Text style={[type.title, styles.paper]}>{winText(view, locale)}</Text>}
+      {!me.alive && me.lounge && stage.kind !== 'over' && <Reactions locale={locale} onReact={(reaction) => send({ type: 'ghost-react', from: me.id, reaction })} />}
       <HoldCard locale={locale} view={view} onSeen={() => setSeen(true)} />
       <Text style={[type.label, styles.muted]}>{`${s.alive[locale]} (${num(aliveList(view).length, locale)})`}</Text>
       <View style={styles.grid}>
@@ -206,7 +209,54 @@ function winText(view: Pick<MafiaPublicView, 'outcome'>, locale: Locale): string
   return { town: s.winTown, mafia: s.winMafia, 'third-party': s.winThird, draw: s.winDraw }[o.result][locale];
 }
 
+/**
+ * Spec "Player screens": Out of the game (human host only): harmless reactions to the host phone, with
+ * the host's cooldown. A key rests for a moment after each tap; a refusal says to wait.
+ */
+function Reactions({ locale, onReact }: { locale: Locale; onReact: (reaction: string) => Promise<void> }) {
+  const [resting, setResting] = useState(false);
+  const [tooSoon, setTooSoon] = useState(false);
+  useEffect(() => {
+    if (!resting) return;
+    const t = setTimeout(() => setResting(false), REACTION_REST_MS);
+    return () => clearTimeout(t);
+  }, [resting]);
+  return (
+    <View style={styles.block}>
+      <Text accessibilityRole="header" style={[type.key, styles.paper]}>{s.reactTitle[locale]}</Text>
+      <View style={styles.grid}>
+        {REACTIONS.map((r) => (
+          <Pressable
+            key={r}
+            accessibilityRole="button"
+            accessibilityLabel={REACTION_FACES[r].label[locale]}
+            accessibilityState={{ disabled: resting }}
+            disabled={resting}
+            onPress={() => {
+              setResting(true);
+              onReact(r).then(
+                () => setTooSoon(false),
+                () => setTooSoon(true),
+              );
+            }}
+            style={[styles.react, resting && styles.resting]}
+          >
+            <Text style={styles.emoji}>{REACTION_FACES[r].emoji}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {tooSoon && <Text style={[type.label, styles.warn]}>{s.reactWait[locale]}</Text>}
+    </View>
+  );
+}
+
+/** The shortest cooldown; a longer house rule is enforced by the host and shown as "wait". */
+const REACTION_REST_MS = 3000;
+
 const styles = StyleSheet.create({
+  react: { minWidth: minTap, minHeight: minTap, alignItems: 'center', justifyContent: 'center', borderRadius: radius.switch, borderWidth: stroke.control, borderColor: c.paper },
+  resting: { opacity: 0.5 },
+  emoji: { fontSize: type.title.fontSize },
   screen: { flex: 1, backgroundColor: c.wall },
   content: { padding: space[4], gap: space[3], paddingBottom: space[6] },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space[2] },

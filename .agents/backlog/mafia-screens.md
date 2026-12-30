@@ -84,7 +84,8 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [ ] Everyone's phones: same players deal again without rescanning [needs a same-room restart in Core]
 - [x] Rejoin by name, host approves the new device from a banner over every host screen; who is away shown (Saving and reconnecting)
 - [x] Disconnect pause for the player with a skip button after a short wait (Everyone's phones: Disconnects): host sees who the game is paused for during the deal and night; Skip after 30 s sends nobody (or Ready) for them
-- [ ] Out-of-game reactions to the host with cooldown (Player screens)
+- [x] Out-of-game reactions to the host with cooldown (Player screens): six reactions on a dead player's phone, a toast on the host phone, house rule "Reaction cooldown" 3/10/30 s (phones only)
+- [ ] Reaction sounds on the host phone [needs the audio helper, as the time-up alarm]
 
 ## Phase 5: stage 4 (app narrator on phones, chats, wills)
 

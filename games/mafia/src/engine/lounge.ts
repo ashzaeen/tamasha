@@ -1,9 +1,14 @@
 import type { PlayerId } from '@tamasha/core';
 import { countsAsMafia, findPlayer } from './helpers';
+import { REACTION_COOLDOWNS } from './settings';
 import type { Lounge, MafiaState } from './types';
 
 /** Spec, "Out of the game": harmless reactions only, with a cooldown (the host's setting; this is the default). */
 export const REACTION_COOLDOWN_MS = 3000;
+/** The host's cooldown (house rule "Reaction cooldown"), or the default. */
+export function reactionCooldownMs(state: Pick<MafiaState, 'settings'>): number {
+  return REACTION_COOLDOWNS[state.settings.houseRules.reactionCooldown ?? 'short'] ?? REACTION_COOLDOWN_MS;
+}
 export const REACTIONS = ['clap', 'laugh', 'gasp', 'boo', 'fire', 'sob'] as const;
 const LOUNGE_MAX = 200;
 
@@ -29,7 +34,7 @@ export function ghostReact(state: MafiaState, from: PlayerId, reaction: string, 
   if (state.settings.narrator === 'app') throw new Error('Reactions need a human host');
   if (!(REACTIONS as readonly string[]).includes(reaction)) throw new Error('Unknown reaction');
   const last = lounge.lastReaction[from];
-  if (last !== undefined && now - last < REACTION_COOLDOWN_MS) throw new Error('Wait a moment before reacting again');
+  if (last !== undefined && now - last < reactionCooldownMs(state)) throw new Error('Wait a moment before reacting again');
   return {
     ...state,
     lounge: {

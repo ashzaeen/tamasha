@@ -39,7 +39,17 @@ export interface HouseRules {
   readonly masonChat: boolean;
   /** Mafia full chat (everyone's phones). */
   readonly mafiaFullChat: boolean;
+  /**
+   * Spec, "Player screens": out-of-game reactions to the host phone, "with a cooldown the host sets"
+   * (everyone's phones). Optional so older saves still load; absent means 'short'.
+   */
+  readonly reactionCooldown?: ReactionCooldown;
 }
+
+export type ReactionCooldown = 'short' | 'medium' | 'long';
+
+/** Cooldown between one player's reactions, per house-rule choice. */
+export const REACTION_COOLDOWNS: Readonly<Record<ReactionCooldown, number>> = { short: 3000, medium: 10_000, long: 30_000 };
 
 export const DEFAULT_HOUSE_RULES: HouseRules = {
   startsWith: 'night',
@@ -58,6 +68,7 @@ export const DEFAULT_HOUSE_RULES: HouseRules = {
   loadShedding: false,
   ghostsSee: 'public',
   masonChat: false,
+  reactionCooldown: 'short',
   mafiaFullChat: false,
 };
 

@@ -5,7 +5,7 @@ import type { HouseRules } from '../engine';
  * Rows of the spec's "House rules" table, as the House rules step shows them.
  * Each choice row lists its options in the spec's order; the engine owns the defaults.
  */
-type ChoiceKey = { [K in keyof HouseRules]: HouseRules[K] extends number ? never : K }[keyof HouseRules];
+type ChoiceKey = { [K in keyof HouseRules]-?: HouseRules[K] extends number ? never : K }[keyof HouseRules];
 
 export interface ChoiceRow<K extends ChoiceKey = ChoiceKey> {
   readonly key: K;
@@ -44,6 +44,16 @@ export const HOUSE_RULE_ROWS: readonly ChoiceRow[] = [
   { key: 'loadShedding', label: { bn: 'লোডশেডিং ইভেন্ট', en: 'Load-shedding events' }, options: onOff },
   { key: 'ghostsSee', label: { bn: 'ভূতেরা দেখবে', en: 'Ghosts can see' }, options: [{ value: 'public', label: { bn: 'শুধু সবার জানা খবর', en: 'Public only' } }, { value: 'all-cards', label: { bn: 'সব কার্ড', en: 'All cards' } }] },
   { key: 'masonChat', label: { bn: 'জিগরি দোস্তদের চ্যাট', en: 'Mason pair chat' }, options: onOff, phonesOnly: true },
+  {
+    key: 'reactionCooldown',
+    label: { bn: 'রিঅ্যাকশনের মাঝে বিরতি', en: 'Reaction cooldown' },
+    options: [
+      { value: 'short', label: { bn: '৩ সেকেন্ড', en: '3 seconds' } },
+      { value: 'medium', label: { bn: '১০ সেকেন্ড', en: '10 seconds' } },
+      { value: 'long', label: { bn: '৩০ সেকেন্ড', en: '30 seconds' } },
+    ],
+    phonesOnly: true,
+  },
   { key: 'mafiaFullChat', label: { bn: 'মাফিয়ার পুরা চ্যাট', en: 'Mafia full chat' }, options: onOff, phonesOnly: true },
 ] as ChoiceRow[];
 

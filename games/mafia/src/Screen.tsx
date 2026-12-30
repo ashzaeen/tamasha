@@ -41,7 +41,7 @@ import { c } from './screens/parts';
 import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
 import { clearRoomSave, clearSave, loadHangout, loadRoomSave, writeRoomSave, loadLastSetup, loadLibrary, loadSave, writeHangout, writeLastSetup, writeLibrary, writeSave } from './screens/useSave';
 import { LibraryScreen } from './screens/LibraryScreen';
-import { CardsOutScreen, LobbyScreen, PausePanel, PhonesNightScreen, RoomBanner } from './screens/PhonesHostScreens';
+import { CardsOutScreen, LobbyScreen, PausePanel, PhonesNightScreen, ReactionToast, RoomBanner } from './screens/PhonesHostScreens';
 import { useHostRoom, type RoomRestore } from './screens/useHostRoom';
 import { isRoomResumable, ROOM_SAVE_VERSION, roomSaveAction, type SavedRoom } from './flow/roomSave';
 import { hostStage, phoneSettings, seatsIn } from './flow/lobby';
@@ -514,6 +514,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
             </View>
           )}
           {helpScreen && <View style={StyleSheet.absoluteFill}>{helpScreen}</View>}
+          <ReactionToast locale={locale} game={pg} />
         </>
       );
       if (stage.kind === 'deal')

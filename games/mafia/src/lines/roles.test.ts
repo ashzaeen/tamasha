@@ -32,3 +32,14 @@ describe('How to play copy', () => {
     }
   });
 });
+
+describe('reaction faces (spec "Player screens": Out of the game)', () => {
+  it('every engine reaction has an emoji and a label in both languages', async () => {
+    const { REACTIONS } = await import('../engine');
+    const { REACTION_FACES } = await import('./reactions');
+    for (const r of REACTIONS) {
+      expect(REACTION_FACES[r].emoji.length).toBeGreaterThan(0);
+      expect(REACTION_FACES[r].label.bn.length * REACTION_FACES[r].label.en.length).toBeGreaterThan(0);
+    }
+  });
+});

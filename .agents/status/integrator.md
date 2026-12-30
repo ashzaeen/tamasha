@@ -1,8 +1,10 @@
 # Integrator
 Status: working
-Now: 2026-12-30 21:55 UTC: main green (18/18 tasks) at d6eba1b; nothing to merge (core/joining is status-only ahead, Status: working); 120 questions in docs/OPEN-QUESTIONS.md, 111 open, 9 answered (DECISIONS #3, #25-31).
+Now: 2026-12-30 23:55 UTC: main green (18/18 tasks) at 10393f1; nothing to merge (no branch has commits off main); 120 questions in docs/OPEN-QUESTIONS.md, 111 open, 9 answered (DECISIONS #3, #25-31).
 
 ## Progress
+- [x] Run 2026-12-30 23:55: main green at 10393f1, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Networker is now `Status: blocked` (live Supabase test needs a project, row 120 and docs/supabase-setup.md). Five of eight builders are blocked on the product manager; the other three are done
+- [x] docs/OPEN-QUESTIONS.md: no new questions; row 60 (13+ presets undealable) marked resolved, every role is now built. No new DECISIONS since #31
 - [x] Run 2026-12-30 21:55: main green at d6eba1b, no fix needed. Merged nothing: core/joining is 3 commits ahead (networker status + syncs) with Status: working; home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have nothing off main. Since the last run Mafia Screens added `HostRoom.restart` to Core and a room save/resume
 - [x] docs/OPEN-QUESTIONS.md: added rows 109-120 (Mafia Screens 11, Murubbi Screens 1); rows 107 (same-room restart) and 108 (narrated phones mode) choices updated, both now built. No new DECISIONS since #31
 - [x] Run 2026-12-30 19:55: main green at 8b27f00, no fix needed. Merged nothing: core/joining is 1 commit ahead (networker status line only) with Status: working; home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. No Core or app changes since the last run
@@ -31,5 +33,6 @@ Now: 2026-12-30 21:55 UTC: main green (18/18 tasks) at d6eba1b; nothing to merge
 - Overlap: Murubbi Screens keeps editing other areas: the Murubbi engine (late-join hook, `setAvatar`, `heckle`), Core's `packages/core/src/game-module.ts` (`RemoteScreenProps.invite`, row 97) and the Networker's join page `apps/mobile/src/app/join/[code].tsx`. All additive, tested and green; nobody else reviews them.
 - Duplicate need: both games want sounds and there is no audio player (row 31 Murubbi, row 95 Mafia). Mafia Screens says it may add a `playSound` helper to @tamasha/ui; one shared helper (with an expo-audio dependency, PM approval) would stop two copies. Suggest: decide once for both.
 - Overlap: Murubbi Screens imports `@tamasha/ui/src/lib/avatar` (a deep path, not the package index) in 3 files. Works, but a `@tamasha/ui/avatar` subpath export would be cleaner (Core change).
+- Blocked on the PM: a Supabase project (Networker, Murubbi Screens, row 120), billing on the Gemini key (Artist, row 43), a real-Android check (Home Builder, row 69), and the open decisions Mafia Screens and Murubbi Screens list. Nothing buildable remains until those land.
 - Blocked: Home Builder is `Status: blocked` only on a real-Android check (row 69), which needs a person. Artist is still blocked on the Gemini free tier (row 43: enable billing on the key's project).
 - Still open: two art-only palettes in @tamasha/ui, `src/art/palette.ts` (Designer) and `src/scene/art.ts` (Home Builder). Suggest folding into one next time someone touches either.

@@ -241,6 +241,17 @@ describe('Views: what each screen can do', () => {
     expect(g.view('public').nalish).toBeNull();
   });
 
+  it('Screen flow (own phones), Nalish: every phone sees which answer won, never who wrote it', () => {
+    const g = new Game({}, 4);
+    g.pickWinner(g.answerers[0]);
+    for (const who of everyone(g)) {
+      const v = g.view(who);
+      expect(v.picked).toEqual([g.answerOf(g.answerers[0])]);
+      expect(v.answers.every((a) => a.writer === undefined)).toBe(true);
+    }
+    expect(new Game({}, 4).view('public').picked).toBeNull();
+  });
+
   it('Screen flow: result shows scores, who judges next and the Nalish outcome', () => {
     const g = new Game({}, 4);
     const [w, caller] = g.answerers;

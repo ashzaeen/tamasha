@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { Locale, LocalizedText } from './i18n';
 import type { Player, PlayerId } from './players';
+import type { HostRoom } from './net/host-room';
 import type { Rng } from './rng';
 
 export type GameId = 'mafia' | 'murubbi' | 'ashtesi';
@@ -52,6 +53,36 @@ export interface GameScreenProps {
   readonly locale: Locale;
   /** Leave the game and return to the home screen. */
   readonly onExit: () => void;
+  /** Everyone's-phones joining, when the app provides it. Absent in tests and previews. */
+  readonly rooms?: GameRooms;
+}
+
+/** The app's joining services, handed to a game's root screen (DECISIONS #1: Supabase, host-authoritative). */
+export interface GameRooms {
+  /** False when no server is configured: the room works on this phone only and nobody else can join. */
+  readonly online: boolean;
+  /** Open a room for this game. The host phone keeps the full state; others get engine.view only. */
+  open(): Promise<HostRoom<any, any, any, any>>;
+  /** The link for the QR code, or undefined when the app has no address to point at. */
+  joinLink(room: HostRoom<any, any, any, any>): string | undefined;
+  /** Draws a QR code for a link, with the room code under it. */
+  readonly QrCode: ComponentType<{ readonly link: string; readonly code: string; readonly size?: number; readonly locale: Locale }>;
+}
+
+/**
+ * What a phone or TV that joined from the browser shows. The join page hands
+ * the game the last view the host sent; the game draws it and sends actions back.
+ */
+export interface RemoteScreenProps {
+  readonly locale: Locale;
+  /** 'player': one player's own phone. 'tv': the shared screen (public view). */
+  readonly viewer: 'player' | 'tv';
+  /** engine.view(state, viewer) as last sent by the host. */
+  readonly view: unknown;
+  /** Who this phone is (players only). */
+  readonly you?: { readonly playerId: PlayerId; readonly name: string };
+  /** Send an action to the host. Rejects if it could not be sent; the host may still refuse it. */
+  readonly send: (action: unknown) => Promise<void>;
 }
 
 /** Everything the app shell needs to list, start and render a game. */
@@ -61,6 +92,8 @@ export interface GameModule<State = unknown, Action = unknown, Settings = unknow
   readonly defaultSettings: Settings;
   /** The game's root screen. The game owns all navigation inside it. */
   readonly Screen: ComponentType<GameScreenProps>;
+  /** Optional: the screen for phones and TVs that joined from the browser. Without it the join page shows a plain status. */
+  readonly RemoteScreen?: ComponentType<RemoteScreenProps>;
 }
 
 /** Erases a module's type parameters so modules can share one registry. */

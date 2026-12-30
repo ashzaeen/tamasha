@@ -15,8 +15,6 @@ const c = colors('blackout');
 export interface NalishStageProps {
   locale: Locale;
   table: MurubbiView;
-  /** The answer the Murubbi just picked (the room saw it; the view does not carry it before the reveal). */
-  pickedId: string | null;
   now: number;
   corner: ReactNode;
   /** Someone shouted: freeze the window while the phone changes hands. */
@@ -32,7 +30,7 @@ export interface NalishStageProps {
  * picker. The window freezes while the phone changes hands, so the 5 seconds
  * are for shouting, not for passing.
  */
-export function NalishStage({ locale, table, pickedId, now, corner, onShout, onCancel, onAccuse }: NalishStageProps) {
+export function NalishStage({ locale, table, now, corner, onShout, onCancel, onAccuse }: NalishStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const [step, setStep] = useState<'window' | 'who' | 'accuse'>('window');
   const [by, setBy] = useState<PlayerId | null>(null);
@@ -40,7 +38,7 @@ export function NalishStage({ locale, table, pickedId, now, corner, onShout, onC
   if (!prompt || !table.nalish) return null;
   const callers = table.nalish.callers;
   const left = secondsLeft(table.deadline, now) ?? 0;
-  const winning = table.answers.filter((a) => a.id === pickedId);
+  const winning = table.answers.filter((a) => table.picked?.includes(a.id));
   const eyebrow = L(copy.round(table.roundNumber));
 
   if (step === 'window') {

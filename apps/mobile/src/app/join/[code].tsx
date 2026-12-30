@@ -8,6 +8,7 @@ import { denyText, joinText } from '../../net/strings';
 import { loadName, saveName } from '../../net/storage';
 import { usePlayer, useTv } from '../../net/usePlayer';
 import { useLocale } from '../../locale';
+import { findGame } from '../../games';
 
 const c = colors('blackout');
 
@@ -40,7 +41,7 @@ export default function JoinPage() {
 }
 
 function PlayerBody({ code, roomKey, locale }: { code: string; roomKey: string | undefined; locale: Locale }) {
-  const { state, join, hasSavedSeat } = usePlayer(code, roomKey);
+  const { state, join, hasSavedSeat, dispatch } = usePlayer(code, roomKey);
   const [name, setName] = useState(loadName);
   const started = state.status !== 'idle' && state.status !== 'denied';
   const showForm = !hasSavedSeat && !started;
@@ -76,12 +77,12 @@ function PlayerBody({ code, roomKey, locale }: { code: string; roomKey: string |
       {state.status === 'denied' && state.denyReason && (
         <Text style={[type.body, styles.text]}>{t(denyText[state.denyReason], locale)}</Text>
       )}
-      <Status state={state} locale={locale} />
+      <Status state={state} locale={locale} send={dispatch} />
     </View>
   );
 }
 
-function Status({ state, locale }: { state: ReturnType<typeof usePlayer>['state']; locale: Locale }) {
+function Status({ state, locale, send }: { state: ReturnType<typeof usePlayer>['state']; locale: Locale; send: (action: unknown) => Promise<void> }) {
   const sync = state.sync;
   const banner =
     state.status === 'connecting'
@@ -100,12 +101,35 @@ function Status({ state, locale }: { state: ReturnType<typeof usePlayer>['state'
   return (
     <View style={styles.stack}>
       {banner && <Text style={[type.body, styles.text]}>{t(banner, locale)}</Text>}
-      {sync && <SyncBody sync={sync} locale={locale} />}
+      {sync && <SyncBody sync={sync} locale={locale} send={send} viewer="player" />}
     </View>
   );
 }
 
-function SyncBody({ sync, locale }: { sync: SyncMessage; locale: Locale }) {
+function SyncBody({
+  sync,
+  locale,
+  send,
+  viewer,
+}: {
+  sync: SyncMessage;
+  locale: Locale;
+  send?: (action: unknown) => Promise<void>;
+  viewer: 'player' | 'tv';
+}) {
+  // A game that draws its own browser screens gets the view as soon as the game starts.
+  const Remote = sync.gameId ? findGame(sync.gameId)?.RemoteScreen : undefined;
+  if (Remote && sync.view !== undefined) {
+    return (
+      <Remote
+        locale={locale}
+        viewer={viewer}
+        view={sync.view}
+        {...(sync.you ? { you: sync.you } : {})}
+        send={send ?? (() => Promise.reject(new Error('read-only')))}
+      />
+    );
+  }
   return (
     <View style={styles.stack}>
       <Text style={[type.title, styles.h]}>
@@ -130,7 +154,7 @@ function TvBody({ code, locale }: { code: string; locale: Locale }) {
   return (
     <View style={styles.stack}>
       <Text style={[type.title, styles.accent]}>{t(joinText.tvTitle, locale)} · {code}</Text>
-      {sync ? <SyncBody sync={sync} locale={locale} /> : <Text style={[type.body, styles.text]}>{t(joinText.tvWaiting, locale)}</Text>}
+      {sync ? <SyncBody sync={sync} locale={locale} viewer="tv" /> : <Text style={[type.body, styles.text]}>{t(joinText.tvWaiting, locale)}</Text>}
     </View>
   );
 }

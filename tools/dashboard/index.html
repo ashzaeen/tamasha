@@ -175,11 +175,11 @@ const ring = (pct, color) => {
 
 function card(a, st, pr, lastPush, i) {
   const isMain = a.branch === 'main';
-  const state = isMain ? 'waiting' : st ? st.status : 'waiting';
-  const label = isMain ? 'Scheduled' : !st ? 'Booting' : { working: 'Online · working', done: 'Complete', blocked: 'Blocked' }[state] || state;
+  const state = st ? st.status : 'waiting';
+  const label = !st ? (isMain ? 'Scheduled' : 'Booting') : { working: 'Online · working', done: 'Complete', blocked: 'Blocked' }[state] || state;
   const color = { done: '#5cffb0', blocked: '#ff4d5e', waiting: '#ffb340' }[state] || '#4fd8ff';
-  const pct = isMain ? 0 : st?.pct ?? 0;
-  const now = isMain ? 'Every 3 hours: merge finished branches, sync the rest, collect questions.' : st?.now || 'Session booting. No status pushed yet.';
+  const pct = st?.pct ?? 0;
+  const now = st?.now || (isMain ? 'Every 2 hours: keeps main green, merges stragglers, collects questions.' : 'Waiting for its next run. No status pushed yet.');
   const links = [
     a.session ? `<a class="primary" href="${esc(a.session)}">Live</a>` : '',
     a.routine ? `<a href="${esc(a.routine)}">Task</a>` : '',
@@ -216,7 +216,7 @@ async function load() {
       if (!lastPush[e.branch]) lastPush[e.branch] = e.t;
       feed.push({ t: e.t, who: byBranch[e.branch] || e.branch, msg: e.msg || 'push' });
     }
-    const statuses = roster.agents.map((a) => (a.branch === 'main' ? null : parseStatus(data.statuses[a.slug])));
+    const statuses = roster.agents.map((a) => parseStatus(data.statuses[a.slug]));
     const prFor = (b) => (pulls || []).find((p) => p.head === b);
     $('grid').innerHTML = roster.agents.map((a, i) => card(a, statuses[i], prFor(a.branch), lastPush[a.branch], i)).join('');
 
@@ -231,7 +231,7 @@ async function load() {
     $('stats').innerHTML = [
       [n('working'), 'agents online', '#4fd8ff'],
       [builders.filter((s) => !s).length, 'booting', '#ffb340'],
-      [n('done'), 'complete · awaiting merge', '#5cffb0'],
+      [n('done'), 'finished', '#5cffb0'],
       [n('blocked'), 'blocked', n('blocked') ? '#ff4d5e' : '#6f9bb0'],
       [ciTxt, 'main build', ciTxt === 'NOMINAL' ? '#5cffb0' : ciTxt === 'FAILING' ? '#ff4d5e' : '#ffb340'],
       [openQ, 'open questions', openQ ? '#ffb340' : '#6f9bb0'],

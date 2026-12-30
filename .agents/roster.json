@@ -2,85 +2,103 @@
   "repo": "ashzaeen/tamasha",
   "agents": [
     {
-      "name": "Mafia Engineer",
-      "summary": "Building Mafia's rules engine",
-      "does": "Stage 1 rules for one phone with a human host: the 13 core roles, Party and Balanced setups, house rules, dealing, night order, voting, win checks, host undo and per-player views, all with tests.",
-      "area": "mafia",
-      "branch": "mafia/engine-stage1",
-      "model": "Opus 5.5",
-      "where": "This PC",
-      "slug": "mafia-engineer"
-    },
-    {
-      "name": "Designer",
-      "summary": "Building the design system in React Native",
-      "does": "Turns the mock into fluid, premium components: keys, game cards, sheets, speech bubbles, coil timer, cha-glass players, chalk scores, stamps, posters, plus shared motion presets and haptics.",
-      "area": "core",
-      "branch": "core/design-system",
-      "model": "Opus 5.5",
-      "where": "Cloud",
-      "slug": "designer",
-      "routine": "https://claude.ai/code/routines/trig_01U3QMKvK9op8zQ7NwhUU2HM",
-      "session": "https://claude.ai/code/session_01WRenjY9ZXBDNuBjHSHYLYK"
-    },
-    {
       "name": "Home Builder",
-      "summary": "Rebuilding the home screen from the mock",
-      "does": "The Home - Alive scene: sky, wall, shelf and shop, seasons, load-shedding blackout, crow and cat lines, the language switch and the Family friendly switch.",
+      "summary": "Building the whole home screen",
+      "does": "The Home - Alive scene end to end: sky, wall, shelf, shop, seasons, load-shedding, crow and cat, game shelf into each game, language and Family friendly switches.",
       "area": "home",
       "branch": "home/alive",
       "model": "Opus 5.5",
-      "where": "Cloud",
+      "where": "Cloud, every 2 h at :05, even hours UTC",
       "slug": "home-builder",
-      "routine": "https://claude.ai/code/routines/trig_01EqeshrR2qX42e9QXDuQBAd",
-      "session": "https://claude.ai/code/session_01WRenjYxvay1dKyB61BVTvf"
+      "routine": "https://claude.ai/code/routines/trig_01VcxAa4ZRqT2mwpNAjVy7va"
     },
     {
-      "name": "Networker",
-      "summary": "Building Supabase joining",
-      "does": "Rooms, QR join, the browser join page and host-authoritative sync that sends each phone only its own view. Built against an in-memory backend until the Supabase project exists.",
-      "area": "core",
-      "branch": "core/joining",
+      "name": "Mafia Engineer",
+      "summary": "Building all of Mafia's rules",
+      "does": "Every rule in the Mafia spec, stage by stage: all 47 roles, the full clash table, everyone's-phones rules, custom cards and story replay data, with tests.",
+      "area": "mafia",
+      "branch": "mafia/engine",
       "model": "Sonnet 5.5",
-      "where": "Cloud",
-      "slug": "networker",
-      "routine": "https://claude.ai/code/routines/trig_013KqphB72uSXDanccP7JCm4",
-      "session": "https://claude.ai/code/session_01WRenjWVjuDL8oesuGbQhkR"
+      "where": "Cloud, every 2 h at :25, even hours UTC",
+      "slug": "mafia-engineer",
+      "routine": "https://claude.ai/code/routines/trig_01Hp2nMXZbkpgf1NXoYPD5Tr"
+    },
+    {
+      "name": "Mafia Screens",
+      "summary": "Building every Mafia screen",
+      "does": "Setup, dealing, the host night script, day and voting, deaths, wins, recap, story replay and how to play, one-phone first, then everyone's phones.",
+      "area": "mafia",
+      "branch": "mafia/screens",
+      "model": "Opus 5.5",
+      "where": "Cloud, every 2 h at :45, even hours UTC",
+      "slug": "mafia-screens",
+      "routine": "https://claude.ai/code/routines/trig_01AH3jXjpa8Hi8HGJ2FzJAGM"
     },
     {
       "name": "Murubbi Engineer",
-      "summary": "Building Murubbi's rules engine",
-      "does": "Murubbi Shune Felbe rules for both modes: hands, anonymous answers, Murubbi judging and group vote, scoring, twists and player moves, settings and presets, all with tests.",
+      "summary": "Building all of Murubbi's rules",
+      "does": "Every rule in the Murubbi Shune Felbe spec in both modes: hands, anonymous answers, judging, voting, scoring, twists, custom cards, with tests.",
       "area": "murubbi",
       "branch": "murubbi/engine",
       "model": "Sonnet 5.5",
-      "where": "Cloud",
+      "where": "Cloud, every 2 h at :05, odd hours UTC",
       "slug": "murubbi-engineer",
-      "routine": "https://claude.ai/code/routines/trig_01AZvzYBvfDRMsxbBd1UTFMz",
-      "session": "https://claude.ai/code/session_01WRenjZnNrgD8gNmoa9kJPV"
+      "routine": "https://claude.ai/code/routines/trig_01JXemZpqqPZ7nSw6X8hqUty"
+    },
+    {
+      "name": "Murubbi Screens",
+      "summary": "Building every Murubbi screen",
+      "does": "Setup, dealing, prompts, picking answers, the anonymous reveal, judging and group vote, chalk scores, twists and results, one-phone first, then everyone's phones.",
+      "area": "murubbi",
+      "branch": "murubbi/screens",
+      "model": "Opus 5.5",
+      "where": "Cloud, every 2 h at :25, odd hours UTC",
+      "slug": "murubbi-screens",
+      "routine": "https://claude.ai/code/routines/trig_01GSwEmpRemvgt9hkaZwiZGw"
+    },
+    {
+      "name": "Networker",
+      "summary": "Building everyone's-phones joining",
+      "does": "Rooms, QR join, the browser join page and TV page, private per-phone views, secret actions, reconnects. Supabase when keys exist, in-memory until then.",
+      "area": "core",
+      "branch": "core/joining",
+      "model": "Sonnet 5.5",
+      "where": "Cloud, every 2 h at :45, odd hours UTC",
+      "slug": "networker",
+      "routine": "https://claude.ai/code/routines/trig_01R5R6a1TFe37dURWw5skwDm"
+    },
+    {
+      "name": "Designer",
+      "summary": "Built the design system",
+      "does": "Keys, game cards, sheets, speech bubbles, coil timer, players, chalk scores, stamps, posters, motion presets and haptics. Merged to main; builders extend it now.",
+      "area": "core",
+      "branch": "core/design-system",
+      "model": "Opus 5.5",
+      "where": "Cloud, finished",
+      "slug": "designer",
+      "routine": "https://claude.ai/code/routines/trig_01U3QMKvK9op8zQ7NwhUU2HM"
     },
     {
       "name": "Artist",
-      "summary": "Writing the art style guide",
-      "does": "A Nano Banana Pro style guide drawn from the design system, with prompt templates. Makes a few test images only when GEMINI_API_KEY is set in the cloud environment.",
+      "summary": "Writing the art style guide and art",
+      "does": "The Nano Banana Pro style guide with prompt templates, then test images and launch art for review.",
       "area": "docs",
       "branch": "docs/art-style-guide",
       "model": "Sonnet 5.5",
-      "where": "Cloud",
+      "where": "Cloud, on demand",
       "slug": "artist",
-      "routine": "https://claude.ai/code/routines/trig_01WmDqoJiz2k72uhP2WrkVQW",
-      "session": "https://claude.ai/code/session_01WRenjWrvcdJbpKqZRqyZA5"
+      "routine": "https://claude.ai/code/routines/trig_01WmDqoJiz2k72uhP2WrkVQW"
     },
     {
       "name": "Integrator",
-      "summary": "Merging finished work every 3 hours",
-      "does": "Merges branches whose checks pass, brings other branches up to date, fixes simple conflicts, and collects every agent's open questions into docs/OPEN-QUESTIONS.md for the product manager.",
+      "summary": "Keeping main healthy every 2 hours",
+      "does": "Fixes or reverts anything that turns main red, merges finished branches, and collects every agent's questions into docs/OPEN-QUESTIONS.md.",
       "area": "core",
       "branch": "main",
       "model": "Opus 5.5",
-      "where": "Cloud, every 3 hours",
+      "where": "Cloud, every 2 h at :55, odd hours UTC",
       "slug": "integrator",
-      "routine": "https://claude.ai/code/routines/trig_01HHn3FdJZTTQ5P1cRruo6w7"
+      "routine": "https://claude.ai/code/routines/trig_018yEHHrgSrqhYVf4pzyckxq"
     }
   ]
 }

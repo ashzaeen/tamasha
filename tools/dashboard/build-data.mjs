@@ -16,7 +16,6 @@ const questionsMd = await readFile('docs/OPEN-QUESTIONS.md', 'utf8').catch(() =>
 
 const statuses = {};
 for (const a of roster.agents) {
-  if (a.branch === 'main') continue;
   statuses[a.slug] = await api(`/contents/.agents/status/${a.slug}.md?ref=${encodeURIComponent(a.branch)}`, 'application/vnd.github.raw+json');
 }
 

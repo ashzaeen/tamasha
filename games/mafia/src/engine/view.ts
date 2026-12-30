@@ -3,6 +3,7 @@ import { votingAllowedToday } from './day';
 import { countsAsMafia, findPlayer } from './helpers';
 import { snapshot } from './host';
 import { nightScript, type ScriptStep } from './night';
+import { livePicks, mafiaTask, nightTask, pendingActors, type MafiaTask, type NightTask } from './phones';
 import type { BuiltRoleId, RoleId } from './roles';
 import type { DayMark, DayRecord, GameEvent, MafiaSnapshot, MafiaState, NightResult, Outcome, Phase } from './types';
 
@@ -56,6 +57,16 @@ export interface MafiaPlayerView extends Omit<MafiaPublicView, 'kind'> {
     readonly cult: readonly PlayerId[];
     /** The player's own will. */
     readonly will: string | null;
+    /** Tonight's task: every player gets one with the same layout (spec, "Player screens": Night). */
+    readonly night: NightTask | null;
+    /** A Mafia member's team-kill task. */
+    readonly mafia: MafiaTask | null;
+    /** The Mafia's live picks without names: for the Mafia, and for a Little Girl who is peeking. */
+    readonly livePicks: readonly { readonly target: PlayerId; readonly votes: number }[];
+    /** The Mafia know someone is peeking and may still guess who (spec, "Little Girl on phones"). */
+    readonly warned: boolean;
+    /** The Little Girl's own peek warning chance so far is hidden from her; only the seconds held. */
+    readonly peekSeconds: number;
     /** The player's own Detective or Lookout results. */
     readonly results: readonly NightResult[];
   };
@@ -67,6 +78,8 @@ export interface MafiaHostView {
   readonly kind: 'host';
   readonly state: MafiaSnapshot;
   readonly script: readonly ScriptStep[];
+  /** Players who have not sent tonight's choice yet. */
+  readonly pending: readonly PlayerId[];
 }
 
 export type MafiaView = MafiaPublicView | MafiaPlayerView | MafiaHostView;
@@ -125,6 +138,14 @@ export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerVi
       partners: me.role === 'mason' ? state.players.filter((p) => p.role === 'mason' && p.id !== me.id).map((p) => p.id) : [],
       cult: state.cult?.includes(me.id) ? [...state.cult] : [],
       will: state.wills?.[me.id] ?? null,
+      night: me.alive ? nightTask(state, me.id) : null,
+      mafia: mafiaTask(state, me.id),
+      livePicks:
+        state.phase.kind === 'night' && me.alive && (countsAsMafia(me) || (me.role === 'little-girl' && state.choices.peek !== undefined))
+          ? livePicks(state)
+          : [],
+      warned: countsAsMafia(me) && me.alive && (state.choices.peek?.warned ?? false) && state.choices.peek?.guess === undefined,
+      peekSeconds: me.role === 'little-girl' ? (state.choices.peek?.seconds ?? 0) : 0,
       results: state.nights.flatMap((n) => n.results).filter((r) => r.player === me.id),
     },
     ghostCards: ghost ? allCards(state) : null,
@@ -134,7 +155,7 @@ export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerVi
 export function viewFor(state: MafiaState, viewer: Viewer): MafiaView {
   switch (viewer.kind) {
     case 'host':
-      return { kind: 'host', state: snapshot(state), script: state.phase.kind === 'night' ? nightScript(state) : [] };
+      return { kind: 'host', state: snapshot(state), script: state.phase.kind === 'night' ? nightScript(state) : [], pending: pendingActors(state) };
     case 'player':
       return playerView(state, viewer.playerId);
     case 'public':

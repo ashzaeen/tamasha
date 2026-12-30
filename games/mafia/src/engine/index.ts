@@ -2,6 +2,7 @@ import type { EngineContext, GameEngine, Player, Viewer } from '@tamasha/core';
 import { confirmVoteOut, endDay, hostVoteOut, proxyStepIn, revealMayor, startDay, startNight, startVote, submitVotes } from './day';
 import { redeal, setupGame } from './deal';
 import { setWill } from './wills';
+import { phoneMafiaGuess, phoneMafiaPick, phoneNightAction, phonePeek, pendingActors } from './phones';
 import { hostEliminate, hostRevive, remember, undo } from './host';
 import { finishNight, recordMafiaKill, recordNightAction } from './night';
 import type { MafiaSettings } from './settings';
@@ -43,6 +44,20 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
       return hostEliminate(state, action.player);
     case 'host-revive':
       return hostRevive(state, action.player);
+    case 'phone-night-action':
+      return phoneNightAction(state, action.from, action);
+    case 'phone-mafia-pick':
+      return phoneMafiaPick(state, action.from, action.target);
+    case 'phone-peek':
+      return phonePeek(state, action.from, action.seconds, ctx);
+    case 'phone-mafia-guess':
+      return phoneMafiaGuess(state, action.from, action.guess);
+    case 'force-end-night': {
+      const missing = pendingActors(state);
+      const night = state.nightCount;
+      const resolved = finishNight(state, ctx);
+      return { ...resolved, events: [...resolved.events, { kind: 'night-forced', visibility: 'host', night, missing }] };
+    }
     case 'set-will':
       return setWill(state, action.player, action.text);
     case 'undo':
@@ -69,6 +84,8 @@ export const mafiaEngine: GameEngine<MafiaState, MafiaAction, MafiaSettings, Maf
 
 export { checkWin } from './win';
 export { chooseKiller, detectiveReading, mafiaMayKill, nightScript, resolveNight, type NightResolution, type ScriptStep } from './night';
+export * from './phones';
+export * from './wills';
 export { proxyCanStepIn, votingAllowedToday } from './day';
 export { tallyVotes, shownWeight, voteWeight, votesThatCanBeCast, type Revealed, type Tally } from './voting';
 export { dealRoles, initialPlayer, newGame, resolveDeck } from './deal';

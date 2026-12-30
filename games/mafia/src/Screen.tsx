@@ -1,11 +1,14 @@
 import type { GameScreenProps } from '@tamasha/core';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Key, space, type } from '@tamasha/ui';
+import { useEffect, useRef, useState } from 'react';
+import { AppState, StyleSheet, Text, View } from 'react-native';
 import { DEFAULT_SETTINGS, type HouseRules, type MafiaAction, type MafiaState, type PresetId, type RoleId } from './engine';
 import { startDeal, type DealState } from './flow/deal';
 import { act, presetDeck, seatCard, startGame } from './flow/game';
 import { emptyDraft, toPlayers, type PlayersDraft } from './flow/players';
+import { IDLE_LOCK_MS, shouldLock } from './flow/lock';
 import { dawn } from './flow/night';
+import { isResumable, SAVE_VERSION, type SavedGame } from './flow/save';
 import { DayScreen } from './screens/DayScreen';
 import { DealScreen } from './screens/DealScreen';
 import { EndScreen } from './screens/EndScreen';
@@ -15,10 +18,20 @@ import { HouseRulesScreen } from './screens/HouseRulesScreen';
 import { NightScreen } from './screens/NightScreen';
 import { PlayersScreen } from './screens/PlayersScreen';
 import { RolesScreen } from './screens/RolesScreen';
-import { UnlockScreen } from './screens/UnlockScreen';
-import { numberedName } from './strings';
+import { c } from './screens/parts';
+import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
+import { clearSave, loadSave, writeSave } from './screens/useSave';
+import { numberedName, s } from './strings';
 
-type Step = { kind: 'players' } | { kind: 'roles' } | { kind: 'rules' } | { kind: 'deal'; deal: DealState } | { kind: 'unlock' } | { kind: 'play' };
+type Step =
+  | { kind: 'loading' }
+  | { kind: 'resume'; save: SavedGame }
+  | { kind: 'players' }
+  | { kind: 'roles' }
+  | { kind: 'rules' }
+  | { kind: 'deal'; deal: DealState }
+  | { kind: 'unlock' }
+  | { kind: 'play' };
 
 /** Fresh randomness for each deal. Read here, outside the engine, and passed in through EngineContext. */
 const seed = () => Math.floor(Math.random() * 2 ** 31);
@@ -34,11 +47,68 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
   const [rules, setRules] = useState<HouseRules>(DEFAULT_SETTINGS.houseRules);
   const [pin, setPin] = useState('');
   const [game, setGame] = useState<MafiaState | null>(null);
-  const [step, setStep] = useState<Step>({ kind: 'players' });
+  const [step, setStep] = useState<Step>({ kind: 'loading' });
   // One seed per night: the host's result signals and the dawn resolution must agree.
   const [nightSeed, setNightSeed] = useState(seed);
   const [hostTools, setHostTools] = useState(false);
   const [help, setHelp] = useState<'how' | 'roles' | null>(null);
+  // Host lock (spec "Host mode"): closed or idle locks the host screen; a reset PIN warns the table.
+  const [locked, setLocked] = useState(false);
+  const [pinWarning, setPinWarning] = useState(false);
+  const lastTouch = useRef(Date.now());
+
+  // Resume a game the app was closed on (spec "Saving and reconnecting").
+  useEffect(() => {
+    let live = true;
+    loadSave().then((save) => {
+      if (live) setStep(isResumable(save) ? { kind: 'resume', save } : { kind: 'players' });
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  // Save after every action. Only the host phone holds this; it never leaves it.
+  useEffect(() => {
+    if (!game) return;
+    if (game.phase.kind === 'over') return clearSave();
+    if (step.kind !== 'deal' && step.kind !== 'unlock' && step.kind !== 'play') return;
+    writeSave({
+      version: SAVE_VERSION,
+      draft,
+      preset,
+      rules,
+      pin,
+      game,
+      nightSeed,
+      step: step.kind === 'deal' ? { kind: 'deal', deal: step.deal } : { kind: 'play' },
+    });
+  }, [game, step, pin, nightSeed, draft, preset, rules]);
+
+  const playing = step.kind === 'play';
+  useEffect(() => {
+    if (!playing) return;
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st !== 'active') setLocked(true);
+    });
+    const idle = setInterval(() => {
+      if (shouldLock(lastTouch.current, Date.now())) setLocked(true);
+    }, IDLE_LOCK_MS / 10);
+    return () => {
+      sub.remove();
+      clearInterval(idle);
+    };
+  }, [playing]);
+
+  const resume = (save: SavedGame) => {
+    setDraft(save.draft);
+    setPreset(save.preset);
+    setRules(save.rules);
+    setPin(save.pin);
+    setGame(save.game);
+    setNightSeed(save.nightSeed);
+    setStep(save.step.kind === 'deal' ? { kind: 'deal', deal: save.step.deal } : { kind: 'unlock' });
+  };
   const players = toPlayers(draft, (i) => numberedName(i, locale));
 
   const deal = () => {
@@ -67,12 +137,36 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
     if (help !== 'roles') return null;
     // During play: the cards actually dealt. Before the deal: the chosen setup's cards.
     const roles: RoleId[] =
-      game && step.kind === 'play' ? [...new Set(game.players.map((p) => p.role))] : (Object.keys(presetDeck(preset, players.length) ?? {}) as RoleId[]);
+      game && step.kind === 'play'
+        ? [...new Set(game.players.map((p) => p.role))]
+        : (Object.keys(presetDeck(preset, players.length) ?? {}) as RoleId[]);
     return <RoleHelpScreen locale={locale} roles={roles} onClose={() => setHelp(null)} />;
   })();
   if (helpScreen && step.kind !== 'play') return helpScreen;
+  const warning = pinWarning ? <PinResetWarning locale={locale} onDone={() => setPinWarning(false)} /> : null;
+  if (warning && step.kind !== 'play') return warning;
 
   switch (step.kind) {
+    case 'loading':
+      return <View style={styles.wall} />;
+    case 'resume':
+      return (
+        <View style={[styles.wall, styles.centre]}>
+          <Text accessibilityRole="header" style={[type.title, styles.paper]}>
+            {s.resumeTitle[locale]}
+          </Text>
+          <Text style={[type.body, styles.muted]}>{s.resumeHint[locale]}</Text>
+          <Key label={s.resume[locale]} onPress={() => resume(step.save)} />
+          <Key
+            label={s.newGame[locale]}
+            variant="quiet"
+            onPress={() => {
+              clearSave();
+              setStep({ kind: 'players' });
+            }}
+          />
+        </View>
+      );
     case 'players':
       return (
         <PlayersScreen
@@ -132,6 +226,14 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
           pin={pin}
           onUnlock={() => {
             if (game?.phase.kind === 'deal') dispatch({ type: 'start' });
+            lastTouch.current = Date.now();
+            setStep({ kind: 'play' });
+          }}
+          onPinReset={(p) => {
+            setPin(p);
+            setPinWarning(true);
+            if (game?.phase.kind === 'deal') dispatch({ type: 'start' });
+            lastTouch.current = Date.now();
             setStep({ kind: 'play' });
           }}
         />
@@ -141,7 +243,12 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
       if (game.phase.kind === 'night' || game.phase.kind === 'day') {
         // Host tools sit over the current screen, so closing them keeps the night's place and the timer.
         return (
-          <View style={styles.fill}>
+          <View
+            style={styles.fill}
+            onTouchStart={() => {
+              lastTouch.current = Date.now();
+            }}
+          >
             {renderPlay(game)}
             {hostTools && (
               <View style={StyleSheet.absoluteFill}>
@@ -155,6 +262,25 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
               </View>
             )}
             {helpScreen && <View style={StyleSheet.absoluteFill}>{helpScreen}</View>}
+            {warning && <View style={StyleSheet.absoluteFill}>{warning}</View>}
+            {locked && (
+              <View style={StyleSheet.absoluteFill}>
+                <UnlockScreen
+                  locale={locale}
+                  pin={pin}
+                  onUnlock={() => {
+                    lastTouch.current = Date.now();
+                    setLocked(false);
+                  }}
+                  onPinReset={(p) => {
+                    setPin(p);
+                    lastTouch.current = Date.now();
+                    setLocked(false);
+                    setPinWarning(true);
+                  }}
+                />
+              </View>
+            )}
           </View>
         );
       }
@@ -200,4 +326,10 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
   }
 }
 
-const styles = StyleSheet.create({ fill: { flex: 1 } });
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  wall: { flex: 1, backgroundColor: c.wall },
+  centre: { padding: space[4], gap: space[4], justifyContent: 'center' },
+  paper: { color: c.paper },
+  muted: { color: c.textMuted },
+});

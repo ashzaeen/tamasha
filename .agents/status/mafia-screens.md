@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 1, resume after close and host lock
+Now: Phase 1, swap roles in a preset, mode step, remember last setup
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -10,7 +10,8 @@ Now: Phase 1, resume after close and host lock
 - [x] One phone, human host is playable end to end: night script with result signals, morning news, discussion timer, vote, Proxy, Mayor, last words, end screen with all cards
 - [x] Host Players grid (eliminate/revive/undo); two-target night picks
 - [x] Role cards with the full description on every card (placeholder face per order #chat-1), role help, how to play
-- [ ] Phase 1 remaining: lock on idle, resume after close, swap roles, mode step
+- [x] Night controls for every built role (power choice, execute, ignite, Announcer note); save and resume; host lock and PIN reset
+- [ ] Phase 1 remaining: swap roles, mode step
 - [ ] Phase 2: stage 1 polish (replay, scoreboard, ghosts)
 - [ ] Phase 3: stage 2 (all roles, app narrator on one phone, custom cards)
 - [ ] Phase 4: everyone's phones, human host
@@ -24,6 +25,9 @@ Now: Phase 1, resume after close and host lock
 
 - Q: How long is the last-words timer? | Options: 30 s / 45 s / 60 s / host setting | Chose: 30 s
 - Q: Must Done wait until the player has held their card at least once? | Options: yes / no | Chose: yes, so a stray tap cannot skip someone
+
+- Q: How long before the host screen locks when idle? | Options: 2 / 5 / 10 min | Chose: 5 min
+- Q: How long is the hold that resets a forgotten PIN? | Options: 3 s / 5 s | Chose: 3 s
 
 ## Questions for the Mafia Engineer
 - Tracker and Lookout results are shown to the host right after their pick, from a dry run of resolveNight with tonight's seed. A Lookout woken before a later visitor is recorded would miss that visit; today Lookout wakes last, so it is fine. Tell me if the script order changes.

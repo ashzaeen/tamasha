@@ -19,7 +19,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [ ] Remember last game's setup choices on the device (Setup "last game's choices are remembered")
 - [x] Wire Deal to engine dealing (card face from engine.view for that player only; redeal reshuffles in the engine)
 - [x] PIN unlock after the deal (Dealing on one phone step 5)
-- [ ] Host lock: lock on idle/background, reset PIN by long hold with a warning to all (Host mode)
+- [x] Host lock: lock on background and after 5 min idle, reset PIN by a 3 s hold with a warning to the table (Host mode)
 - [x] Night script: one role per screen, large script line, tap a target, Record; dead roles still called with a fake pause (Screen flows 5, Table rulings)
 - [x] Detective/Lookout/Tracker/Consigliere result shown to the host right after the pick, with the thumbs gesture (Table rulings: Detective result)
 - [x] Morning news: one headline at a time, deaths, Doctor save says nobody died (Screen flows 6)
@@ -39,7 +39,8 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Role help: every card in the game with its description, from the Roles step and host tools (Beginners: Role help)
 - [ ] Role card art per role once the PM approves a style (DECISIONS #25)
 - [x] How to play screen for the game (both languages)
-- [ ] Resume after the app is closed: save after every action, reopen to the PIN (Saving and reconnecting; Done when)
+- [x] Resume after the app is closed: save after every action, reopen to the PIN (Saving and reconnecting; Done when)
+- [ ] Resume returns to the exact night call and keeps the discussion timer (today: night restarts at its intro with picks kept; the timer restarts)
 
 ## Phase 2: stage 1 polish
 

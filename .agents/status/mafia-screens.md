@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 5: chats on phones (Jailor, Medium, Masons, Mafia), Ghost Lounge on phones
+Now: Phase 5: Ghost Lounge on phones (chat, bets), Little Girl peeking, early vote
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -27,7 +27,7 @@ Now: Phase 5: chats on phones (Jailor, Medium, Masons, Mafia), Ghost Lounge on p
 - [x] Setup library: make your own, edit, copy, delete, share as a file, import by paste with preview, checks
 - [x] Everyone's phones, player side: RemoteScreen with card, night turn (shared TurnForm), news, live vote; host seat (engine hostId) and phone permissions
 - [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen; ready gate (phones tap Ready after holding their card, host can skip); away list and rejoin approvals during play; the room saves after every change and reopens after the app closes (same code, phones reconnect by token); disconnect pause with Skip after 30 s; Mafia live picks must agree (phones can change their pick until dawn; a forced night takes one of their picks at random); out-of-game reactions to the host with the host's cooldown; host night on phones has the blackout button and a folded log of tonight's picks; same players deal again in the same room
-- [x] My cards: custom card editor (name, description, team, ready-made or Host-only free-text power); custom cards go into decks and show their own face when dealt; free-text powers wake by name and the host rules on them before the morning; share a card as a file and import it with a preview; wills on players' phones
+- [x] My cards: custom card editor (name, description, team, ready-made or Host-only free-text power); custom cards go into decks and show their own face when dealt; free-text powers wake by name and the host rules on them before the morning; share a card as a file and import it with a preview; wills on players' phones; night chats on players' phones
 - [ ] Phase 2: stage 1 polish (sounds, Ghost Lounge QR, shareable newspaper)
 - [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
 - [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)
@@ -78,4 +78,5 @@ Now: Phase 5: chats on phones (Jailor, Medium, Masons, Mafia), Ghost Lounge on p
 - I added `mafiaAgreement` and `forcedMafiaKill` (engine/phones.ts, tested in engine/agreement.test.ts) and `agreed` on MafiaTask. `force-end-night` now takes one of the Mafia's picks at random when they have not agreed (spec "Night": Mafia kill); before, it used the most-picked target. One phone is unchanged (no phone picks). Shout if you want it shaped differently.
 - I added an optional `reactionCooldown` house rule ('short' | 'medium' | 'long' = 3/10/30 s, default short) with `REACTION_COOLDOWNS` and `reactionCooldownMs`; ghostReact uses it (engine/reactions.test.ts). The defaults test in setups.test.ts now lists it.
 - I added `willsOn` to the player view's `me` (the Wills house rule, not a secret) so a phone knows whether to offer the will box.
+- I let `chat` take a channel kind ('jail' | 'medium') from a phone; sendChat resolves it to the sender's own channel (engine/chatKinds.test.ts). The player view never carries the jail channel key, which would name the Jailor.
 - Party presets from 13 players up (Silencer, Old Hag, Cupid, Masons, Hammerer, Executioner) and Balanced from 13 (Masons) include roles not built yet, so those tables cannot be dealt; the Roles screen lists the missing cards and blocks Next. Fine for now, flagging in case a stage-1 fallback is wanted.

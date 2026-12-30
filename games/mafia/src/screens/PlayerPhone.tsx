@@ -13,6 +13,7 @@ import { num, s } from '../strings';
 import { Knows } from './DealScreen';
 import { c, PaperCard } from './parts';
 import { RoleCard } from './RoleCard';
+import { ChatPanel } from './ChatPanel';
 import { Chip, decoyFor, TurnForm } from './TurnForm';
 
 /**
@@ -73,6 +74,7 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       {header}
       {stage.kind === 'night' && <Text style={[type.title, styles.paper]}>{(me.alive ? s.eyesShut : s.youAreOut)[locale]}</Text>}
+      {stage.kind === 'night' && me.chats.map((chat) => <ChatPanel key={chat.channel} locale={locale} me={me.id} chat={chat} name={name} send={send} />)}
       {stage.kind === 'night' && me.alive && me.mafia && (
         // Spec "Night": Mafia kill: members see the picks live (no names) and must agree; they can change theirs until dawn.
         <View style={styles.block} accessibilityLiveRegion="polite">

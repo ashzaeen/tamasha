@@ -1,16 +1,87 @@
 {
-  "updatedAt": "2026-12-30T08:15:00Z",
-  "author": "Claude (setup)",
-  "headline": "Six builders now wake every 2 hours until Home, Mafia and Murubbi are built end to end.",
-  "summary": "Mafia's stage 1 rules engine (185 tests), the design system and the joining layer are merged into main. Home and Murubbi's engine are mid-build. The first Manager run will replace this briefing with a real report.",
+  "updatedAt": "2026-12-30T09:55:00Z",
+  "author": "Manager",
+  "headline": "Murubbi Shune Felbe is now playable end to end on one phone, and main is green.",
+  "summary": "Murubbi Screens built the whole one-phone game in its first hour (setup, turns, reveal, Nalish, chalk scores, end titles) plus group vote, settings, custom cards and the tutorial; twists and everyone's phones come next. Home Builder added Settings, the shut pack shop and the crow's first-run intro; empty states and polish are next. Mafia has its rules engine but no screens yet, and its engineer has not started the remaining stages. Overall: Home is mostly done, Murubbi is about half way, Mafia is about a third of the way.",
   "highlights": [
-    "Mafia stage 1 engine merged with your 17 rulings (DECISIONS #8-24).",
-    "Design system components, motion presets and the joining layer merged.",
-    "Recurring builders created: Home Builder, Mafia Engineer, Mafia Screens, Murubbi Engineer, Murubbi Screens, Networker, plus the Integrator and this Manager.",
-    "Six test images were made in your Gemini app from the art style guide."
+    "Murubbi: tutorial, saved groups and saved setups.",
+    "Murubbi: custom cards (kept on the phone for now) and game master controls.",
+    "Murubbi: settings sheet and group vote on one phone.",
+    "Murubbi: one-phone game playable from setup to game over, in both languages.",
+    "Home: crow introduces itself on first run and teases the game you just played.",
+    "Home: packs key opens the shut pack shop as a coming-soon screen.",
+    "Home: Settings screen mirrors the Family friendly switch and language.",
+    "You published the app's web build at /tamasha/app on GitHub Pages."
   ],
   "risks": [
-    "The Supabase project does not exist yet, so everyone's-phones mode runs on the in-memory backend until you create it (see docs/supabase-setup.md)."
+    "Mafia Engineer, Mafia Screens and Murubbi Engineer have not moved since the builders were set up: no branch, no commits. The two engineers still say 'done' from their first job and have no backlog, so their runbook may tell them to stop each run. Mafia's remaining roles, everyone's phones and all Mafia screens are not being built.",
+    "Networker also still says 'done' with no backlog; its next run (09:45) showed no change.",
+    "The Supabase project does not exist yet, so everyone's-phones mode only runs in memory (see docs/supabase-setup.md).",
+    "Nobody can test motion on a real Android phone from the cloud; Home and the design system need a person to check it."
   ],
-  "questions": []
+  "questions": [
+    {
+      "id": "M1",
+      "askedBy": "Murubbi Screens",
+      "question": "What is the game's English name?",
+      "context": "Meta and the design system say 'Uncle Heard That'. The game's own screens already say 'Murubbi Shune Felbe'; home still shows the old English name.",
+      "options": [
+        {"label": "Murubbi Shune Felbe", "description": "Same name in both languages everywhere; home's English card changes too.", "recommended": true},
+        {"label": "Uncle Heard That", "description": "Friendlier for English readers, but two names for one game."}
+      ]
+    },
+    {
+      "id": "M2",
+      "askedBy": "Home Builder, Murubbi Screens",
+      "question": "Should games receive the home Family friendly switch directly?",
+      "context": "Games can't see the switch yet, so Murubbi always starts Family friendly on. Fix is one optional setting passed from the app into every game (a small Core change).",
+      "options": [
+        {"label": "Yes, pass it in", "description": "Every game follows the home switch; small, additive Core change.", "recommended": true},
+        {"label": "Ask in each game", "description": "No Core change, but players set it twice."}
+      ]
+    },
+    {
+      "id": "M3",
+      "askedBy": "Murubbi Engineer",
+      "question": "How often can a player use Nalish and Ghush?",
+      "context": "The spec says 'once per game' but also has end titles for most bribes and best Nalish record. Built as once per round, with a setting to make it once per game.",
+      "options": [
+        {"label": "Once per round", "description": "More drama and the titles make sense; default stays changeable in settings.", "recommended": true},
+        {"label": "Once per game", "description": "Rarer, more strategic; the 'most bribes' titles become nearly meaningless."}
+      ]
+    },
+    {
+      "id": "M4",
+      "askedBy": "Murubbi Screens",
+      "question": "On one phone, does the 5-second Nalish window pause once someone shouts?",
+      "context": "Passing the phone takes longer than 5 seconds. Built so the window freezes when someone taps Nalish, then they pick the name.",
+      "options": [
+        {"label": "Freeze on tap", "description": "The 5 seconds are for shouting, not passing the phone.", "recommended": true},
+        {"label": "Strict 5 seconds", "description": "Matches the spec literally, but often too short in practice."}
+      ]
+    },
+    {
+      "id": "M5",
+      "askedBy": "Networker",
+      "question": "Can a friend join a game already in progress on everyone's phones?",
+      "context": "The Murubbi spec allows late joins (a hand next round); joining refuses them for now because it needs a change to the shared game contract.",
+      "options": [
+        {"label": "Allow late joins", "description": "Matches the Murubbi spec; adds a join hook to the Core game contract.", "recommended": true},
+        {"label": "Lobby only", "description": "Simpler; latecomers wait for the next game."}
+      ]
+    },
+    {
+      "id": "M6",
+      "askedBy": "Networker",
+      "question": "Where should the browser join page live?",
+      "context": "Friends scan a QR to open it. Your web build is already on GitHub Pages at /tamasha/app.",
+      "options": [
+        {"label": "GitHub Pages", "description": "Free and already set up; fine for launch traffic.", "recommended": true},
+        {"label": "Expo hosting", "description": "Built for Expo web exports; one more account to manage."},
+        {"label": "Own domain", "description": "Nicest link (e.g. tamasha.app/join) but costs money and setup."}
+      ]
+    }
+  ],
+  "nextId": 7,
+  "processedAnswers": []
 }

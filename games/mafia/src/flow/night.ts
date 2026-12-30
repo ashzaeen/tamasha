@@ -135,7 +135,8 @@ const legal = (fn: () => unknown): boolean => {
 export function legalTargets(state: MafiaState, call: NightCall, opts: { first?: PlayerId; mode?: PowerMode; execute?: boolean } = {}): PlayerId[] {
   if (call.kind === 'fake' || callShape(call) === 'note') return [];
   const { first, mode, execute } = opts;
-  const alive = state.players.filter((p) => p.alive).map((p) => p.id);
+  // Every seat, living or dead: the engine decides (the Amnesiac and Retributionist pick the dead).
+  const alive = state.players.map((p) => p.id);
   // A Forger's pick is legal with some will text; the text is asked after the pick.
   const text = callShape(call) === 'forge' ? 'x' : undefined;
   const ok = (target: PlayerId, second?: PlayerId) => legal(() => recordCall(state, call, { target, second, mode, execute, text }, 1));

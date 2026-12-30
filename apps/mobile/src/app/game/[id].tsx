@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { LostScreen } from '../../empty/LostScreen';
 import { findGame } from '../../games';
 import { useLocale } from '../../locale';
 import { gameRooms } from '../../net/rooms';
@@ -8,10 +9,8 @@ export default function GameRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { locale } = useLocale();
   const game = findGame(id ?? '');
-  if (!game) {
-    router.replace('/');
-    return null;
-  }
+  // An old or mistyped link: the sleeping cat, not a silent jump home.
+  if (!game) return <LostScreen unknownGame />;
   const { Screen } = game;
   return <Screen locale={locale} onExit={() => router.back()} rooms={gameRooms(game)} />;
 }

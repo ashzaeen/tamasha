@@ -1,5 +1,5 @@
 import type { PlayerId } from '@tamasha/core';
-import { mafiaEngine, type MafiaPlayerView, type MafiaState, type NightResult, type RoleId } from '../engine';
+import { mafiaEngine, type MafiaAction, type MafiaPlayerView, type MafiaState, type NightResult, type PowerMode, type RoleId } from '../engine';
 
 /**
  * One phone, app narrator (spec "Modes"; "Night": each living player takes a
@@ -79,8 +79,7 @@ export interface ActTurn {
 }
 
 export function actTurn(game: MafiaState, who: PlayerId): ActTurn {
-  const me = holderView(game, who).me;
-  return { role: me.role, power: me.night, mafia: me.mafia, livePicks: me.livePicks, teammates: me.teammates };
+  return turnFromView(holderView(game, who));
 }
 
 /** What the holder learned tonight, from their own view. Empty for most players. */
@@ -93,4 +92,58 @@ export const NOT_WITH_APP_ON_ONE_PHONE: readonly RoleId[] = ['jailor', 'medium',
 
 export function appBlockedRoles(deck: Readonly<Record<string, number | undefined>>): RoleId[] {
   return NOT_WITH_APP_ON_ONE_PHONE.filter((r) => (deck[r] ?? 0) > 0);
+}
+
+/** What a player chose on their night turn. */
+export interface TurnChoice {
+  readonly pick?: PlayerId | null;
+  readonly second?: PlayerId;
+  readonly mode?: PowerMode;
+  readonly execute?: boolean;
+  readonly note?: string;
+  readonly teamPick?: PlayerId | null;
+}
+
+/**
+ * The engine actions a night turn sends, in order: the player's own power (a
+ * decoy sends nothing), then their Mafia pick. Shared by the app-narrated
+ * one-phone night and a player's own phone; `from` is always the holder.
+ */
+export function turnActions(who: PlayerId, turn: ActTurn, choice: TurnChoice): MafiaAction[] {
+  const out: MafiaAction[] = [];
+  const power = turn.power;
+  if (power?.kind === 'act') {
+    const igniting = turn.role === 'arsonist' && power.canExecute && !!choice.execute;
+    const target = power.text === 'note' || igniting ? null : (choice.pick ?? null);
+    out.push({
+      type: 'phone-night-action',
+      from: who,
+      target,
+      ...(target !== null && choice.second !== undefined ? { second: choice.second } : {}),
+      ...(choice.execute ? { execute: true } : {}),
+      ...(target !== null && choice.mode ? { mode: choice.mode } : {}),
+      ...(power.text === 'note' ? { text: choice.note ?? '' } : {}),
+    });
+  }
+  if (turn.mafia && choice.teamPick !== undefined) out.push({ type: 'phone-mafia-pick', from: who, target: choice.teamPick });
+  return out;
+}
+
+/** Is the turn complete enough to send? Decoys need a name too, so every turn takes the same taps. */
+export function turnReady(turn: ActTurn, choice: TurnChoice): boolean {
+  const power = turn.power;
+  const igniting = power?.kind === 'act' && turn.role === 'arsonist' && power.canExecute && !!choice.execute;
+  const powerReady =
+    !power ||
+    power.text === 'note' ||
+    igniting ||
+    (power.kind === 'act' && choice.pick === null) ||
+    (choice.pick != null && (!power.needsSecond || choice.second !== undefined));
+  return powerReady && (!turn.mafia || choice.teamPick !== undefined);
+}
+
+/** A turn straight from a player's own view, for their own phone (spec "Player screens": Night). */
+export function turnFromView(view: MafiaPlayerView): ActTurn {
+  const me = view.me;
+  return { role: me.role, power: me.night, mafia: me.mafia, livePicks: me.livePicks, teammates: me.teammates };
 }

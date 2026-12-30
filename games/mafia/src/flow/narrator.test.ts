@@ -2,7 +2,7 @@ import { playerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, newGame, type BuiltRoleId, type MafiaSettings, type MafiaState } from '../engine';
 import { act } from './game';
-import { actTurn, appBlockedRoles, beginTurn, endTurn, holder, startNarratedNight, startResults, tonightsResults } from './narrator';
+import { actTurn, appBlockedRoles, beginTurn, endTurn, holder, startNarratedNight, startResults, tonightsResults, turnActions, turnReady } from './narrator';
 
 const id = (n: number) => playerId(`p${n}`);
 // Seat order matters: the Detective (p2) acts before the Framer (p4).
@@ -78,5 +78,26 @@ describe('One phone, app narrator: the night (spec: Modes; Night, "each living p
   it('roles one phone cannot run with the app narrating are flagged (What works where)', () => {
     expect(appBlockedRoles({ jailor: 1, goon: 1, medium: 0 })).toEqual(['jailor']);
     expect(appBlockedRoles({ goon: 1 })).toEqual([]);
+  });
+});
+
+describe('Night turn actions (spec: Player screens, Night; Night: decoy question)', () => {
+  it('a decoy sends nothing; a power sends a phone action from the holder; a Mafia pick follows', () => {
+    const game = table();
+    const townie = actTurn(game, id(3));
+    expect(turnReady(townie, {})).toBe(false);
+    expect(turnReady(townie, { pick: id(1) })).toBe(true);
+    expect(turnActions(id(3), townie, { pick: id(1) })).toEqual([]);
+    const det = actTurn(game, id(2));
+    expect(turnActions(id(2), det, { pick: id(6) })).toEqual([{ type: 'phone-night-action', from: id(2), target: id(6) }]);
+    const framer = actTurn(game, id(4));
+    expect(turnReady(framer, { pick: id(6) })).toBe(false);
+    const acts = turnActions(id(4), framer, { pick: id(6), teamPick: id(3) });
+    expect(acts).toEqual([
+      { type: 'phone-night-action', from: id(4), target: id(6) },
+      { type: 'phone-mafia-pick', from: id(4), target: id(3) },
+    ]);
+    // The engine takes them as they are.
+    acts.reduce((s, a) => run(s, a), game);
   });
 });

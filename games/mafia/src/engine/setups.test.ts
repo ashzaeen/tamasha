@@ -75,19 +75,17 @@ describe('Default setups (spec, "Default setups")', () => {
     }
   });
 
-  it('Party 12 needs the Escort, which stage 1 reports instead of substituting', () => {
+  it('Party 12 needs the Escort, which is built in stage 2 so the setup is playable', () => {
     const result = validateSetup(presetFor('party', 12), 12);
-    expect(result.ok).toBe(false);
-    expect(result.problems).toEqual([{ code: 'not-in-stage-1', roles: ['escort'] }]);
+    expect(result.ok).toBe(true);
   });
 
-  it('Balanced: playable in stage 1 at 5-8 and 10-12; 9 and 13+ name the missing roles', () => {
+  it('Balanced: 9 is playable now that the Tracker is built; 13+ still name the missing Masons', () => {
     const playable = COUNTS.filter((n) => validateSetup(presetFor('balanced', n), n).ok);
-    expect(playable).toEqual([5, 6, 7, 8, 10, 11, 12]);
-    expect(validateSetup(presetFor('balanced', 9), 9).problems).toEqual([{ code: 'not-in-stage-1', roles: ['tracker'] }]);
+    expect(playable).toEqual([5, 6, 7, 8, 9, 10, 11, 12]);
     const p13 = validateSetup(presetFor('balanced', 13), 13).problems[0];
     expect(p13?.code).toBe('not-in-stage-1');
-    if (p13?.code === 'not-in-stage-1') expect([...p13.roles].sort()).toEqual(['mason', 'serial-killer']);
+    if (p13?.code === 'not-in-stage-1') expect([...p13.roles]).toEqual(['mason']);
   });
 });
 
@@ -111,8 +109,8 @@ describe('Setup checks (spec, "Setup and dealing" step 3 and "Setup library": Ch
   });
 
   it('roles must exist in stage 1', () => {
-    expect(validateSetup({ goon: 1, escort: 1, 'vanilla-townie': 3 }, 5).problems).toEqual([
-      { code: 'not-in-stage-1', roles: ['escort'] },
+    expect(validateSetup({ goon: 1, jailor: 1, 'vanilla-townie': 3 }, 5).problems).toEqual([
+      { code: 'not-in-stage-1', roles: ['jailor'] },
     ]);
   });
 
@@ -128,7 +126,7 @@ describe('Setup checks (spec, "Setup and dealing" step 3 and "Setup library": Ch
   });
 
   it('reports every failed rule at once', () => {
-    const r = validateSetup({ escort: 2 } as Partial<Record<RoleId, number>>, 5);
+    const r = validateSetup({ jailor: 2 } as Partial<Record<RoleId, number>>, 5);
     expect(r.problems.map((x) => x.code)).toEqual(['count-mismatch', 'not-in-stage-1', 'no-mafia']);
   });
 });

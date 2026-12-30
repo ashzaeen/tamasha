@@ -111,12 +111,10 @@ describe('Role clashes and edge cases (spec)', () => {
     expect(s.outcome).toEqual({ result: 'draw', winners: [] });
   });
 
-  // Rulings for roles that arrive in stage 2.
+  // Strongman, Bodyguard+Doctor and Veteran rulings are tested in stage2a.test.ts.
+  // Rulings for roles that arrive in later stage 2 batches.
   it.todo('Escort or Jailor targets the Witch or a Transporter: no effect, since redirects happen first');
-  it.todo('Protected player is attacked by the Strongman: dies');
   it.todo('Arsonist ignites a protected player: fire ignores protection');
-  it.todo('Doctor and Bodyguard protect the same player: Bodyguard takes the hit, and the Doctor can save the Bodyguard');
-  it.todo('Visitor to an alert Veteran: dies, even if they came to help');
   it.todo('Detective\'s target was swapped: result is about the new target; the Detective is not told');
   it.todo('Both lovers, one protected: if one dies, both die');
   it.todo('Voted-out lover: the other dies at once');

@@ -34,8 +34,16 @@ export const STAGE1_ROLE_IDS = [
 
 export type Stage1RoleId = (typeof STAGE1_ROLE_IDS)[number];
 
+/** Stage 2 roles built so far, in the order they were added (backlog: .agents/backlog/mafia-engineer.md). */
+export const STAGE2_BUILT_ROLE_IDS = ['escort', 'bodyguard', 'veteran', 'tracker', 'strongman', 'consigliere', 'serial-killer'] as const;
+export type Stage2BuiltRoleId = (typeof STAGE2_BUILT_ROLE_IDS)[number];
+
+/** Every role the engine can deal and resolve today. */
+export type BuiltRoleId = Stage1RoleId | Stage2BuiltRoleId;
+export const BUILT_ROLE_IDS: readonly BuiltRoleId[] = [...STAGE1_ROLE_IDS, ...STAGE2_BUILT_ROLE_IDS];
+
 /** Roles named in the spec that arrive in stage 2 (spec, "Table rulings": Roster). */
-export const LATER_ROLE_IDS = [
+const LATER_ROLE_IDS_ALL = [
   // Town
   'tracker',
   'jailor',
@@ -75,7 +83,11 @@ export const LATER_ROLE_IDS = [
   'lone-wolf',
 ] as const;
 
-export type LaterRoleId = (typeof LATER_ROLE_IDS)[number];
+export type LaterRoleId = (typeof LATER_ROLE_IDS_ALL)[number];
+/** Roles named in the spec that are not built yet. */
+export const LATER_ROLE_IDS: readonly LaterRoleId[] = LATER_ROLE_IDS_ALL.filter(
+  (r) => !(STAGE2_BUILT_ROLE_IDS as readonly string[]).includes(r),
+);
 export type RoleId = Stage1RoleId | LaterRoleId;
 
 /** Spec, "Night resolution order". */
@@ -94,7 +106,13 @@ export type Power =
   | 'extra-life'
   | 'take-the-vote'
   | 'extra-vote'
-  | 'get-voted-out';
+  | 'get-voted-out'
+  | 'guard'
+  | 'alert'
+  | 'track'
+  | 'strong-kill'
+  | 'read-role'
+  | 'serial-kill';
 
 export type Timing = 'night' | 'day' | 'passive' | 'none';
 
@@ -111,8 +129,8 @@ export interface RoleCard {
 
 /** A role the stage 1 engine can play. */
 export interface RoleDef extends RoleCard {
-  readonly id: Stage1RoleId;
-  readonly stage: 1;
+  readonly id: BuiltRoleId;
+  readonly stage: 1 | 2;
   readonly power: Power;
   readonly timing: Timing;
   /** The night step this role's own action resolves in, or null. */
@@ -125,7 +143,7 @@ export interface RoleDef extends RoleCard {
 const card = (id: LaterRoleId, team: Team, en: string, bn: string): RoleCard => ({ id, team, name: { bn, en }, stage: 2 });
 
 /** Spec, "Town", "Mafia" and "Third Party" tables plus "Names". */
-export const ROLES: Readonly<Record<Stage1RoleId, RoleDef>> = {
+export const ROLES: Readonly<Record<BuiltRoleId, RoleDef>> = {
   'vanilla-townie': {
     id: 'vanilla-townie', team: 'town', name: { bn: 'পাবলিক', en: 'Vanilla Townie' }, stage: 1,
     power: 'none', timing: 'none', nightStep: null, canTargetSelf: false, detectiveReads: 'town',
@@ -178,17 +196,41 @@ export const ROLES: Readonly<Record<Stage1RoleId, RoleDef>> = {
     id: 'jester', team: 'third-party', name: { bn: 'নাটকবাজ', en: 'Jester' }, stage: 1,
     power: 'get-voted-out', timing: 'passive', nightStep: null, canTargetSelf: false, detectiveReads: 'anti-town',
   },
+  escort: {
+    id: 'escort', team: 'town', name: { bn: 'আড্ডাবাজ', en: 'Escort' }, stage: 2,
+    power: 'block', timing: 'night', nightStep: 'block', canTargetSelf: false, detectiveReads: 'town',
+  },
+  bodyguard: {
+    id: 'bodyguard', team: 'town', name: { bn: 'বডিগার্ড', en: 'Bodyguard' }, stage: 2,
+    power: 'guard', timing: 'night', nightStep: 'protect', canTargetSelf: false, detectiveReads: 'town',
+  },
+  veteran: {
+    id: 'veteran', team: 'town', name: { bn: 'মুরব্বি', en: 'Veteran' }, stage: 2,
+    power: 'alert', timing: 'night', nightStep: 'kill', canTargetSelf: true, detectiveReads: 'town',
+  },
+  tracker: {
+    id: 'tracker', team: 'town', name: { bn: 'ফলোয়ার', en: 'Tracker' }, stage: 2,
+    power: 'track', timing: 'night', nightStep: 'inform', canTargetSelf: false, detectiveReads: 'town',
+  },
+  strongman: {
+    id: 'strongman', team: 'mafia', name: { bn: 'পালোয়ান', en: 'Strongman' }, stage: 2,
+    power: 'strong-kill', timing: 'night', nightStep: 'kill', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  consigliere: {
+    id: 'consigliere', team: 'mafia', name: { bn: 'খবরি', en: 'Consigliere' }, stage: 2,
+    power: 'read-role', timing: 'night', nightStep: 'inform', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'serial-killer': {
+    id: 'serial-killer', team: 'third-party', name: { bn: 'সাইকো', en: 'Serial Killer' }, stage: 2,
+    power: 'serial-kill', timing: 'night', nightStep: 'kill', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
 };
 
 /** Every role in the spec, so presets and imported setups can name roles that are not built yet. */
 export const ROLE_CATALOG: Readonly<Record<RoleId, RoleCard>> = {
   ...ROLES,
-  tracker: card('tracker', 'town', 'Tracker', 'ফলোয়ার'),
   jailor: card('jailor', 'town', 'Jailor', 'জেলার'),
   transporter: card('transporter', 'town', 'Transporter', 'সিএনজি মামা'),
-  bodyguard: card('bodyguard', 'town', 'Bodyguard', 'বডিগার্ড'),
-  escort: card('escort', 'town', 'Escort', 'আড্ডাবাজ'),
-  veteran: card('veteran', 'town', 'Veteran', 'মুরব্বি'),
   mason: card('mason', 'town', 'Masons', 'জিগরি দোস্ত'),
   announcer: card('announcer', 'town', 'Announcer', 'মাইকম্যান'),
   'jack-of-all-trades': card('jack-of-all-trades', 'town', 'Jack of All Trades', 'অলরাউন্ডার'),
@@ -199,11 +241,9 @@ export const ROLE_CATALOG: Readonly<Record<RoleId, RoleCard>> = {
   cupid: card('cupid', 'town', 'Cupid', 'ঘটক'),
   'old-hag': card('old-hag', 'town', 'Old Hag', 'আম্মু'),
   'town-silencer': card('town-silencer', 'town', 'Town Silencer', 'হেডমাস্টার'),
-  consigliere: card('consigliere', 'mafia', 'Consigliere', 'খবরি'),
   'mafia-driver': card('mafia-driver', 'mafia', 'Mafia Driver', 'ড্রাইভার মামা'),
   silencer: card('silencer', 'mafia', 'Silencer', 'স্কচটেপ'),
   hammerer: card('hammerer', 'mafia', 'Hammerer', 'হাতুড়ি'),
-  strongman: card('strongman', 'mafia', 'Strongman', 'পালোয়ান'),
   'jack-of-all-scums': card('jack-of-all-scums', 'mafia', 'Jack of All Scums', 'ধান্দাবাজ'),
   janitor: card('janitor', 'mafia', 'Janitor', 'ক্লিনার'),
   forger: card('forger', 'mafia', 'Forger', 'নকলবাজ'),
@@ -211,7 +251,6 @@ export const ROLE_CATALOG: Readonly<Record<RoleId, RoleCard>> = {
   'guardian-angel': card('guardian-angel', 'third-party', 'Guardian Angel', 'গার্ডিয়ান'),
   executioner: card('executioner', 'third-party', 'Executioner', 'হেটার'),
   survivor: card('survivor', 'third-party', 'Survivor', 'সুবিধাবাদী'),
-  'serial-killer': card('serial-killer', 'third-party', 'Serial Killer', 'সাইকো'),
   witch: card('witch', 'third-party', 'Witch (control)', 'ডাইনি'),
   amnesiac: card('amnesiac', 'third-party', 'Amnesiac', 'ভুলোমন'),
   arsonist: card('arsonist', 'third-party', 'Arsonist', 'আগুনবাজ'),
@@ -221,6 +260,10 @@ export const ROLE_CATALOG: Readonly<Record<RoleId, RoleCard>> = {
 
 export function isRoleId(id: string): id is RoleId {
   return Object.prototype.hasOwnProperty.call(ROLE_CATALOG, id);
+}
+
+export function isBuiltRole(id: string): id is BuiltRoleId {
+  return (BUILT_ROLE_IDS as readonly string[]).includes(id);
 }
 
 export function isStage1Role(id: string): id is Stage1RoleId {
@@ -244,6 +287,12 @@ export interface RoleLimits {
   readonly proxy: { readonly uses: number };
   /** Vote counts extra: 2 votes. */
   readonly mayor: { readonly votes: number };
+  /** Spec, Town table: Bodyguard "Also kills the attacker: off". */
+  readonly bodyguard: { readonly killsAttacker: boolean };
+  /** Spec, Town table: Veteran "3 alerts". */
+  readonly veteran: { readonly alerts: number };
+  /** Spec, Mafia table: Strongman "1 time". */
+  readonly strongman: { readonly uses: number };
 }
 
 export const DEFAULT_LIMITS: RoleLimits = {
@@ -253,6 +302,9 @@ export const DEFAULT_LIMITS: RoleLimits = {
   godfather: { extraLives: 1, minPlayersForExtraLives: 10 },
   proxy: { uses: 1 },
   mayor: { votes: 2 },
+  bodyguard: { killsAttacker: false },
+  veteran: { alerts: 3 },
+  strongman: { uses: 1 },
 };
 
 export function teamOf(role: RoleId): Team {

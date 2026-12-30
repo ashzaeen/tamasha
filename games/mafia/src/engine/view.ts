@@ -3,7 +3,7 @@ import { votingAllowedToday } from './day';
 import { findPlayer, teamOfPlayer } from './helpers';
 import { snapshot } from './host';
 import { nightScript, type ScriptStep } from './night';
-import type { RoleId, Stage1RoleId } from './roles';
+import type { BuiltRoleId, RoleId } from './roles';
 import type { DayRecord, GameEvent, MafiaSnapshot, MafiaState, NightResult, Outcome, Phase } from './types';
 
 export interface PublicPlayer {
@@ -16,7 +16,7 @@ export interface PublicPlayer {
 
 export interface CardReveal {
   readonly id: PlayerId;
-  readonly role: Stage1RoleId;
+  readonly role: BuiltRoleId;
 }
 
 /** What is safe on the table: the phase, who is alive, the news and the votes. */
@@ -38,7 +38,7 @@ export interface MafiaPlayerView extends Omit<MafiaPublicView, 'kind'> {
   readonly kind: 'player';
   readonly me: {
     readonly id: PlayerId;
-    readonly role: Stage1RoleId;
+    readonly role: BuiltRoleId;
     readonly alive: boolean;
     /** Fellow Mafia, without their roles, if the house rule says Mafia know their teammates. */
     readonly teammates: readonly PlayerId[];

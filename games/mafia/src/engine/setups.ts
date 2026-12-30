@@ -1,4 +1,4 @@
-import { isRoleId, isStage1Role, ROLE_CATALOG, type RoleId } from './roles';
+import { isRoleId, isBuiltRole, ROLE_CATALOG, type RoleId } from './roles';
 
 /** How many of each role a game deals. The Mason pair counts as two players. */
 export type RoleCounts = Readonly<Partial<Record<RoleId, number>>>;
@@ -159,7 +159,7 @@ export function validateSetup(roles: Readonly<Record<string, number | undefined>
       unknown.push(id);
       continue;
     }
-    if (!isStage1Role(id)) later.push(id);
+    if (!isBuiltRole(id)) later.push(id);
     const team = ROLE_CATALOG[id].team;
     if (team === 'mafia') mafia += n;
     if (team === 'town') town += n;

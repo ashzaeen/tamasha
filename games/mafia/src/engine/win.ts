@@ -2,6 +2,9 @@ import type { PlayerId } from '@tamasha/core';
 import { living, teamOfPlayer } from './helpers';
 import type { MafiaState, Outcome, PlayerState } from './types';
 
+/** Third Party roles that win by being last (spec, "Winning"). Arsonist and Lone Wolf join later. */
+const SOLO_KILLERS: readonly string[] = ['serial-killer'];
+
 /**
  * Spec, "Winning", for the stage 1 teams:
  * - nobody alive: draw ("Role clashes": Nobody is left alive).
@@ -15,6 +18,12 @@ export function checkWin(players: readonly PlayerState[], jesterWins: readonly P
   if (alive.length === 0) return { result: 'draw', winners: [...jesterWins] };
   const mafia = alive.filter((p) => teamOfPlayer(p) === 'mafia').length;
   const others = alive.length - mafia;
+  // Spec, "Winning": a Serial Killer wins as the last player alive or one of the final two.
+  const killers = alive.filter((p) => SOLO_KILLERS.includes(p.role));
+  if (killers.length > 0) {
+    if (alive.length <= 2) return { result: 'third-party', winners: [...killers.map((p) => p.id), ...jesterWins] };
+    return null; // Town and Mafia cannot win while a solo killer lives.
+  }
   if (mafia === 0) return { result: 'town', winners: [...teamMembers(players, 'town'), ...jesterWins] };
   if (mafia >= others) return { result: 'mafia', winners: [...teamMembers(players, 'mafia'), ...jesterWins] };
   return null;

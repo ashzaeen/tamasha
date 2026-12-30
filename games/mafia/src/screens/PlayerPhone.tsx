@@ -14,6 +14,7 @@ import { Knows } from './DealScreen';
 import { c, PaperCard } from './parts';
 import { RoleCard } from './RoleCard';
 import { ChatPanel } from './ChatPanel';
+import { GhostLounge } from './GhostLounge';
 import { Chip, decoyFor, TurnForm } from './TurnForm';
 
 /**
@@ -141,6 +142,7 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
           </View>
         ))}
       {stage.kind === 'over' && view.outcome && <Text style={[type.title, styles.paper]}>{winText(view, locale)}</Text>}
+      {!me.alive && me.lounge && stage.kind !== 'over' && <GhostLounge locale={locale} view={view} send={send} />}
       {!me.alive && me.lounge && stage.kind !== 'over' && <Reactions locale={locale} onReact={(reaction) => send({ type: 'ghost-react', from: me.id, reaction })} />}
       <HoldCard locale={locale} view={view} onSeen={() => setSeen(true)} />
       {canWriteWill(view) && <WillBox key={me.id} locale={locale} saved={me.will ?? ''} onSave={(text) => send({ type: 'set-will', player: me.id, text })} />}

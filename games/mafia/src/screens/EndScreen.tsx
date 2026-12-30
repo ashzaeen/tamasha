@@ -96,6 +96,15 @@ export function EndScreen({
             ))}
           </PaperCard>
         )}
+        {(view.betResults ?? []).length > 0 && (
+          // Spec "Ghost Lounge": bets are bragging rights, shown at the end, never scored.
+          <PaperCard>
+            <Text style={[type.label, styles.ink]}>{s.ghostBets[locale]}</Text>
+            {(view.betResults ?? []).map((b) => (
+              <Text key={b.ghost} style={[type.body, styles.ink]}>{`${name(b.ghost)}: ${num(b.right, locale)} ${s.betRight[locale]} · ${num(b.wrong, locale)} ${s.betWrong[locale]}`}</Text>
+            ))}
+          </PaperCard>
+        )}
         <PaperCard>
           <Text style={[type.label, styles.ink]}>{s.allCards[locale]}</Text>
           {(view.recap ?? []).map((r) => {

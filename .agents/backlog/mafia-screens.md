@@ -1,0 +1,75 @@
+# Mafia Screens backlog
+
+Owner: Mafia Screens agent (`mafia/screens`). Area: `games/mafia/src/` except `engine/`, plus additive components in `packages/ui`.
+Spec: `docs/games/mafia/Tamasha Mafia - Game Spec - v1.md` (sections named in each item). DECISIONS.md #1, #2, #5 apply.
+
+Rule for every item: flow logic in a pure, tested module under `games/mafia/src/flow/`; the screen is a thin view over it; both languages; tokens only; 44px targets; reduced motion respected.
+
+## Phase 1: one phone, human host, playable end to end (spec "Screen flows: stage 1")
+
+- [x] Backlog and status file
+- [x] Players step model: add, rename, remove, numbered players ("Player 1"...), unique names, 5-20 (Setup step 2, Screen flows 1)
+- [x] Players screen: add/remove names, no-names switch, count and errors, both languages
+- [x] Deal model: "Pass to [name]", hold to see, Done, redeal, then host PIN unlock (Dealing on one phone 1-5)
+- [x] Hold-to-reveal card: every card looks the same until held (Host control and peeking); screen with generic card faces
+- [ ] Mode step: one phone / everyone's phones, human host / app narrator; unavailable combos shown as "coming later" (Setup step 1)
+- [ ] Roles step: Party / Balanced preset from the engine, counts per team, swap a role, lopsided warning, must equal player count and have one Mafia + one Town (Setup step 3) [needs engine presets]
+- [ ] House rules step: every row of the House rules table with defaults, PIN entry (Setup step 4) [needs engine settings type]
+- [ ] Remember last game's setup choices on the device (Setup "last game's choices are remembered")
+- [ ] Wire Deal to engine dealing (role card faces from engine view, team colours hidden until held)
+- [ ] Host lock: PIN unlock, lock on idle/background, reset PIN by long hold with a warning to all (Host mode)
+- [ ] Night script: one role per screen, large script line, tap a target, Next; dead roles still called with a fake pause (Screen flows 5, Table rulings) [needs engine night API]
+- [ ] Detective/investigation result shown to host only, gesture hint (Table rulings: Detective result)
+- [ ] Morning newspaper: one headline at a time, deaths, Doctor save says nobody died (Screen flows 6, Drama) — headline lines from a pack, not hardcoded
+- [ ] Day screen: table-safe timer (1-10 min, add time, alarm), who is alive; host tools behind PIN (Screen flows 7)
+- [ ] Vote: host taps who is out or nobody; reminders of extra votes (Mayor) and who cannot vote; tie handling per house rules (Voting, Screen flows 8)
+- [ ] Proxy step-in before the reveal; Mayor reveal (Table rulings: Proxy; Roles: Mayor)
+- [ ] Last words timer for the voted-out player (Table rulings: Last words)
+- [ ] Reveal / hide dead card per house rule (House rules)
+- [ ] Win alert to host, then end screen: winner, "Same players, deal again" / "Back to players" (Winning, Screen flows 9)
+- [ ] Host Players grid: tap to see card, eliminate / revive with confirm and undo (Host screens: Players)
+- [ ] Role help: every card explains how to play it (Beginners: Role help)
+- [ ] How to play screen for the game (both languages)
+- [ ] Resume after the app is closed: save after every action, reopen to the PIN (Saving and reconnecting; Done when)
+
+## Phase 2: stage 1 polish
+
+- [ ] Story replay: tap through each night, who did what and who fooled whom (Drama: Story replay)
+- [ ] Night scoreboard across a hangout and funny awards, following Family friendly (Across a hangout)
+- [ ] Host Notes (per player + auto night log) and Markers (Host screens)
+- [ ] Sounds board and night ambient track (Host screens: Sounds; Table rulings: Night sound)
+- [ ] Ghost Lounge QR on the morning screen after a death; ghost view (public only / all cards) (Ghost Lounge) [needs joining API]
+- [ ] Shareable newspaper image (Drama: Morning newspaper)
+- [ ] 10-player deal and start within two minutes: measure and trim taps (Done when)
+
+## Phase 3: stage 2 (one phone, all roles, app narrator)
+
+- [ ] Night screens for every stage-2 role with a one-phone power
+- [ ] App narrator on one phone: pass the phone each night, decoy questions for players without powers, same layout and length for every role (Night: one phone, app narrator)
+- [ ] Load-shedding events: blackout night and Silent Day, random or host button (Drama)
+- [ ] Practice game: two-minute guided round (Beginners)
+- [ ] Balance meter on custom setups (Beginners)
+- [ ] Setup library: list, make your own, edit/copy/delete, export/import file with preview (Setup library)
+- [ ] Custom cards editor: name, art/photo, description, team, power (ready-made or free text, "Host only"), QR/file share, upload consent (Custom cards; DECISIONS #2)
+- [ ] Free-text powers as host tasks before the bulletin (Host mode)
+
+## Phase 4: stage 3 (everyone's phones, human host)
+
+- [ ] Lobby: QR join through Supabase joining API, names, host start (Dealing on everyone's phones; DECISIONS #1) [needs Networker API]
+- [ ] Player phone home: hold to see my card, alive list, today's news; renders only engine.view for that player
+- [ ] Ready gate before the first phase; host can skip the wait
+- [ ] Player night task: same layout and length for every role, no sounds or vibration (Player screens: Night)
+- [ ] Mafia live picks and agreement; forced end picks randomly (Night: Mafia kill)
+- [ ] Public live vote with voters per name; host starts and ends the vote (Voting)
+- [ ] Host Night screen watching choices arrive live
+- [ ] Disconnect pause with skip; rejoin by name, host approves new device (Saving and reconnecting)
+- [ ] Out-of-game reactions to the host with cooldown (Player screens)
+
+## Phase 5: stage 4 (app narrator on phones, chats, wills)
+
+- [ ] App narrator on everyone's phones; creator sees own card plus pause and remove player
+- [ ] Chats: Jailor-prisoner, Medium-dead, Mason pair, Mafia full chat; typed and preset lines; close at dawn
+- [ ] Wills (280 chars), locked at death; Forger
+- [ ] Little Girl peeking: hold to see picks, warning chance, Mafia guess
+- [ ] Early vote: discussion ends when most living tap Ready to vote
+- [ ] Ghost Lounge auto-join with chat and bets

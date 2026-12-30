@@ -22,6 +22,8 @@ export type MurubbiAction =
   | { type: 'rishtaVote'; playerId: PlayerId; vote: 'up' | 'down' }
   | { type: 'nextRound'; by?: PlayerId }
   | { type: 'chooseDare'; playerId: PlayerId; dare: number }
+  /** A waiting player's reaction (index into the screens' heckle list). */
+  | { type: 'heckle'; playerId: PlayerId; heckle: number }
   /** Time passes: closes timers and windows that have run out. Send it regularly. */
   | { type: 'tick' }
   // Players coming and going

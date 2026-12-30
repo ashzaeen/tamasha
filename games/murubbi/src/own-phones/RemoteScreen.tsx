@@ -6,6 +6,7 @@ import type { MurubbiAction, MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
 import { AnswerCard, PromptCard } from '../ui/Cards';
 import { Stage } from '../ui/Stage';
+import { HeckleFeed } from '../ui/Heckles';
 import { TvMurubbi } from '../ui/TvMurubbi';
 import { PlayerPhone, useNow, useTotalSeconds } from './PlayerPhone';
 
@@ -20,7 +21,12 @@ export function MurubbiRemoteScreen({ locale, viewer, view, you, send }: RemoteS
   if (viewer === 'player' && you) {
     return <PlayerPhone locale={locale} view={v} me={you.playerId} send={(a: MurubbiAction) => send(a)} />;
   }
-  return <TvScreen locale={locale} view={v} />;
+  return (
+    <View style={styles.fill}>
+      <TvScreen locale={locale} view={v} />
+      <HeckleFeed locale={locale} view={v} />
+    </View>
+  );
 }
 
 /** Spec, TV column: the prompt, one answer at a time, the winner, and a scoreboard strip always on. */
@@ -79,6 +85,7 @@ export function TvScreen({ locale, view }: { locale: RemoteScreenProps['locale']
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   big: { ...type.title, color: c.paper },
   muted: { ...type.body, color: c.textMuted },
   strip: { marginTop: space[4] },

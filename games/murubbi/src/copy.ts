@@ -160,6 +160,17 @@ export const copy = {
     { bn: 'এত ভাবলে তো বিয়ের তারিখও পার হয়ে যাবে।', en: 'At this rate the wedding date will pass.' },
     { bn: 'একটা বাছেন, সবাই অপেক্ষায়।', en: 'Pick one, the whole room is waiting.' },
   ] satisfies L[],
+  // Spec, "Screen flow (own phones)", Waiting: reactions a waiting player throws. Index = engine heckle id.
+  reactions: [
+    { bn: 'জলদি!', en: 'Hurry up!' },
+    { bn: 'হায় হায়!', en: 'Hai hai!' },
+    { bn: 'এইটা আমার!', en: "That one's mine!" },
+    { bn: 'ঘুমায় গেলা?', en: 'Fell asleep?' },
+    { bn: 'চা আনো কেউ', en: 'Someone bring cha' },
+    { bn: 'উফ, মাথা খারাপ', en: 'Ufff, unreal' },
+  ] satisfies L[],
+  reactHead: { bn: 'খোঁচা দাও', en: 'Heckle' },
+  reactSaid: ((name: string, line: string) => ({ bn: `${name}: ${line}`, en: `${name}: ${line}` })) as Fn<[string, string]>,
 
   // Group vote
   groupGather: { bn: 'সবাই কাছে আসো। একসাথে পড়ো।', en: 'Everyone gather round. Read them together.' },

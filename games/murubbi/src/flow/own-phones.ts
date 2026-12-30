@@ -4,6 +4,7 @@ import type { MurubbiAction, MurubbiView } from '../engine';
 /** Actions a player's own phone may send, always about themselves. Everything else is the game master's. */
 const PLAYER_ACTIONS = new Set<MurubbiAction['type']>([
   'submit',
+  'heckle',
   'swap',
   'ghush',
   'innocentSwap',
@@ -43,4 +44,25 @@ export function canStartNext(view: MurubbiView, me: PlayerId): boolean {
   if (view.phase !== 'result') return false;
   if (view.upcomingMurubbiId) return view.upcomingMurubbiId === me;
   return view.players.some((p) => p.id === me && p.status === 'active');
+}
+
+/**
+ * Spec, "Screen flow (own phones)", Waiting: whether this phone shows the
+ * heckle keys. Mirrors the engine rule: only someone with nothing left to do.
+ */
+export function canHeckle(view: MurubbiView, me: PlayerId): boolean {
+  if (view.paused) return false;
+  const p = view.players.find((x) => x.id === me);
+  if (!p || p.status !== 'active') return false;
+  switch (view.phase) {
+    case 'submitting':
+      return !view.pending.includes(me);
+    case 'reveal':
+    case 'pick':
+      return view.murubbiId !== me;
+    case 'vote':
+      return view.voted.includes(me);
+    default:
+      return false;
+  }
 }

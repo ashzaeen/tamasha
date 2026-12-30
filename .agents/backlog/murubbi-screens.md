@@ -46,7 +46,7 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [x] Host room from `@tamasha/core` net: lobby with QR and join list, approvals
 - [x] Player phone: prompt, hand, write your own, swap and Ghush, waiting with who is still choosing
 - [x] The answer timer coil on own phones
-- [ ] Waiting: heckle reactions (needs a reaction action in the engine)
+- [x] Waiting: heckle reactions (additive engine action `heckle`, keys on waiting phones, a bubble on every phone and the TV)
 - [x] Murubbi phone: who is still choosing, reveal one by one, pick
 - [x] Nalish button and name picker on each phone
 - [x] Result and next-round on each phone (only the next Murubbi starts)

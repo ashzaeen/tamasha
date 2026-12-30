@@ -28,4 +28,5 @@ Now: order #chat-2 (English name per DECISIONS #26), then familyFriendly (#27)
 
 ## Questions for the Murubbi Engineer
 - Q: One-phone group vote: tapping a voter's own card is refused with "You cannot vote for your own card", which tells the room whose card it is | Options: accept (the voter gave it away by pointing at it) / the engine ignores own-card votes quietly | Chose: accept for now
+- Note: added a `heckle` action (engine/heckles.ts: who may heckle, a 2 s gap, the newest 5 kept on the round) and `MurubbiView.heckles` (public: who, which, when), with tests. Additive only; please review
 - Note: added `MurubbiView.picked` (the winning answer ids from the Nalish window on; the pick is public, the writer stays hidden), with a view test. `AnswerView.winner` is unchanged. Please review

@@ -35,3 +35,18 @@ describe('own phones: who may send what (spec, "Play modes and round flow")', ()
     expect(tickDue(undefined, 2000)).toBe(false);
   });
 });
+
+describe('heckle keys (spec, "Screen flow (own phones)", Waiting)', () => {
+  it('show only for players with nothing left to do, matching the engine', async () => {
+    const { Game } = await import('../engine/test-kit');
+    const { canHeckle } = await import('./own-phones');
+    const g = new Game({ mode: 'own-phones' });
+    const [a] = g.answerers;
+    expect(canHeckle(g.view(g.murubbi), g.murubbi)).toBe(true);
+    expect(canHeckle(g.view(a), a)).toBe(false);
+    g.submitAll();
+    expect(canHeckle(g.view(g.murubbi), g.murubbi)).toBe(false);
+    expect(canHeckle(g.view(a), a)).toBe(true);
+    g.do({ type: 'heckle', playerId: a, heckle: 0 });
+  });
+});

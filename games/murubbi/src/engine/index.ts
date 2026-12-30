@@ -20,6 +20,7 @@ export {
 } from './settings';
 export type { DeepPartial, PresetId } from './settings';
 export type { MurubbiState } from './state';
+export { HECKLE_COUNT, HECKLE_GAP_MS } from './heckles';
 export { TEST_DECKS } from './test-deck';
 export { TITLES, computeTitles } from './titles';
 export type { AwardedTitle, TitleId } from './titles';

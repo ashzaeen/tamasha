@@ -1,6 +1,6 @@
 # Home Builder
 Status: blocked
-Now: waiting on two items that need the product manager: approval of the `familyFriendly` prop on GameScreenProps (Q below) and a check on a real Android phone
+Now: only the real-Android check is left, and it needs a person (no device or emulator in a cloud session)
 
 ## Progress
 - [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing
@@ -22,7 +22,8 @@ Now: waiting on two items that need the product manager: approval of the `family
 - [x] Accessibility: ~25 unlabelled scenery images hidden from screen readers; reading order is title, keys, switches, bubble, games, then scenery; tap zones 48 board units; header controls get hitSlop through a new optional `hitSlop` on @tamasha/ui usePress (additive)
 - [x] Web screenshots of home, settings and packs in both languages, reduced motion on and off, in docs/design/screenshots/home
 - [x] Phase 4-5 from .agents/backlog/home-builder.md, except the two items below
-- [ ] Family setting reaches games (waits on the PM approving the Core prop)
+- [x] Family setting reaches games: the game route passes `familyFriendly` from the home setting (DECISIONS #27)
+- Order #chat-2: the `familyFriendly` prop on GameScreenProps (#27) was already added and wired by Murubbi Screens (15cf3fb); checked the route passes the home setting and checked home's English card says Uncle Heard That (#26). Nothing else to change
 
 - [x] Scroll vs tap (PM request): drags that start on cards, keys or switches scroll; presses wait 60ms to sink, cancel past 10px, haptic only on a real tap; web touch-action fixed in @tamasha/ui usePress
 
@@ -40,5 +41,6 @@ Now: waiting on two items that need the product manager: approval of the `family
 - Q: @tamasha/ui SwitchPlate is a tall vertical plate; in the header it would cover the crow and wheel | Options: compact local plate / move the switch down the wall / add a compact variant to SwitchPlate | Chose: a compact sideways plate in apps/mobile/src/home/Header.tsx for now; suggest a `compact` SwitchPlate variant in Core
 - Q: The setup chip has no slot in @tamasha/ui GameCard | Options: carry it in the art slot / add a prop to GameCard (Core) | Chose: carried in the art slot so it sinks with the card; a `meta` slot on GameCard would be cleaner if the PM wants it
 - Q: Settings has only Family friendly and Language so far; content deletion requests and the analytics opt-out (PRD) belong to the Settings owner and have no builder | Options: add them here later / leave for a Settings builder | Chose: leave them for the Settings owner; the screen has room for more cards
-- Q: Family friendly is not passed to games yet | Options: add an optional `familyFriendly` prop to GameScreenProps (additive Core change) / games read the app setting another way | Chose: propose the optional prop; not wired until the PM approves
+- Q: Family friendly is not passed to games yet | Answered by DECISIONS #27: optional prop, now wired
+- Q: Nobody can check motion and touch areas on a real Android phone from a cloud session | Options: PM runs `pnpm dev` on a mid-range Android and reports / add an emulator to CI later | Chose: wait for the PM; every other home item is done
 - Q: First-run intro and coming-back lines are new copy (not in the mock) | Options: keep / rewrite / drop | Chose: keep, in the crow's voice: "আমি কাক মিয়া। আজকের গেম নিচে, টিপ দাও।" and one tease per game

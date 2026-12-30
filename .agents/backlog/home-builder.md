@@ -28,7 +28,7 @@ from what is on main. A duplicate port from this session was reverted on `home/a
 - [x] Family friendly switch on home, on by default (DECISIONS #3)
 - [x] Settings screen (wall background) with the Family friendly mirror and the language switch; the settings key opens it (DECISIONS #3)
 - [x] Packs key opens the shutted shop "coming soon" screen (empty state for the pack library)
-- [ ] Family setting reaches games: propose an additive `familyFriendly` prop on `GameScreenProps` (Core) under Questions; wire it once approved
+- [x] Family setting reaches games: optional `familyFriendly` on `GameScreenProps`, passed by `apps/mobile/src/app/game/[id].tsx` from the home setting (DECISIONS #27; landed on main in 15cf3fb by Murubbi Screens, checked here)
 
 ## Phase 5: first run, empty states, polish
 - [x] First run: the crow introduces itself and points at today's game once; remembered

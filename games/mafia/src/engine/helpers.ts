@@ -63,7 +63,8 @@ export function applyDeaths(
     const cleaned = state.cleaned?.includes(id) ?? false;
     const show = !cleaned && (state.settings.houseRules.revealDeadCard || revealed[id] !== undefined);
     if (show) revealed = { ...revealed, [id]: p.role };
-    const will = show && state.settings.houseRules.wills ? (state.wills?.[id] ?? null) : null;
+    // Spec, "Day" step 1: wills are announced with the news, apart from the card reveal. A cleaned body keeps its will hidden.
+    const will = !cleaned && state.settings.houseRules.wills ? (state.forgedWills?.[id] ?? state.wills?.[id] ?? null) : null;
     events.push({ kind: 'death', visibility: 'public', player: id, when, revealedRole: show ? p.role : null, will, revealedCustom: show ? (p.custom ?? null) : null });
     if (lovers && lovers.includes(id)) {
       const other = lovers[0] === id ? lovers[1] : lovers[0];

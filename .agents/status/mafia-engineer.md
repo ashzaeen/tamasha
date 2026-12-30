@@ -1,6 +1,6 @@
 # Mafia Engineer
-Status: working
-Now: final review of the whole area against the spec
+Status: done
+Now: nothing left; every backlog item is built and merged
 
 ## Progress
 - [x] Stage 1 engine (13 roles) with DECISIONS #8-24
@@ -57,3 +57,9 @@ Now: final review of the whole area against the spec
 - Q: Tough Guy: when exactly does the delayed death land? | Options: end of the next day / start of next night | Chose: when the day after the attack ends
 - Q: Does the Prince reveal themselves when spared? | Options: public event / stay hidden | Chose: public event (everyone sees nobody left)
 - Q: Free-text power rule: any player or nobody as the target, and does the card count as a visit? | Options: host rules everything / automatic visit | Chose: host rules everything, no automatic visit
+- Q: Should setup checks gate roles by mode (Jailor and Medium need phones; Little Girl needs a human host or phones)? | Options: gate in `validateSetup` / leave to screens | Chose: left to screens for now (engine has `narrator` only); free-text and reactions are gated
+- Q: Is there a Ready action in the engine (start the game, end discussion on a majority)? | Options: engine action / transport | Chose: transport counts Ready taps and sends `start` or `start-vote`
+- Q: Should a custom card with a Godfather or Minion power read Town? | Options: yes / team decides | Chose: team decides
+- Q: Does the Janitor's cleaning last only for the body of that night? | Options: that night only / forever | Chose: forever once the target is picked (low risk)
+- Q: A tied vote between a player and "nobody": revote among whom? | Options: player alone / player and nobody | Chose: unchanged (player alone); flagged by review
+- Review fixes shipped: Little Girl catch pierces shields, Executioner converts on lover and Tough Guy deaths, Detective is not told of swaps, blackout fails the Strongman, wills show with the news and Forger edits stick, reactions need a human host.

@@ -276,6 +276,8 @@ export interface MafiaState {
   readonly doused?: readonly PlayerId[];
   /** Written wills, up to 280 characters each; editable while alive (spec, "Wills"). */
   readonly wills?: Readonly<Record<string, string>>;
+  /** Wills the Forger rewrote; they win over what the player writes later (spec, Mafia table, Forger). */
+  readonly forgedWills?: Readonly<Record<string, string>>;
   /** Cupid's two lovers: if one dies, both die (spec, Town table, Cupid). */
   readonly lovers?: readonly [PlayerId, PlayerId];
   /** The Cult Leaders and their recruits (spec, Third Party table, Cult Leader). */

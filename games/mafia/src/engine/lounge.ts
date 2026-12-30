@@ -25,6 +25,8 @@ export function ghostChat(state: MafiaState, from: PlayerId, text: string, now: 
 
 export function ghostReact(state: MafiaState, from: PlayerId, reaction: string, now: number): MafiaState {
   const lounge = requireGhost(state, from);
+  // Spec, "What works where": no reactions with the app narrator.
+  if (state.settings.narrator === 'app') throw new Error('Reactions need a human host');
   if (!(REACTIONS as readonly string[]).includes(reaction)) throw new Error('Unknown reaction');
   const last = lounge.lastReaction[from];
   if (last !== undefined && now - last < REACTION_COOLDOWN_MS) throw new Error('Wait a moment before reacting again');

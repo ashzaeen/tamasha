@@ -288,7 +288,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
   const carriedOut = (a: Act) =>
     roleOf(a) === 'chatterbox' || roleOf(a) === 'escort' || roleOf(a) === 'jailor'
       ? blocksLanded.has(a.actor.id)
-      : roleOf(a) === 'strongman' || !blocked.has(a.actor.id);
+      : (roleOf(a) === 'strongman' && blackout !== 'strongman') || (roleOf(a) !== 'strongman' && !blocked.has(a.actor.id));
 
   let nextDoused: readonly PlayerId[] = state.doused ?? [];
   const killLands = blackout !== 'mafia' && killer !== null && killTarget !== null && !blocked.has(killer.id) && get(killTarget).alive;
@@ -347,7 +347,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     const by = living(state.players).find(countsAsMafia);
     if (by) {
       caught = peek.girl;
-      addAttack(peek.girl, by.id, 'mafia');
+      addAttack(peek.girl, by.id, 'mafia', true);
     }
   }
   for (const a of actsBy('vigilante').filter(carriedOut)) {
@@ -501,7 +501,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
   // Step 6, aftermath: Janitor hides a body, Forger rewrites a will (1 time each; a blocked use is not spent).
   const cleaned: PlayerId[] = [];
   const forged: PlayerId[] = [];
-  let nextWills: Readonly<Record<string, string>> = state.wills ?? {};
+  let nextWills: Readonly<Record<string, string>> = state.forgedWills ?? {};
   for (const a of actsBy('janitor').filter(carriedOut)) {
     cleaned.push(a.target.id);
     const j = get(a.actor.id);
@@ -649,7 +649,7 @@ export function ruleFreeText(state: MafiaState, player: PlayerId, ruling: string
 export function finishNight(state: MafiaState, ctx: EngineContext): MafiaState {
   if (freeTextTasks(state).length > 0) throw new Error('Rule on the free-text powers first');
   const { record, players, doused, doomed, cult, wills, cleaned } = resolveNight(state, ctx);
-  const withLives: MafiaState = { ...state, players, doused, doomed, ...(state.cult ? { cult } : {}), wills, cleaned };
+  const withLives: MafiaState = { ...state, players, doused, doomed, ...(state.cult ? { cult } : {}), forgedWills: wills, cleaned };
   const dead = applyDeaths(withLives, record.deaths, 'night');
   const rulings: GameEvent[] = Object.entries(state.choices.rulings ?? {}).map(([player, ruling]) => ({
     kind: 'free-text-ruling',

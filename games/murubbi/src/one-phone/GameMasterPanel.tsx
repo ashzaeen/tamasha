@@ -13,6 +13,8 @@ export interface GameMasterPanelProps {
   /** Returns whether the engine took it. */
   dispatch: (action: MurubbiAction) => boolean;
   onDone: () => void;
+  /** One phone: the current prompt's card id, so it can be removed for good. */
+  promptId?: string | null;
 }
 
 const EXTEND_MS = 30_000;
@@ -21,7 +23,7 @@ const EXTEND_MS = 30_000;
  * Spec, "Play modes and round flow": the game master can skip prompts, extend
  * the timer, restart a round, adjust scores and end the game. Sits on a paper Sheet.
  */
-export function GameMasterPanel({ locale, table, dispatch, onDone }: GameMasterPanelProps) {
+export function GameMasterPanel({ locale, table, dispatch, onDone, promptId }: GameMasterPanelProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const [ending, setEnding] = useState(false);
   const inRound = table.phase !== 'result' && table.phase !== 'rishta' && table.phase !== 'over';
@@ -39,6 +41,17 @@ export function GameMasterPanel({ locale, table, dispatch, onDone }: GameMasterP
           <Key label={L(copy.extendTimer)} variant="primary" onPress={() => act({ type: 'extendTimer', ms: EXTEND_MS })} style={styles.key} />
         ) : null}
         {inRound ? <Key label={L(copy.restartRound)} variant="primary" onPress={() => act({ type: 'restartRound' })} style={styles.key} /> : null}
+        {inRound && promptId ? (
+          <Key
+            label={L(copy.removePrompt)}
+            variant="primary"
+            onPress={() => {
+              // Spec, "Cards and decks": the host can remove any card. Skip first, so the old prompt sits in the discard pile when it is removed.
+              if (dispatch({ type: 'skipPrompt' })) act({ type: 'removeCard', cardId: promptId });
+            }}
+            style={styles.key}
+          />
+        ) : null}
       </View>
 
       {table.phase === 'submitting' && !table.twist && table.suddenDeath === null && table.players.every((p) => !p.answered) ? (
@@ -90,6 +103,6 @@ const styles = StyleSheet.create({
   key: { flexGrow: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   name: { ...type.title, color: c.ink, flex: 1 },
-  score: { ...type.title, color: c.ink, minWidth: 28, textAlign: 'center' },
+  score: { ...type.title, color: c.ink, minWidth: space[5], textAlign: 'center' },
   body: { ...type.body, color: c.ink },
 });

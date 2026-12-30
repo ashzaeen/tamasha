@@ -2,7 +2,7 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { colors, space, SpeechBubble, type } from '@tamasha/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { copy, joinNames } from '../copy';
+import { copy, joinNames, num } from '../copy';
 import type { MurubbiAction, MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
 import { canStartNext } from '../flow/own-phones';
@@ -26,6 +26,15 @@ export function useNow(): number {
   return now;
 }
 
+/** The full length of a countdown, taken from the first time this phone saw its deadline. */
+export function useTotalSeconds(deadline: number | null, now: number): number | null {
+  const [seen, setSeen] = useState<{ deadline: number | null; total: number | null }>({ deadline: null, total: null });
+  useEffect(() => {
+    if (deadline !== seen.deadline) setSeen({ deadline, total: deadline === null ? null : Math.max(1, Math.ceil((deadline - now) / 1000)) });
+  }, [deadline, now, seen.deadline]);
+  return deadline === seen.deadline ? seen.total : null;
+}
+
 export interface PlayerPhoneProps {
   locale: Locale;
   /** This player's own view: engine.view(state, { kind: 'player', playerId: me }). */
@@ -46,6 +55,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
   const L = (t: { bn: string; en: string }) => t[locale];
   const now = useNow();
   const [error, setError] = useState<string | null>(null);
+  const [choice, setChoice] = useState<string | null>(null);
   useEffect(() => {
     if (!error) return;
     const id = setTimeout(() => setError(null), 3500);
@@ -54,6 +64,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
   const go = (a: MurubbiAction) => {
     Promise.resolve(send(a)).catch(() => setError(L(copy.sendFailed)));
   };
+  const total = useTotalSeconds(view.phase === 'submitting' ? view.deadline : null, now);
   const you = view.you;
   const eyebrow = L(copy.round(view.roundNumber));
   const key = `${view.roundNumber}`;
@@ -88,7 +99,7 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
           mine={view}
           turn={me}
           now={now}
-          totalSeconds={null}
+          totalSeconds={total}
           corner={corner}
           holdToSee={false}
           {...(innocent ? { headline: L(copy.ashcheTitle), playLabel: L(copy.ashcheSwap) } : {})}
@@ -113,13 +124,27 @@ export function PlayerPhone({ locale, view, me, send, corner, endKeys }: PlayerP
     );
   } else if (view.phase === 'vote') {
     const voted = view.voted.includes(me);
+    const mine = you?.answer?.join('\u0000');
     body = (
       <Stage eyebrow={`${eyebrow} · ${L(copy.groupJudge)}`} corner={corner}>
         <Text style={styles.big}>{voted ? L(copy.voted) : L(copy.yourVote)}</Text>
         {view.prompt ? <PromptCard text={view.prompt.text} /> : null}
-        {view.answers.map((a, i) => (
-          <AnswerCard key={a.id} text={a.parts.join(' / ')} onPress={() => go({ type: 'vote', playerId: me, answerId: a.id })} enterDelay={i * 50} />
-        ))}
+        {view.answers
+          // Not for your own card (spec, "Judging"). This phone is private, so leaving it out reveals nothing.
+          .filter((a) => a.parts.join('\u0000') !== mine)
+          .map((a, i) => (
+            <AnswerCard
+              key={a.id}
+              text={view.twist?.blackout ? `? ${num(i + 1, locale)}` : a.parts.join(' / ')}
+              blank={!!view.twist?.blackout}
+              selected={choice === a.id}
+              onPress={() => {
+                setChoice(a.id);
+                go({ type: 'vote', playerId: me, answerId: a.id });
+              }}
+              enterDelay={i * 50}
+            />
+          ))}
       </Stage>
     );
   } else if (view.phase === 'nalish') {

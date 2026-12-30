@@ -49,6 +49,7 @@ export function MurubbiScreen({ locale, onExit, rooms }: GameScreenProps) {
         customAnswers: draft.customAnswers,
       }));
     } catch (e) {
+      // Engine reasons are English-only; the screen says it in the reader's language.
       setError(e instanceof Error ? e.message : String(e));
     }
   };

@@ -9,6 +9,10 @@ Now: Phase 4 follow-ups (timer coil and heckles on own phones, TV extras), then 
 - [ ] Phase 4: everyone's phones. Done: lobby with QR and approvals, the player phone for every phase (shared with the host phone), the TV first pass, presence to disconnect/rejoin, a room test proving each phone gets only its own view. Not yet tested live: no Supabase project exists
 - [ ] Phase 5: finish
 
+## Spec review (this run)
+- Fixed: the one-phone "who shouted?" list left out the writer (a leak); engine errors showed in English (now one localized line); own-phone Nalish key showed after the window was taken; own-phone vote listed your own answer and ignored the Current Gese dark; ad hoc sizes replaced with tokens; TV names joined per language
+- Kept: on one phone, tapping a voter's own card is refused, which tells the table it was theirs (the voter pointed at it). See Questions for the Murubbi Engineer
+
 ## Questions for the product manager
 - Q: Passing the phone takes longer than the 5-second Nalish window on one phone | Options: freeze the window once someone taps "Nalish!" / keep it strict at 5 s | Chose: freeze it (the screen pauses the game while the caller picks a name, and "Nobody" resumes it), so the 5 seconds are for shouting, not passing
 - Q: The game's English name: meta and the design system say "Uncle Heard That", but this builder's brief says the game is never called by any other name | Options: "Murubbi Shune Felbe" in both languages / keep "Uncle Heard That" in English | Chose: the game's own screens say "Murubbi Shune Felbe" in English; meta.ts (shown on home) is unchanged until you rule

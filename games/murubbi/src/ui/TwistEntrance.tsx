@@ -1,4 +1,4 @@
-import { colors, fireHaptic, fonts, Key, radius, space, spring, stroke, timing, type } from '@tamasha/ui';
+import { colors, fireHaptic, Key, radius, space, spring, stroke, timing, type } from '@tamasha/ui';
 import { useEffect, useRef } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     gap: space[3],
   },
   kicker: { ...type.title, color: c.marigold },
-  name: { fontFamily: fonts.display, fontSize: 40, lineHeight: 50, color: c.paperBright },
-  summary: { ...type.title, fontSize: 19, lineHeight: 27, color: c.paperBright },
+  name: { ...type.headline, color: c.paperBright },
+  summary: { ...type.title, color: c.paperBright },
   key: { alignSelf: 'stretch' },
 });

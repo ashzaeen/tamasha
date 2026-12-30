@@ -1,4 +1,4 @@
-import { colors, space, type, Wall } from '@tamasha/ui';
+import { colors, Sky, SKY_SIZE, space, type, Wall } from '@tamasha/ui';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,19 +15,28 @@ export interface StageProps {
   footer?: ReactNode;
   /** Turn off scrolling when the body must not move (hold-to-see). */
   scroll?: boolean;
+  /** Arrival screens (lobby, end) get the sky over the wall; working screens stay on the plain wall. */
+  scene?: boolean;
 }
 
 /**
  * A working screen: the plain wall, a top bar, the body and a footer in
  * thumb reach (design system: working screens stay calm on the wall).
  */
-export function Stage({ eyebrow, corner, children, footer, scroll = true }: StageProps) {
+export function Stage({ eyebrow, corner, children, footer, scroll = true, scene = false }: StageProps) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.screen}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Wall width={width} height={height} seed={7} />
+        {scene ? (
+          <>
+            <Sky width={width} />
+            <Wall width={width} height={Math.max(0, height - (width * SKY_SIZE.height) / SKY_SIZE.width)} seed={7} ledge />
+          </>
+        ) : (
+          <Wall width={width} height={height} seed={7} />
+        )}
       </View>
       <View style={[styles.top, { paddingTop: insets.top + space[2] }]}>
         <Text style={styles.eyebrow} numberOfLines={1}>

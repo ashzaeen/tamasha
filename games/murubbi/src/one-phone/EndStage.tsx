@@ -1,6 +1,6 @@
 import type { Locale, PlayerId } from '@tamasha/core';
-import { Chip, ChipRow, colors, Key, ScoreBoard, space, Stamp, type } from '@tamasha/ui';
-import { StyleSheet, Text, View } from 'react-native';
+import { Chip, ChipRow, colors, Key, ScoreBoard, SKY_SIZE, space, Stamp, type } from '@tamasha/ui';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { copy, joinNames, num } from '../copy';
 import { TITLES, type MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
@@ -28,6 +28,9 @@ export interface EndStageProps {
  */
 export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, darePicker, keys = true }: EndStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
+  const { width } = useWindowDimensions();
+  // The winner's stamp hangs in the sky; everything to read starts on the wall below it.
+  const skyRoom = (width * SKY_SIZE.height) / SKY_SIZE.width - space[6] - space[4];
   const end = table.end;
   if (!end) return null;
   const name = (id: PlayerId | 'aunty') => (id === 'aunty' ? L(copy.aunty) : nameIn(table, id));
@@ -38,6 +41,7 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, dar
 
   return (
     <Stage
+      scene
       eyebrow={L(copy.gameOver)}
       footer={
         keys ? (
@@ -48,7 +52,9 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, dar
         ) : undefined
       }
     >
-      <Stamp text={L(copy.winnerIs(winners))} tone="cleared" size="large" rotate={-3} style={styles.stamp} />
+      <View style={[styles.sky, { minHeight: skyRoom }]}>
+        <Stamp text={L(copy.winnerIs(winners))} tone="cleared" size="large" rotate={-3} style={styles.stamp} />
+      </View>
 
       <ScoreBoard
         title={L(copy.scores)}
@@ -113,10 +119,11 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, dar
 }
 
 const styles = StyleSheet.create({
+  sky: { justifyContent: 'flex-start' },
   stamp: { marginVertical: space[4] },
   block: { gap: space[3] },
   head: { ...type.title, color: c.marigold },
-  title: { gap: 2 },
+  title: { gap: space[1] },
   titleName: { ...type.title, color: c.paper },
   titleWho: { ...type.body, color: c.paper },
   muted: { ...type.body, color: c.textMuted },

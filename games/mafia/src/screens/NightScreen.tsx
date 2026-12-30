@@ -1,0 +1,179 @@
+import type { Locale, PlayerId } from '@tamasha/core';
+import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ROLE_CATALOG, TEAM_NAMES, type MafiaState, type NightResult } from '../engine';
+import { FAKE_PAUSE_MS, informResult, legalTargets, nightCalls, recordCall, type NightCall } from '../flow/night';
+import { CLOSE_EYES, DAWN, GO_BACK_TO_SLEEP, WAKE_LINES, WHO_DEFAULT } from '../lines/night';
+import { num, s } from '../strings';
+import { c } from './parts';
+
+export interface NightScreenProps {
+  locale: Locale;
+  game: MafiaState;
+  /** One seed for the whole night: the dry run for results and the dawn resolution use it. */
+  seed: number;
+  onGame: (game: MafiaState) => void;
+  onDawn: () => void;
+}
+
+type Stage = { kind: 'intro' } | { kind: 'call'; index: number } | { kind: 'result'; index: number; result: NightResult } | { kind: 'dawn' };
+
+/**
+ * The host's night (spec "Screen flows: stage 1" step 5): one role per screen,
+ * a large script line, tap a target, Next. A working screen: wall, calm.
+ */
+export function NightScreen({ locale, game, seed, onGame, onDawn }: NightScreenProps) {
+  const [calls] = useState<NightCall[]>(() => nightCalls(game));
+  const [stage, setStage] = useState<Stage>({ kind: 'intro' });
+  const [pick, setPick] = useState<PlayerId | null | undefined>(undefined);
+  const [fakeReady, setFakeReady] = useState(false);
+  const nightNo = game.phase.kind === 'night' ? game.phase.night : game.nightCount;
+  const name = (id: PlayerId) => game.players.find((p) => p.id === id)?.name ?? '';
+
+  const call = stage.kind === 'call' ? calls[stage.index] : undefined;
+  useEffect(() => {
+    if (call?.kind !== 'fake') return;
+    setFakeReady(false);
+    const t = setTimeout(() => setFakeReady(true), FAKE_PAUSE_MS);
+    return () => clearTimeout(t);
+  }, [call]);
+
+  const goTo = (index: number) => {
+    setPick(undefined);
+    setStage(index < calls.length ? { kind: 'call', index } : { kind: 'dawn' });
+  };
+
+  const record = (index: number, c0: NightCall) => {
+    let next = game;
+    if (c0.kind === 'act' && pick !== undefined) {
+      next = recordCall(game, c0, pick, seed);
+      onGame(next);
+    }
+    const result = pick ? informResult(next, c0, seed) : null;
+    if (result) {
+      setPick(undefined);
+      setStage({ kind: 'result', index, result });
+    } else goTo(index + 1);
+  };
+
+  const header = (
+    <Text style={[type.label, styles.muted]}>
+      {`${s.night[locale]} ${num(nightNo, locale)}`}
+    </Text>
+  );
+
+  if (stage.kind === 'intro' || stage.kind === 'dawn') {
+    const intro = stage.kind === 'intro';
+    return (
+      <View style={styles.screen}>
+        {header}
+        <View style={styles.middle}>
+          <Text accessibilityRole="header" style={[type.headline, styles.paper]}>
+            {(intro ? CLOSE_EYES : DAWN)[locale]}
+          </Text>
+          {!intro && <Text style={[type.body, styles.muted]}>{s.sureDawn[locale]}</Text>}
+        </View>
+        <Key label={intro ? s.next[locale] : s.toDawn[locale]} variant={intro ? 'primary' : 'start'} onPress={intro ? () => goTo(0) : onDawn} />
+      </View>
+    );
+  }
+
+  if (stage.kind === 'result') {
+    return (
+      <View style={styles.screen}>
+        {header}
+        <View style={styles.middle}>
+          <Text style={[type.body, styles.muted]}>{s.signalSilently[locale]}</Text>
+          <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[type.title, styles.paper]}>
+            {resultText(stage.result, locale, name)}
+          </Text>
+          <Text style={[type.body, styles.muted]}>{GO_BACK_TO_SLEEP[locale]}</Text>
+        </View>
+        <Key label={s.next[locale]} onPress={() => goTo(stage.index + 1)} />
+      </View>
+    );
+  }
+
+  if (!call) return null;
+  const roleName = call.role === 'mafia' ? TEAM_NAMES.mafia : ROLE_CATALOG[call.role].name;
+  const line = WAKE_LINES[call.role] ?? WHO_DEFAULT;
+  const targets = call.kind === 'act' ? legalTargets(game, call) : [];
+
+  return (
+    <View style={styles.screen}>
+      {header}
+      <View style={styles.roleTag}>
+        <Text style={[type.key, styles.ink]}>{roleName[locale]}</Text>
+        {call.kind === 'act' && call.actor && <Text style={[type.label, styles.ink]}>{name(call.actor)}</Text>}
+      </View>
+      <Text accessibilityRole="header" style={[type.title, styles.paper]}>
+        {line[locale]}
+      </Text>
+
+      {call.kind === 'fake' ? (
+        <View style={styles.middle}>
+          <Text style={[type.body, styles.muted]}>{s.fakeHint[locale]}</Text>
+        </View>
+      ) : (
+        <ScrollView style={styles.list} contentContainerStyle={styles.grid}>
+          {targets.map((id) => (
+            <Chip key={id} label={name(id)} picked={pick === id} onPress={() => setPick(id)} />
+          ))}
+          <Chip label={s.nobody[locale]} picked={pick === null} onPress={() => setPick(null)} dashed />
+        </ScrollView>
+      )}
+
+      {call.kind === 'fake' ? (
+        <Key label={fakeReady ? s.next[locale] : s.waitALittle[locale]} onPress={() => goTo(stage.index + 1)} disabled={!fakeReady} />
+      ) : (
+        <Key label={s.recordPick[locale]} onPress={() => record(stage.index, call)} disabled={pick === undefined} />
+      )}
+    </View>
+  );
+}
+
+function resultText(r: NightResult, locale: Locale, name: (id: PlayerId) => string): string {
+  const list = (ids: readonly PlayerId[]) => (ids.length ? ids.map(name).join(', ') : s.noOne[locale]);
+  switch (r.kind) {
+    case 'detective':
+      return `${name(r.target)}: ${(r.reads === 'town' ? s.signalTown : s.signalAntiTown)[locale]}`;
+    case 'lookout':
+      return `${name(r.target)}. ${s.visitors[locale]} ${list(r.visitors)}`;
+    case 'tracker':
+      return `${name(r.target)}. ${s.visited[locale]} ${list(r.visited)}`;
+    case 'consigliere':
+      return `${name(r.target)}. ${s.theirRole[locale]} ${ROLE_CATALOG[r.role].name[locale]}`;
+  }
+}
+
+function Chip({ label, picked, onPress, dashed }: { label: string; picked: boolean; onPress: () => void; dashed?: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: picked }}
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={[styles.chip, picked ? styles.chipOn : styles.chipOff, dashed && !picked ? styles.dashed : null]}
+    >
+      <Text style={[type.body, { color: picked ? c.ink : c.paper }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: c.wall, padding: space[4], gap: space[4] },
+  middle: { flex: 1, justifyContent: 'center', gap: space[3] },
+  list: { flex: 1 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2], paddingVertical: space[2] },
+  paper: { color: c.paper },
+  muted: { color: c.textMuted },
+  ink: { color: c.ink },
+  roleTag: { alignSelf: 'flex-start', backgroundColor: c.paper, borderColor: c.ink, borderWidth: stroke.control, borderRadius: radius.small, paddingHorizontal: space[3], paddingVertical: space[1] },
+  chip: { minHeight: minTap, minWidth: minTap * 2, paddingHorizontal: space[4], borderRadius: radius.switch, borderWidth: stroke.control, justifyContent: 'center', alignItems: 'center' },
+  chipOn: { backgroundColor: c.marigold, borderColor: c.ink },
+  chipOff: { borderColor: c.paper },
+  dashed: { borderStyle: 'dashed' },
+});

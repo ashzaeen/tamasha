@@ -1,0 +1,225 @@
+import type { Locale, PlayerId } from '@tamasha/core';
+import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ROLE_CATALOG, votingAllowedToday, type MafiaAction, type MafiaState, type RoleId } from '../engine';
+import { clock, morningNews, proxyFor, revealedCard, secondsLeft, unrevealedMayors, voteFacts } from '../flow/day';
+import { num, s } from '../strings';
+import { c, PaperCard } from './parts';
+
+/** Last words: a short timer for the voted-out player (Table rulings: Last words). */
+export const LAST_WORDS_SECONDS = 30;
+
+export interface DayScreenProps {
+  locale: Locale;
+  game: MafiaState;
+  dispatch: (action: MafiaAction) => void;
+}
+
+/** Ticks once a second while mounted; the clock is read here, never inside the engine. */
+function useNow(active: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [active]);
+  return now;
+}
+
+/**
+ * Day on one phone with a host (spec "Day"; "Screen flows: stage 1" steps 6-8):
+ * morning news one headline at a time, then a table-safe discussion screen,
+ * then the host taps who is out.
+ */
+export function DayScreen({ locale, game, dispatch }: DayScreenProps) {
+  const [headline, setHeadline] = useState(0);
+  const news = morningNews(game);
+  const step = game.phase.kind === 'day' ? game.phase.step : null;
+  const dayNo = game.phase.kind === 'day' ? game.phase.day : game.dayCount;
+  const name = (id: PlayerId) => game.players.find((p) => p.id === id)?.name ?? '';
+  const roleName = (r: string | null) => (r ? ROLE_CATALOG[r as RoleId].name[locale] : null);
+
+  if (!step) return null;
+  const tag = <Text style={[type.label, styles.muted]}>{`${s.day[locale]} ${num(dayNo, locale)}`}</Text>;
+
+  // 1. Morning newspaper: the host taps through one headline at a time.
+  if (step.kind === 'discussion' && headline < news.length) {
+    const h = news[headline]!;
+    const last = headline === news.length - 1;
+    return (
+      <View style={styles.screen}>
+        <Text style={[type.label, styles.muted]}>{s.morning[locale]}</Text>
+        <View style={styles.middle}>
+          <PaperCard>
+            {h.kind === 'death' ? (
+              <>
+                <Text accessibilityRole="header" style={[type.headline, styles.ink]}>{h.name}</Text>
+                <Text style={[type.title, styles.ink]}>{s.died[locale]}</Text>
+                {h.revealed && <Text style={[type.body, styles.ink]}>{`${s.wasCard[locale]} ${roleName(h.revealed)}`}</Text>}
+              </>
+            ) : (
+              <Text accessibilityRole="header" style={[type.title, styles.ink]}>
+                {(h.kind === 'nobody-died' ? s.nobodyDied : s.quietNight)[locale]}
+              </Text>
+            )}
+          </PaperCard>
+        </View>
+        <Key label={last ? s.toDay[locale] : s.nextHeadline[locale]} onPress={() => setHeadline(headline + 1)} />
+      </View>
+    );
+  }
+
+  if (step.kind === 'discussion') return <Discussion locale={locale} game={game} dispatch={dispatch} tag={tag} />;
+
+  // 4. The vote: the group counts hands and the host taps who is out, or nobody.
+  if (step.kind === 'voting') {
+    const facts = voteFacts(game);
+    const candidates = step.candidates ?? game.players.filter((p) => p.alive).map((p) => p.id);
+    const mayors = unrevealedMayors(game);
+    return (
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+        {tag}
+        <Text accessibilityRole="header" style={[type.title, styles.paper]}>{s.voteTitle[locale]}</Text>
+        <Text style={[type.body, styles.muted]}>
+          {game.settings.houseRules.votesNeeded === 'majority' ? `${s.votesNeeded[locale]}: ${num(facts.majority, locale)}` : s.mostVotes[locale]}
+        </Text>
+        {facts.extra.map((x) => (
+          <Text key={x.player} style={[type.label, styles.warn]}>{`${name(x.player)} ${s.countsAs[locale]} ${num(x.weight, locale)}`}</Text>
+        ))}
+        <View style={styles.grid}>
+          {candidates.map((id) => (
+            <Tap key={id} label={name(id)} onPress={() => dispatch({ type: 'vote-out', target: id })} />
+          ))}
+          <Tap label={s.nobody[locale]} dashed onPress={() => dispatch({ type: 'vote-out', target: null })} />
+        </View>
+        {mayors.map((id) => (
+          <Key key={id} label={`${s.mayorReveals[locale]}: ${name(id)}`} variant="ready" onPress={() => dispatch({ type: 'reveal-mayor', player: id })} />
+        ))}
+        <Key label={s.undo[locale]} variant="quiet" onPress={() => dispatch({ type: 'undo' })} />
+      </ScrollView>
+    );
+  }
+
+  // 5. Verdict: the Proxy may step in openly before the card is shown. Every vote-out passes here, so the table learns nothing.
+  if (step.kind === 'verdict') {
+    const proxy = proxyFor(game, step.accused);
+    return (
+      <View style={styles.screen}>
+        {tag}
+        <View style={styles.middle}>
+          <Text accessibilityRole="header" style={[type.headline, styles.paper]}>{name(step.accused)}</Text>
+          <Text style={[type.body, styles.muted]}>{s.proxyAsk[locale]}</Text>
+        </View>
+        {proxy && <Key label={`${s.proxySteps[locale]}: ${name(proxy)}`} variant="ready" onPress={() => dispatch({ type: 'proxy-step-in', proxy })} />}
+        <Key label={proxy ? s.noProxy[locale] : s.confirmOut[locale]} variant="start" onPress={() => dispatch({ type: 'confirm-vote-out' })} />
+        <Key label={s.undo[locale]} variant="quiet" onPress={() => dispatch({ type: 'undo' })} />
+      </View>
+    );
+  }
+
+  // After the vote: last words, card if the house rules show it, then night.
+  return <AfterVote locale={locale} game={game} dispatch={dispatch} tag={tag} eliminated={step.eliminated} lastWords={step.lastWords} name={name} roleName={roleName} />;
+}
+
+function Discussion({ locale, game, dispatch, tag }: DayScreenProps & { tag: React.ReactNode }) {
+  const [endsAt, setEndsAt] = useState(() => Date.now() + game.settings.houseRules.discussionMinutes * 60_000);
+  const now = useNow(true);
+  const left = secondsLeft(endsAt, now);
+  const canVote = votingAllowedToday(game);
+  const alive = game.players.filter((p) => p.alive);
+  return (
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      {tag}
+      <View style={styles.timer} accessibilityLiveRegion="polite">
+        <Text style={[type.logo, left === 0 ? styles.warn : styles.paper]}>{left === 0 ? s.timeUp[locale] : clockText(left, locale)}</Text>
+      </View>
+      <Key label={s.addMinute[locale]} variant="quiet" onPress={() => setEndsAt(Math.max(endsAt, Date.now()) + 60_000)} />
+      <Text style={[type.label, styles.muted]}>{`${s.alive[locale]} (${num(alive.length, locale)})`}</Text>
+      <View style={styles.grid}>
+        {alive.map((p) => (
+          <View key={p.id} style={styles.aliveChip}>
+            <Text style={[type.body, styles.paper]}>{p.name}</Text>
+          </View>
+        ))}
+      </View>
+      {canVote ? (
+        <Key label={s.startVote[locale]} onPress={() => dispatch({ type: 'start-vote' })} />
+      ) : (
+        <>
+          <Text style={[type.body, styles.muted]}>{s.talkOnly[locale]}</Text>
+          <Key label={s.endDay[locale]} onPress={() => dispatch({ type: 'end-day' })} />
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+function clockText(seconds: number, locale: Locale): string {
+  const t = clock(seconds);
+  return locale === 'bn' ? t.replace(/\d/g, (d) => num(Number(d), 'bn')) : t;
+}
+
+function AfterVote({
+  locale,
+  game,
+  dispatch,
+  tag,
+  eliminated,
+  lastWords,
+  name,
+  roleName,
+}: DayScreenProps & { tag: React.ReactNode; eliminated: PlayerId | null; lastWords: PlayerId | null; name: (id: PlayerId) => string; roleName: (r: string | null) => string | null }) {
+  const [endsAt] = useState(() => Date.now() + LAST_WORDS_SECONDS * 1000);
+  const now = useNow(!!lastWords);
+  const left = secondsLeft(endsAt, now);
+  const card = eliminated ? roleName(revealedCard(game, eliminated)) : null;
+  return (
+    <View style={styles.screen}>
+      {tag}
+      <View style={styles.middle}>
+        {eliminated ? (
+          <PaperCard>
+            <Text accessibilityRole="header" style={[type.headline, styles.ink]}>{name(eliminated)}</Text>
+            <Text style={[type.title, styles.ink]}>{s.isOut[locale]}</Text>
+            {card && <Text style={[type.body, styles.ink]}>{`${s.wasCard[locale]} ${card}`}</Text>}
+          </PaperCard>
+        ) : (
+          <Text accessibilityRole="header" style={[type.title, styles.paper]}>{s.nobodyOut[locale]}</Text>
+        )}
+        {lastWords && (
+          <View style={styles.timer} accessibilityLiveRegion="polite">
+            <Text style={[type.label, styles.muted]}>{s.lastWords[locale]}</Text>
+            <Text style={[type.headline, left === 0 ? styles.warn : styles.paper]}>{left === 0 ? s.timeUp[locale] : clockText(left, locale)}</Text>
+          </View>
+        )}
+      </View>
+      <Key label={s.endDay[locale]} onPress={() => dispatch({ type: 'end-day' })} />
+      <Key label={s.undo[locale]} variant="quiet" onPress={() => dispatch({ type: 'undo' })} />
+    </View>
+  );
+}
+
+function Tap({ label, onPress, dashed }: { label: string; onPress: () => void; dashed?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.tap, dashed && styles.dashed, { transform: [{ translateY: pressed ? 3 : 0 }] }]}>
+      <Text style={[type.key, styles.paper]} numberOfLines={1}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: c.wall, padding: space[4], gap: space[3] },
+  scroll: { flex: 1, backgroundColor: c.wall },
+  content: { padding: space[4], gap: space[3], paddingBottom: space[6] },
+  middle: { flex: 1, justifyContent: 'center', gap: space[4] },
+  paper: { color: c.paper },
+  muted: { color: c.textMuted },
+  warn: { color: c.marigold },
+  ink: { color: c.ink },
+  timer: { alignItems: 'center', paddingVertical: space[3] },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  aliveChip: { minHeight: minTap, paddingHorizontal: space[3], borderRadius: radius.round, borderWidth: stroke.detail, borderColor: c.paper, justifyContent: 'center' },
+  tap: { minHeight: minTap + space[3], minWidth: minTap * 2, paddingHorizontal: space[4], borderRadius: radius.switch, borderWidth: stroke.control, borderColor: c.paper, justifyContent: 'center', alignItems: 'center' },
+  dashed: { borderStyle: 'dashed' },
+});

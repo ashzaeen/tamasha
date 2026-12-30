@@ -1,18 +1,19 @@
 import type { GameScreenProps } from '@tamasha/core';
-import { Key, space, type } from '@tamasha/ui';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { DEFAULT_SETTINGS, type HouseRules, type MafiaState, type PresetId } from './engine';
+import { DEFAULT_SETTINGS, type HouseRules, type MafiaAction, type MafiaState, type PresetId } from './engine';
 import { startDeal, type DealState } from './flow/deal';
 import { act, seatCard, startGame } from './flow/game';
 import { emptyDraft, toPlayers, type PlayersDraft } from './flow/players';
+import { dawn } from './flow/night';
+import { DayScreen } from './screens/DayScreen';
 import { DealScreen } from './screens/DealScreen';
+import { EndScreen } from './screens/EndScreen';
 import { HouseRulesScreen } from './screens/HouseRulesScreen';
-import { c } from './screens/parts';
+import { NightScreen } from './screens/NightScreen';
 import { PlayersScreen } from './screens/PlayersScreen';
 import { RolesScreen } from './screens/RolesScreen';
 import { UnlockScreen } from './screens/UnlockScreen';
-import { numberedName, s } from './strings';
+import { numberedName } from './strings';
 
 type Step =
   | { kind: 'players' }
@@ -20,14 +21,15 @@ type Step =
   | { kind: 'rules' }
   | { kind: 'deal'; deal: DealState }
   | { kind: 'unlock' }
-  | { kind: 'host' };
+  | { kind: 'play' };
 
 /** Fresh randomness for each deal. Read here, outside the engine, and passed in through EngineContext. */
 const seed = () => Math.floor(Math.random() * 2 ** 31);
 
 /**
  * Mafia root screen: owns every step inside the game (spec "Screen flows: stage 1").
- * One phone, human host: Players -> Roles -> House rules + PIN -> Deal -> PIN unlock -> host.
+ * One phone, human host: Players -> Roles -> House rules + PIN -> Deal -> PIN unlock
+ * -> night and day until someone wins -> End.
  */
 export function MafiaScreen({ locale, onExit }: GameScreenProps) {
   const [draft, setDraft] = useState<PlayersDraft>(emptyDraft);
@@ -36,6 +38,8 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
   const [pin, setPin] = useState('');
   const [game, setGame] = useState<MafiaState | null>(null);
   const [step, setStep] = useState<Step>({ kind: 'players' });
+  // One seed per night: the host's result signals and the dawn resolution must agree.
+  const [nightSeed, setNightSeed] = useState(seed);
   const players = toPlayers(draft, (i) => numberedName(i, locale));
 
   const deal = () => {
@@ -43,6 +47,16 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
     const state = startGame(settings, players, seed(), Date.now());
     setGame(state);
     setStep({ kind: 'deal', deal: startDeal(state.players.length) });
+  };
+
+  /** Host actions go through the engine; an illegal one leaves the game as it was. */
+  const dispatch = (action: MafiaAction) => {
+    if (!game) return;
+    try {
+      setGame(act(game, action, seed(), Date.now()));
+    } catch {
+      // The screens only offer legal actions; a stale tap is ignored.
+    }
   };
 
   switch (step.kind) {
@@ -89,18 +103,37 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
         />
       );
     case 'unlock':
-      return <UnlockScreen locale={locale} pin={pin} onUnlock={() => setStep({ kind: 'host' })} />;
-    case 'host':
       return (
-        <View style={styles.screen}>
-          <Text style={[type.title, styles.title]}>{s.nightSoon[locale]}</Text>
-          <Key label={s.back[locale]} variant="quiet" onPress={() => setStep({ kind: 'players' })} />
-        </View>
+        <UnlockScreen
+          locale={locale}
+          pin={pin}
+          onUnlock={() => {
+            if (game?.phase.kind === 'deal') dispatch({ type: 'start' });
+            setStep({ kind: 'play' });
+          }}
+        />
       );
+    case 'play':
+      if (!game) return null;
+      if (game.phase.kind === 'night') {
+        return (
+          <NightScreen
+            key={`night-${game.phase.night}`}
+            locale={locale}
+            game={game}
+            seed={nightSeed}
+            onGame={setGame}
+            onDawn={() => {
+              setGame(dawn(game, nightSeed, Date.now()));
+              setNightSeed(seed());
+            }}
+          />
+        );
+      }
+      if (game.phase.kind === 'day') return <DayScreen key={`day-${game.phase.day}`} locale={locale} game={game} dispatch={dispatch} />;
+      if (game.phase.kind === 'over') {
+        return <EndScreen locale={locale} game={game} onAgain={deal} onPlayers={() => setStep({ kind: 'players' })} />;
+      }
+      return null;
   }
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: c.wall, padding: space[4], gap: space[5], justifyContent: 'center' },
-  title: { color: c.paper },
-});

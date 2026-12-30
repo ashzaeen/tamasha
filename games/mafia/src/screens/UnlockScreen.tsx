@@ -13,13 +13,15 @@ export interface UnlockScreenProps {
   onUnlock: () => void;
   /** A forgotten PIN was reset by a long hold (spec "Host mode"). The caller saves it and warns the table. */
   onPinReset?: (newPin: string) => void;
+  /** Back out without unlocking (host tools opened from the table-safe day screen). */
+  onCancel?: () => void;
 }
 
 /**
  * The host unlocks with the PIN: after the deal (Dealing on one phone, step 5),
  * and whenever the screen locked (Host mode: closed or left idle).
  */
-export function UnlockScreen({ locale, pin, onUnlock, onPinReset }: UnlockScreenProps) {
+export function UnlockScreen({ locale, pin, onUnlock, onPinReset, onCancel }: UnlockScreenProps) {
   const [attempt, setAttempt] = useState('');
   const [wrong, setWrong] = useState(false);
   const [mode, setMode] = useState<'enter' | 'new'>('enter');
@@ -80,6 +82,7 @@ export function UnlockScreen({ locale, pin, onUnlock, onPinReset }: UnlockScreen
         </Text>
       )}
       <Key label={s.unlock[locale]} onPress={tryUnlock} disabled={attempt.length < PIN_LENGTH} />
+      {onCancel && <Key label={s.cancel[locale]} variant="quiet" onPress={onCancel} />}
       {onPinReset && (
         <Pressable
           accessibilityRole="button"

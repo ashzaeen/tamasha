@@ -1,10 +1,12 @@
 import type { Locale, PlayerId } from '@tamasha/core';
 import { Chip, ChipRow, colors, Key, ScoreBoard, SKY_SIZE, space, Stamp, type } from '@tamasha/ui';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { copy, joinNames, num } from '../copy';
 import { TITLES, type MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
 import { AnswerCard, blankFill, PromptCard } from '../ui/Cards';
+import { filledLine } from '../ui/blanks';
+import { ShareCard } from '../ui/ShareCard';
 import { Stage } from '../ui/Stage';
 
 const c = colors('blackout');
@@ -100,6 +102,24 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, dar
               </View>
             );
           })}
+        </View>
+      ) : null}
+
+      {end.shareImage ? (
+        <View style={styles.block}>
+          <ShareCard locale={locale} promptText={end.shareImage.promptText} text={end.shareImage.text} writerName={end.shareImage.writerName} />
+          {keys ? (
+            <Key
+              label={L(copy.shareKey)}
+              variant="quiet"
+              onPress={() => {
+                const img = end.shareImage;
+                if (!img) return;
+                const by = img.writerName ? ` (${L(copy.shareBy(img.writerName))})` : '';
+                void Share.share({ message: `${filledLine(img.promptText, img.text)}${by}\n${L(copy.shareFooter)}` }).catch(() => undefined);
+              }}
+            />
+          ) : null}
         </View>
       ) : null}
 

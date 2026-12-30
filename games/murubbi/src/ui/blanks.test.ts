@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blankFill, promptPieces } from './blanks';
+import { blankFill, filledLine, promptPieces } from './blanks';
 
 // Spec, "Ending and edge cases": the best answers replay as they were played.
 describe('Best answers replay inside the prompt', () => {
@@ -15,5 +15,14 @@ describe('Best answers replay inside the prompt', () => {
   it('gives nothing to fill when the prompt has no blank', () => {
     expect(blankFill('Say something nice.', 'no')).toEqual([]);
     expect(promptPieces('Say something nice.')).toHaveLength(1);
+  });
+});
+
+// Spec, "Ending and edge cases": the shareable top answer.
+describe('filled line', () => {
+  it('reads the prompt with the answer in its blanks', () => {
+    expect(filledLine('Nani found ____ in my bag.', 'a love letter')).toBe('Nani found a love letter in my bag.');
+    expect(filledLine('____ beats ____.', 'Biryani / a wedding')).toBe('Biryani beats a wedding.');
+    expect(filledLine('Say something.', 'no')).toBe('Say something. no');
   });
 });

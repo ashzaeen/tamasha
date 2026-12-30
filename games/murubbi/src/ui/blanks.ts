@@ -16,3 +16,11 @@ export function blankFill(promptText: string, answer: string): string[] {
   const parts = answer.split(' / ');
   return parts.length === blanks ? parts : [answer];
 }
+
+/** The prompt read aloud with its answers in the blanks; the answer is added after a prompt with no blank. */
+export function filledLine(promptText: string, answer: string): string {
+  const pieces = promptPieces(promptText);
+  const fill = blankFill(promptText, answer);
+  if (fill.length === 0) return `${promptText} ${answer}`;
+  return pieces.map((p, i) => p + (i < pieces.length - 1 ? (fill[i] ?? fill[0] ?? '') : '')).join('');
+}

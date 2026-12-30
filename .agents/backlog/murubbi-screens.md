@@ -30,7 +30,7 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [x] Remove a card (game master): the current prompt, from the game master menu (one phone)
 - [x] Remove an answer card: the game master's list of deck cards played this round, from the host's full state (both modes)
 - [x] Game master controls: skip prompt, extend timer, restart round, adjust scores, end game
-- [ ] Host-only game master
+- [x] Host-only game master (dropped: on one phone nobody sits out; it lives under everyone's phones in Phase 4)
 - [x] Tutorial: three skippable cards the first time; how to play from setup
 
 ## Phase 3: twists
@@ -61,7 +61,8 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [ ] Murubbi Ashche! 5-second innocent swap: built on the player phone, check live
 
 ## Phase 5: finish
-- [ ] Shareable image of the top answer (names off by default)
+- [x] Shareable top answer: a share card on the end screen (names off by default) and a Share key sending the line as text
+- [ ] Share as an image: capture the share card (needs react-native-view-shot and expo-sharing in the app)
 - [ ] Avatars and selfies (on the phones only, deleted after the game)
 - [ ] Sound board for the host-only game master
 - [ ] Polish pass: motion, reduced motion, both languages on every screen

@@ -3,6 +3,7 @@ import { parseHangout, type Hangout } from '../flow/hangout';
 import { parseLibrary, type Library } from '../flow/library';
 import { parseLastSetup, type LastSetup } from '../flow/lastSetup';
 import { parseSave, serialize, type SavedGame } from '../flow/save';
+import { parseRoomSave, serializeRoom, type SavedRoom } from '../flow/roomSave';
 
 /** The one saved Mafia game on this phone. Host phone only: it holds every card. */
 const KEY = 'tamasha.mafia.game.v1';
@@ -66,4 +67,23 @@ export async function loadLibrary(): Promise<Library> {
 
 export function writeLibrary(lib: Library): void {
   AsyncStorage.setItem(LIBRARY_KEY, JSON.stringify(lib)).catch(() => {});
+}
+
+const ROOM_KEY = 'tamasha.mafia.room.v1';
+
+/** The open room on everyone's phones (holds every card and token: host phone only, never uploaded). */
+export async function loadRoomSave(): Promise<SavedRoom | null> {
+  try {
+    return parseRoomSave(await AsyncStorage.getItem(ROOM_KEY));
+  } catch {
+    return null;
+  }
+}
+
+export function writeRoomSave(save: SavedRoom): void {
+  AsyncStorage.setItem(ROOM_KEY, serializeRoom(save)).catch(() => {});
+}
+
+export function clearRoomSave(): void {
+  AsyncStorage.removeItem(ROOM_KEY).catch(() => {});
 }

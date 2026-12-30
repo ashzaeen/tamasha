@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 4: disconnect pause with skip, save and resume a room, then Mafia live picks and reactions
+Now: Phase 4: disconnect pause with skip, then Mafia live picks and reactions
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -26,7 +26,7 @@ Now: Phase 4: disconnect pause with skip, save and resume a room, then Mafia liv
 - [x] Held card shows who it knows (Cupid's lovers, Masons, assigned player, Mafia teammates)
 - [x] Setup library: make your own, edit, copy, delete, share as a file, import by paste with preview, checks
 - [x] Everyone's phones, player side: RemoteScreen with card, night turn (shared TurnForm), news, live vote; host seat (engine hostId) and phone permissions
-- [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen; ready gate (phones tap Ready after holding their card, host can skip); away list and rejoin approvals during play
+- [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen; ready gate (phones tap Ready after holding their card, host can skip); away list and rejoin approvals during play; the room saves after every change and reopens after the app closes (same code, phones reconnect by token)
 - [ ] Phase 2: stage 1 polish (sounds, Ghost Lounge QR, shareable newspaper)
 - [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
 - [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)
@@ -56,6 +56,9 @@ Now: Phase 4: disconnect pause with skip, save and resume a room, then Mafia liv
 - Q: On everyone's phones, does the host phone need the PIN and lock? | Options: no, it is the host's own phone / yes, as on one phone | Chose: no PIN on phones; the host keeps their phone. Will add the lock if you want it
 - Q: "Same players, deal again" on everyone's phones: a room deals once (HostRoom.start only from the lobby). | Options: open a fresh room and everyone scans again / ask Core for a "restart in the same room" call | Chose: fresh room for now; a same-room restart would be a small Core addition, flagged for the Networker
 - Q: Mode step: everyone's phones with the app narrating stays "coming soon" (Phase 5). | Chose: yes
+
+- Q: A one-phone save and a room save both exist on launch. | Options: offer the one-phone game first / ask which | Chose: one-phone first; the room save stays until a game ends or the host taps New game
+- Note (Core, additive): `GameRooms.open` takes an optional `restore` snapshot, and apps/mobile/src/net/rooms.ts passes it through to HostRoom.open (one line, needed for room resume)
 
 ## Questions for the Mafia Engineer
 - I added a `phone-ready` action (deal phase only, idempotent, cleared by a redeal) with `state.ready` and a public `ready` list in every view, tested in engine/ready.test.ts, for the spec's ready gate. Shout if you want it shaped differently.

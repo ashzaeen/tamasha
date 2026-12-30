@@ -259,6 +259,11 @@ export const s = {
   resumeTitle: { bn: 'আগের গেমটা শেষ হয় নাই', en: "There's a game in progress" },
   resumeHint: { bn: 'যেখানে থামছিলা সেখান থেকে চালাবা?', en: 'Pick up where you left off?' },
   resume: { bn: 'আবার চালু করো', en: 'Resume' },
+  resumeRoomTitle: { bn: 'রুমে গেম চলতেছিল', en: 'A room game was still going' },
+  resumeRoomHint: {
+    bn: 'একই কোডে রুম আবার খুলবে। সবার ফোন নিজে থেকেই ফিরে আসবে; নতুন ফোন হলে নাম দিয়ে ঢুকবে, তুমি হ্যাঁ বলবা।',
+    en: "The room reopens with the same code. Phones come back on their own; a new phone rejoins by name and you approve it.",
+  },
   newGame: { bn: 'নতুন গেম', en: 'New game' },
   forgotPin: { bn: 'পিন ভুলে গেছো? ৩ সেকেন্ড চেপে ধরো', en: 'Forgot the PIN? Hold for 3 seconds' },
   newPinTitle: { bn: 'নতুন পিন দাও', en: 'Set a new PIN' },

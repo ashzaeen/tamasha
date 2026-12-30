@@ -7,7 +7,11 @@ import { JoinQr, linkFor } from './JoinQr';
 export function gameRooms(game: AnyGameModule): GameRooms {
   return {
     online: isOnline(),
-    open: (options) => openGameRoom(game, options?.authorize ? { authorize: options.authorize } : {}),
+    open: (options) =>
+      openGameRoom(game, {
+        ...(options?.authorize ? { authorize: options.authorize } : {}),
+        ...(options?.restore ? { restore: options.restore } : {}),
+      }),
     joinLink: (room) => linkFor(room),
     QrCode: JoinQr,
   };

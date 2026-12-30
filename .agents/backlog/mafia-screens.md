@@ -80,7 +80,8 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Public live vote with voters per name; host starts and ends the vote (Voting): host day screen shows counts, voters, who has not voted, End the vote
 - [x] Host Night screen watching choices arrive live: who is still choosing (names only), Bring the morning, or force it with the random Mafia pick (Everyone's phones: Slow night)
 - [ ] Host Night on phones: free-text power rulings before the bulletin, blackout button, result log for the host
-- [ ] Everyone's phones: save the room (HostSnapshot) and resume after the host app closes; same players deal again without rescanning
+- [x] Everyone's phones: save the room (HostSnapshot) after every change and resume after the host app closes (same code; phones with their token come back on their own)
+- [ ] Everyone's phones: same players deal again without rescanning [needs a same-room restart in Core]
 - [x] Rejoin by name, host approves the new device from a banner over every host screen; who is away shown (Saving and reconnecting)
 - [ ] Disconnect pause for the player with a skip button after a short wait (Everyone's phones: Disconnects)
 - [ ] Out-of-game reactions to the host with cooldown (Player screens)

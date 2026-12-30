@@ -1,8 +1,10 @@
 # Integrator
 Status: working
-Now: 2026-12-30 19:55 UTC: main green (18/18 tasks) at 8b27f00; nothing to merge (core/joining is 1 status-only commit ahead but Status: working); 108 questions in docs/OPEN-QUESTIONS.md, 99 open, 9 answered (DECISIONS #3, #25-31).
+Now: 2026-12-30 21:55 UTC: main green (18/18 tasks) at d6eba1b; nothing to merge (core/joining is status-only ahead, Status: working); 120 questions in docs/OPEN-QUESTIONS.md, 111 open, 9 answered (DECISIONS #3, #25-31).
 
 ## Progress
+- [x] Run 2026-12-30 21:55: main green at d6eba1b, no fix needed. Merged nothing: core/joining is 3 commits ahead (networker status + syncs) with Status: working; home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have nothing off main. Since the last run Mafia Screens added `HostRoom.restart` to Core and a room save/resume
+- [x] docs/OPEN-QUESTIONS.md: added rows 109-120 (Mafia Screens 11, Murubbi Screens 1); rows 107 (same-room restart) and 108 (narrated phones mode) choices updated, both now built. No new DECISIONS since #31
 - [x] Run 2026-12-30 19:55: main green at 8b27f00, no fix needed. Merged nothing: core/joining is 1 commit ahead (networker status line only) with Status: working; home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. No Core or app changes since the last run
 - [x] docs/OPEN-QUESTIONS.md: added rows 106-108 (Mafia Screens 3). No new DECISIONS since #31
 - [x] Run 2026-12-30 17:55: main green at 19f4ed2, no fix needed. core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. No Core or app changes since the last run
@@ -22,6 +24,8 @@ Now: 2026-12-30 19:55 UTC: main green (18/18 tasks) at 8b27f00; nothing to merge
 ## Questions for the product manager
 
 - Resolved: Mafia now has the late-join hook (DECISIONS #30; newcomers join as dead Vanilla ghosts, row 98), so the Networker's last view test is unblocked.
+- Overlap: Mafia Screens added `HostRoom.restart(settings)` to `packages/core/src/net/host-room.ts` (the Networker's file, commit c5a6712). Additive and tested in host-room.test.ts, but the Networker has not reviewed it (row 107).
+- Conflict: reaction cooldown is a fixed 3 s in the Mafia engine (Mafia Engineer, row 79) and a 3/10/30 s house rule in Mafia Screens (row 111). Both landed; one answer settles both.
 - Watch: Mafia Screens built the host lobby on everyone's phones on top of Core's `HostRoom`/`GameRooms` (no second room layer, good). Both games now carry a `hostId` setting (rows 22, 104); if a third game needs it, it belongs in Core. Mafia Screens wants a same-room restart in Core (row 107), which is the Networker's ground.
 - Overlap: Mafia Screens added a `phone-ready` action and `state.ready` to the Mafia engine (games/mafia/src/engine/types.ts, view.ts; tested in engine/ready.test.ts), the Mafia Engineer's area. Additive and green; flagged to the Mafia Engineer in mafia-screens.md, no reply yet.
 - Overlap: Murubbi Screens keeps editing other areas: the Murubbi engine (late-join hook, `setAvatar`, `heckle`), Core's `packages/core/src/game-module.ts` (`RemoteScreenProps.invite`, row 97) and the Networker's join page `apps/mobile/src/app/join/[code].tsx`. All additive, tested and green; nobody else reviews them.

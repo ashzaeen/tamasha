@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-30T20:52:06Z",
+  "updatedAt": "2026-12-30T22:51:43Z",
   "author": "Manager",
-  "headline": "Mafia on everyone's phones now copes with dropouts: the game pauses for a dropped phone, and the host can reopen the room after the app closes.",
-  "summary": "Mafia Screens made the host phone save the room after every change, so if the app closes the host can reopen the same room with the same code. Murubbi Screens finished a polish pass on one phone: a bigger read-aloud cue and dares shown as full cards so long ones are not cut off. Mafia also now pauses when a phone drops, and the host can Skip it after 30 seconds. Next for Mafia: live picks and reactions. Main is green; Home is done except a real-phone check, Murubbi Shune Felbe about 80%, Mafia about 84%.",
+  "headline": "Quiet hour: no new code landed; every builder is done or waiting on your answers, a Supabase project, or launch content.",
+  "summary": "Since the last briefing only status notes moved. Mafia Screens confirmed that every Mafia role is now built, so big tables (13+ players) on the Party and Balanced presets can be dealt. The Integrator logged twelve more small calls the builders made on their own (reconnect skip after 30 s, reaction cooldown, app-narrator timings), all with sensible defaults. Main is green; Home is done except a real-phone check, Murubbi Shune Felbe about 80%, Mafia about 92%.",
   "highlights": [
-    "Mafia: when a phone drops mid-game the game pauses for it; after 30 seconds the host can Skip it.",
-    "Mafia: on everyone's phones the host phone saves the room and can reopen it with the same code after the app closes.",
-    "Murubbi Shune Felbe: one-phone polish pass, played to Game over in both languages; bigger read-aloud cue, long dares no longer cut off.",
-    "Main stayed green all hour (18 of 18 checks pass)."
+    "Mafia: all spec roles are built, so Party and Balanced decks from 13 players up now deal normally.",
+    "Integrator logged builders’ own calls 107-120 in docs/OPEN-QUESTIONS.md (e.g. Skip a dropped phone after 30 s, reaction cooldown 3/10/30 s).",
+    "Main is green (18 of 18 checks)."
   ],
   "risks": [
+    "The Supabase project does not exist yet, so everyone’s-phones mode has only run in memory and never live; Networker, Mafia Screens and Murubbi Screens all wait on it (see docs/supabase-setup.md).",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project to unblock art.",
-    "The Supabase project does not exist yet, so everyone's-phones mode only runs in memory and has never been tested live (see docs/supabase-setup.md).",
     "Murubbi needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
-    "Home is waiting only on a real Android phone check, which needs a person; Home Builder has had nothing to commit for 5 hours because of it."
+    "Builders are idle: Home Builder has had nothing to commit for about 7 hours and Mafia Engineer, Murubbi Engineer, Mafia Screens and Murubbi Screens are done or blocked. Answering the questions below and creating Supabase is what unblocks them; Home still needs someone to try it on a real Android phone.",
+    "One Murubbi test (twist frequency) can time out when the machine is busy; it passed on rerun, but it may turn CI red now and then."
   ],
   "questions": [
     {
@@ -83,9 +83,26 @@
           "description": "No new library or sound work now, but entrances and night calls feel flat."
         }
       ]
+    },
+    {
+      "id": "M11",
+      "askedBy": "Murubbi Screens",
+      "question": "Until Supabase exists, may we add a hidden test page to the app so builders can try everyone’s-phones games in a browser?",
+      "context": "No live room means nobody can walk through host phone, player phones and TV together. It is a small change to the app shell (Core). Waiting meanwhile.",
+      "options": [
+        {
+          "label": "Add a test page",
+          "description": "Builders can polish everyone’s-phones screens now; hidden from players, removed or kept dev-only later.",
+          "recommended": true
+        },
+        {
+          "label": "Wait for Supabase",
+          "description": "No app shell change, but the polish waits until you create the project."
+        }
+      ]
     }
   ],
-  "nextId": 11,
+  "nextId": 12,
   "processedAnswers": [
     7
   ]

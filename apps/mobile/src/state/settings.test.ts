@@ -7,7 +7,7 @@ const { DEFAULT_SETTINGS, parseSettings } = await import('./settings');
 // PRD v1 "Core app flow" and DECISIONS.md #3: Family friendly is on by default; Bangla leads.
 describe('settings', () => {
   it('starts in Bangla with Family friendly on', () => {
-    expect(DEFAULT_SETTINGS).toEqual({ locale: 'bn', familyFriendly: true });
+    expect(DEFAULT_SETTINGS).toEqual({ locale: 'bn', familyFriendly: true, introSeen: false });
     expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
   });
 
@@ -15,7 +15,14 @@ describe('settings', () => {
     expect(parseSettings(JSON.stringify({ locale: 'en', familyFriendly: false }))).toEqual({
       locale: 'en',
       familyFriendly: false,
+      introSeen: false,
     });
+  });
+
+  it('remembers that the crow has introduced itself (first run happens once)', () => {
+    expect(parseSettings(null).introSeen).toBe(false);
+    expect(parseSettings(JSON.stringify({ introSeen: true })).introSeen).toBe(true);
+    expect(parseSettings(JSON.stringify({ introSeen: 'yes' })).introSeen).toBe(false);
   });
 
   it('falls back to defaults on broken or unknown values', () => {

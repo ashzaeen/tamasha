@@ -12,9 +12,11 @@ import { useSyncExternalStore } from 'react';
 export interface Settings {
   locale: Locale;
   familyFriendly: boolean;
+  /** The crow has introduced itself once (first run). */
+  introSeen: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { locale: 'bn', familyFriendly: true };
+export const DEFAULT_SETTINGS: Settings = { locale: 'bn', familyFriendly: true, introSeen: false };
 
 const KEY = 'tamasha.settings.v1';
 
@@ -34,6 +36,7 @@ export function parseSettings(raw: string | null): Settings {
     return {
       locale: v.locale === 'en' ? 'en' : 'bn',
       familyFriendly: v.familyFriendly !== false,
+      introSeen: v.introSeen === true,
     };
   } catch {
     return DEFAULT_SETTINGS;
@@ -54,6 +57,11 @@ export async function hydrateSettings(): Promise<void> {
     state = parseSettings(raw);
     emit();
   }
+}
+
+/** True once the remembered settings have loaded (or a change was made). */
+export function settingsLoaded(): boolean {
+  return hydrated;
 }
 
 export function updateSettings(patch: Partial<Settings>) {

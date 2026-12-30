@@ -31,8 +31,8 @@ from what is on main. A duplicate port from this session was reverted on `home/a
 - [ ] Family setting reaches games: propose an additive `familyFriendly` prop on `GameScreenProps` (Core) under Questions; wire it once approved
 
 ## Phase 5: first run, empty states, polish
-- [ ] First run: the crow introduces itself and points at today's game once; remembered
-- [ ] Coming back from a game, the crow teases the game just played
+- [x] First run: the crow introduces itself and points at today's game once; remembered
+- [x] Coming back from a game, the crow teases the game just played
 - [ ] Offline / empty states use the shop or the sleeping cat with one line
 - [ ] Paper-grain overlay from the mock (a small bundled noise image), off if it costs frames
 - [ ] Performance pass: static art memoised, loops paused off screen, scroll at 60fps on a low-cost Android

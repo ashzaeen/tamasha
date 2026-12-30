@@ -1,12 +1,13 @@
 import type { RemoteScreenProps } from '@tamasha/core';
-import { colors, ScoreBoard, space, type } from '@tamasha/ui';
-import { StyleSheet, Text } from 'react-native';
+import { CoilTimer, colors, ScoreBoard, space, type } from '@tamasha/ui';
+import { StyleSheet, Text, View } from 'react-native';
 import { copy, joinNames, num, roundLabel } from '../copy';
 import type { MurubbiAction, MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
 import { AnswerCard, PromptCard } from '../ui/Cards';
 import { Stage } from '../ui/Stage';
-import { PlayerPhone } from './PlayerPhone';
+import { TvMurubbi } from '../ui/TvMurubbi';
+import { PlayerPhone, useNow, useTotalSeconds } from './PlayerPhone';
 
 const c = colors('blackout');
 
@@ -27,8 +28,13 @@ export function TvScreen({ locale, view }: { locale: RemoteScreenProps['locale']
   const L = (t: { bn: string; en: string }) => t[locale];
   const latest = view.answers[view.answers.length - 1];
   const winners = view.answers.filter((a) => view.picked?.includes(a.id));
+  const now = useNow();
+  const deadline = view.phase === 'submitting' ? view.deadline : null;
+  const total = useTotalSeconds(deadline, now);
+  const left = deadline === null ? null : Math.max(0, Math.ceil((deadline - now) / 1000));
   return (
     <Stage eyebrow={`${L(copy.tvTitle)} · ${roundLabel(view, locale)}`}>
+      <TvMurubbi listening={view.phase === 'reveal' || view.phase === 'pick' || view.phase === 'vote'} />
       {view.murubbiId ? <Text style={styles.big}>{L(copy.murubbiIs(nameIn(view, view.murubbiId)))}</Text> : null}
       {view.prompt ? (
         <PromptCard
@@ -36,6 +42,18 @@ export function TvScreen({ locale, view }: { locale: RemoteScreenProps['locale']
           {...(winners[0] ? { fill: winners[0].parts } : view.phase === 'reveal' && latest ? { fill: latest.parts } : {})}
           size="big"
         />
+      ) : null}
+      {left !== null && total ? (
+        <View style={styles.coil}>
+          <CoilTimer
+            seconds={left}
+            total={Math.max(total, left)}
+            display={num(left, locale)}
+            accessibilityLabel={L(copy.timeLeft(left))}
+            size={96}
+            paused={view.paused !== null}
+          />
+        </View>
       ) : null}
       {view.phase === 'submitting' && view.pending.length > 0 ? (
         <Text style={styles.muted}>
@@ -64,4 +82,5 @@ const styles = StyleSheet.create({
   big: { ...type.title, color: c.paper },
   muted: { ...type.body, color: c.textMuted },
   strip: { marginTop: space[4] },
+  coil: { alignItems: 'center' },
 });

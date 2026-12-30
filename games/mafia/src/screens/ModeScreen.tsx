@@ -15,6 +15,7 @@ export function ModeScreen({
   onHowToPlay,
   onSameTable,
   sameTableNote,
+  onPractice,
 }: {
   locale: Locale;
   mode: ModeChoice;
@@ -26,6 +27,8 @@ export function ModeScreen({
   onSameTable?: () => void;
   /** What "Same table again" would deal, for example "10 players · Party". */
   sameTableNote?: string;
+  /** Opens the two-minute practice round (spec "Beginners"). */
+  onPractice?: () => void;
 }) {
   const built = isBuilt(mode);
   const option = (label: LocalizedText, hint: LocalizedText, picked: boolean, soon: boolean, onPress: () => void) => (
@@ -62,6 +65,7 @@ export function ModeScreen({
         </View>
       )}
       {onHowToPlay && <Key label={s.howToPlay[locale]} variant="quiet" onPress={onHowToPlay} />}
+      {onPractice && <Key label={s.practice[locale]} variant="quiet" onPress={onPractice} />}
       <Key label={s.back[locale]} variant="quiet" onPress={onBack} />
     </ScrollView>
   );

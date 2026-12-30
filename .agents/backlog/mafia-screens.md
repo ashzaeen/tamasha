@@ -60,7 +60,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [ ] Night screens for the remaining stage-2 roles as the engine adds them (Cupid lovers reveal, Forger on phones, Medium/Jailor chats on phones)
 - [ ] App narrator on one phone: pass the phone each night, decoy questions for players without powers, same layout and length for every role (Night: one phone, app narrator)
 - [x] Load-shedding events: blackout night and Silent Day, random or host button (Drama); morning paper headline, power-cut note on the call, replay names the failed power
-- [ ] Practice game: two-minute guided round (Beginners)
+- [x] Practice game: two-minute guided round (Beginners), scripted through the real engine, from the Mode step
 - [x] Balance meter on custom setups (Beginners)
 - [ ] Setup library: list, make your own, edit/copy/delete, export/import file with preview (Setup library)
 - [ ] Custom cards editor: name, art/photo, description, team, power (ready-made or free text, "Host only"), QR/file share, upload consent (Custom cards; DECISIONS #2)

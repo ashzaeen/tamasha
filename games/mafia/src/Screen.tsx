@@ -32,6 +32,7 @@ import { HouseRulesScreen } from './screens/HouseRulesScreen';
 import { NightScreen } from './screens/NightScreen';
 import { ModeScreen } from './screens/ModeScreen';
 import { PlayersScreen } from './screens/PlayersScreen';
+import { PracticeScreen } from './screens/PracticeScreen';
 import { RolesScreen } from './screens/RolesScreen';
 import { c } from './screens/parts';
 import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
@@ -75,7 +76,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
   const [hostNotes, setHostNotes] = useState<HostNotes>(EMPTY_NOTES);
   // Where the host is inside the night or day; saved so a resume lands on the same call.
   const [place, setPlace] = useState<Place | null>(null);
-  const [help, setHelp] = useState<'how' | 'roles' | null>(null);
+  const [help, setHelp] = useState<'how' | 'roles' | 'practice' | null>(null);
   // Host lock (spec "Host mode"): closed or idle locks the host screen; a reset PIN warns the table.
   const [locked, setLocked] = useState(false);
   const [pinWarning, setPinWarning] = useState(false);
@@ -185,6 +186,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
 
   const helpScreen = (() => {
     if (help === 'how') return <HowToPlayScreen locale={locale} onClose={() => setHelp(null)} />;
+    if (help === 'practice') return <PracticeScreen locale={locale} onClose={() => setHelp(null)} />;
     if (help !== 'roles') return null;
     // During play: the cards actually dealt. Before the deal: the chosen setup's cards.
     const roles: RoleId[] =
@@ -226,6 +228,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true }: GameScree
           onMode={setMode}
           onBack={onExit}
           onHowToPlay={() => setHelp('how')}
+          onPractice={() => setHelp('practice')}
           onNext={() => setStep({ kind: 'players' })}
           onSameTable={
             canDealSameSetup({ draft, preset, customDeck, rules })

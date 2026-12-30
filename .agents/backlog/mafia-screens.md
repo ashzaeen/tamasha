@@ -14,7 +14,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Hold-to-reveal card: every card looks the same until held (Host control and peeking); screen with generic card faces
 - [ ] Mode step: one phone / everyone's phones, human host / app narrator; unavailable combos shown as "coming later" (Setup step 1)
 - [x] Roles step: Party / Balanced preset from the engine, deck by team, lopsided warning, setup checks incl. roles not built yet (Setup step 3)
-- [ ] Roles step: swap any role in a preset (custom counts), keep lopsided warning (Default setups: "The host can swap any role")
+- [x] Roles step: swap any role in a preset (−/+ per card, add any built card, Masons as a pair), lopsided warning, setup checks (Default setups: "The host can swap any role")
 - [x] House rules step: every row of the House rules table with engine defaults, phones-only rows hidden on one phone, PIN entry (Setup step 4)
 - [ ] Remember last game's setup choices on the device (Setup "last game's choices are remembered")
 - [x] Wire Deal to engine dealing (card face from engine.view for that player only; redeal reshuffles in the engine)

@@ -1,6 +1,6 @@
 # Mafia Engineer
 Status: working
-Now: Everyone's phones rules (per-phone views, secret night actions, Little Girl, Medium chat data, Ghost Lounge, forced end of night)
+Now: Custom cards (rules side), story replay data, load-shedding, Prince and Tough Guy
 
 ## Progress
 - [x] Stage 1 engine (13 roles) with DECISIONS #8-24
@@ -30,6 +30,8 @@ Now: Everyone's phones rules (per-phone views, secret night actions, Little Girl
 
 - Phones API: actions `phone-night-action` (sender is `from`; no-power roles are ignored silently), `phone-mafia-pick`, `phone-peek`, `phone-mafia-guess`, `force-end-night`. View `me.night` (a `NightTask`; `kind: 'fake'` for roles with nothing to do, same shape), `me.mafia`, `me.livePicks` (no names), `me.warned`; host view `pending`. Transport must forward `phone-*` actions only with `from` set to the authenticated sender.
 
+- Chats/lounge/votes API: actions `chat` (`channel` `jail:<jailorId>`, `medium:<mediumId>`, `mason`, `mafia`; text or preset), `ghost-chat`, `ghost-react`, `ghost-bet`, `cast-vote`, `close-vote`. Views: `me.chats`, `me.lounge` (dead only), public `liveVotes`/`liveCounts`/`waitingToVote`/`betResults`; night record keeps `chats` for the replay. `CHAT_PRESETS`, `REACTIONS`, `REACTION_COOLDOWN_MS`.
+
 ## Questions for the product manager
 - Q: Does the Strongman's kill replace the Mafia's team kill that night or add to it? | Options: adds a second kill / replaces the team kill | Chose: adds a second kill, spent once
 - Q: Does a Bodyguard intercepting a Strongman attack still absorb it? | Options: yes / no, it pierces | Chose: yes, redirects are not protection
@@ -45,3 +47,4 @@ Now: Everyone's phones rules (per-phone views, secret night actions, Little Girl
 - Q: Can the Cult Leader recruit Mafia or Third Party players? | Options: anyone / Town only | Chose: anyone not already in the cult
 - Q: How does the Mafia's team target follow their phone picks? | Options: most picks, first pick breaks ties / Godfather decides / must agree | Chose: most picks, first pick breaks ties
 - Q: Peek warning chance | Options: 10% per second held, capped 90% / other | Chose: 10% per second, cap 90%
+- Q: Reaction cooldown | Options: fixed 3 s / host setting | Chose: fixed 3 s constant for now (host setting can wrap it)

@@ -2,6 +2,9 @@ import type { EngineContext, GameEngine, Player, Viewer } from '@tamasha/core';
 import { confirmVoteOut, endDay, hostVoteOut, proxyStepIn, revealMayor, startDay, startNight, startVote, submitVotes } from './day';
 import { redeal, setupGame } from './deal';
 import { setWill } from './wills';
+import { sendChat } from './chats';
+import { ghostBet, ghostChat, ghostReact } from './lounge';
+import { castVote, closeVote } from './phoneVotes';
 import { phoneMafiaGuess, phoneMafiaPick, phoneNightAction, phonePeek, pendingActors } from './phones';
 import { hostEliminate, hostRevive, remember, undo } from './host';
 import { finishNight, recordMafiaKill, recordNightAction } from './night';
@@ -58,6 +61,18 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
       const resolved = finishNight(state, ctx);
       return { ...resolved, events: [...resolved.events, { kind: 'night-forced', visibility: 'host', night, missing }] };
     }
+    case 'chat':
+      return sendChat(state, action.from, action.channel, action.text, action.preset, ctx.now);
+    case 'ghost-chat':
+      return ghostChat(state, action.from, action.text, ctx.now);
+    case 'ghost-react':
+      return ghostReact(state, action.from, action.reaction, ctx.now);
+    case 'ghost-bet':
+      return ghostBet(state, action.from, action.suspects);
+    case 'cast-vote':
+      return castVote(state, action.from, action.choice);
+    case 'close-vote':
+      return closeVote(state);
     case 'set-will':
       return setWill(state, action.player, action.text);
     case 'undo':
@@ -85,6 +100,9 @@ export const mafiaEngine: GameEngine<MafiaState, MafiaAction, MafiaSettings, Maf
 export { checkWin } from './win';
 export { chooseKiller, detectiveReading, mafiaMayKill, nightScript, resolveNight, type NightResolution, type ScriptStep } from './night';
 export * from './phones';
+export { CHAT_MAX, CHAT_PRESETS, channelMembers, chatsFor, type ChatView } from './chats';
+export * from './lounge';
+export { barredVoters, liveVoteView, type LiveVoteView } from './phoneVotes';
 export * from './wills';
 export { proxyCanStepIn, votingAllowedToday } from './day';
 export { tallyVotes, shownWeight, voteWeight, votesThatCanBeCast, type Revealed, type Tally } from './voting';

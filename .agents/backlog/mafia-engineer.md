@@ -20,7 +20,7 @@ Area: games/mafia/src/engine. Public API stays additive. Spec: docs/games/mafia/
 - [x] Secret night actions submitted from phones (actor-checked, no leaks)
 - [x] Mafia live picks without names; Little Girl peek
 - [x] Wills (280 chars) and forced end of night
-- [ ] Ghost Lounge data (chat, bets, reactions), role chats (Jailor, Medium, Masons, Mafia), live phone voting
+- [x] Ghost Lounge data (chat, bets, reactions), role chats (Jailor, Medium, Masons, Mafia), live phone voting
 
 ## Later
 - [ ] Custom cards (rules side)

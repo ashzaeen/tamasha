@@ -3,9 +3,12 @@ import { votingAllowedToday } from './day';
 import { countsAsMafia, findPlayer } from './helpers';
 import { snapshot } from './host';
 import { nightScript, type ScriptStep } from './night';
+import { chatsFor, type ChatView } from './chats';
+import { betResults, type BetResult } from './lounge';
+import { liveVoteView, type LiveVoteView } from './phoneVotes';
 import { livePicks, mafiaTask, nightTask, pendingActors, type MafiaTask, type NightTask } from './phones';
 import type { BuiltRoleId, RoleId } from './roles';
-import type { DayMark, DayRecord, GameEvent, MafiaSnapshot, MafiaState, NightResult, Outcome, Phase } from './types';
+import type { DayMark, Lounge, DayRecord, GameEvent, MafiaSnapshot, MafiaState, NightResult, Outcome, Phase } from './types';
 
 export interface PublicPlayer {
   readonly id: PlayerId;
@@ -30,6 +33,13 @@ export interface MafiaPublicView {
   readonly events: readonly GameEvent[];
   readonly days: readonly DayRecord[];
   readonly votingAllowed: boolean;
+  /** Live votes on everyone's phones while a vote is open: public, with each name's count (spec, "Voting"). */
+  readonly liveVotes: readonly LiveVoteView[];
+  readonly liveCounts: Readonly<Record<string, number>>;
+  /** Living players who may vote and have not yet. */
+  readonly waitingToVote: readonly PlayerId[];
+  /** Bragging rights from the Ghost Lounge, only once the game is over. */
+  readonly betResults: readonly BetResult[] | null;
   /** Today's silenced and sent-away players, shown to everyone (spec, "Day" step 2). */
   readonly dayMarks: Readonly<Record<string, DayMark>>;
   readonly outcome: Outcome | null;
@@ -57,6 +67,10 @@ export interface MafiaPlayerView extends Omit<MafiaPublicView, 'kind'> {
     readonly cult: readonly PlayerId[];
     /** The player's own will. */
     readonly will: string | null;
+    /** Open chats this player may read tonight. */
+    readonly chats: readonly ChatView[];
+    /** The Ghost Lounge, for the dead only. */
+    readonly lounge: Lounge | null;
     /** Tonight's task: every player gets one with the same layout (spec, "Player screens": Night). */
     readonly night: NightTask | null;
     /** A Mafia member's team-kill task. */
@@ -104,6 +118,10 @@ export function publicView(state: MafiaState): MafiaPublicView {
     events: state.events.filter((e) => e.visibility === 'public'),
     days: state.days.map((d) => ({ ...d, rounds: d.rounds.map((r) => ({ ...r, tally: r.shown ?? r.tally, shown: undefined })) })),
     votingAllowed: state.phase.kind === 'day' && votingAllowedToday(state),
+    liveVotes: liveVoteView(state).votes,
+    liveCounts: liveVoteView(state).counts,
+    waitingToVote: liveVoteView(state).waiting,
+    betResults: over ? betResults(state) : null,
     dayMarks: state.phase.kind === 'day' ? (state.dayMarks ?? {}) : {},
     outcome: state.outcome,
     recap: over ? allCards(state) : null,
@@ -138,6 +156,8 @@ export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerVi
       partners: me.role === 'mason' ? state.players.filter((p) => p.role === 'mason' && p.id !== me.id).map((p) => p.id) : [],
       cult: state.cult?.includes(me.id) ? [...state.cult] : [],
       will: state.wills?.[me.id] ?? null,
+      chats: chatsFor(state, me.id),
+      lounge: me.alive ? null : (state.lounge ?? { messages: [], bets: {}, lastReaction: {} }),
       night: me.alive ? nightTask(state, me.id) : null,
       mafia: mafiaTask(state, me.id),
       livePicks:

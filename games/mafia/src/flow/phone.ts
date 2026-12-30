@@ -86,3 +86,11 @@ export function guessTargets(view: MafiaPlayerView): readonly PlayerId[] {
   if (!view.me.warned) return [];
   return view.players.filter((p) => p.alive && p.id !== view.me.id && !view.me.teammates.includes(p.id)).map((p) => p.id);
 }
+
+/**
+ * Table rulings: Proxy. At a verdict a living Proxy may step in, openly, from their own phone. The
+ * engine checks the uses left; a Proxy cannot step in for themselves.
+ */
+export function canStepIn(view: MafiaPlayerView): boolean {
+  return view.phase.kind === 'day' && view.phase.step.kind === 'verdict' && view.me.alive && view.me.role === 'proxy' && view.phase.step.accused !== view.me.id;
+}

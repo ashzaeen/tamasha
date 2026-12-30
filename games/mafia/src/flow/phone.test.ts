@@ -2,7 +2,7 @@ import { playerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, mafiaEngine, newGame, type BuiltRoleId, type MafiaPlayerView, type MafiaSettings, type MafiaState } from '../engine';
 import { act } from './game';
-import { aliveList, canPeek, canWriteWill, dayWills, guessTargets, phoneStage, voteTargets } from './phone';
+import { aliveList, canPeek, canStepIn, canWriteWill, dayWills, guessTargets, phoneStage, voteTargets } from './phone';
 
 const id = (n: number) => playerId(`p${n}`);
 const ROLES: BuiltRoleId[] = ['goon', 'detective', 'vanilla-townie', 'doctor', 'vanilla-townie', 'vanilla-townie'];
@@ -132,5 +132,23 @@ describe('Little Girl on phones (spec "Little Girl on phones" 1-3)', () => {
     const targets = guessTargets(viewOf(warned, 1));
     expect(targets).toEqual([id(3), id(4), id(5), id(6)]);
     expect(guessTargets(viewOf(warned, 4))).toEqual([]);
+  });
+});
+
+describe('Proxy at a verdict on phones (Table rulings: Proxy)', () => {
+  it('the living Proxy, and nobody else, gets the step-in key; never for themselves', () => {
+    const R: BuiltRoleId[] = ['goon', 'proxy', 'vanilla-townie', 'vanilla-townie', 'vanilla-townie', 'vanilla-townie'];
+    const deck: Partial<Record<BuiltRoleId, number>> = { goon: 1, proxy: 1, 'vanilla-townie': 4 };
+    const settings: MafiaSettings = { ...DEFAULT_SETTINGS, setup: { kind: 'custom', roles: deck } };
+    let s = run(newGame(settings, R.map((_, i) => ({ id: id(i + 1), name: `P${i + 1}` })), deck, R), { type: 'start' });
+    s = run(s, { type: 'mafia-kill', target: null });
+    s = run(s, { type: 'resolve-night' });
+    s = run(s, { type: 'start-vote' });
+    const accused = run(s, { type: 'vote-out', target: id(4) });
+    expect(accused.phase.kind === 'day' && accused.phase.step.kind).toBe('verdict');
+    expect(canStepIn(viewOf(accused, 2))).toBe(true);
+    expect(canStepIn(viewOf(accused, 3))).toBe(false);
+    const self = run(s, { type: 'vote-out', target: id(2) });
+    expect(canStepIn(viewOf(self, 2))).toBe(false);
   });
 });

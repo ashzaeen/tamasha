@@ -29,3 +29,13 @@ describe("Who may send what on everyone's phones (spec: Modes; Player screens)",
     expect(authorizeFor(() => null)({ type: 'resolve-night' }, p1)).toBe(false);
   });
 });
+
+describe('the Proxy steps in from their own phone (Table rulings: Proxy)', () => {
+  it('only as themselves', async () => {
+    const { playerId } = await import('@tamasha/core');
+    const { authorizeFor } = await import('./rooms');
+    const ok = authorizeFor(() => playerId('host'));
+    expect(ok({ type: 'proxy-step-in', proxy: playerId('p3') }, playerId('p3'))).toBe(true);
+    expect(ok({ type: 'proxy-step-in', proxy: playerId('p3') }, playerId('p4'))).toBe(false);
+  });
+});

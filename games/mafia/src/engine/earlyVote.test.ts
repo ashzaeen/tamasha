@@ -40,3 +40,15 @@ describe('Early vote (spec, "Everyone\'s phones": Early vote)', () => {
     expect(() => play(talkOnly, ready(1))).toThrow(/talk only/);
   });
 });
+
+describe('Day timer on everyone\'s phones (spec, "Day": discussion timer)', () => {
+  it('the host phone sets when discussion ends; every view carries it for today only', async () => {
+    const { dayEndsAt } = await import('./index');
+    const s = play(day1(), { type: 'set-day-timer', endsAt: 123_000 });
+    expect(dayEndsAt(s)).toBe(123_000);
+    const v = mafiaEngine.view(s, { kind: 'player', playerId: id(2) });
+    expect(v.kind === 'player' && v.dayEndsAt).toBe(123_000);
+    expect(dayEndsAt({ ...s, phase: { ...s.phase, day: 99 } } as MafiaState)).toBeNull();
+    expect(() => play(play(day1(), { type: 'start-vote' }), { type: 'set-day-timer', endsAt: 1 })).toThrow(/discussion/);
+  });
+});

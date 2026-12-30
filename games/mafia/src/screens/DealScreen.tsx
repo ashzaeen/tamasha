@@ -1,16 +1,16 @@
-import type { Locale, LocalizedText } from '@tamasha/core';
+import type { Locale } from '@tamasha/core';
 import { drop, Key, radius, space, stroke, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { currentIndex, done, markSeen, redeal, type DealState } from '../flow/deal';
+import type { RoleId } from '../engine';
 import { s } from '../strings';
+import { RoleCard } from './RoleCard';
 import { c } from './parts';
 
 /** What a held card shows. Comes from the engine's view for that one player. */
 export interface CardFace {
-  readonly role: LocalizedText;
-  readonly team: LocalizedText;
-  readonly blurb?: LocalizedText;
+  readonly roleId: RoleId;
 }
 
 export interface DealScreenProps {
@@ -72,26 +72,22 @@ export function DealScreen({ locale, names, deal, cardFor, onChange, onRedeal, o
         }}
         style={styles.middle}
       >
-        <View style={styles.cardWrap}>
-          <View style={styles.cardDrop} />
-          <View style={[styles.card, holding ? styles.cardFront : styles.cardBack]}>
-            {holding ? (
-              face ? (
-                <>
-                  <Text style={[type.label, styles.ink]}>{face.team[locale]}</Text>
-                  <Text style={[type.headline, styles.ink]} adjustsFontSizeToFit numberOfLines={2}>
-                    {face.role[locale]}
-                  </Text>
-                  {face.blurb && <Text style={[type.body, styles.ink]}>{face.blurb[locale]}</Text>}
-                </>
-              ) : (
-                <Text style={[type.title, styles.ink]}>{s.noCardYet[locale]}</Text>
-              )
-            ) : (
+        {holding ? (
+          // Held: the full card, with its description (spec "Beginners": each card explains how to play it).
+          face ? (
+            <RoleCard role={face.roleId} locale={locale} />
+          ) : (
+            <Text style={[type.title, styles.paper]}>{s.noCardYet[locale]}</Text>
+          )
+        ) : (
+          <View style={styles.cardWrap}>
+            <View style={styles.cardDrop} />
+            {/* Same back for every player, so nobody can tell a role from across the table. */}
+            <View style={[styles.card, styles.cardBack]}>
               <Text style={[type.key, styles.paper]}>{s.holdToSee[locale]}</Text>
-            )}
+            </View>
           </View>
-        </View>
+        )}
       </Pressable>
 
       {confirmRedeal ? (
@@ -137,7 +133,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Same back for every player, so nobody can tell a role from across the table.
   cardBack: { backgroundColor: c.tin },
-  cardFront: { backgroundColor: c.paper },
 });

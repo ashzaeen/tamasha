@@ -115,6 +115,9 @@ export const s = {
   sureEliminate: { bn: 'নিশ্চিত? পরে আগের ধাপে ফেরা যাবে।', en: 'Sure? You can undo it.' },
   dead: { bn: 'মৃত', en: 'Dead' },
   close: { bn: 'বন্ধ করো', en: 'Close' },
+  howToPlay: { bn: 'কিভাবে খেলবা', en: 'How to play' },
+  roleHelp: { bn: 'কার্ডগুলা কী করে', en: 'What each card does' },
+  roleHelpHint: { bn: 'এই গেমের সব কার্ড।', en: 'Every card in this game.' },
 } satisfies Record<string, LocalizedText>;
 
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';

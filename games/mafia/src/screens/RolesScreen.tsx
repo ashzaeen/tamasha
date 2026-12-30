@@ -13,6 +13,7 @@ export interface RolesScreenProps {
   onPreset: (preset: PresetId) => void;
   onNext: () => void;
   onBack: () => void;
+  onRoleHelp?: () => void;
 }
 
 function problemText(p: SetupProblem, locale: Locale): string {
@@ -32,7 +33,7 @@ function problemText(p: SetupProblem, locale: Locale): string {
 }
 
 /** Setup step 3 / Screen flows 2: Party (default) or Balanced, sized to the table. */
-export function RolesScreen({ locale, playerCount, preset, onPreset, onNext, onBack }: RolesScreenProps) {
+export function RolesScreen({ locale, playerCount, preset, onPreset, onNext, onBack, onRoleHelp }: RolesScreenProps) {
   const deck = presetDeck(preset, playerCount) ?? {};
   const problems = setupProblems(deck, playerCount);
   const choices: { id: PresetId; label: typeof s.party; hint: typeof s.party }[] = [
@@ -88,6 +89,7 @@ export function RolesScreen({ locale, playerCount, preset, onPreset, onNext, onB
       ))}
 
       <Key label={s.next[locale]} onPress={onNext} disabled={problems.length > 0} />
+      {onRoleHelp && <Key label={s.roleHelp[locale]} variant="quiet" onPress={onRoleHelp} />}
       <Key label={s.back[locale]} variant="quiet" onPress={onBack} />
     </ScrollView>
   );

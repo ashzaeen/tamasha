@@ -11,7 +11,7 @@ import { c, PaperCard } from './parts';
  * card, then eliminate or revive. Each asks once to confirm and can be undone.
  * Host only: shown after the PIN, never on the table-safe screens.
  */
-export function HostPlayersScreen({ locale, game, dispatch, onClose }: { locale: Locale; game: MafiaState; dispatch: (a: MafiaAction) => void; onClose: () => void }) {
+export function HostPlayersScreen({ locale, game, dispatch, onClose, onRoleHelp }: { locale: Locale; game: MafiaState; dispatch: (a: MafiaAction) => void; onClose: () => void; onRoleHelp?: () => void }) {
   const [open, setOpen] = useState<PlayerId | null>(null);
   const [confirm, setConfirm] = useState(false);
   const picked = game.players.find((p) => p.id === open);
@@ -64,6 +64,7 @@ export function HostPlayersScreen({ locale, game, dispatch, onClose }: { locale:
       )}
 
       <Key label={s.undo[locale]} variant="quiet" onPress={() => dispatch({ type: 'undo' })} />
+      {onRoleHelp && <Key label={s.roleHelp[locale]} variant="quiet" onPress={onRoleHelp} />}
       <Key label={s.close[locale]} onPress={onClose} />
     </ScrollView>
   );

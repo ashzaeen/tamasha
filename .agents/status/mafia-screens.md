@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 1, role help and how to play, then resume after close and host lock
+Now: Phase 1, resume after close and host lock
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -9,11 +9,15 @@ Now: Phase 1, role help and how to play, then resume after close and host lock
 - [x] Roles step (Party/Balanced from the engine), House rules step with PIN, real deal through engine.view, PIN unlock
 - [x] One phone, human host is playable end to end: night script with result signals, morning news, discussion timer, vote, Proxy, Mayor, last words, end screen with all cards
 - [x] Host Players grid (eliminate/revive/undo); two-target night picks
-- [ ] Phase 1 remaining: lock on idle, role help, how to play, resume after close, swap roles, mode step
+- [x] Role cards with the full description on every card (placeholder face per order #chat-1), role help, how to play
+- [ ] Phase 1 remaining: lock on idle, resume after close, swap roles, mode step
 - [ ] Phase 2: stage 1 polish (replay, scoreboard, ghosts)
 - [ ] Phase 3: stage 2 (all roles, app narrator on one phone, custom cards)
 - [ ] Phase 4: everyone's phones, human host
 - [ ] Phase 5: app narrator on phones, chats, wills
+
+- Order #chat-1: role cards use a plain placeholder face (team colour, name, power, description) with an empty art slot; art drops into ROLE_ART per role later
+- Order #chat-2: building one-phone screens first
 
 ## Questions for the product manager
 - Q: Which mode combos to offer before they are built? | Options: show all four, unbuilt ones marked "coming soon" / hide unbuilt | Chose: show all, unbuilt marked coming soon (not yet built)

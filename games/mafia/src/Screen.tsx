@@ -1,14 +1,15 @@
 import type { GameScreenProps } from '@tamasha/core';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { DEFAULT_SETTINGS, type HouseRules, type MafiaAction, type MafiaState, type PresetId } from './engine';
+import { DEFAULT_SETTINGS, type HouseRules, type MafiaAction, type MafiaState, type PresetId, type RoleId } from './engine';
 import { startDeal, type DealState } from './flow/deal';
-import { act, seatCard, startGame } from './flow/game';
+import { act, presetDeck, seatCard, startGame } from './flow/game';
 import { emptyDraft, toPlayers, type PlayersDraft } from './flow/players';
 import { dawn } from './flow/night';
 import { DayScreen } from './screens/DayScreen';
 import { DealScreen } from './screens/DealScreen';
 import { EndScreen } from './screens/EndScreen';
+import { HowToPlayScreen, RoleHelpScreen } from './screens/HelpScreens';
 import { HostPlayersScreen } from './screens/HostPlayersScreen';
 import { HouseRulesScreen } from './screens/HouseRulesScreen';
 import { NightScreen } from './screens/NightScreen';
@@ -37,6 +38,7 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
   // One seed per night: the host's result signals and the dawn resolution must agree.
   const [nightSeed, setNightSeed] = useState(seed);
   const [hostTools, setHostTools] = useState(false);
+  const [help, setHelp] = useState<'how' | 'roles' | null>(null);
   const players = toPlayers(draft, (i) => numberedName(i, locale));
 
   const deal = () => {
@@ -60,12 +62,32 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
     }
   };
 
+  const helpScreen = (() => {
+    if (help === 'how') return <HowToPlayScreen locale={locale} onClose={() => setHelp(null)} />;
+    if (help !== 'roles') return null;
+    // During play: the cards actually dealt. Before the deal: the chosen setup's cards.
+    const roles: RoleId[] =
+      game && step.kind === 'play' ? [...new Set(game.players.map((p) => p.role))] : (Object.keys(presetDeck(preset, players.length) ?? {}) as RoleId[]);
+    return <RoleHelpScreen locale={locale} roles={roles} onClose={() => setHelp(null)} />;
+  })();
+  if (helpScreen && step.kind !== 'play') return helpScreen;
+
   switch (step.kind) {
     case 'players':
-      return <PlayersScreen locale={locale} draft={draft} onChange={setDraft} onBack={onExit} onNext={() => setStep({ kind: 'roles' })} />;
+      return (
+        <PlayersScreen
+          locale={locale}
+          draft={draft}
+          onChange={setDraft}
+          onBack={onExit}
+          onHowToPlay={() => setHelp('how')}
+          onNext={() => setStep({ kind: 'roles' })}
+        />
+      );
     case 'roles':
       return (
         <RolesScreen
+          onRoleHelp={() => setHelp('roles')}
           locale={locale}
           playerCount={players.length}
           preset={preset}
@@ -123,9 +145,16 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
             {renderPlay(game)}
             {hostTools && (
               <View style={StyleSheet.absoluteFill}>
-                <HostPlayersScreen locale={locale} game={game} dispatch={dispatch} onClose={() => setHostTools(false)} />
+                <HostPlayersScreen
+                  locale={locale}
+                  game={game}
+                  dispatch={dispatch}
+                  onClose={() => setHostTools(false)}
+                  onRoleHelp={() => setHelp('roles')}
+                />
               </View>
             )}
+            {helpScreen && <View style={StyleSheet.absoluteFill}>{helpScreen}</View>}
           </View>
         );
       }

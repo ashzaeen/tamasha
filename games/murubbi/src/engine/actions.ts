@@ -24,6 +24,8 @@ export type MurubbiAction =
   | { type: 'chooseDare'; playerId: PlayerId; dare: number }
   /** A waiting player's reaction (index into the screens' heckle list). */
   | { type: 'heckle'; playerId: PlayerId; heckle: number }
+  /** Pick, change or clear (null) your avatar. Cosmetic and public. */
+  | { type: 'setAvatar'; playerId: PlayerId; avatar: string | null }
   /** Time passes: closes timers and windows that have run out. Send it regularly. */
   | { type: 'tick' }
   // Players coming and going

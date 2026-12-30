@@ -80,6 +80,8 @@ export interface PlayerState {
   ghushUsed: number;
   nalishUsed: number;
   joinedRound: number;
+  /** Optional, cosmetic, public (an id from the screens' avatar list). */
+  avatar?: string;
 }
 
 export interface Submission {

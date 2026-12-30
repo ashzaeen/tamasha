@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { copy, roundLabel } from '../copy';
 import { mergeSettings, TWISTS, type DeepPartial, type MurubbiSettings, type MurubbiView, type TwistId } from '../engine';
+import { AvatarsFromView } from '../ui/avatars';
 import { playedCards, playerView, viewFor, type HostGame } from '../flow/game';
 import { SettingsPanel } from '../screens/SettingsPanel';
 import { useHostGame } from '../flow/useHostGame';
@@ -195,7 +196,7 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen,
 
   return (
     <View style={styles.fill}>
-      {body}
+      <AvatarsFromView players={table.players}>{body}</AvatarsFromView>
       {error ? (
         <View style={styles.toast} pointerEvents="none">
           <SpeechBubble text={L(copy.oops)} tail="top-right" live />

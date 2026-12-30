@@ -1,6 +1,7 @@
 import type { RemoteScreenProps } from '@tamasha/core';
 import { CoilTimer, colors, ScoreBoard, space, type } from '@tamasha/ui';
 import { StyleSheet, Text, View } from 'react-native';
+import { AvatarsFromView, useAvatarOf } from '../ui/avatars';
 import { copy, joinNames, num, roundLabel } from '../copy';
 import type { MurubbiAction, MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
@@ -23,7 +24,9 @@ export function MurubbiRemoteScreen({ locale, viewer, view, you, send }: RemoteS
   }
   return (
     <View style={styles.fill}>
-      <TvScreen locale={locale} view={v} />
+      <AvatarsFromView players={v.players}>
+        <TvScreen locale={locale} view={v} />
+      </AvatarsFromView>
       <HeckleFeed locale={locale} view={v} />
     </View>
   );
@@ -32,6 +35,7 @@ export function MurubbiRemoteScreen({ locale, viewer, view, you, send }: RemoteS
 /** Spec, TV column: the prompt, one answer at a time, the winner, and a scoreboard strip always on. */
 export function TvScreen({ locale, view }: { locale: RemoteScreenProps['locale']; view: MurubbiView }) {
   const L = (t: { bn: string; en: string }) => t[locale];
+  const avatarOf = useAvatarOf();
   const latest = view.answers[view.answers.length - 1];
   const winners = view.answers.filter((a) => view.picked?.includes(a.id));
   const now = useNow();
@@ -76,7 +80,7 @@ export function TvScreen({ locale, view }: { locale: RemoteScreenProps['locale']
       ))}
       <ScoreBoard
         title={L(copy.scores)}
-        rows={view.players.filter((p) => p.status !== 'left').map((p) => ({ id: p.id, name: p.name, score: p.score, display: num(p.score, locale) }))}
+        rows={view.players.filter((p) => p.status !== 'left').map((p) => ({ id: p.id, name: p.name, score: p.score, display: num(p.score, locale), avatar: avatarOf(p.id) }))}
         rowLabel={(r) => L(copy.scoreRow(r.name, r.score))}
         style={styles.strip}
       />

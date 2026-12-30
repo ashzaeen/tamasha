@@ -13,6 +13,8 @@ export interface PlayerView {
   readonly status: PlayerStatus;
   /** True once this player has answered this round (the Murubbi sees who is still choosing). */
   readonly answered: boolean;
+  /** The player's avatar id, if they picked one. Public. */
+  readonly avatar?: string;
 }
 
 /** An answer as shown on screen. Never carries a writer until the writer is revealed. */
@@ -231,6 +233,7 @@ export function view(s: MurubbiState, viewer: Viewer): MurubbiView {
       score: p.score,
       status: p.status,
       answered: !!round && submitting && round.submissions[p.id] !== undefined,
+      ...(p.avatar ? { avatar: p.avatar } : {}),
     })),
     pending,
     turn: round && submitting && s.settings.mode === 'one-phone' ? currentTurn(s) : null,

@@ -5,6 +5,7 @@ import type { MurubbiAction, MurubbiView } from '../engine';
 const PLAYER_ACTIONS = new Set<MurubbiAction['type']>([
   'submit',
   'heckle',
+  'setAvatar',
   'swap',
   'ghush',
   'innocentSwap',

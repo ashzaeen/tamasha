@@ -1,13 +1,13 @@
 # Murubbi Screens
 Status: working
-Now: Phase 5 (avatars on everyone's phones, polish pass); waiting on Core for late join (#30), host-only dispatch, a camera library for selfies and a live Supabase test
+Now: Phase 5 (polish pass); waiting on Core for late join (#30), host-only dispatch, a camera library for selfies and a live Supabase test
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
 - [x] Phase 2: the rest of one phone: group vote, the settings sheet with presets and twist points (setup and mid-game), custom cards, game master controls (remove a prompt or an answer card), saved setups and groups, the tutorial, best answers inside their prompt, a "Sudden death" round label
 - [ ] Phase 3: twists. Done on one phone: entrances (explained the first time), Current Gese, Choto Bhai, Mehman Ashche, Bua, Pasher Basar Aunty, Rishta Uncle vote, fire a twist. Left: Murubbi Ashche! (own phones only)
 - [ ] Phase 4: everyone's phones. Done: lobby with QR and approvals, the player phone for every phase (shared with the host phone), heckle reactions, the TV (timer, nodding Murubbi, scoreboard), the mid-game settings sheet, presence to disconnect/rejoin, a room test proving each phone gets only its own view. Left: late join (needs Core hook, #30), host-only game master (needs HostRoom host dispatch), a live test (no Supabase project yet)
-- [ ] Phase 5: finish. Done: the share card for the line of the night (shares as text); avatars on one phone (setup picker, remembered per name, on scoreboards and the writer's stamp). Left: share as an image, avatars on everyone's phones, selfies, sound board, polish pass
+- [ ] Phase 5: finish. Done: the share card for the line of the night (shares as text); avatars on one phone (setup picker, remembered per name, on scoreboards and the writer's stamp). avatars on everyone's phones (picked from the phone's corner once the game starts). Left: share as an image, an avatar on the join page itself, selfies, sound board, polish pass
 - Order #chat-2: English name back to Uncle Heard That on the game's screens (DECISIONS #26); kept the one-phone Nalish freeze (#29); added the optional `familyFriendly` prop to GameScreenProps and passed it from the app; setup starts from it (#27)
 
 ## Spec review (earlier run)
@@ -30,7 +30,10 @@ Now: Phase 5 (avatars on everyone's phones, polish pass); waiting on Core for la
 - Q: Selfies need a camera or photo library in the app | Options: add expo-image-picker (app dependency, PM approval) / avatars only for now | Chose: drawn avatars now; selfies wait for the dependency. Avatars are everyday things (cha, mango, hilsa, kite...), never faces, so nobody is teased for looks
 - Q: Avatars added to `@tamasha/ui` (`Avatar`, `AvatarButton`, `AVATAR_IDS`, and an optional `avatar` on `ScoreRow`) | Options: keep in ui so Mafia can use them / keep in the game | Chose: ui, additive only; Murubbi reads the ids from `@tamasha/ui/src/lib/avatar` so its tests avoid loading React Native
 
+- Q: The spec puts the avatar in the lobby, but the lobby is Core's join page and the join carries only a name | Options: Core adds an optional avatar to the join / players pick in the game | Chose: in the game for now (a key in each phone's corner); the join page can send `setAvatar` later
+
 ## Questions for the Murubbi Engineer
 - Q: One-phone group vote: tapping a voter's own card is refused with "You cannot vote for your own card", which tells the room whose card it is | Options: accept (the voter gave it away by pointing at it) / the engine ignores own-card votes quietly | Chose: accept for now
 - Note: added a `heckle` action (engine/heckles.ts: who may heckle, a 2 s gap, the newest 5 kept on the round) and `MurubbiView.heckles` (public: who, which, when), with tests. Additive only; please review
+- Note: added a `setAvatar` action (engine/avatars.ts: any phase, public, no two players share one, `null` clears) and `PlayerView.avatar`, with tests. One phone sends it at setup so the replay log has it. Additive only; please review
 - Note: added `MurubbiView.picked` (the winning answer ids from the Nalish window on; the pick is public, the writer stays hidden), with a view test. `AnswerView.winner` is unchanged. Please review

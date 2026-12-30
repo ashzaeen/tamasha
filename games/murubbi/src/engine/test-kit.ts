@@ -114,6 +114,13 @@ export class Game {
     return this.advance(6000);
   }
 
+  /** Reveal, pick the first answer and close the Nalish window. */
+  pickAnswerAndFinish(): this {
+    this.revealAll();
+    this.do({ type: 'pick', playerId: this.murubbi, answerId: 'a1' });
+    return this.closeNalish();
+  }
+
   nextRound(): this {
     return this.do({ type: 'nextRound' });
   }

@@ -1,23 +1,24 @@
 {
-  "updatedAt": "2026-12-30T11:55:00Z",
+  "updatedAt": "2026-12-30T12:51:46Z",
   "author": "Manager",
-  "headline": "Murubbi Shune Felbe's everyone's-phones mode grew fast: heckle reactions, a TV with timer and nodding Murubbi, and a share card for the best line.",
-  "summary": "In the last hour only the two Murubbi agents ran. Murubbi Screens switched the English name back to Uncle Heard That, took the home Family friendly switch, and added settings presets, removing a played answer card, heckles, the TV timer and the share card. Murubbi's rules are complete apart from launch content from you. Next: Home, Mafia Engineer and Mafia Screens run between 12:05 and 12:45. Overall: Home is nearly done, Murubbi about 65%, Mafia about 40%.",
+  "headline": "Mafia jumped ahead: all 47 roles are built and the whole game is playable on one phone, with story replay and a hangout scoreboard.",
+  "summary": "In the last hour the Mafia Engineer finished every rule in the Mafia spec (all 47 roles, everyone's-phones rules, chats, Ghost Lounge, custom cards, replay data) and marked its area done. Mafia Screens built the one-phone game end to end plus save and resume, role swaps, story replay and the scoreboard; next it adds host notes, newspaper headlines and Family friendly, then everyone's phones. Main is green. Overall: Home is done except a real-phone check, Murubbi about 65%, Mafia about 65%.",
   "highlights": [
-    "Murubbi: waiting players can heckle from their phones.",
-    "Murubbi: the TV shows the answer timer and a nodding Murubbi.",
-    "Murubbi: share card for the line of the night on the end screen (shares as text for now).",
-    "Murubbi: the game master can remove an answer card played this round.",
-    "Murubbi: presets, twist points, move limit and TV switch in the settings sheet; best answers sit inside their prompt; sudden death round label.",
-    "Murubbi: English screens say Uncle Heard That, and the game starts from home's Family friendly setting (DECISIONS #26, #27).",
-    "Murubbi rules: the Nalish freeze on one phone is tested (DECISIONS #29); the engine is complete."
+    "Mafia: hangout scoreboard on the end screen, and the engine passed a spec review (fixes to Little Girl, Executioner, blackout and wills).",
+    "Mafia: story replay after the game, with awards.",
+    "Mafia: random full games over every role are tested, including save and resume and that no secret leaks.",
+    "Mafia: custom cards (ready powers or free text the host rules on), mode step, remembered setup and vote reminders.",
+    "Mafia: save and resume, host lock with PIN reset, swap roles in a preset.",
+    "Mafia: role chats, Ghost Lounge for the dead, live phone voting and secret night actions on phones (rules side).",
+    "Mafia: all 47 roles built, from Jailor and Witch to Cupid, Arsonist and Masons, with night controls for each.",
+    "Mafia: role cards with full descriptions (plain faces until you pick an art style), role help and how to play."
   ],
   "risks": [
-    "Networker has not run since 07:54 UTC; its 11:45 run left no trace yet. Late joining (#30) and the host-only game master on own phones wait on it.",
+    "Networker has not run since about 08:00 UTC and has not picked up your order #chat-2 (late joining #30, join page hosting #31). Murubbi Screens is waiting on it; please check its routine.",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project to unblock art.",
     "The Supabase project does not exist yet, so everyone's-phones mode only runs in memory and has never been tested live (see docs/supabase-setup.md).",
     "Murubbi needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
-    "Nobody can test motion on a real Android phone from the cloud; Home needs a person to check it."
+    "Home is waiting only on a real Android phone check, which needs a person."
   ],
   "questions": [
     {

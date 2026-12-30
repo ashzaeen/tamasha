@@ -1,9 +1,11 @@
 {
-  "updatedAt": "2026-12-30T13:58:00Z",
+  "updatedAt": "2026-12-30T14:55:00Z",
   "author": "Manager",
-  "headline": "The Networker is back: players can now join a game already in progress (your ruling #30), and the join page defaults to GitHub Pages (#31).",
-  "summary": "This hour the Networker ran again and built both of your earlier rulings: a late-join hook in the game contract and the GitHub Pages join address. Murubbi Screens added picture avatars (everyday things like cha and hilsa, never faces) on one phone and on everyone's phones. Next, Mafia and Murubbi need to use the new late-join hook, and Mafia Screens moves on to host notes, newspaper headlines and Family friendly. Main is green; Home is done except a real-phone check, Murubbi about 70%, Mafia about 65%.",
+  "headline": "Mafia now has its morning newspaper: para-style headlines and end-of-game awards that tone themselves down when Family friendly is on.",
+  "summary": "This hour Mafia Screens built the morning newspaper with para headlines and made the headlines and awards follow the home Family friendly switch (your ruling #27). Home Builder fixed the paper grain so it scrolls with the wall. Next, Mafia Screens moves on to host notes, sounds and ghosts, and both games still need to plug in late join. Main is green; Home is done except a real-phone check, Murubbi about 70%, Mafia about 67%.",
   "highlights": [
+    "Mafia: morning newspaper with para headlines; headlines and end-screen awards follow Family friendly (DECISIONS #27).",
+    "Home: paper grain now scrolls with the wall instead of floating over it.",
     "Joining: players can join a game in progress on everyone's phones; each game can accept or refuse late joiners (DECISIONS #30).",
     "Joining: the join link now points to GitHub Pages by default (DECISIONS #31).",
     "Murubbi: avatars on everyone's phones, picked from the phone's corner once the game starts.",

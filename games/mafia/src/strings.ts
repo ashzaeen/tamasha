@@ -58,6 +58,7 @@ export const s = {
 
   night: { bn: 'রাত', en: 'Night' },
   nobody: { bn: 'কেউ না', en: 'Nobody' },
+  pickTwo: { bn: 'দুইজন বেছে নাও।', en: 'Pick two players.' },
   recordPick: { bn: 'লিখে রাখো', en: 'Record it' },
   fakeHint: { bn: 'এই কার্ড আর গেমে নাই। একটু থামো, যেন কেউ বুঝতে না পারে।', en: 'Nobody holds this card now. Pause a bit so nobody can tell.' },
   waitALittle: { bn: 'একটু অপেক্ষা…', en: 'Hold on…' },

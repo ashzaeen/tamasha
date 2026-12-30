@@ -1,5 +1,5 @@
 import type { PlayerId } from '@tamasha/core';
-import { mafiaEngine, resolveNight, ROLES, type MafiaHostView, type MafiaState, type NightResult, type ScriptStep } from '../engine';
+import { mafiaEngine, resolveNight, ROLES, TWO_TARGET_ROLES, type MafiaHostView, type MafiaState, type NightResult, type ScriptStep } from '../engine';
 import { act, contextFor } from './game';
 
 /**
@@ -32,27 +32,37 @@ export function nightCalls(state: MafiaState): NightCall[] {
   return out;
 }
 
-/** Record one pick. `target` null means no action (or no kill). Throws on an illegal pick. */
-export function recordCall(state: MafiaState, call: NightCall, target: PlayerId | null, seed: number): MafiaState {
-  if (call.kind === 'fake') return state;
-  if (call.actor === null) return act(state, { type: 'mafia-kill', target }, seed, 0);
-  return act(state, { type: 'night-action', actor: call.actor, target }, seed, 0);
+/** Transporter, Mafia Driver and Witch pick two players (spec, Night resolution order step 1). */
+export function needsTwo(call: NightCall): boolean {
+  return call.kind === 'act' && call.role !== 'mafia' && (TWO_TARGET_ROLES as readonly string[]).includes(call.role);
 }
 
-/** Living players this call may pick, found by asking the engine (so limits stay in one place). */
-export function legalTargets(state: MafiaState, call: NightCall): PlayerId[] {
+/** Record one pick. `target` null means no action (or no kill). Throws on an illegal pick. */
+export function recordCall(state: MafiaState, call: NightCall, target: PlayerId | null, seed: number, second?: PlayerId): MafiaState {
+  if (call.kind === 'fake') return state;
+  if (call.actor === null) return act(state, { type: 'mafia-kill', target }, seed, 0);
+  return act(state, { type: 'night-action', actor: call.actor, target, ...(second !== undefined ? { second } : {}) }, seed, 0);
+}
+
+const legal = (fn: () => unknown): boolean => {
+  try {
+    fn();
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Living players this call may pick, found by asking the engine (so limits stay
+ * in one place). For a two-target role, pass `first` to get the legal second picks.
+ */
+export function legalTargets(state: MafiaState, call: NightCall, first?: PlayerId): PlayerId[] {
   if (call.kind === 'fake') return [];
-  return state.players
-    .filter((p) => p.alive)
-    .filter((p) => {
-      try {
-        recordCall(state, call, p.id, 1);
-        return true;
-      } catch {
-        return false;
-      }
-    })
-    .map((p) => p.id);
+  const alive = state.players.filter((p) => p.alive).map((p) => p.id);
+  if (!needsTwo(call)) return alive.filter((t) => legal(() => recordCall(state, call, t, 1)));
+  if (first !== undefined) return alive.filter((t) => legal(() => recordCall(state, call, first, 1, t)));
+  return alive.filter((t) => alive.some((u) => legal(() => recordCall(state, call, t, 1, u))));
 }
 
 /** Can this call pass with no pick? Veterans and the Mafia may sit a night out; so may anyone else. */

@@ -2,7 +2,7 @@ import { playerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, newGame, type BuiltRoleId, type MafiaSettings, type MafiaState } from '../engine';
 import { act } from './game';
-import { dawn, informResult, legalTargets, nightCalls, recordCall } from './night';
+import { dawn, informResult, legalTargets, nightCalls, needsTwo, recordCall } from './night';
 
 const id = (n: number) => playerId(`p${n}`);
 
@@ -45,6 +45,16 @@ describe('Host night script (spec: Screen flows 5, Night resolution order)', () 
     expect(informResult(s, det, 5)).toMatchObject({ kind: 'detective', reads: 'town' });
     const s2 = recordCall(s, det, id(3), 5);
     expect(informResult(s2, det, 5)).toMatchObject({ kind: 'detective', reads: 'anti-town' });
+  });
+
+  it('a Transporter picks two different players, never themselves (Night resolution order: Redirect)', () => {
+    let s = table(['goon', 'transporter', 'vanilla-townie', 'vanilla-townie', 'vanilla-townie']);
+    const t = nightCalls(s).find((c) => c.role === 'transporter')!;
+    expect(needsTwo(t)).toBe(true);
+    expect(legalTargets(s, t)).not.toContain(id(2));
+    expect(legalTargets(s, t, id(3))).toEqual([id(1), id(4), id(5)]);
+    s = recordCall(s, t, id(3), 1, id(4));
+    expect(s.choices.secondByActor?.[id(2)]).toBe(id(4));
   });
 
   it('dawn resolves the recorded night and moves to day', () => {

@@ -4,7 +4,7 @@ import { findPlayer, teamOfPlayer } from './helpers';
 import { snapshot } from './host';
 import { nightScript, type ScriptStep } from './night';
 import type { BuiltRoleId, RoleId } from './roles';
-import type { DayRecord, GameEvent, MafiaSnapshot, MafiaState, NightResult, Outcome, Phase } from './types';
+import type { DayMark, DayRecord, GameEvent, MafiaSnapshot, MafiaState, NightResult, Outcome, Phase } from './types';
 
 export interface PublicPlayer {
   readonly id: PlayerId;
@@ -29,6 +29,8 @@ export interface MafiaPublicView {
   readonly events: readonly GameEvent[];
   readonly days: readonly DayRecord[];
   readonly votingAllowed: boolean;
+  /** Today's silenced and sent-away players, shown to everyone (spec, "Day" step 2). */
+  readonly dayMarks: Readonly<Record<string, DayMark>>;
   readonly outcome: Outcome | null;
   /** Every card, only once the game is over (spec, "Winning": recap of all cards). */
   readonly recap: readonly CardReveal[] | null;
@@ -77,6 +79,7 @@ export function publicView(state: MafiaState): MafiaPublicView {
     events: state.events.filter((e) => e.visibility === 'public'),
     days: state.days,
     votingAllowed: state.phase.kind === 'day' && votingAllowedToday(state),
+    dayMarks: state.phase.kind === 'day' ? (state.dayMarks ?? {}) : {},
     outcome: state.outcome,
     recap: over ? allCards(state) : null,
   };

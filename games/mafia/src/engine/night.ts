@@ -1,7 +1,7 @@
 import type { EngineContext, PlayerId } from '@tamasha/core';
 import { applyDeaths, living, requireAlive, teamOfPlayer } from './helpers';
 import { NIGHT_ORDER, ROLES, TWO_TARGET_ROLES, type NightStep, type Reading, type BuiltRoleId } from './roles';
-import type { Attack, DeathCause, GameEvent, MafiaState, NightChoices, NightRecord, NightResult, PlayerState, Redirect } from './types';
+import type { Attack, DeathCause, GameEvent, MafiaState, NightChoices, NightRecord, NightResult, PlayerState, Redirect, MarkEntry } from './types';
 import { settleWin } from './win';
 
 function requireNight(state: MafiaState): number {
@@ -18,7 +18,7 @@ export function mafiaMayKill(state: MafiaState): boolean {
  * Host records one role's choice (spec, "Night", one phone with a host).
  * Checks the role's limits so the host cannot record an impossible move.
  */
-export function recordNightAction(state: MafiaState, actorId: PlayerId, targetId: PlayerId | null, secondId?: PlayerId): MafiaState {
+export function recordNightAction(state: MafiaState, actorId: PlayerId, targetId: PlayerId | null, secondId?: PlayerId, execute = false): MafiaState {
   requireNight(state);
   const actor = requireAlive(state, actorId);
   const def = ROLES[actor.role];
@@ -45,6 +45,16 @@ export function recordNightAction(state: MafiaState, actorId: PlayerId, targetId
         throw new Error('Doctor cannot save the same player twice in a row');
       }
     }
+    // Spec, Town table, Old Hag and Town Silencer: not the same player twice in a row.
+    const noRepeat =
+      (actor.role === 'old-hag' && state.settings.limits.oldHag.noSameTargetTwice) ||
+      (actor.role === 'town-silencer' && state.settings.limits.townSilencer.noSameTargetTwice);
+    if (noRepeat && actor.lastTarget === targetId) throw new Error(`${def.name.en} cannot pick the same player twice in a row`);
+    // Spec, Town table, Jailor: 1 execution.
+    if (execute) {
+      if (actor.role !== 'jailor') throw new Error('Only the Jailor can execute');
+      if (actor.charges <= 0) throw new Error('Jailor has no executions left');
+    }
     // Spec, Town table, Vigilante: 2 shots.
     if (actor.role === 'vigilante' && actor.charges <= 0) throw new Error('Vigilante has no shots left');
     // Spec, Town table, Veteran: going on alert targets the Veteran themselves; 3 alerts.
@@ -55,6 +65,10 @@ export function recordNightAction(state: MafiaState, actorId: PlayerId, targetId
     // Spec, Mafia table, Strongman: 1 time.
     if (actor.role === 'strongman' && actor.charges <= 0) throw new Error('Strongman has no kill left');
   }
+  if (execute && (targetId === null || actor.role !== 'jailor')) throw new Error('Only the Jailor can execute a prisoner');
+  const exec = { ...(state.choices.executeByActor ?? {}) };
+  if (execute) exec[actorId] = true;
+  else delete exec[actorId];
   const second = { ...(state.choices.secondByActor ?? {}) };
   if (secondId !== undefined && targetId !== null) second[actorId] = secondId;
   else delete second[actorId];
@@ -62,6 +76,7 @@ export function recordNightAction(state: MafiaState, actorId: PlayerId, targetId
     ...state.choices,
     byActor: { ...state.choices.byActor, [actorId]: targetId },
     secondByActor: second,
+    executeByActor: exec,
   };
   return { ...state, choices };
 }
@@ -167,7 +182,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
   // Escort acts before Chatterbox (spec, resolution order step 2).
   const blocked = new Set<PlayerId>();
   const blocksLanded = new Set<PlayerId>();
-  for (const a of [...actsBy('escort'), ...actsBy('chatterbox')]) {
+  for (const a of [...actsBy('jailor'), ...actsBy('escort'), ...actsBy('chatterbox')]) {
     if (blocked.has(a.actor.id)) continue;
     blocked.add(a.target.id);
     blocksLanded.add(a.actor.id);
@@ -175,7 +190,7 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
   // A blocked player's action is cancelled and they do not visit (DECISIONS #10).
   // The Strongman's kill ignores blocks (spec, Mafia table).
   const carriedOut = (a: Act) =>
-    a.actor.role === 'chatterbox' || a.actor.role === 'escort'
+    a.actor.role === 'chatterbox' || a.actor.role === 'escort' || a.actor.role === 'jailor'
       ? blocksLanded.has(a.actor.id)
       : a.actor.role === 'strongman' || !blocked.has(a.actor.id);
 
@@ -195,6 +210,13 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     } else if (d.lastTarget !== null) {
       byId.set(d.id, { ...d, lastTarget: null });
     }
+  }
+
+  // The Jailor's prisoner is shielded from every attack but the Jailor's own execution (spec, Town table, Jailor).
+  const jailed: PlayerId[] = [];
+  for (const a of actsBy('jailor').filter(carriedOut)) {
+    protectedIds.add(a.target.id);
+    jailed.push(a.target.id);
   }
 
   // Bodyguards take the attack meant for their target (spec, Town table; "Role clashes").
@@ -217,6 +239,14 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     byId.set(v.id, { ...v, charges: Math.max(0, v.charges - 1) });
   }
 
+  // Jailor execution: pierces the shield it gave, spends the one use (spec, resolution step 5).
+  for (const a of actsBy('jailor').filter(carriedOut)) {
+    if (!state.choices.executeByActor?.[a.actor.id]) continue;
+    const j = get(a.actor.id);
+    if (j.charges <= 0) continue;
+    addAttack(a.target.id, a.actor.id, 'jailor', true);
+    byId.set(j.id, { ...j, charges: j.charges - 1 });
+  }
   for (const a of actsBy('serial-killer').filter(carriedOut)) addAttack(a.target.id, a.actor.id, 'serial-killer');
   // Strongman: ignores protection and blocks; spends its one use (spec, Mafia table).
   for (const a of actsBy('strongman').filter(carriedOut)) {
@@ -287,8 +317,32 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
 
   // 6. Aftermath: deaths are applied by the caller (applyDeaths) so the reveal rule is shared with the day.
 
+  // Step 6, aftermath: Silencers and the Old Hag mark tomorrow's talk and vote.
+  // A blocked one marks nobody; the dead need no mark. Sent away outranks silenced.
+  const marks: MarkEntry[] = [];
+  const rank = { 'sent-away': 3, silenced: 2, 'vote-banned': 1 } as const;
+  for (const role of ['town-silencer', 'silencer', 'old-hag'] as const) {
+    for (const a of actsBy(role)) {
+      const actor = get(a.actor.id);
+      const landed = carriedOut(a) && !deaths.includes(a.target.id);
+      if (role === 'old-hag' || role === 'town-silencer') byId.set(actor.id, { ...actor, lastTarget: carriedOut(a) ? a.target.id : null });
+      if (!landed) continue;
+      const speaks = role === 'town-silencer' ? limits.townSilencer.speakButNotVote : role === 'silencer' ? limits.silencer.speakButNotVote : false;
+      const mark = role === 'old-hag' ? 'sent-away' : speaks ? 'vote-banned' : 'silenced';
+      const existing = marks.find((m) => m.player === a.target.id);
+      if (!existing) marks.push({ player: a.target.id, mark });
+      else if (rank[mark] > rank[existing.mark]) marks.splice(marks.indexOf(existing), 1, { player: a.target.id, mark });
+    }
+  }
+  // An Old Hag or Town Silencer who sat out tonight forgets last night's pick.
+  for (const role of ['old-hag', 'town-silencer'] as const) {
+    for (const h of state.players.filter((x) => x.role === role && x.alive && !actsBy(role).some((a) => a.actor.id === x.id))) {
+      byId.set(h.id, { ...get(h.id), lastTarget: null });
+    }
+  }
+
   // 7. Inform.
-  const results: NightResult[] = [];
+  const results: NightResult[] = jailed.map((player) => ({ kind: 'jailed', player }));
   for (const a of acts) {
     if (!carriedOut(a)) continue;
     if (a.actor.role === 'detective') {
@@ -324,6 +378,8 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
     choices: state.choices,
     killer: killLands && killer ? killer.id : null,
     redirects,
+    jailed,
+    marks,
     blocked: state.players.filter((p) => blocked.has(p.id)).map((p) => p.id),
     framed: [...framed],
     protected: [...protectedIds],
@@ -360,6 +416,7 @@ export function finishNight(state: MafiaState, ctx: EngineContext): MafiaState {
     ...dead,
     events: [...dead.events, ...hostEvents, ...news, { kind: 'phase', visibility: 'public', phase: 'day', number: day }],
     nights: [...state.nights, record],
+    dayMarks: Object.fromEntries(record.marks.filter((m) => !record.deaths.includes(m.player)).map((m) => [m.player, m.mark])),
     choices: { byActor: {} },
     dayCount: day,
     phase: { kind: 'day', day, step: { kind: 'discussion' } },
@@ -381,11 +438,11 @@ export interface ScriptStep {
 
 const SCRIPT_ROLES: Readonly<Record<NightStep, readonly (BuiltRoleId | 'mafia')[]>> = {
   redirect: ['witch', 'transporter', 'mafia-driver'],
-  block: ['escort', 'chatterbox'],
+  block: ['jailor', 'escort', 'chatterbox'],
   disguise: ['framer'],
   protect: ['doctor', 'bodyguard'],
   kill: ['veteran', 'mafia', 'strongman', 'serial-killer', 'vigilante'],
-  aftermath: [],
+  aftermath: ['town-silencer', 'silencer', 'old-hag'],
   inform: ['detective', 'consigliere', 'tracker', 'lookout'],
 };
 

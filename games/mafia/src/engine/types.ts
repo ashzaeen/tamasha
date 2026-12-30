@@ -40,12 +40,14 @@ export interface NightChoices {
    * The second player for two-target roles (Transporter, Mafia Driver, Witch).
    * Absent for everyone else.
    */
+  /** Jailors who chose to execute their prisoner tonight (spec, Town table, Jailor). */
+  readonly executeByActor?: Readonly<Record<string, true>>;
   readonly secondByActor?: Readonly<Record<string, PlayerId>>;
   /** The Mafia's agreed target, or null for no kill. Undefined until recorded. */
   readonly mafiaKill?: PlayerId | null;
 }
 
-export type DeathCause = 'mafia' | 'vigilante' | 'vote' | 'proxy' | 'host' | 'veteran' | 'serial-killer' | 'strongman' | 'bodyguard';
+export type DeathCause = 'mafia' | 'vigilante' | 'vote' | 'proxy' | 'host' | 'veteran' | 'serial-killer' | 'strongman' | 'bodyguard' | 'jailor';
 
 export type NightResult =
   | { readonly kind: 'detective'; readonly player: PlayerId; readonly target: PlayerId; readonly reads: Reading }
@@ -53,6 +55,8 @@ export type NightResult =
   /** Spec, Town table, Tracker: whom the target visited. */
   | { readonly kind: 'tracker'; readonly player: PlayerId; readonly target: PlayerId; readonly visited: readonly PlayerId[] }
   /** Spec, Mafia table, Consigliere: the target's exact role. */
+  /** Spec, Town table, Jailor: the prisoner is told. Sent only to the prisoner. */
+  | { readonly kind: 'jailed'; readonly player: PlayerId }
   | { readonly kind: 'consigliere'; readonly player: PlayerId; readonly target: PlayerId; readonly role: RoleId };
 
 export interface Attack {
@@ -60,6 +64,20 @@ export interface Attack {
   readonly attackers: readonly PlayerId[];
   readonly causes: readonly DeathCause[];
   readonly outcome: 'died' | 'protected' | 'life-lost';
+}
+
+/**
+ * What a player may not do today (spec, "Day" step 2: silenced or sent-away
+ * players are marked). Everyone marked is out of the vote.
+ * - silenced: cannot speak or vote (Silencers).
+ * - vote-banned: can speak, cannot vote (Silencers' "can speak but not vote" house rule).
+ * - sent-away: out of the talk and the vote (Old Hag).
+ */
+export type DayMark = 'silenced' | 'vote-banned' | 'sent-away';
+
+export interface MarkEntry {
+  readonly player: PlayerId;
+  readonly mark: DayMark;
 }
 
 /** A redirect that landed (spec, "Night resolution order", step 1). Host and replay only. */
@@ -78,6 +96,10 @@ export interface NightRecord {
   readonly killer: PlayerId | null;
   /** Redirects that landed, in resolution order. */
   readonly redirects: readonly Redirect[];
+  /** Prisoners the Jailor locked up tonight. */
+  readonly jailed: readonly PlayerId[];
+  /** Marks for the coming day. */
+  readonly marks: readonly MarkEntry[];
   readonly blocked: readonly PlayerId[];
   readonly framed: readonly PlayerId[];
   readonly protected: readonly PlayerId[];
@@ -153,6 +175,8 @@ export interface MafiaState {
   /** Cards shown to everyone: dead cards (if the house rule allows) and a revealed Mayor. */
   readonly revealed: Readonly<Record<string, RoleId>>;
   readonly jesterWins: readonly PlayerId[];
+  /** Today's silenced and sent-away players; cleared when night falls. */
+  readonly dayMarks?: Readonly<Record<string, DayMark>>;
   readonly outcome: Outcome | null;
   readonly events: readonly GameEvent[];
   /** Earlier states for the host's undo, newest last. */
@@ -167,7 +191,7 @@ export type MafiaAction =
   /** Dealing done: begin with night or day per the house rules. */
   | { readonly type: 'start' }
   /** Host records one role's night choice. */
-  | { readonly type: 'night-action'; readonly actor: PlayerId; readonly target: PlayerId | null; readonly second?: PlayerId }
+  | { readonly type: 'night-action'; readonly actor: PlayerId; readonly target: PlayerId | null; readonly second?: PlayerId; readonly execute?: boolean }
   /** Host records the Mafia's agreed kill. */
   | { readonly type: 'mafia-kill'; readonly target: PlayerId | null }
   /** Resolve the night in spec order and move to the morning. */

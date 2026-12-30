@@ -20,6 +20,7 @@ export function initialPlayer(player: Player, role: BuiltRoleId, limits: RoleLim
   if (role === 'proxy') charges = limits.proxy.uses;
   if (role === 'veteran') charges = limits.veteran.alerts;
   if (role === 'strongman') charges = limits.strongman.uses;
+  if (role === 'jailor') charges = limits.jailor.executions;
   return { id: player.id, name: player.name, role, alive: true, extraLives, charges, lastTarget: null };
 }
 

@@ -46,6 +46,10 @@ export const STAGE2_BUILT_ROLE_IDS = [
   'transporter',
   'mafia-driver',
   'witch',
+  'jailor',
+  'town-silencer',
+  'silencer',
+  'old-hag',
 ] as const;
 export type Stage2BuiltRoleId = (typeof STAGE2_BUILT_ROLE_IDS)[number];
 
@@ -125,7 +129,10 @@ export type Power =
   | 'read-role'
   | 'serial-kill'
   | 'swap'
-  | 'control';
+  | 'control'
+  | 'jail'
+  | 'silence'
+  | 'send-away';
 
 export type Timing = 'night' | 'day' | 'passive' | 'none';
 
@@ -249,6 +256,22 @@ export const ROLES: Readonly<Record<BuiltRoleId, RoleDef>> = {
     id: 'witch', team: 'third-party', name: { bn: 'ডাইনি', en: 'Witch (control)' }, stage: 2,
     power: 'control', timing: 'night', nightStep: 'redirect', canTargetSelf: false, detectiveReads: 'anti-town',
   },
+  jailor: {
+    id: 'jailor', team: 'town', name: { bn: 'জেলার', en: 'Jailor' }, stage: 2,
+    power: 'jail', timing: 'night', nightStep: 'block', canTargetSelf: false, detectiveReads: 'town',
+  },
+  'town-silencer': {
+    id: 'town-silencer', team: 'town', name: { bn: 'হেডমাস্টার', en: 'Town Silencer' }, stage: 2,
+    power: 'silence', timing: 'night', nightStep: 'aftermath', canTargetSelf: false, detectiveReads: 'town',
+  },
+  silencer: {
+    id: 'silencer', team: 'mafia', name: { bn: 'স্কচটেপ', en: 'Silencer' }, stage: 2,
+    power: 'silence', timing: 'night', nightStep: 'aftermath', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'old-hag': {
+    id: 'old-hag', team: 'town', name: { bn: 'আম্মু', en: 'Old Hag' }, stage: 2,
+    power: 'send-away', timing: 'night', nightStep: 'aftermath', canTargetSelf: false, detectiveReads: 'town',
+  },
 };
 
 /** Roles whose night action names two players: a swap, or "this player, now aim at that one" (spec, "Night resolution order": redirect). */
@@ -257,7 +280,6 @@ export const TWO_TARGET_ROLES: readonly BuiltRoleId[] = ['transporter', 'mafia-d
 /** Every role in the spec, so presets and imported setups can name roles that are not built yet. */
 export const ROLE_CATALOG: Readonly<Record<RoleId, RoleCard>> = {
   ...ROLES,
-  jailor: card('jailor', 'town', 'Jailor', 'জেলার'),
   mason: card('mason', 'town', 'Masons', 'জিগরি দোস্ত'),
   announcer: card('announcer', 'town', 'Announcer', 'মাইকম্যান'),
   'jack-of-all-trades': card('jack-of-all-trades', 'town', 'Jack of All Trades', 'অলরাউন্ডার'),
@@ -266,9 +288,6 @@ export const ROLE_CATALOG: Readonly<Record<RoleId, RoleCard>> = {
   'witch-potions': card('witch-potions', 'town', 'Witch potions', 'কবিরাজ'),
   'little-girl': card('little-girl', 'town', 'Little Girl', 'পিচ্চি'),
   cupid: card('cupid', 'town', 'Cupid', 'ঘটক'),
-  'old-hag': card('old-hag', 'town', 'Old Hag', 'আম্মু'),
-  'town-silencer': card('town-silencer', 'town', 'Town Silencer', 'হেডমাস্টার'),
-  silencer: card('silencer', 'mafia', 'Silencer', 'স্কচটেপ'),
   hammerer: card('hammerer', 'mafia', 'Hammerer', 'হাতুড়ি'),
   'jack-of-all-scums': card('jack-of-all-scums', 'mafia', 'Jack of All Scums', 'ধান্দাবাজ'),
   janitor: card('janitor', 'mafia', 'Janitor', 'ক্লিনার'),
@@ -318,6 +337,14 @@ export interface RoleLimits {
   readonly veteran: { readonly alerts: number };
   /** Spec, Mafia table: Strongman "1 time". */
   readonly strongman: { readonly uses: number };
+  /** Spec, Town table, Jailor: "1 execution". */
+  readonly jailor: { readonly executions: number };
+  /** Spec, Town table, Town Silencer: not the same player twice in a row; can speak but not vote: off. */
+  readonly townSilencer: { readonly noSameTargetTwice: boolean; readonly speakButNotVote: boolean };
+  /** Spec, Mafia table, Silencer: can speak but not vote: off. */
+  readonly silencer: { readonly speakButNotVote: boolean };
+  /** Spec, Town table, Old Hag: not the same player twice in a row. */
+  readonly oldHag: { readonly noSameTargetTwice: boolean };
 }
 
 export const DEFAULT_LIMITS: RoleLimits = {
@@ -330,6 +357,10 @@ export const DEFAULT_LIMITS: RoleLimits = {
   bodyguard: { killsAttacker: false },
   veteran: { alerts: 3 },
   strongman: { uses: 1 },
+  jailor: { executions: 1 },
+  townSilencer: { noSameTargetTwice: true, speakButNotVote: false },
+  silencer: { speakButNotVote: false },
+  oldHag: { noSameTargetTwice: true },
 };
 
 export function teamOf(role: RoleId): Team {

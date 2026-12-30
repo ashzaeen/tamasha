@@ -109,8 +109,8 @@ describe('Setup checks (spec, "Setup and dealing" step 3 and "Setup library": Ch
   });
 
   it('roles must exist in stage 1', () => {
-    expect(validateSetup({ goon: 1, jailor: 1, 'vanilla-townie': 3 }, 5).problems).toEqual([
-      { code: 'not-in-stage-1', roles: ['jailor'] },
+    expect(validateSetup({ goon: 1, cupid: 1, 'vanilla-townie': 3 }, 5).problems).toEqual([
+      { code: 'not-in-stage-1', roles: ['cupid'] },
     ]);
   });
 
@@ -126,7 +126,7 @@ describe('Setup checks (spec, "Setup and dealing" step 3 and "Setup library": Ch
   });
 
   it('reports every failed rule at once', () => {
-    const r = validateSetup({ jailor: 2 } as Partial<Record<RoleId, number>>, 5);
+    const r = validateSetup({ cupid: 2 } as Partial<Record<RoleId, number>>, 5);
     expect(r.problems.map((x) => x.code)).toEqual(['count-mismatch', 'not-in-stage-1', 'no-mafia']);
   });
 });

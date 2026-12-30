@@ -1,0 +1,31 @@
+@import url("https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@500;700&display=swap");
+body{margin:0;background:var(--night);color:var(--paper);font-family:var(--font-body);font-weight:500}
+.row{background:var(--wall);color:var(--paper);font-family:var(--font-body);min-height:100vh;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;padding:24px}
+.d{font-family:var(--font-display);font-weight:800;line-height:1.25}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}figcaption{font-weight:700;font-size:13px}
+.btn,.key,.switch{border:3px solid var(--ink);box-shadow:var(--paste);color:var(--ink);cursor:pointer}
+.btn{font-family:var(--font-display);font-weight:800;font-size:21px;min-height:56px;padding:0 22px;border-radius:var(--radius-switch);background:var(--marigold)}
+.btn:active,.key:active,.switch:active{translate:0 5px;box-shadow:none}
+.btn.red{background:var(--sindoor);color:var(--paper-bright)}.btn.teal{background:var(--teal)}
+.btn.ghost{background:transparent;color:var(--paper);border:2px dashed var(--paper);box-shadow:none}
+.btn.wide{position:absolute;left:24px;right:24px;min-height:68px;font-size:25px}
+.key{width:48px;height:48px;border-radius:14px;background:var(--paper);font-size:22px}
+.bubble{background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:18px 18px 4px 18px;padding:8px 14px;font-weight:700;font-size:14px;box-shadow:var(--lift);max-width:220px}
+.switch{background:var(--paper);border-radius:var(--radius-switch);width:96px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 12px var(--font-body)}
+.slot{display:block;width:34px;height:48px;border:3px solid var(--ink);border-radius:9px;background:var(--paper-bright);padding:3px;box-sizing:border-box}
+.rocker{display:block;height:18px;border-radius:4px;border:2px solid var(--ink)}
+.chip{display:inline-block;background:var(--teal);color:var(--ink);border:2px solid var(--ink);border-radius:var(--radius-round);padding:3px 12px;font-weight:700;font-size:12px}
+.cup{display:flex;flex-direction:column;align-items:center;font-size:13px;gap:2px}.cup span{color:var(--text-muted);font-weight:700}
+.board{width:290px}.line{display:flex;align-items:center;gap:8px;margin-top:6px}.line b{width:70px}.line .d{margin-left:auto;font-size:24px}
+.coil{position:relative;width:150px;height:150px}.coil .d{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--ink)}
+.sign{background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:8px;min-width:270px;box-shadow:var(--paste);box-sizing:border-box}
+.sign>div{background:var(--sindoor);color:var(--paper-bright);border:2px solid var(--ink);border-radius:8px;text-align:center;padding:10px}.sign.small{width:350px}
+.sheet{position:relative;width:320px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:var(--radius-card);padding:28px 20px 24px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--paste)}
+.sheet i{position:absolute;top:-12px;left:120px;width:80px;height:22px;background:#e9d9a8;transform:rotate(-3deg)}
+.card{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:var(--radius-card);box-shadow:var(--paste);padding:20px}
+.stamp{font-family:var(--font-display);font-weight:800;font-size:26px;background:var(--paper);border:4px double currentColor;border-radius:8px;padding:6px 18px}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;flex:none;color:var(--paper)}.screen{position:absolute;inset:0}
+.wheel{transform-origin:322px 190px;animation:spin 40s linear infinite}.cab{animation:spin 40s linear infinite reverse}@keyframes spin{to{transform:rotate(360deg)}}
+.bulb{animation:blink 2.3s ease-in-out infinite}@keyframes blink{45%{opacity:.35}}
+.tail{transform-origin:76px 42px;animation:tail 3.2s ease-in-out infinite}@keyframes tail{78%{transform:rotate(-14deg)}86%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.wheel,.cab,.bulb,.tail{animation:none}}

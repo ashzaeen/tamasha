@@ -1,0 +1,127 @@
+{
+  "manifestVersion": 3,
+  "name": "Tamasha design system",
+  "namespace": "Tamasha",
+  "files": [
+    "components/Backgrounds/README.md",
+    "components/Buttons/README.md",
+    "components/Cast/README.md",
+    "components/CoilTimer/README.md",
+    "components/Controls/README.md",
+    "components/GameCard/README.md",
+    "components/Objects/README.md",
+    "components/PlayerCups/README.md",
+    "components/ScoreBoard/README.md",
+    "components/ScreenLobby/README.md",
+    "components/ScreenResults/README.md",
+    "components/ScreenRound/README.md",
+    "components/Sheet/README.md",
+    "components/Shelf/README.md",
+    "components/ShopSign/README.md",
+    "components/ShuttedShop/README.md",
+    "components/SpeechBubble/README.md",
+    "components/Verdicts/README.md",
+    "components/WallNotices/README.md",
+    "components/bundle.css",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Backgrounds",
+      "group": "1 Scene",
+      "summary": "Two backdrops carry every screen."
+    },
+    {
+      "name": "Buttons",
+      "group": "2 Play",
+      "summary": "Chunky keys with an ink border and a hard drop."
+    },
+    {
+      "name": "Cast",
+      "group": "1 Scene",
+      "summary": "Two recurring characters."
+    },
+    {
+      "name": "CoilTimer",
+      "group": "3 Table",
+      "summary": "The round timer is a mosquito coil burning from the outside in, with big seconds on top."
+    },
+    {
+      "name": "Controls",
+      "group": "2 Play",
+      "summary": "Settings look like Dhaka switch plates: rocker position and label both show state, never colour alone."
+    },
+    {
+      "name": "GameCard",
+      "group": "2 Play",
+      "summary": "The main way into a game."
+    },
+    {
+      "name": "Objects",
+      "group": "1 Scene",
+      "summary": "Era objects replace generic icons and clip art: wooden TV with a lace cover, cassette with a pencil, brick phone with a charm."
+    },
+    {
+      "name": "PlayerCups",
+      "group": "3 Table",
+      "summary": "Each player is a glass of cha."
+    },
+    {
+      "name": "ScoreBoard",
+      "group": "3 Table",
+      "summary": "Scores are chalk on the wall, like a gully cricket tally, with the number beside the marks so nobody has to count."
+    },
+    {
+      "name": "ScreenLobby",
+      "group": "6 Screens (proposed)",
+      "summary": "Lobby: sky for arrival, sign for the room code, cups for players, one start button."
+    },
+    {
+      "name": "ScreenResults",
+      "group": "6 Screens (proposed)",
+      "summary": "Results: the current returns as a warm glow, a stamp gives the verdict, chalk keeps score."
+    },
+    {
+      "name": "ScreenRound",
+      "group": "6 Screens (proposed)",
+      "summary": "Round: wall only, coil timer, one cream prompt card, crow commentary, one button."
+    },
+    {
+      "name": "Sheet",
+      "group": "5 Surfaces",
+      "summary": "Bottom sheets are fresh cream paper over the wall, taped at the top, 22 radius."
+    },
+    {
+      "name": "Shelf",
+      "group": "4 Wall",
+      "summary": "A wooden shelf with a crochet trim holds nostalgia objects."
+    },
+    {
+      "name": "ShopSign",
+      "group": "3 Table",
+      "summary": "A painted shop signboard for anything that names a place: room code, screen titles, pack names."
+    },
+    {
+      "name": "ShuttedShop",
+      "group": "4 Wall",
+      "summary": "The half-shuttered তামাশা স্টোর is the \"coming soon\", locked pack, empty and offline state."
+    },
+    {
+      "name": "SpeechBubble",
+      "group": "2 Play",
+      "summary": "The only toast, tip and error style."
+    },
+    {
+      "name": "Verdicts",
+      "group": "5 Surfaces",
+      "summary": "Votes and results land as rubber stamps, slightly rotated."
+    },
+    {
+      "name": "WallNotices",
+      "group": "4 Wall",
+      "summary": "Painted warnings and pasted posters carry side content: rules, packs, events, jokes."
+    }
+  ],
+  "assetGroups": []
+}

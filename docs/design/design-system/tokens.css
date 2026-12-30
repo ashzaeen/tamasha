@@ -1,0 +1,95 @@
+/* Tamasha design system — generated from tokens.json */
+:root, [data-theme="blackout"] {
+  --night: #161d45; /* Sky. Paper or text-muted on top. */
+  --wall: #2c2145; /* Brick body and working screens. */
+  --sky-far: #27306a; /* Far rooftops. */
+  --sky-near: #0f1231; /* Near rooftops. */
+  --brick: #35284f; /* Lightest brick. Three close shades sit around it. */
+  --ink: #0d0b14; /* Every outline and hard drop. Text on light fills. */
+  --paper: #f3e7c9; /* Cards, bubbles, chalk and main text on dark. */
+  --paper-bright: #ffffff; /* Text on sindoor. */
+  --text-muted: #b9bce0; /* Secondary text on night or wall. */
+  --marigold: #ffb21e; /* Logo, primary key, flame, eyes. Ink text. */
+  --marigold-deep: #e8960f; /* Shaded side of marigold paper. */
+  --sindoor: #c92c41; /* Start, danger, Mafia, headlines. White text. */
+  --teal: #17a398; /* On, ready, chips. Ink text. */
+  --pink: #e8558c; /* Kites, pencils, charms. Party accents. */
+  --cat: #ff9a3c; /* The street cat only. */
+  --wood: #9a5a36; /* Shelves, counters, TV cabinet. */
+  --terracotta: #c9603f; /* Shop front and bricks. */
+  --tin: #4a5cab; /* Shutters. */
+  --tin-light: #8e99d6; /* Tin highlights and the crow outline. */
+  --glass: #8ed6d0; /* Screens and jars. */
+  --paste: 0 7px 0 #0d0b14; /* Cards and keys. */
+  --lift: 0 4px 0 #0d0b14; /* Bubbles. */
+}
+[data-theme="current"] {
+  --night: #2b3a7a;
+  --wall: #46356b;
+  --sky-far: #44519a;
+  --sky-near: #1c2350;
+  --brick: #523f7a;
+  --text-muted: #e0e2f8;
+}
+:root {
+  --space-1: 4px; /* Hairline. */
+  --space-2: 8px; /* Inside chips. */
+  --space-3: 12px; /* Between small cards. */
+  --space-4: 18px; /* Screen edge. */
+  --space-5: 24px; /* Between cards and controls. */
+  --space-6: 48px; /* Minimum air between scene objects. */
+  --radius-small: 6px; /* Paper labels. */
+  --radius-switch: 18px; /* Keys and switches. */
+  --radius-card: 22px; /* Cards and sheets. */
+  --radius-round: 999px; /* Chips and tokens. */
+  --font-display: "Anek Bangla", system-ui, sans-serif;
+  --font-body: "Hind Siliguri", system-ui, sans-serif;
+  --text-logo: 800 66px/1.12 var(--font-display);
+  --text-headline: 800 42px/1.1 var(--font-display);
+  --text-title: 800 23px/1.25 var(--font-display);
+  --text-key: 800 21px/1.25 var(--font-display);
+  --text-body: 700 14px/20px var(--font-body);
+  --text-label: 700 12px/17px var(--font-body);
+}
+.logo {
+  font-family: var(--font-display);
+  font-size: 66px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.headline {
+  font-family: var(--font-display);
+  font-size: 42px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.key {
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 700;
+  letter-spacing: 0;
+}

@@ -15,6 +15,7 @@ Now: Phase 5 polish pass; waiting on a camera library for selfies, audio for the
 - Kept: on one phone, tapping a voter's own card is refused, which tells the table it was theirs (the voter pointed at it). See Questions for the Murubbi Engineer
 
 ## Questions for the product manager
+- Q: On the web, shared art in `@tamasha/ui` (KeyIcon, Paper, GameArt) passes `accessibilityElementsHidden` / `importantForAccessibility` straight to SVG, which logs React "unknown prop" warnings and a dev error toast on every screen | Options: Core strips them on web (e.g. `aria-hidden` there) / leave it | Chose: left it (Core's files, dev-only noise); flagging for Core
 - Q: Sharing the top answer as an image needs react-native-view-shot and expo-sharing in the app | Options: add both (app dependency change) / keep sharing as text | Chose: text for now; the share card is built so capture can be added in one place
 - Q: Two-finger use for hold-to-see: the thumb holds the key and another finger taps a card | Options: keep (spec: "hold to see the hand, tap a card") / tap to toggle | Chose: keep, as the spec says; screen readers get a toggle
 

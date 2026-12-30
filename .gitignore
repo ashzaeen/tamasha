@@ -49,3 +49,6 @@ apps/mobile/expo-env.d.ts
 # Local agent worktrees
 .claude/worktrees/
 tools/dashboard/data.json
+
+_site/
+scratch-web/

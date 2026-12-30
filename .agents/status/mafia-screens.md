@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 1, mode step; then Phase 2 story replay
+Now: Phase 2, story replay
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -12,7 +12,8 @@ Now: Phase 1, mode step; then Phase 2 story replay
 - [x] Role cards with the full description on every card (placeholder face per order #chat-1), role help, how to play
 - [x] Night controls for every built role (power choice, execute, ignite, Announcer note); save and resume; host lock and PIN reset
 - [x] Swap roles in a preset; remember the last setup; who-cannot-vote and Hammerer reminders
-- [ ] Phase 1 remaining: mode step
+- [x] Mode step
+- [ ] Phase 1 remaining (polish): mode step
 - [ ] Phase 2: stage 1 polish (replay, scoreboard, ghosts)
 - [ ] Phase 3: stage 2 (all roles, app narrator on one phone, custom cards)
 - [ ] Phase 4: everyone's phones, human host
@@ -22,7 +23,7 @@ Now: Phase 1, mode step; then Phase 2 story replay
 - Order #chat-2: building one-phone screens first
 
 ## Questions for the product manager
-- Q: Which mode combos to offer before they are built? | Options: show all four, unbuilt ones marked "coming soon" / hide unbuilt | Chose: show all, unbuilt marked coming soon (not yet built)
+- Q: Which mode combos to offer before they are built? | Options: show all four, unbuilt ones marked "coming soon" / hide unbuilt | Chose: show all, unbuilt marked coming soon (built)
 
 - Q: How long is the last-words timer? | Options: 30 s / 45 s / 60 s / host setting | Chose: 30 s
 - Q: Must Done wait until the player has held their card at least once? | Options: yes / no | Chose: yes, so a stray tap cannot skip someone

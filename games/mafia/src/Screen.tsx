@@ -16,6 +16,7 @@ import { startDeal, type DealState } from './flow/deal';
 import { act, presetDeck, seatCard, startGame } from './flow/game';
 import { emptyDraft, toPlayers, type PlayersDraft } from './flow/players';
 import { IDLE_LOCK_MS, shouldLock } from './flow/lock';
+import { DEFAULT_MODE, type ModeChoice } from './flow/mode';
 import { dawn } from './flow/night';
 import { isResumable, SAVE_VERSION, type SavedGame } from './flow/save';
 import { DayScreen } from './screens/DayScreen';
@@ -25,6 +26,7 @@ import { HowToPlayScreen, RoleHelpScreen } from './screens/HelpScreens';
 import { HostPlayersScreen } from './screens/HostPlayersScreen';
 import { HouseRulesScreen } from './screens/HouseRulesScreen';
 import { NightScreen } from './screens/NightScreen';
+import { ModeScreen } from './screens/ModeScreen';
 import { PlayersScreen } from './screens/PlayersScreen';
 import { RolesScreen } from './screens/RolesScreen';
 import { c } from './screens/parts';
@@ -35,6 +37,7 @@ import { numberedName, s } from './strings';
 type Step =
   | { kind: 'loading' }
   | { kind: 'resume'; save: SavedGame }
+  | { kind: 'mode' }
   | { kind: 'players' }
   | { kind: 'roles' }
   | { kind: 'rules' }
@@ -51,6 +54,7 @@ const seed = () => Math.floor(Math.random() * 2 ** 31);
  * -> night and day until someone wins -> End.
  */
 export function MafiaScreen({ locale, onExit }: GameScreenProps) {
+  const [mode, setMode] = useState<ModeChoice>(DEFAULT_MODE);
   const [draft, setDraft] = useState<PlayersDraft>(emptyDraft);
   const [preset, setPreset] = useState<PresetId>('party');
   // The host's swapped deck, or null for the preset as it stands.
@@ -77,7 +81,7 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
       setPreset(last.preset);
       setCustomDeck(last.customDeck);
       setRules(last.rules);
-      setStep(isResumable(save) ? { kind: 'resume', save } : { kind: 'players' });
+      setStep(isResumable(save) ? { kind: 'resume', save } : { kind: 'mode' });
     });
     return () => {
       live = false;
@@ -179,10 +183,21 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
             variant="quiet"
             onPress={() => {
               clearSave();
-              setStep({ kind: 'players' });
+              setStep({ kind: 'mode' });
             }}
           />
         </View>
+      );
+    case 'mode':
+      return (
+        <ModeScreen
+          locale={locale}
+          mode={mode}
+          onMode={setMode}
+          onBack={onExit}
+          onHowToPlay={() => setHelp('how')}
+          onNext={() => setStep({ kind: 'players' })}
+        />
       );
     case 'players':
       return (
@@ -190,8 +205,7 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
           locale={locale}
           draft={draft}
           onChange={setDraft}
-          onBack={onExit}
-          onHowToPlay={() => setHelp('how')}
+          onBack={() => setStep({ kind: 'mode' })}
           onNext={() => {
             // A swapped deck sized for another table no longer fits: start again from the preset.
             if (customDeck && deckSize(customDeck) !== players.length) setCustomDeck(null);
@@ -221,7 +235,7 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
       return (
         <HouseRulesScreen
           locale={locale}
-          mode="one-phone"
+          mode={mode.phones}
           rules={rules}
           onRules={setRules}
           pin={pin}

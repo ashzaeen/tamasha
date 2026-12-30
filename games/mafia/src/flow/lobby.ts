@@ -22,6 +22,14 @@ export interface LobbyCheck {
   readonly issue: LobbyIssue | null;
 }
 
+/**
+ * Spec "Saving and reconnecting"; "Everyone's phones": Disconnects. During play the host sees who has
+ * dropped off and who asks to come back by name; a rejoin always waits for the host (Networker's rule).
+ */
+export function roomAlerts(info: Pick<RoomInfo, 'players' | 'pending'>, hostId: PlayerId | null): { away: readonly string[]; requests: RoomInfo['pending'] } {
+  return { away: seatsIn(info, hostId).filter((p) => !p.connected).map((p) => p.name), requests: info.pending };
+}
+
 /** Same table size as one phone: 5-20 players (meta). */
 export function lobbyCheck(count: number): LobbyCheck {
   const missing = Math.max(0, meta.players.min - count);

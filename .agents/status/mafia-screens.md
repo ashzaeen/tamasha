@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 4: disconnect pause and rejoin approval in a running game, then save and resume a room
+Now: Phase 4: disconnect pause with skip, save and resume a room, then Mafia live picks and reactions
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -26,7 +26,7 @@ Now: Phase 4: disconnect pause and rejoin approval in a running game, then save 
 - [x] Held card shows who it knows (Cupid's lovers, Masons, assigned player, Mafia teammates)
 - [x] Setup library: make your own, edit, copy, delete, share as a file, import by paste with preview, checks
 - [x] Everyone's phones, player side: RemoteScreen with card, night turn (shared TurnForm), news, live vote; host seat (engine hostId) and phone permissions
-- [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen; ready gate (phones tap Ready after holding their card, host can skip)
+- [x] Everyone's phones, host side: lobby (QR, approve joiners, 5-20 gate, host seat), roles and rules for the joined count, start in the room, cards-out start, live night (who is still choosing, morning or force), live vote count with End the vote, Players tool, end screen; ready gate (phones tap Ready after holding their card, host can skip); away list and rejoin approvals during play
 - [ ] Phase 2: stage 1 polish (sounds, Ghost Lounge QR, shareable newspaper)
 - [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
 - [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)

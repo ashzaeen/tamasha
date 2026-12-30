@@ -1,7 +1,7 @@
 import { createRng, HostRoom, MemoryHub, PlayerSession, playerId, type PlayerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, mafiaEngine, type MafiaAction, type MafiaPlayerView, type MafiaSettings, type MafiaState, type MafiaView } from '../engine';
-import { endNightAction, hostStage, lobbyCheck, phoneSettings, readyGate, seatsIn } from './lobby';
+import { endNightAction, hostStage, lobbyCheck, phoneSettings, readyGate, roomAlerts, seatsIn } from './lobby';
 import { authorizeFor } from './rooms';
 
 const bytes = (seed: number) => {
@@ -116,6 +116,17 @@ describe('everyone\'s phones lobby (spec "Dealing on everyone\'s phones")', () =
     await phones[1]!.dispatch({ type: 'phone-ready', from: first });
     await hub.settle();
     expect(phones[1]!.getState().lastError).toBeDefined();
+  });
+
+  it('in play the host is told who dropped off and who asks back in (Saving and reconnecting)', async () => {
+    const { hub, room, hostId, phones } = await table(5);
+    room.start(phoneSettings(DEFAULT_SETTINGS, hostId));
+    await hub.settle();
+    expect(roomAlerts(room.info(), hostId).away).toEqual([]);
+    await phones[0]!.leave();
+    await hub.settle();
+    expect(roomAlerts(room.info(), hostId).away).toEqual(['Player 1']);
+    expect(roomAlerts({ players: [], pending: [{ id: 'r1', name: 'Player 1', kind: 'rejoin' }] }, hostId).requests).toHaveLength(1);
   });
 
   it('every choice in resolves the night at once', () => {

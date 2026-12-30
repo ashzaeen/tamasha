@@ -1,0 +1,203 @@
+import type { GameRooms, HostRoom, Locale, PlayerId, RoomInfo } from '@tamasha/core';
+import { colors, IconKey, Key, PlayerCup, PlayerCups, Sheet, space, type } from '@tamasha/ui';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { copy } from '../copy';
+import type { MurubbiAction, MurubbiSettings, MurubbiState, MurubbiView } from '../engine';
+import { authorizeFor, tickDue } from '../flow/own-phones';
+import { MIN_PLAYERS } from '../flow/setup';
+import { GameMasterPanel } from '../one-phone/GameMasterPanel';
+import { Stage } from '../ui/Stage';
+import { PlayerPhone } from './PlayerPhone';
+
+const c = colors('blackout');
+type Room = HostRoom<MurubbiState, MurubbiAction, MurubbiSettings, MurubbiView>;
+
+export interface OwnPhonesHostProps {
+  locale: Locale;
+  rooms: GameRooms;
+  settings: MurubbiSettings;
+  hostName: string;
+  onPlayAgain: () => void;
+  onExit: () => void;
+}
+
+/**
+ * Spec, "Screen flow (own phones)": the host phone opens a room, shows the QR
+ * code and who has joined, then plays on its own phone like everyone else
+ * while holding the full state (DECISIONS #1). Only views leave this phone.
+ */
+export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, onExit }: OwnPhonesHostProps) {
+  const L = (t: { bn: string; en: string }) => t[locale];
+  const [room, setRoom] = useState<Room | null>(null);
+  const [info, setInfo] = useState<RoomInfo | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [, setVersion] = useState(0);
+  const hostId = useRef<PlayerId | null>(null);
+
+  // Open the room once and add the host as the first player.
+  useEffect(() => {
+    let live = true;
+    let opened: Room | null = null;
+    rooms
+      .open({ authorize: authorizeFor(() => hostId.current) })
+      .then((r) => {
+        opened = r as Room;
+        if (!live) return void opened.close();
+        hostId.current = opened.addLocalPlayer(hostName).id;
+        opened.subscribe((i) => {
+          setInfo(i);
+          setVersion((n) => n + 1);
+        });
+        setInfo(opened.info());
+        setRoom(opened);
+      })
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+      void opened?.close();
+    };
+  }, [rooms, hostName]);
+
+  const act = (a: MurubbiAction): boolean => {
+    if (!room || !hostId.current) return false;
+    try {
+      room.dispatch(hostId.current, a);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  // Ticks only when a timer has run out, and the game's presence follows the room's.
+  useEffect(() => {
+    if (!room || info?.phase !== 'playing') return;
+    const id = setInterval(() => {
+      if (tickDue(room.viewFor({ kind: 'host' }), Date.now())) act({ type: 'tick' });
+    }, 500);
+    return () => clearInterval(id);
+  });
+  useEffect(() => {
+    if (!room || !info || info.phase !== 'playing') return;
+    const table = room.viewFor({ kind: 'host' });
+    if (!table) return;
+    for (const p of info.players) {
+      const inGame = table.players.find((x) => x.id === p.id);
+      if (!inGame || p.local) continue;
+      if (!p.connected && inGame.status === 'active') act({ type: 'disconnect', playerId: p.id });
+      if (p.connected && inGame.status === 'disconnected') act({ type: 'rejoin', playerId: p.id });
+    }
+  });
+
+  if (failed) {
+    return (
+      <Stage eyebrow={L(copy.gameName)} footer={<Key label={L(copy.back)} variant="quiet" onPress={onExit} />}>
+        <Text style={styles.big}>{L(copy.openFailed)}</Text>
+      </Stage>
+    );
+  }
+  if (!room || !info || !hostId.current) {
+    return (
+      <Stage eyebrow={L(copy.gameName)}>
+        <Text style={styles.big}>{L(copy.opening)}</Text>
+      </Stage>
+    );
+  }
+
+  if (info.phase === 'lobby') {
+    const link = rooms.joinLink(room);
+    const missing = Math.max(0, MIN_PLAYERS - info.players.length);
+    return (
+      <Stage
+        eyebrow={L(copy.gameName)}
+        corner={<IconKey icon="back" accessibilityLabel={L(copy.back)} onPress={onExit} tone="dark" />}
+        footer={
+          <>
+            {missing > 0 ? <Text style={styles.muted}>{L(copy.lobbyWaiting(missing))}</Text> : null}
+            <Key
+              label={L(copy.startGame)}
+              variant="start"
+              size="wide"
+              disabled={missing > 0}
+              onPress={() => {
+                try {
+                  room.start({ ...settings, hostId: hostId.current });
+                } catch {
+                  setFailed(true);
+                }
+              }}
+            />
+          </>
+        }
+      >
+        <Text accessibilityRole="header" style={styles.title}>
+          {L(copy.lobbyTitle)}
+        </Text>
+        {!rooms.online ? <Text style={styles.warn}>{L(copy.lobbyOffline)}</Text> : null}
+        {link ? <rooms.QrCode link={link} code={room.code} size={200} locale={locale} /> : <Text style={styles.muted}>{L(copy.lobbyNoLink)}</Text>}
+        {!link ? <Text style={styles.code}>{room.code.split('').join(' ')}</Text> : null}
+        <Text style={styles.muted}>{L(copy.lobbyScan)}</Text>
+        {info.pending.map((req) => (
+          <View key={req.id} style={styles.pending}>
+            <Text style={styles.big}>{L(copy.wantsIn(req.name))}</Text>
+            <View style={styles.row}>
+              <Key label={L(copy.keepOut)} variant="quiet" onPress={() => room.deny(req.id)} style={styles.half} />
+              <Key label={L(copy.letIn)} variant="ready" onPress={() => room.approve(req.id)} style={styles.half} />
+            </View>
+          </View>
+        ))}
+        <PlayerCups>
+          {info.players.map((p, i) => (
+            <PlayerCup key={p.id} name={p.name} fill={1} {...(p.connected ? {} : { status: L(copy.away) })} enterDelay={i * 60} />
+          ))}
+        </PlayerCups>
+      </Stage>
+    );
+  }
+
+  const me = hostId.current;
+  const view = room.viewFor({ kind: 'player', playerId: me });
+  const table = room.viewFor({ kind: 'host' });
+  if (!view || !table) return null;
+  return (
+    <View style={styles.fill}>
+      <PlayerPhone
+        locale={locale}
+        view={view}
+        me={me}
+        send={(a) => {
+          if (!act(a)) throw new Error('refused');
+        }}
+        corner={<IconKey icon="settings" accessibilityLabel={L(copy.menu)} onPress={() => setMenu(true)} tone="dark" />}
+        endKeys={{ onPlayAgain, onExit }}
+      />
+      <Sheet visible={menu} onClose={() => setMenu(false)} closeLabel={L(copy.close)}>
+        {table.phase !== 'over' ? (
+          <Key
+            label={L(table.paused ? copy.resume : copy.pause)}
+            variant="primary"
+            onPress={() => {
+              act(table.paused ? { type: 'resume' } : { type: 'pause' });
+              setMenu(false);
+            }}
+          />
+        ) : null}
+        {table.phase !== 'over' ? <GameMasterPanel locale={locale} table={table} dispatch={act} onDone={() => setMenu(false)} /> : null}
+        <Key label={L(copy.leave)} variant="ready" onPress={onExit} />
+      </Sheet>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  title: { ...type.headline, color: c.paper },
+  big: { ...type.title, color: c.paper },
+  muted: { ...type.body, color: c.textMuted },
+  warn: { ...type.body, color: c.marigold },
+  code: { ...type.headline, color: c.marigold, textAlign: 'center' },
+  pending: { gap: space[2] },
+  row: { flexDirection: 'row', gap: space[2] },
+  half: { flex: 1 },
+});

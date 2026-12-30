@@ -22,6 +22,8 @@ export interface SetupScreenProps {
   /** Saved groups and setups on this phone. */
   memory: Memory;
   onMemory: (fn: (m: Memory) => Memory) => void;
+  /** Everyone's phones is offered only when the app gives the game rooms. */
+  ownPhones: boolean;
   /** The engine's reason, if starting failed. */
   error: string | null;
 }
@@ -30,7 +32,8 @@ export interface SetupScreenProps {
  * Spec, "Screen flow (one phone)" step 1 and "Settings screen": pick the
  * phones, the deck language (every game), a preset and type the names.
  */
-export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToPlay, memory, onMemory, error }: SetupScreenProps) {
+export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToPlay, memory, onMemory, ownPhones, error }: SetupScreenProps) {
+  const own = draft.mode === 'own-phones';
   const L = (t: { bn: string; en: string }) => t[locale];
   const problems = setupProblems(draft);
   const set = (patch: Partial<SetupDraft>) => onChange({ ...draft, ...patch });
@@ -64,7 +67,11 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToP
       <Section label={L(copy.modeLabel)}>
         <ChipRow>
           <Chip label={L(copy.modeOne)} selected={draft.mode === 'one-phone'} onPress={() => set({ mode: 'one-phone' })} />
-          <Chip label={L(copy.modeOwnSoon)} selected={false} disabled />
+          {ownPhones ? (
+            <Chip label={L(copy.modeOwn)} selected={own} onPress={() => set({ mode: 'own-phones' })} />
+          ) : (
+            <Chip label={L(copy.modeOwnSoon)} selected={false} disabled />
+          )}
         </ChipRow>
       </Section>
 
@@ -106,6 +113,21 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToP
         />
       </Section>
 
+      {own ? (
+        <Section label={L(copy.yourName)} hint={L(copy.hostNameHint)}>
+          <TextInput
+            value={draft.names[0] ?? ''}
+            onChangeText={(t) => setName(0, t)}
+            placeholder={L(copy.yourName)}
+            placeholderTextColor={c.tinLight}
+            accessibilityLabel={L(copy.yourName)}
+            maxLength={MAX_NAME}
+            autoCapitalize="words"
+            autoCorrect={false}
+            style={styles.input}
+          />
+        </Section>
+      ) : (
       <Section label={L(copy.playersLabel)} hint={L(copy.playersHint)}>
         {memory.groups.length > 0 ? (
           <>
@@ -140,6 +162,7 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToP
           <Key label={`+ ${L(copy.addPlayer)}`} variant="quiet" onPress={() => set({ names: [...draft.names, ''] })} />
         ) : null}
       </Section>
+      )}
       <Sheet visible={cards} onClose={() => setCards(false)} title={L(copy.customCards)} closeLabel={L(copy.done)}>
         <CustomCards
           locale={locale}

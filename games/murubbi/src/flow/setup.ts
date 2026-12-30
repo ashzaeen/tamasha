@@ -50,7 +50,7 @@ export function normalizeAnswer(raw: string): string {
   return raw.replace(/\s+/g, ' ').trim().slice(0, MAX_CARD);
 }
 
-export type SetupProblem = 'language' | 'few' | 'many' | 'duplicate';
+export type SetupProblem = 'language' | 'few' | 'many' | 'duplicate' | 'name';
 
 export function cleanName(raw: string): string {
   return raw.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
@@ -69,6 +69,9 @@ export function setupProblems(draft: SetupDraft): SetupProblem[] {
     if (names.length < MIN_PLAYERS) out.push('few');
     if (names.length > MAX_PLAYERS) out.push('many');
     if (!hasUniqueNames(names.map((name, i) => ({ id: playerId(String(i)), name })))) out.push('duplicate');
+  } else if (cleanName(draft.names[0] ?? '') === '') {
+    // Everyone's phones: only the host types a name here; the rest join from their phones.
+    out.push('name');
   }
   return out;
 }

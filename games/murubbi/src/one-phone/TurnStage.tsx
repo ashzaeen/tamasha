@@ -23,10 +23,16 @@ export interface TurnStageProps {
   now: number;
   totalSeconds: number | null;
   corner: React.ReactNode;
+  /** Own phones: the hand is always visible, no hold key. */
+  holdToSee?: boolean;
+  /** Replaces the look-away line (own phones, Murubbi Ashche!). */
+  headline?: string;
+  /** Label for the play key (Murubbi Ashche! swap). */
+  playLabel?: string;
   /** A twist's notice for the table this round. */
   notice?: string | null;
   onSubmit: (plays: Play[]) => void;
-  onOpenBlank: () => void;
+  onOpenBlank?: () => void;
   onSwap: (cardIds: string[]) => void;
   onGhush: () => void;
 }
@@ -37,9 +43,10 @@ export interface TurnStageProps {
  * Cards hide on release; the next player's name then shows on the key.
  * Mount with a key per turn so nothing carries over between players.
  */
-export function TurnStage({ locale, table, mine, turn, now, totalSeconds, corner, notice, onSubmit, onOpenBlank, onSwap, onGhush }: TurnStageProps) {
+export function TurnStage({ locale, table, mine, turn, now, totalSeconds, corner, notice, holdToSee = true, headline, playLabel, onSubmit, onOpenBlank, onSwap, onGhush }: TurnStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
-  const [open, setOpen] = useState(false);
+  const [held, setOpen] = useState(false);
+  const open = held || !holdToSee;
   const [plays, setPlays] = useState<Play[]>([]);
   const [blankOpen, setBlankOpen] = useState(false);
   const [ownText, setOwnText] = useState('');
@@ -72,7 +79,7 @@ export function TurnStage({ locale, table, mine, turn, now, totalSeconds, corner
     if (!canWrite) return;
     setBlankOpen(true);
     // One phone: opening the blank card adds 30 seconds, once a turn (spec, step 5).
-    onOpenBlank();
+    onOpenBlank?.();
   };
   const useOwn = () => {
     const text = ownText.replace(/\s+/g, ' ').trim();
@@ -89,25 +96,27 @@ export function TurnStage({ locale, table, mine, turn, now, totalSeconds, corner
         <>
           {full ? (
             <Key
-              label={L(blanks === 2 ? copy.playThem : copy.playIt)}
+              label={playLabel ?? L(blanks === 2 ? copy.playThem : copy.playIt)}
               variant="ready"
               size="wide"
               onPress={() => onSubmit(plays)}
             />
           ) : null}
-          <HoldKey
-            label={L(copy.holdToSee(name))}
-            heldLabel={L(copy.heldLabel)}
-            accessibilityHint={L(copy.holdHint)}
-            onReveal={() => setOpen(true)}
-            onHide={() => setOpen(false)}
-          />
+          {holdToSee ? (
+            <HoldKey
+              label={L(copy.holdToSee(name))}
+              heldLabel={L(copy.heldLabel)}
+              accessibilityHint={L(copy.holdHint)}
+              onReveal={() => setOpen(true)}
+              onHide={() => setOpen(false)}
+            />
+          ) : null}
         </>
       }
     >
       <View style={styles.topRow}>
         <Text style={styles.look} accessibilityLiveRegion="polite">
-          {L(copy.lookAway(murubbi))}
+          {headline ?? L(copy.lookAway(murubbi))}
         </Text>
         {left !== null && totalSeconds ? (
           <CoilTimer

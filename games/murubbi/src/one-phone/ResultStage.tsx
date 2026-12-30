@@ -16,13 +16,17 @@ export interface ResultStageProps {
   corner: ReactNode;
   onNext: () => void;
   onRishtaVote: (playerId: PlayerId, vote: 'up' | 'down') => void;
+  /** Own phones: only the next Murubbi starts the round. */
+  canNext?: boolean;
+  /** Own phones: only this phone's player votes on Rishta Uncle. */
+  rishtaVoters?: readonly PlayerId[];
 }
 
 /**
  * Spec, "Each round" step 5 and "Screen flow (one phone)" step 8: the writer
  * is revealed and scores, then the next Murubbi taps to start.
  */
-export function ResultStage({ locale, table, corner, onNext, onRishtaVote }: ResultStageProps) {
+export function ResultStage({ locale, table, corner, onNext, onRishtaVote, canNext = true, rishtaVoters }: ResultStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const result = table.result;
   const prompt = table.prompt;
@@ -39,13 +43,15 @@ export function ResultStage({ locale, table, corner, onNext, onRishtaVote }: Res
       footer={
         <>
           {next && !waitingOnRishta ? <Text style={styles.muted}>{L(copy.nextMurubbi(nameIn(table, next)))}</Text> : null}
-          <Key
-            label={next ? L(copy.nextRound(nameIn(table, next))) : L(copy.nextRoundPlain)}
-            variant="start"
-            size="wide"
-            disabled={waitingOnRishta}
-            onPress={onNext}
-          />
+          {canNext ? (
+            <Key
+              label={next ? L(copy.nextRound(nameIn(table, next))) : L(copy.nextRoundPlain)}
+              variant="start"
+              size="wide"
+              disabled={waitingOnRishta}
+              onPress={onNext}
+            />
+          ) : null}
         </>
       }
     >
@@ -109,6 +115,7 @@ export function ResultStage({ locale, table, corner, onNext, onRishtaVote }: Res
           <PromptCard text={table.twist.rishta.question ?? '…'} />
           {table.players
             .filter((p) => p.status === 'active' && p.id !== table.twist?.rishta?.target && !table.twist?.rishta?.voted.includes(p.id))
+            .filter((p) => !rishtaVoters || rishtaVoters.includes(p.id))
             .map((p) => (
               <View key={p.id} style={styles.voteRow}>
                 <Text style={styles.voter}>{L(copy.rishtaVoteFor(p.name))}</Text>

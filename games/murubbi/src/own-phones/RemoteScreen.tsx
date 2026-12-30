@@ -1,0 +1,67 @@
+import type { RemoteScreenProps } from '@tamasha/core';
+import { colors, ScoreBoard, space, type } from '@tamasha/ui';
+import { StyleSheet, Text } from 'react-native';
+import { copy, num } from '../copy';
+import type { MurubbiAction, MurubbiView } from '../engine';
+import { nameIn } from '../flow/game';
+import { AnswerCard, PromptCard } from '../ui/Cards';
+import { Stage } from '../ui/Stage';
+import { PlayerPhone } from './PlayerPhone';
+
+const c = colors('blackout');
+
+/**
+ * What a joined browser shows (GameModule.RemoteScreen): a player's own
+ * phone, or the TV with the public view (spec, "Screen flow (own phones)", TV column).
+ */
+export function MurubbiRemoteScreen({ locale, viewer, view, you, send }: RemoteScreenProps) {
+  const v = view as MurubbiView;
+  if (viewer === 'player' && you) {
+    return <PlayerPhone locale={locale} view={v} me={you.playerId} send={(a: MurubbiAction) => send(a)} />;
+  }
+  return <TvScreen locale={locale} view={v} />;
+}
+
+/** Spec, TV column: the prompt, one answer at a time, the winner, and a scoreboard strip always on. */
+export function TvScreen({ locale, view }: { locale: RemoteScreenProps['locale']; view: MurubbiView }) {
+  const L = (t: { bn: string; en: string }) => t[locale];
+  const latest = view.answers[view.answers.length - 1];
+  const winners = view.answers.filter((a) => view.picked?.includes(a.id));
+  return (
+    <Stage eyebrow={`${L(copy.tvTitle)} · ${L(copy.round(view.roundNumber))}`}>
+      {view.murubbiId ? <Text style={styles.big}>{L(copy.murubbiIs(nameIn(view, view.murubbiId)))}</Text> : null}
+      {view.prompt ? (
+        <PromptCard
+          text={view.prompt.text}
+          {...(winners[0] ? { fill: winners[0].parts } : view.phase === 'reveal' && latest ? { fill: latest.parts } : {})}
+          size="big"
+        />
+      ) : null}
+      {view.phase === 'submitting' && view.pending.length > 0 ? (
+        <Text style={styles.muted}>
+          {L(copy.stillChoosing)} {view.pending.map((id) => nameIn(view, id)).join(', ')}
+        </Text>
+      ) : null}
+      {view.phase === 'pick' || view.phase === 'vote'
+        ? view.answers.map((a) => <AnswerCard key={a.id} text={view.twist?.blackout ? '?' : a.parts.join(' / ')} />)
+        : null}
+      {view.result?.winners.map((w) => (
+        <Text key={w.answerId} style={styles.big}>
+          {w.writer === 'aunty' ? L(copy.auntyWon) : L(copy.wroteIt(nameIn(view, w.writer)))}
+        </Text>
+      ))}
+      <ScoreBoard
+        title={L(copy.scores)}
+        rows={view.players.filter((p) => p.status !== 'left').map((p) => ({ id: p.id, name: p.name, score: p.score, display: num(p.score, locale) }))}
+        rowLabel={(r) => L(copy.scoreRow(r.name, r.score))}
+        style={styles.strip}
+      />
+    </Stage>
+  );
+}
+
+const styles = StyleSheet.create({
+  big: { ...type.title, color: c.paper },
+  muted: { ...type.body, color: c.textMuted },
+  strip: { marginTop: space[4] },
+});

@@ -2,9 +2,11 @@ import type { GameScreenProps } from '@tamasha/core';
 import { useEffect, useState } from 'react';
 import { newGame, type HostGame } from './flow/game';
 import { rememberGroup } from './flow/memory';
-import { draftPlayers, draftSettings, EMPTY_DRAFT, filledNames, type SetupDraft } from './flow/setup';
+import type { MurubbiSettings } from './engine';
+import { cleanName, draftPlayers, draftSettings, EMPTY_DRAFT, filledNames, type SetupDraft } from './flow/setup';
 import { useMemory } from './flow/useMemory';
 import { OnePhoneGame } from './one-phone/OnePhoneGame';
+import { OwnPhonesHost } from './own-phones/OwnPhonesHost';
 import { SetupScreen } from './screens/SetupScreen';
 import { Tutorial } from './screens/Tutorial';
 
@@ -13,12 +15,13 @@ import { Tutorial } from './screens/Tutorial';
  * the tutorial the first time), then the game, then back to setup with the
  * same table for another one.
  */
-export function MurubbiScreen({ locale, onExit }: GameScreenProps) {
+export function MurubbiScreen({ locale, onExit, rooms }: GameScreenProps) {
   const { memory, loaded, update } = useMemory();
   const [draft, setDraft] = useState<SetupDraft>(EMPTY_DRAFT);
   const [game, setGame] = useState<HostGame | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tutorial, setTutorial] = useState<'off' | 'before-start' | 'browse'>('off');
+  const [hosting, setHosting] = useState<{ settings: MurubbiSettings; name: string } | null>(null);
 
   // Custom cards made on this phone come back for the next game.
   useEffect(() => {
@@ -29,6 +32,12 @@ export function MurubbiScreen({ locale, onExit }: GameScreenProps) {
   const start = () => {
     try {
       const settings = draftSettings(draft);
+      if (settings.mode === 'own-phones' && rooms) {
+        setHosting({ settings, name: cleanName(draft.names[0] ?? '') });
+        setError(null);
+        update((m) => ({ ...m, customPrompts: draft.customPrompts, customAnswers: draft.customAnswers }));
+        return;
+      }
       const players = draftPlayers(draft);
       // The seed only needs to differ between games; the engine never reads the clock itself.
       const seed = (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0;
@@ -54,6 +63,22 @@ export function MurubbiScreen({ locale, onExit }: GameScreenProps) {
           setTutorial('off');
           if (thenStart) start();
         }}
+      />
+    );
+  }
+
+  if (hosting && rooms) {
+    return (
+      <OwnPhonesHost
+        locale={locale}
+        rooms={rooms}
+        settings={hosting.settings}
+        hostName={hosting.name}
+        onPlayAgain={() => {
+          setDraft({ ...draft, deckLanguage: null });
+          setHosting(null);
+        }}
+        onExit={onExit}
       />
     );
   }
@@ -85,6 +110,7 @@ export function MurubbiScreen({ locale, onExit }: GameScreenProps) {
       onStart={() => (memory.tutorialSeen ? start() : setTutorial('before-start'))}
       onHowToPlay={() => setTutorial('browse')}
       onExit={onExit}
+      ownPhones={!!rooms}
       error={error}
     />
   );

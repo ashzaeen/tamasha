@@ -1,15 +1,15 @@
 # Designer
 Status: working
-Now: building the components on top of the new motion presets and press hook
+Now: GameCard and the three game arts
 
 ## Progress
 - [x] motion.ts spring presets (press, release, popIn, sheet, stamp, page), timings, ambient
 - [x] haptics helper (tap, select, stamp, reveal, success, warn; no-op on web)
 - [x] usePress: UI-thread press with 5px sink, spring release, haptic, screen-reader activate
 - [x] Buttons: Key (primary, start, ready, quiet, wide), IconKey (drawn glyphs), HoldKey (hold to see)
-- [ ] Controls: switch plates and chips
-- [ ] Sheet
-- [ ] SpeechBubble
+- [x] Controls: SwitchPlate (rocker + words), Chip (tag or selectable), ChipRow
+- [x] Sheet: taped cream paper, slides and settles, drag down to dismiss, fades under reduced motion
+- [x] SpeechBubble: four tail corners, pops from the corner, live region for toasts
 - [ ] GameCard
 - [ ] CoilTimer
 - [ ] PlayerCups

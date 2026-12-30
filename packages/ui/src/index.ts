@@ -4,3 +4,7 @@ export * from './haptics';
 export * from './press';
 export * from './Key';
 export type { KeyIconName } from './art/KeyIcon';
+export * from './Controls';
+export * from './Sheet';
+export * from './SpeechBubble';
+export { Tape, Halftone } from './art/Paper';

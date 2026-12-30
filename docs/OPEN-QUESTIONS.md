@@ -59,7 +59,7 @@ Agents working without anyone to ask pick the recommended option and keep going.
 | 53 | Mafia Engineer | Serial Killer winning with one other player left: do both win? Options: only the killer / both | only the killer |  |
 | 54 | Mafia Engineer | Do Transporter swaps count as visits for Lookout and Tracker? Options: yes / no | no, to keep results simple |  |
 | 55 | Mafia Engineer | May a Transporter or Witch target themselves? Options: yes / no | no |  |
-| 56 | Mafia Screens | Which mode combos to offer before they are built? Options: show all four, unbuilt ones marked "coming soon" / hide unbuilt | show all, unbuilt marked coming soon (not yet built) |  |
+| 56 | Mafia Screens | Which mode combos to offer before they are built? Options: show all four, unbuilt ones marked "coming soon" / hide unbuilt | show all, unbuilt marked coming soon (now built) |  |
 | 57 | Mafia Screens | How long is the last-words timer? Options: 30 s / 45 s / 60 s / host setting | 30 s |  |
 | 58 | Mafia Screens | Must Done wait until the player has held their card at least once? Options: yes / no | yes, so a stray tap cannot skip someone |  |
 | 59 | Mafia Screens | Note for review: Tracker and Lookout results are shown to the host right after their pick, from a dry run of resolveNight with tonight's seed. A Lookout woken before a later visitor is recorded would miss that visit; today Lookout wakes last, so it is fine. Tell me if the script order changes. | (note, no choice asked) |  |
@@ -72,3 +72,28 @@ Agents working without anyone to ask pick the recommended option and keep going.
 | 66 | Murubbi Screens | One-phone group vote: tapping a voter's own card is refused with "You cannot vote for your own card", which tells the room whose card it is Options: accept (the voter gave it away by pointing at it) / the engine ignores own-card votes quietly | accept for now |  |
 | 67 | Murubbi Screens | Note for review: added a `heckle` action (engine/heckles.ts: who may heckle, a 2 s gap, the newest 5 kept on the round) and `MurubbiView.heckles` (public: who, which, when), with tests. Additive only; please review | (note, no choice asked) |  |
 | 68 | Murubbi Screens | Note for review: added `MurubbiView.picked` (the winning answer ids from the Nalish window on; the pick is public, the writer stays hidden), with a view test. `AnswerView.winner` is unchanged. Please review | (note, no choice asked) |  |
+| 69 | Home Builder | Nobody can check motion and touch areas on a real Android phone from a cloud session Options: PM runs `pnpm dev` on a mid-range Android and reports / add an emulator to CI later | wait for the PM; every other home item is done |  |
+| 70 | Mafia Engineer | Must the Executioner be alive when their target is voted out to win? Options: yes / no | yes |  |
+| 71 | Mafia Engineer | Do Lone Wolf and Mafia both win with two left (one each)? Options: Lone Wolf only / both | Lone Wolf only |  |
+| 72 | Mafia Engineer | When only the Minion is left on the Mafia side, who wins? Options: Town / Mafia | Town (Minion not counted as Mafia) |  |
+| 73 | Mafia Engineer | Which Mafia powers does Jack of All Scums mix? Options: block, frame, read, strong kill / other | block, frame, read, strong kill (one use each) |  |
+| 74 | Mafia Engineer | Does the Bodyguard intercept Arsonist fire? Options: yes / no | no (fire ignores protection) |  |
+| 75 | Mafia Engineer | Are Cupid's lovers told who each other is? Options: only Cupid / lovers too | only Cupid (spec: "Cupid is told") |  |
+| 76 | Mafia Engineer | Can the Cult Leader recruit Mafia or Third Party players? Options: anyone / Town only | anyone not already in the cult |  |
+| 77 | Mafia Engineer | How does the Mafia's team target follow their phone picks? Options: most picks, first pick breaks ties / Godfather decides / must agree | most picks, first pick breaks ties |  |
+| 78 | Mafia Engineer | Peek warning chance Options: 10% per second held, capped 90% / other | 10% per second, cap 90% |  |
+| 79 | Mafia Engineer | Reaction cooldown Options: fixed 3 s / host setting | fixed 3 s constant for now (a host setting can wrap it) |  |
+| 80 | Mafia Engineer | Tough Guy: when exactly does the delayed death land? Options: end of the next day / start of next night | when the day after the attack ends |  |
+| 81 | Mafia Engineer | Does the Prince reveal themselves when spared? Options: public event / stay hidden | public event (everyone sees nobody left) |  |
+| 82 | Mafia Engineer | Free-text custom power: any player or nobody as the target, and does the card count as a visit? Options: host rules everything / automatic visit | host rules everything, no automatic visit |  |
+| 83 | Mafia Engineer | Should setup checks gate roles by mode (Jailor and Medium need phones; Little Girl needs a human host or phones)? Options: gate in `validateSetup` / leave to screens | left to screens for now (engine has `narrator` only); free-text and reactions are gated |  |
+| 84 | Mafia Engineer | Is there a Ready action in the engine (start the game, end discussion on a majority)? Options: engine action / transport | transport counts Ready taps and sends `start` or `start-vote` |  |
+| 85 | Mafia Engineer | Should a custom card with a Godfather or Minion power read Town? Options: yes / team decides | team decides |  |
+| 86 | Mafia Engineer | Does the Janitor's cleaning last only for the body of that night? Options: that night only / forever | forever once the target is picked (low risk) |  |
+| 87 | Mafia Engineer | A tied vote between a player and "nobody": revote among whom? Options: player alone / player and nobody | unchanged (player alone); flagged by the spec review |  |
+| 88 | Mafia Screens | How long before the host screen locks when idle? Options: 2 / 5 / 10 min | 5 min |  |
+| 89 | Mafia Screens | How long is the hold that resets a forgotten PIN? Options: 3 s / 5 s | 3 s |  |
+| 90 | Murubbi Screens | Selfies need a camera or photo library in the app Options: add expo-image-picker (app dependency, PM approval) / avatars only for now | drawn avatars now (everyday things, never faces); selfies wait for the dependency |  |
+| 91 | Murubbi Screens | Note for review: avatars added to `@tamasha/ui` (`Avatar`, `AvatarButton`, `AVATAR_IDS`, optional `avatar` on `ScoreRow`) so Mafia can use them. Additive only | (note) kept in ui |  |
+| 92 | Murubbi Screens | The spec puts the avatar in the lobby, but the lobby is Core's join page and the join carries only a name Options: Core adds an optional avatar to the join / players pick in the game | in the game for now (a key in each phone's corner); the join page can send `setAvatar` later |  |
+| 93 | Murubbi Screens | Note for review: added a `setAvatar` engine action (any phase, public, no two players share one, `null` clears) and `PlayerView.avatar`, with tests. Additive only | (note, no choice asked) |  |

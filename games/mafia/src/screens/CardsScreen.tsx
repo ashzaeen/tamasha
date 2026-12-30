@@ -1,10 +1,12 @@
 import type { Locale } from '@tamasha/core';
 import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ROLE_CATALOG, TEAM_NAMES, type BuiltRoleId, type CardProblem, type CustomCard, type Team } from '../engine';
 import {
   CARD_NAME_MAX,
+  cardFromFile,
+  cardToFile,
   CUSTOM_DESCRIPTION_MAX,
   deleteCard,
   draftProblems,
@@ -48,6 +50,19 @@ function problemLine(p: CardProblem, locale: Locale): string {
 export function CardsScreen({ locale, box, onBox, onClose }: { locale: Locale; box: CardBox; onBox: (box: CardBox) => void; onClose: () => void }) {
   const [editing, setEditing] = useState<{ id: string; draft: CardDraft } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+
+  if (importing)
+    return (
+      <ImportCard
+        locale={locale}
+        onBack={() => setImporting(false)}
+        onAdd={(card) => {
+          onBox(saveCard(box, card));
+          setImporting(false);
+        }}
+      />
+    );
 
   if (editing)
     return (
@@ -99,6 +114,9 @@ export function CardsScreen({ locale, box, onBox, onClose }: { locale: Locale; b
                 <Key label={s.edit[locale]} variant="quiet" onPress={() => setEditing({ id: card.id.slice('custom:'.length), draft: toDraft(card) })} />
               </View>
               <View style={styles.grow}>
+                <Key label={s.shareCard[locale]} variant="quiet" onPress={() => Share.share({ title: card.name[locale], message: cardToFile(card) }).catch(() => {})} />
+              </View>
+              <View style={styles.grow}>
                 <Key label={s.deleteSetup[locale]} variant="quiet" onPress={() => setConfirmDelete(card.id)} />
               </View>
             </View>
@@ -106,7 +124,38 @@ export function CardsScreen({ locale, box, onBox, onClose }: { locale: Locale; b
         </View>
       ))}
       <Key label={s.makeCard[locale]} variant="start" onPress={() => setEditing({ id: newId(), draft: EMPTY_DRAFT })} />
+      <Key label={s.importCard[locale]} variant="quiet" onPress={() => setImporting(true)} />
       <Key label={s.back[locale]} variant="quiet" onPress={onClose} />
+    </ScrollView>
+  );
+}
+
+/** Import by pasting the shared file's text, with a preview before it is saved (spec "Custom cards"). */
+function ImportCard({ locale, onBack, onAdd }: { locale: Locale; onBack: () => void; onAdd: (card: CustomCard) => void }) {
+  const [text, setText] = useState('');
+  const [id] = useState(newId);
+  const result = text.trim() ? cardFromFile(text, id) : null;
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Text accessibilityRole="header" style={[type.title, styles.paper]}>
+        {s.importCard[locale]}
+      </Text>
+      <Text style={[type.body, styles.muted]}>{s.importCardHint[locale]}</Text>
+      <TextInput value={text} onChangeText={setText} multiline accessibilityLabel={s.importCardHint[locale]} style={[type.label, styles.input, styles.paste]} />
+      {result && !result.ok && <Text style={[type.body, styles.warn]}>{(result.reason === 'newer-version' ? s.importNewer : s.importCardBad)[locale]}</Text>}
+      {result?.ok && (
+        <>
+          <Text style={[type.key, styles.warn]}>{s.preview[locale]}</Text>
+          <PaperCard>
+            <Text style={[type.key, styles.ink]}>{result.card.name[locale]}</Text>
+            <Text style={[type.label, result.card.team === 'mafia' ? styles.sindoor : styles.inkMuted]}>{TEAM_NAMES[result.card.team][locale]}</Text>
+            <Text style={[type.body, styles.ink]}>{powerLine(result.card, locale)}</Text>
+            {!!result.card.description[locale] && <Text style={[type.label, styles.inkMuted]}>{result.card.description[locale]}</Text>}
+          </PaperCard>
+          <Key label={s.addToMyCards[locale]} variant="start" onPress={() => onAdd(result.card)} />
+        </>
+      )}
+      <Key label={s.back[locale]} variant="quiet" onPress={onBack} />
     </ScrollView>
   );
 }
@@ -198,6 +247,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space[3] },
   grow: { flex: 1 },
   input: { minHeight: minTap, borderWidth: stroke.control, borderColor: c.ink, borderRadius: radius.switch, backgroundColor: c.paper, color: c.ink, paddingHorizontal: space[3] },
+  paste: { minHeight: minTap * 3, paddingVertical: space[2], textAlignVertical: 'top' },
   tall: { minHeight: minTap * 2, paddingVertical: space[2], textAlignVertical: 'top' },
   paper: { color: c.paper },
   muted: { color: c.textMuted },

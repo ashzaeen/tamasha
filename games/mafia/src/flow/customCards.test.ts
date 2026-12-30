@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUILT_ROLE_IDS, hostOnlyCards, isHostOnly, validateCustomCard } from '../engine';
-import { addableCards, cardsInDeck, deleteCard, draftProblems, meterDeck, EMPTY_BOX, EMPTY_DRAFT, parseBox, readyPowers, saveCard, toCard, toDraft, type CardDraft } from './customCards';
+import { addableCards, cardFromFile, cardsInDeck, cardToFile, deleteCard, draftProblems, meterDeck, EMPTY_BOX, EMPTY_DRAFT, parseBox, readyPowers, saveCard, toCard, toDraft, type CardDraft } from './customCards';
 
 const doctorish: CardDraft = { name: '  Para Kobiraj ', description: 'Saves one player a night.', team: 'town', power: { kind: 'ready', role: 'doctor' } };
 const freeText: CardDraft = { name: 'Rickshawala', description: 'Knows every lane.', team: 'town', power: { kind: 'free-text', text: 'Pick a player; the host tells you if they went out tonight.' } };
@@ -83,5 +83,23 @@ describe('custom cards in a deck (spec "Custom cards"; "Default setups": the hos
     expect(mine).toHaveLength(1);
     expect(mine[0]).toMatchObject({ roleId: 'doctor', role: { en: 'Para Kobiraj' }, teamId: 'town', custom: { id: kobiraj.id } });
     expect(faces.filter((f) => !f.custom).every((f) => f.role.en !== 'Para Kobiraj')).toBe(true);
+  });
+});
+
+describe('sharing a card (spec "Custom cards": by file; an imported card is previewed before it is saved)', () => {
+  it('round-trips a card through a file, with a fresh id on the other phone', () => {
+    const card = toCard(doctorish, 'mine');
+    const file = cardToFile(card);
+    expect(file).not.toContain('custom:mine');
+    expect(cardFromFile(file, 'theirs')).toEqual({ ok: true, card: { ...card, id: 'custom:theirs' } });
+  });
+
+  it('refuses text that is not a card, a newer file, or a broken card', () => {
+    expect(cardFromFile('hello', 'x')).toEqual({ ok: false, reason: 'not-json' });
+    expect(cardFromFile('{"kind":"tamasha-mafia-setup"}', 'x')).toEqual({ ok: false, reason: 'not-a-card' });
+    const file = JSON.parse(cardToFile(toCard(doctorish, 'a')));
+    expect(cardFromFile(JSON.stringify({ ...file, version: 99 }), 'x')).toEqual({ ok: false, reason: 'newer-version' });
+    expect(cardFromFile(JSON.stringify({ ...file, card: { ...file.card, team: 'aliens' } }), 'x')).toEqual({ ok: false, reason: 'bad-card' });
+    expect(cardFromFile(JSON.stringify({ ...file, card: { ...file.card, power: { kind: 'ready', role: 'wizard' } } }), 'x')).toEqual({ ok: false, reason: 'bad-card' });
   });
 });

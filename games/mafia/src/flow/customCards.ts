@@ -121,3 +121,37 @@ export function meterDeck(deck: Readonly<Record<string, number | undefined>>, ca
   }
   return out;
 }
+
+const CARD_FILE_KIND = 'tamasha-mafia-card';
+const CARD_FILE_VERSION = 1;
+
+/** Spec "Custom cards": sharing is by file. The file holds the card only, never who made it. */
+export function cardToFile(card: CustomCard): string {
+  const { id: _id, ...body } = card;
+  return JSON.stringify({ kind: CARD_FILE_KIND, version: CARD_FILE_VERSION, card: body }, null, 2);
+}
+
+export type CardImport =
+  | { readonly ok: true; readonly card: CustomCard }
+  | { readonly ok: false; readonly reason: 'not-json' | 'not-a-card' | 'newer-version' | 'bad-card' };
+
+/**
+ * Reads a shared card for the import preview (spec "Custom cards": an imported card is previewed
+ * before it is saved). It gets a fresh id on this phone, so it never replaces one of my cards.
+ */
+export function cardFromFile(text: string, newId: string): CardImport {
+  let v: unknown;
+  try {
+    v = JSON.parse(text);
+  } catch {
+    return { ok: false, reason: 'not-json' };
+  }
+  if (typeof v !== 'object' || v === null || (v as { kind?: unknown }).kind !== CARD_FILE_KIND) return { ok: false, reason: 'not-a-card' };
+  const f = v as { version?: unknown; card?: unknown };
+  if (typeof f.version !== 'number' || f.version > CARD_FILE_VERSION) return { ok: false, reason: 'newer-version' };
+  const c = f.card as Partial<CustomCard> | undefined;
+  const text2 = (t: unknown) => (typeof t === 'object' && t !== null && typeof (t as { bn?: unknown }).bn === 'string' && typeof (t as { en?: unknown }).en === 'string' ? (t as { bn: string; en: string }) : null);
+  if (!c || typeof c !== 'object' || !text2(c.name) || !text2(c.description) || typeof c.power !== 'object' || c.power === null) return { ok: false, reason: 'bad-card' };
+  const card = { id: `custom:${newId}`, name: text2(c.name)!, description: text2(c.description)!, team: c.team, power: c.power } as CustomCard;
+  return validateCustomCard(card).length === 0 ? { ok: true, card } : { ok: false, reason: 'bad-card' };
+}

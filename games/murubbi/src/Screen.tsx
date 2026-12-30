@@ -11,13 +11,13 @@ import { SetupScreen } from './screens/SetupScreen';
 import { Tutorial } from './screens/Tutorial';
 
 /**
- * Murubbi Shune Felbe root screen. The game owns its navigation: setup (with
+ * Murubbi Shune Felbe (Uncle Heard That) root screen. The game owns its navigation: setup (with
  * the tutorial the first time), then the game, then back to setup with the
  * same table for another one.
  */
-export function MurubbiScreen({ locale, onExit, rooms }: GameScreenProps) {
+export function MurubbiScreen({ locale, onExit, rooms, familyFriendly = true }: GameScreenProps) {
   const { memory, loaded, update } = useMemory();
-  const [draft, setDraft] = useState<SetupDraft>(EMPTY_DRAFT);
+  const [draft, setDraft] = useState<SetupDraft>(() => ({ ...EMPTY_DRAFT, familyFriendly }));
   const [game, setGame] = useState<HostGame | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tutorial, setTutorial] = useState<'off' | 'before-start' | 'browse'>('off');

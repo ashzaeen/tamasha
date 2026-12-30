@@ -25,7 +25,7 @@ export function signed(n: number, locale: Locale): string {
 export const copy = {
   // Setup
   /** The game is only ever called this, in both languages. */
-  gameName: { bn: 'মুরুব্বি শুনে ফেলবে', en: 'Murubbi Shune Felbe' },
+  gameName: { bn: 'মুরুব্বি শুনে ফেলবে', en: 'Uncle Heard That' },
   back: { bn: 'ফিরে যাও', en: 'Back' },
   setupTitle: { bn: 'আসর সাজাও', en: 'Set the table' },
   modeLabel: { bn: 'ফোন কয়টা?', en: 'How many phones?' },

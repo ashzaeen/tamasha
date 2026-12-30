@@ -1,5 +1,5 @@
 import type { PlayerId } from '@tamasha/core';
-import { applyDeaths, findPlayer, requireAlive, updatePlayer } from './helpers';
+import { applyDeaths, convertExecutioners, findPlayer, requireAlive, updatePlayer } from './helpers';
 import type { MafiaSnapshot, MafiaState } from './types';
 import { settleWin } from './win';
 
@@ -19,11 +19,12 @@ export function hostEliminate(state: MafiaState, playerId: PlayerId): MafiaState
   requireAlive(state, playerId);
   const when = state.phase.kind === 'night' ? 'night' : 'day';
   const dead = applyDeaths(state, [playerId], when);
-  return settleWin({
-    ...state,
-    ...dead,
-    events: [...dead.events, { kind: 'host-eliminated', visibility: 'host', player: playerId }],
-  });
+  return settleWin(
+    convertExecutioners(
+      { ...state, ...dead, events: [...dead.events, { kind: 'host-eliminated', visibility: 'host', player: playerId }] },
+      [playerId],
+    ),
+  );
 }
 
 /** Spec, "Host screens": Players, revive. Lives and uses already spent stay spent. */

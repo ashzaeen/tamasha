@@ -50,6 +50,12 @@ export const STAGE2_BUILT_ROLE_IDS = [
   'town-silencer',
   'silencer',
   'old-hag',
+  'guardian-angel',
+  'executioner',
+  'survivor',
+  'amnesiac',
+  'lone-wolf',
+  'minion',
 ] as const;
 export type Stage2BuiltRoleId = (typeof STAGE2_BUILT_ROLE_IDS)[number];
 
@@ -132,7 +138,13 @@ export type Power =
   | 'control'
   | 'jail'
   | 'silence'
-  | 'send-away';
+  | 'send-away'
+  | 'guard-assigned'
+  | 'hate-assigned'
+  | 'survive'
+  | 'remember'
+  | 'last-standing'
+  | 'serve-mafia';
 
 export type Timing = 'night' | 'day' | 'passive' | 'none';
 
@@ -272,6 +284,30 @@ export const ROLES: Readonly<Record<BuiltRoleId, RoleDef>> = {
     id: 'old-hag', team: 'town', name: { bn: 'আম্মু', en: 'Old Hag' }, stage: 2,
     power: 'send-away', timing: 'night', nightStep: 'aftermath', canTargetSelf: false, detectiveReads: 'town',
   },
+  'guardian-angel': {
+    id: 'guardian-angel', team: 'third-party', name: { bn: 'গার্ডিয়ান', en: 'Guardian Angel' }, stage: 2,
+    power: 'guard-assigned', timing: 'night', nightStep: 'protect', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'executioner': {
+    id: 'executioner', team: 'third-party', name: { bn: 'হেটার', en: 'Executioner' }, stage: 2,
+    power: 'hate-assigned', timing: 'passive', nightStep: null, canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'survivor': {
+    id: 'survivor', team: 'third-party', name: { bn: 'সুবিধাবাদী', en: 'Survivor' }, stage: 2,
+    power: 'survive', timing: 'none', nightStep: null, canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'amnesiac': {
+    id: 'amnesiac', team: 'third-party', name: { bn: 'ভুলোমন', en: 'Amnesiac' }, stage: 2,
+    power: 'remember', timing: 'night', nightStep: 'aftermath', canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'lone-wolf': {
+    id: 'lone-wolf', team: 'third-party', name: { bn: 'একলা শেয়াল', en: 'Lone Wolf' }, stage: 2,
+    power: 'last-standing', timing: 'none', nightStep: null, canTargetSelf: false, detectiveReads: 'anti-town',
+  },
+  'minion': {
+    id: 'minion', team: 'mafia', name: { bn: 'চামচা', en: 'Minion' }, stage: 2,
+    power: 'serve-mafia', timing: 'none', nightStep: null, canTargetSelf: false, detectiveReads: 'town',
+  },
 };
 
 /** Roles whose night action names two players: a swap, or "this player, now aim at that one" (spec, "Night resolution order": redirect). */
@@ -292,14 +328,8 @@ export const ROLE_CATALOG: Readonly<Record<RoleId, RoleCard>> = {
   'jack-of-all-scums': card('jack-of-all-scums', 'mafia', 'Jack of All Scums', 'ধান্দাবাজ'),
   janitor: card('janitor', 'mafia', 'Janitor', 'ক্লিনার'),
   forger: card('forger', 'mafia', 'Forger', 'নকলবাজ'),
-  minion: card('minion', 'mafia', 'Minion', 'চামচা'),
-  'guardian-angel': card('guardian-angel', 'third-party', 'Guardian Angel', 'গার্ডিয়ান'),
-  executioner: card('executioner', 'third-party', 'Executioner', 'হেটার'),
-  survivor: card('survivor', 'third-party', 'Survivor', 'সুবিধাবাদী'),
-  amnesiac: card('amnesiac', 'third-party', 'Amnesiac', 'ভুলোমন'),
   arsonist: card('arsonist', 'third-party', 'Arsonist', 'আগুনবাজ'),
   'cult-leader': card('cult-leader', 'third-party', 'Cult Leader', 'লিডার'),
-  'lone-wolf': card('lone-wolf', 'third-party', 'Lone Wolf', 'একলা শেয়াল'),
 };
 
 export function isRoleId(id: string): id is RoleId {
@@ -345,6 +375,8 @@ export interface RoleLimits {
   readonly silencer: { readonly speakButNotVote: boolean };
   /** Spec, Town table, Old Hag: not the same player twice in a row. */
   readonly oldHag: { readonly noSameTargetTwice: boolean };
+  /** Spec, Third Party table, Guardian Angel: 2 protections. */
+  readonly guardianAngel: { readonly protections: number };
 }
 
 export const DEFAULT_LIMITS: RoleLimits = {
@@ -361,8 +393,12 @@ export const DEFAULT_LIMITS: RoleLimits = {
   townSilencer: { noSameTargetTwice: true, speakButNotVote: false },
   silencer: { speakButNotVote: false },
   oldHag: { noSameTargetTwice: true },
+  guardianAngel: { protections: 2 },
 };
 
 export function teamOf(role: RoleId): Team {
   return ROLE_CATALOG[role].team;
 }
+
+/** Spec, Third Party table, Amnesiac: may not take these cards. */
+export const AMNESIAC_FORBIDDEN: readonly BuiltRoleId[] = ['godfather', 'mayor', 'jailor'];

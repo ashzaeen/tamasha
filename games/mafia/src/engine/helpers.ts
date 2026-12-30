@@ -18,6 +18,14 @@ export function teamOfPlayer(p: PlayerState): Team {
   return ROLES[p.role].team;
 }
 
+/**
+ * Counts as Mafia for killing, wake order and winning (spec, Mafia table,
+ * Minion: "not counted as Mafia for winning"; the Mafia do not know the Minion).
+ */
+export function countsAsMafia(p: PlayerState): boolean {
+  return teamOfPlayer(p) === 'mafia' && p.role !== 'minion';
+}
+
 export function living(players: readonly PlayerState[]): PlayerState[] {
   return players.filter((p) => p.alive);
 }
@@ -51,4 +59,18 @@ export function applyDeaths(
     events.push({ kind: 'death', visibility: 'public', player: id, when, revealedRole: show ? p.role : null });
   }
   return { players, revealed, events: [...state.events, ...events] };
+}
+
+/**
+ * Spec, Third Party table, Executioner: "Becomes Jester if the target dies
+ * another way". Call after any death that was not a vote-out of the target.
+ */
+export function convertExecutioners(state: MafiaState, deadIds: readonly PlayerId[]): MafiaState {
+  const converts = state.players.filter((p) => p.alive && p.role === 'executioner' && p.assigned !== undefined && deadIds.includes(p.assigned));
+  if (converts.length === 0) return state;
+  return {
+    ...state,
+    players: state.players.map((p) => (converts.some((c) => c.id === p.id) ? { ...p, role: 'jester' as const, assigned: undefined } : p)),
+    events: [...state.events, ...converts.map((c) => ({ kind: 'executioner-became-jester', visibility: 'host', player: c.id }) as const)],
+  };
 }

@@ -1,5 +1,5 @@
-import { hasUniqueNames, type EngineContext, type Player } from '@tamasha/core';
-import { isBuiltRole, type BuiltRoleId, type RoleLimits } from './roles';
+import { hasUniqueNames, type EngineContext, type Player, type PlayerId } from '@tamasha/core';
+import { isBuiltRole, ROLES, type BuiltRoleId, type RoleLimits } from './roles';
 import { assertValidHouseRules, type MafiaSettings } from './settings';
 import { expandDeck, presetFor, validateSetup, type RoleCounts } from './setups';
 import type { MafiaState, PlayerState } from './types';
@@ -21,7 +21,26 @@ export function initialPlayer(player: Player, role: BuiltRoleId, limits: RoleLim
   if (role === 'veteran') charges = limits.veteran.alerts;
   if (role === 'strongman') charges = limits.strongman.uses;
   if (role === 'jailor') charges = limits.jailor.executions;
+  if (role === 'guardian-angel') charges = limits.guardianAngel.protections;
   return { id: player.id, name: player.name, role, alive: true, extraLives, charges, lastTarget: null };
+}
+
+/**
+ * Gives each Guardian Angel and Executioner an assigned player (spec, Third
+ * Party table). A Guardian Angel guards any other player; an Executioner hates a
+ * Town player. With an rng the pick is random, otherwise the next valid seat.
+ */
+export function assignGoals(players: readonly PlayerState[], ctx?: EngineContext, only?: readonly PlayerId[]): PlayerState[] {
+  return players.map((p) => {
+    if (only && !only.includes(p.id)) return p;
+    if (p.role !== 'guardian-angel' && p.role !== 'executioner') return p;
+    const options = players.filter((x) => x.id !== p.id && (p.role === 'guardian-angel' || ROLES[x.role].team === 'town'));
+    if (options.length === 0) return p;
+    const at = players.findIndex((x) => x.id === p.id);
+    const next = options.find((x) => players.findIndex((y) => y.id === x.id) > at) ?? options[0];
+    const pick = ctx ? options[ctx.rng.int(options.length)] : next;
+    return { ...p, assigned: (pick as PlayerState).id };
+  });
 }
 
 /** Shuffles the deck with ctx.rng and gives one card to each player in seat order. */
@@ -35,12 +54,12 @@ export function dealRoles(deck: RoleCounts, count: number, ctx: EngineContext): 
 }
 
 /** A fresh game in the deal phase with the given cards (seat order). */
-export function newGame(settings: MafiaSettings, players: readonly Player[], deck: RoleCounts, roles: readonly BuiltRoleId[]): MafiaState {
+export function newGame(settings: MafiaSettings, players: readonly Player[], deck: RoleCounts, roles: readonly BuiltRoleId[], ctx?: EngineContext): MafiaState {
   return {
     settings,
     deck,
     startingPlayers: players.length,
-    players: players.map((p, i) => initialPlayer(p, roles[i] as BuiltRoleId, settings.limits, players.length)),
+    players: assignGoals(players.map((p, i) => initialPlayer(p, roles[i] as BuiltRoleId, settings.limits, players.length)), ctx),
     phase: { kind: 'deal' },
     nightCount: 0,
     dayCount: 0,
@@ -69,7 +88,7 @@ export function setupGame(settings: MafiaSettings, players: readonly Player[], c
   );
   if (!check.ok) throw new Error(`Invalid setup: ${check.problems.map((p) => p.code).join(', ')}`);
   const deck = resolveDeck(settings, players.length);
-  return newGame(settings, players, deck, dealRoles(deck, players.length, ctx));
+  return newGame(settings, players, deck, dealRoles(deck, players.length, ctx), ctx);
 }
 
 function safePreset(settings: MafiaSettings, count: number): RoleCounts {
@@ -84,8 +103,9 @@ function safePreset(settings: MafiaSettings, count: number): RoleCounts {
 export function redeal(state: MafiaState, ctx: EngineContext): MafiaState {
   if (state.phase.kind !== 'deal') throw new Error('Redeal is only possible while dealing');
   const roles = dealRoles(state.deck, state.players.length, ctx);
-  const players = state.players.map((p, i) =>
-    initialPlayer(p, roles[i] as BuiltRoleId, state.settings.limits, state.startingPlayers),
+  const players = assignGoals(
+    state.players.map((p, i) => initialPlayer(p, roles[i] as BuiltRoleId, state.settings.limits, state.startingPlayers)),
+    ctx,
   );
   return { ...state, players };
 }

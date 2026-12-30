@@ -87,3 +87,19 @@ export function nameIn(view: MurubbiView, id: PlayerId | 'aunty' | null | undefi
   if (!id || id === 'aunty') return '';
   return view.players.find((p) => p.id === id)?.name ?? '';
 }
+
+/**
+ * Host side only (spec, "Cards and decks": the game master can remove any card):
+ * the deck cards played this round, once the answers are face up. Written
+ * answers are not deck cards and are left out. Never sent to another screen.
+ */
+export function playedCards(state: MurubbiState): { id: string; text: string }[] {
+  const entries = state.round?.answers ?? [];
+  const seen = new Map<string, string>();
+  for (const e of entries) {
+    for (const slot of e.slots) {
+      if (slot.kind === 'card' && !state.settings.removedCardIds.includes(slot.card.id)) seen.set(slot.card.id, slot.card.text);
+    }
+  }
+  return [...seen].map(([id, text]) => ({ id, text }));
+}

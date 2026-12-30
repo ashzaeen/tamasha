@@ -205,3 +205,20 @@ describe('game master: remove a card (spec, "Cards and decks": remove any card)'
     expect(r.game.state.settings.removedCardIds).toContain(old);
   });
 });
+
+describe('game master: remove an answer card (spec, "Cards and decks": remove any card)', () => {
+  it('lists the deck cards played this round once they are face up, and a removed one leaves the list', async () => {
+    const { Game } = await import('../engine/test-kit');
+    const { playedCards } = await import('./game');
+    const g = new Game({ mode: 'own-phones' });
+    expect(playedCards(g.state)).toEqual([]);
+    g.submitAll();
+    if (g.state.round?.answers === null) g.revealAll();
+    const cards = playedCards(g.state);
+    expect(cards.length).toBeGreaterThan(0);
+    // Host side only: the list never says who played a card.
+    expect(Object.keys(cards[0]!).sort()).toEqual(['id', 'text']);
+    g.do({ type: 'removeCard', cardId: cards[0]!.id });
+    expect(playedCards(g.state).map((c) => c.id)).not.toContain(cards[0]!.id);
+  });
+});

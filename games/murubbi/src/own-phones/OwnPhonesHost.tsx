@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { copy } from '../copy';
 import { mergeSettings, type DeepPartial, type MurubbiAction, type MurubbiSettings, type MurubbiState, type MurubbiView } from '../engine';
+import { playedCards } from '../flow/game';
 import { authorizeFor, tickDue } from '../flow/own-phones';
 import { MIN_PLAYERS } from '../flow/setup';
 import { GameMasterPanel } from '../one-phone/GameMasterPanel';
@@ -198,7 +199,19 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
             }}
           />
         ) : null}
-        {table.phase !== 'over' ? <GameMasterPanel locale={locale} table={table} dispatch={act} onDone={() => setMenu(false)} /> : null}
+        {table.phase !== 'over' && menu ? (
+          <GameMasterPanel
+            locale={locale}
+            table={table}
+            dispatch={act}
+            onDone={() => setMenu(false)}
+            promptId={room.snapshot().state?.round?.prompt.id ?? null}
+            answerCards={(() => {
+              const st = room.snapshot().state;
+              return st ? playedCards(st) : [];
+            })()}
+          />
+        ) : null}
         <Key label={L(copy.leave)} variant="ready" onPress={onExit} />
       </Sheet>
       <Sheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} title={L(copy.settingsNextRound)} closeLabel={L(copy.done)}>

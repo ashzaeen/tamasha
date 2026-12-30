@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { copy, roundLabel } from '../copy';
 import { mergeSettings, TWISTS, type DeepPartial, type MurubbiSettings, type MurubbiView, type TwistId } from '../engine';
-import { playerView, viewFor, type HostGame } from '../flow/game';
+import { playedCards, playerView, viewFor, type HostGame } from '../flow/game';
 import { SettingsPanel } from '../screens/SettingsPanel';
 import { useHostGame } from '../flow/useHostGame';
 import { Stage } from '../ui/Stage';
@@ -275,7 +275,7 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen,
         />
       ) : null}
       <Sheet visible={gmOpen} onClose={() => setGmOpen(false)} closeLabel={L(copy.close)}>
-        <GameMasterPanel locale={locale} table={table} dispatch={dispatch} onDone={() => setGmOpen(false)} promptId={game.state.round?.prompt.id ?? null} />
+        <GameMasterPanel locale={locale} table={table} dispatch={dispatch} onDone={() => setGmOpen(false)} promptId={game.state.round?.prompt.id ?? null} answerCards={gmOpen ? playedCards(game.state) : []} />
       </Sheet>
       <Sheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} title={L(copy.settingsNextRound)} closeLabel={L(copy.done)}>
         <SettingsPanel

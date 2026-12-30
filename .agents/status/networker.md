@@ -1,6 +1,6 @@
 # Networker
 Status: working
-Now: Phase 2 remaining: view tests with real engines' join hooks (needs Mafia/Murubbi to implement engine.join)
+Now: Waiting on Mafia engine.join hook for its late-join view test; live Supabase test blocked (no project)
 
 ## Progress
 - [x] Transport interface, in-memory transport, Supabase Realtime transport (lazy-loaded)

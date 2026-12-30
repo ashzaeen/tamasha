@@ -97,6 +97,24 @@ describe("Screen flow (own phones): each phone gets only engine.view for that pl
     expect((room.viewFor({ kind: 'public' }) as MurubbiView).players.map((p) => p.name)).toContain('Cy');
   });
 
+  it('kick mid-game (Networker backlog): the kicked phone is cut off and never sees later views, others keep only their own', async () => {
+    const { hub, room, ana, bob } = await table();
+    const bobId = bob.getState().sync!.you!.playerId;
+    const bobHand = (bob.getState().sync?.view as MurubbiView).you!.hand;
+    const anaBefore = received(hub, 'Ana').length;
+    await room.kick(bobId);
+    await hub.settle();
+    expect(bob.getState().status).not.toBe("playing");
+    const toAna = received(hub, 'Ana');
+    expect(toAna.length).toBeGreaterThanOrEqual(anaBefore);
+    for (const card of bobHand) expect(toAna).not.toContain(`"${card.id}"`);
+    const mark = hub.deliveries.length;
+    await ana.dispatch({ type: 'heckle', playerId: ana.getState().sync!.you!.playerId, heckle: 0 } satisfies MurubbiAction).catch(() => {});
+    await hub.settle();
+    const toBobAfter = JSON.stringify(hub.deliveries.slice(mark).filter((d) => d.to === 'Bob').map((d) => d.message));
+    for (const card of bobHand) expect(toBobAfter).not.toContain(`"${card.id}"`);
+  });
+
   it('Host only (spec, "Play modes"): the host is in the room but not the game, and still runs it', async () => {
     const { hub, room, ana, hostId } = await table('host-only');
     const host = room.viewFor({ kind: 'host' }) as MurubbiView;

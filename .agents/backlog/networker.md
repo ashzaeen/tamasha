@@ -6,5 +6,5 @@
 ## Phase 2
 - [x] DECISIONS #30: optional `engine.join` late-join hook in Core; HostRoom admits late joiners (tests)
 - [x] DECISIONS #31: join base URL default for GitHub Pages (/tamasha/app), document in supabase-setup.md and the web build config
-- [ ] Kick mid-game and late-join paths: view tests with the real Mafia/Murubbi engines once their join hooks exist
+- [x] Kick mid-game and late-join paths: view tests with the real Murubbi engine (Mafia has no join hook yet; add its test when it lands)
 - [ ] Live test against a real Supabase project (blocked: none exists)

@@ -2,7 +2,7 @@ import type { Locale } from '@tamasha/core';
 import { colors, IconKey, Key, Sheet, space, SpeechBubble, type } from '@tamasha/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { copy } from '../copy';
+import { copy, roundLabel } from '../copy';
 import { mergeSettings, TWISTS, type DeepPartial, type MurubbiSettings, type MurubbiView, type TwistId } from '../engine';
 import { playerView, viewFor, type HostGame } from '../flow/game';
 import { SettingsPanel } from '../screens/SettingsPanel';
@@ -88,7 +88,7 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen,
   if (table.paused && !nalishHold) {
     body = (
       <Stage
-        eyebrow={L(copy.round(table.roundNumber))}
+        eyebrow={roundLabel(table, locale)}
         corner={corner}
         footer={
           table.paused === 'host' ? <Key label={L(copy.resume)} variant="primary" size="wide" onPress={() => dispatch({ type: 'resume' })} /> : undefined

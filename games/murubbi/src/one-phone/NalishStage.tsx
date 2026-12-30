@@ -2,7 +2,7 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { Chip, ChipRow, CoilTimer, colors, Key, space, type } from '@tamasha/ui';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { copy, num } from '../copy';
+import { copy, num, roundLabel } from '../copy';
 import type { MurubbiView } from '../engine';
 import { NALISH_SECONDS, nalishSuspects } from '../flow/rules';
 import { nameIn } from '../flow/game';
@@ -43,7 +43,7 @@ export function NalishStage({ locale, table, now, corner, onShout, onCancel, onA
   const shouters = table.players.filter((p) => p.status === 'active' && p.id !== table.murubbiId).map((p) => p.id);
   const left = secondsLeft(table.deadline, now) ?? 0;
   const winning = table.answers.filter((a) => table.picked?.includes(a.id));
-  const eyebrow = L(copy.round(table.roundNumber));
+  const eyebrow = roundLabel(table, locale);
 
   if (step === 'window') {
     return (

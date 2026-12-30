@@ -2,7 +2,7 @@ import type { Locale, PlayerId } from '@tamasha/core';
 import { colors, Key, type } from '@tamasha/ui';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { copy } from '../copy';
+import { copy, roundLabel } from '../copy';
 import type { MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
 import { AnswerCard, PromptCard } from '../ui/Cards';
@@ -33,7 +33,7 @@ export function VoteStage({ locale, table, voters, corner, onVote, onClose }: Vo
   if (!prompt) return null;
   return (
     <Stage
-      eyebrow={`${L(copy.round(table.roundNumber))} · ${L(copy.groupJudge)}`}
+      eyebrow={`${roundLabel(table, locale)} · ${L(copy.groupJudge)}`}
       corner={corner}
       footer={<Key label={L(copy.voteClose)} variant="quiet" onPress={onClose} />}
     >

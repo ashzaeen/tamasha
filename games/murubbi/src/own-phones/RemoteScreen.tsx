@@ -1,7 +1,7 @@
 import type { RemoteScreenProps } from '@tamasha/core';
 import { colors, ScoreBoard, space, type } from '@tamasha/ui';
 import { StyleSheet, Text } from 'react-native';
-import { copy, joinNames, num } from '../copy';
+import { copy, joinNames, num, roundLabel } from '../copy';
 import type { MurubbiAction, MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
 import { AnswerCard, PromptCard } from '../ui/Cards';
@@ -28,7 +28,7 @@ export function TvScreen({ locale, view }: { locale: RemoteScreenProps['locale']
   const latest = view.answers[view.answers.length - 1];
   const winners = view.answers.filter((a) => view.picked?.includes(a.id));
   return (
-    <Stage eyebrow={`${L(copy.tvTitle)} · ${L(copy.round(view.roundNumber))}`}>
+    <Stage eyebrow={`${L(copy.tvTitle)} · ${roundLabel(view, locale)}`}>
       {view.murubbiId ? <Text style={styles.big}>{L(copy.murubbiIs(nameIn(view, view.murubbiId)))}</Text> : null}
       {view.prompt ? (
         <PromptCard

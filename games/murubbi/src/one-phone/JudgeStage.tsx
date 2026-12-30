@@ -2,7 +2,7 @@ import type { Locale } from '@tamasha/core';
 import { colors, Key, SpeechBubble, type } from '@tamasha/ui';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { copy, num } from '../copy';
+import { copy, num, roundLabel } from '../copy';
 import type { MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
 import { AnswerCard, PromptCard } from '../ui/Cards';
@@ -34,7 +34,7 @@ export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick, r
   const murubbi = nameIn(judge, judge.murubbiId);
   const prompt = judge.prompt;
   if (!prompt) return null;
-  const eyebrow = `${L(copy.round(judge.roundNumber))} · ${group ? L(copy.groupJudge) : L(copy.murubbiIs(murubbi))}`;
+  const eyebrow = `${roundLabel(judge, locale)} · ${group ? L(copy.groupJudge) : L(copy.murubbiIs(murubbi))}`;
 
   if (judge.phase === 'reveal') {
     const shown = judge.answers.length;

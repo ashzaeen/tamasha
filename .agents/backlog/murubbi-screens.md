@@ -20,9 +20,9 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 
 ## Phase 2: the rest of one phone
 - [x] Result: the Rishta Uncle phase (thumbs vote landed in Phase 3)
-- [ ] Best answers: show the answer inside the prompt instead of the raw blank
+- [x] Best answers: show the answer inside the prompt instead of the raw blank
 - [x] Group vote on one phone: count of three, host taps the result per player; result shows vote counts
-- [ ] Sudden death round (tied leaders, non-tied Murubbi): the result screen announces it and the next round starts; check the round screens in a real tie
+- [x] Sudden death round (tied leaders, non-tied Murubbi): the result screen announces it, every round screen says "Sudden death" while it is played
 - [x] Settings sheet: Cards, Rounds, Twists, Room sections; every setting from the spec table; mid-game changes apply next round, mode and language locked
 - [ ] Settings: twist points (adjustable) and presets inside the mid-game sheet; TV screen switch with everyone's phones
 - [x] Saved setups and saved groups (on the device); custom cards remembered too

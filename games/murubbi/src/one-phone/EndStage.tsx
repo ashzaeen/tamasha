@@ -4,7 +4,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { copy, joinNames, num } from '../copy';
 import { TITLES, type MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
-import { AnswerCard, PromptCard } from '../ui/Cards';
+import { AnswerCard, blankFill, PromptCard } from '../ui/Cards';
 import { Stage } from '../ui/Stage';
 
 const c = colors('blackout');
@@ -85,12 +85,21 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, dar
           <Text accessibilityRole="header" style={styles.head}>
             {L(copy.bestHead)}
           </Text>
-          {end.bestAnswers.map((b, i) => (
-            <View key={`${b.round}-${i}`} style={styles.best}>
-              <Text style={styles.muted}>{b.promptText}</Text>
-              <AnswerCard text={b.text} tag={name(b.writer)} tagTone="teal" enterDelay={i * 50} />
-            </View>
-          ))}
+          {end.bestAnswers.map((b, i) => {
+            const fill = blankFill(b.promptText, b.text);
+            // The line reads as it was played: the answer sits inside the prompt.
+            return fill.length > 0 ? (
+              <View key={`${b.round}-${i}`} style={styles.best}>
+                <PromptCard text={b.promptText} fill={fill} />
+                <Text style={styles.by}>{name(b.writer)}</Text>
+              </View>
+            ) : (
+              <View key={`${b.round}-${i}`} style={styles.best}>
+                <Text style={styles.muted}>{b.promptText}</Text>
+                <AnswerCard text={b.text} tag={name(b.writer)} tagTone="teal" enterDelay={i * 50} />
+              </View>
+            );
+          })}
         </View>
       ) : null}
 
@@ -128,6 +137,7 @@ const styles = StyleSheet.create({
   titleWho: { ...type.body, color: c.paper },
   muted: { ...type.body, color: c.textMuted },
   best: { gap: space[1] },
+  by: { ...type.body, color: c.textMuted, alignSelf: 'flex-end' },
   keys: { flexDirection: 'row', gap: space[3] },
   key: { flex: 1 },
 });

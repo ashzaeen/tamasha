@@ -1,0 +1,68 @@
+{
+  "repo": "ashzaeen/tamasha",
+  "agents": [
+    {
+      "name": "Mafia Engineer",
+      "summary": "Building Mafia's rules engine",
+      "does": "Stage 1 rules for one phone with a human host: the 13 core roles, Party and Balanced setups, house rules, dealing, night order, voting, win checks, host undo and per-player views, all with tests.",
+      "area": "mafia",
+      "branch": "mafia/engine-stage1",
+      "model": "Opus 5.5",
+      "where": "This PC"
+    },
+    {
+      "name": "Designer",
+      "summary": "Building the design system in React Native",
+      "does": "Turns the mock into fluid, premium components: keys, game cards, sheets, speech bubbles, coil timer, cha-glass players, chalk scores, stamps, posters, plus shared motion presets and haptics.",
+      "area": "core",
+      "branch": "core/design-system",
+      "model": "Opus 5.5",
+      "where": "Cloud"
+    },
+    {
+      "name": "Home Builder",
+      "summary": "Rebuilding the home screen from the mock",
+      "does": "The Home - Alive scene: sky, wall, shelf and shop, seasons, load-shedding blackout, crow and cat lines, the language switch and the Family friendly switch.",
+      "area": "home",
+      "branch": "home/alive",
+      "model": "Opus 5.5",
+      "where": "Cloud"
+    },
+    {
+      "name": "Networker",
+      "summary": "Building Supabase joining",
+      "does": "Rooms, QR join, the browser join page and host-authoritative sync that sends each phone only its own view. Built against an in-memory backend until the Supabase project exists.",
+      "area": "core",
+      "branch": "core/joining",
+      "model": "Sonnet 5.5",
+      "where": "Cloud"
+    },
+    {
+      "name": "Murubbi Engineer",
+      "summary": "Building Murubbi's rules engine",
+      "does": "Murubbi Shune Felbe rules for both modes: hands, anonymous answers, Murubbi judging and group vote, scoring, twists and player moves, settings and presets, all with tests.",
+      "area": "murubbi",
+      "branch": "murubbi/engine",
+      "model": "Sonnet 5.5",
+      "where": "Cloud"
+    },
+    {
+      "name": "Artist",
+      "summary": "Writing the art style guide",
+      "does": "A Nano Banana Pro style guide drawn from the design system, with prompt templates. Makes a few test images only when GEMINI_API_KEY is set in the cloud environment.",
+      "area": "docs",
+      "branch": "docs/art-style-guide",
+      "model": "Sonnet 5.5",
+      "where": "Cloud"
+    },
+    {
+      "name": "Integrator",
+      "summary": "Merging finished work every 3 hours",
+      "does": "Merges branches whose checks pass, brings other branches up to date, fixes simple conflicts, and collects every agent's open questions into docs/OPEN-QUESTIONS.md for the product manager.",
+      "area": "core",
+      "branch": "main",
+      "model": "Opus 5.5",
+      "where": "Cloud, every 3 hours"
+    }
+  ]
+}

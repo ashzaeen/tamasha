@@ -6,21 +6,23 @@ engine in `games/murubbi/src/engine` and the components in `@tamasha/ui`.
 Area: `games/murubbi/src/` except `engine/`, plus additive components in `packages/ui`.
 
 ## Phase 1: one phone, playable end to end
-- [ ] Copy file: every screen string in Bangla and English (`src/copy.ts`)
-- [ ] Host game hook: holds the full state, applies actions with a seeded rng and the clock, ticks once a second, keeps errors out of the UI (`src/flow/`)
-- [ ] Setup: mode, deck language (required every game), names (3-10, unique), preset chips, start
-- [ ] Prompt and turn: large prompt, Murubbi told to look away, hold-to-see hand with the player's name on the hold key, tap a card (two for two-blank prompts), confirm, cards hide on release
-- [ ] Answer timer on the coil, missed-timer outcome shown
-- [ ] Write your own (blank card adds 30 s on one phone), Ghush button, Swap (up to 3 cards, once a game)
-- [ ] Reveal: Murubbi taps through answers one by one; pick screen with the heckle after 30 s
-- [ ] Nalish: 5-second window, "who shouted?" then the name picker
-- [ ] Result: writer revealed with a stamp, points, chalk scoreboard, next Murubbi taps to start
-- [ ] End screen: winner, titles, best answers replay, loser's dare picked by the winner
-- [ ] Pause and leave-game confirm
+- [x] Copy file: every screen string in Bangla and English (`src/copy.ts`)
+- [x] Host game hook: holds the full state, applies actions with a seeded rng and the clock, ticks once a second, keeps errors out of the UI (`src/flow/`)
+- [x] Setup: mode, deck language (required every game), names (3-10, unique), preset chips, start
+- [x] Prompt and turn: large prompt, Murubbi told to look away, hold-to-see hand with the player's name on the hold key, tap a card (two for two-blank prompts), confirm, cards hide on release
+- [x] Answer timer on the coil, missed-timer outcome shown
+- [x] Write your own (blank card adds 30 s on one phone), Ghush button, Swap (up to 3 cards, once a game)
+- [x] Reveal: Murubbi taps through answers one by one; pick screen with the heckle after 30 s
+- [x] Nalish: 5-second window, "who shouted?" then the name picker
+- [x] Result: writer revealed with a stamp, points, chalk scoreboard, next Murubbi taps to start
+- [x] End screen: winner, titles, best answers replay, loser's dare picked by the winner
+- [x] Pause and leave-game confirm
 
 ## Phase 2: the rest of one phone
+- [ ] Result: the Rishta Uncle phase currently only shows the question and waits for the timer (thumbs vote is in Phase 3)
+- [ ] Best answers: show the answer inside the prompt instead of the raw blank
 - [ ] Group vote on one phone: count of three, host taps the result per player
-- [ ] Sudden death round (tied leaders, non-tied Murubbi)
+- [ ] Sudden death round (tied leaders, non-tied Murubbi): the result screen announces it and the next round starts; check the round screens in a real tie
 - [ ] Settings sheet: Cards, Rounds, Twists, Room sections; every setting from the spec table; mid-game changes apply next round, mode and language locked
 - [ ] Saved setups and saved groups (on the device)
 - [ ] Custom cards: add prompts and answers before a game

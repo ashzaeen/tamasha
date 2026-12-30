@@ -17,10 +17,11 @@ describe('game bridge', () => {
     expect(seatCard(state, 99)).toBeNull();
   });
 
-  it('a seat card carries only role, team and who that card knows (hidden information)', () => {
+  it('a seat card carries only role, team, its own custom face and who that card knows (hidden information)', () => {
     const state = startGame(DEFAULT_SETTINGS, players(9), 3, 0);
     const card = seatCard(state, 0)!;
-    expect(Object.keys(card).sort()).toEqual(['knows', 'role', 'roleId', 'team', 'teamId']);
+    expect(Object.keys(card).sort()).toEqual(['custom', 'knows', 'role', 'roleId', 'team', 'teamId']);
+    expect(card.custom).toBeNull();
   });
 
   it('Cupid sees the lovers, a Mason the partner, the Mafia each other; plain Town nobody (Roles: Cupid, Masons; House rules: Mafia know teammates)', () => {

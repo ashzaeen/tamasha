@@ -161,7 +161,7 @@ function HoldCard({ locale, view, onSeen }: { locale: Locale; view: MafiaPlayerV
     >
       {held ? (
         <View style={styles.block}>
-          <RoleCard role={view.me.role} locale={locale} />
+          <RoleCard role={view.me.role} custom={view.me.card} locale={locale} />
           <Knows locale={locale} knows={knowsFrom(view)} />
         </View>
       ) : (

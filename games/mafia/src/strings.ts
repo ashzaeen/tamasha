@@ -314,6 +314,7 @@ export const s = {
   showPicks: { bn: 'আজ রাতের বাছাই দেখো (শুধু তুমি)', en: "Show tonight's picks (only you)" },
   hidePicks: { bn: 'বাছাই লুকাও', en: 'Hide the picks' },
   noPicksYet: { bn: 'এখনো কেউ কিছু পাঠায় নাই।', en: 'Nothing has come in yet.' },
+  addMyCard: { bn: 'আমার কার্ড যোগ করো', en: 'Add one of my cards' },
   myCards: { bn: 'আমার কার্ড', en: 'My cards' },
   myCardsHint: { bn: 'নিজের কার্ড বানাও। এই ফোনেই থাকবে।', en: 'Make your own cards. They stay on this phone.' },
   noCardsYet: { bn: 'এখনো কোনো কার্ড নাই।', en: 'No cards yet.' },

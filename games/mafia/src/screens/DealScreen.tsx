@@ -14,6 +14,8 @@ export interface CardFace {
   readonly roleId: RoleId;
   /** Who this card knows from the start (Cupid's lovers, Masons, Mafia teammates), by name. */
   readonly knows?: SeatCard['knows'];
+  /** A custom card's own face (spec "Custom cards"). */
+  readonly custom?: SeatCard['custom'];
 }
 
 export interface DealScreenProps {
@@ -81,7 +83,7 @@ export function DealScreen({ locale, names, deal, cardFor, onChange, onRedeal, o
           // Held: the full card, with its description (spec "Beginners": each card explains how to play it).
           face ? (
             <View style={styles.held}>
-              <RoleCard role={face.roleId} locale={locale} />
+              <RoleCard role={face.roleId} custom={face.custom} locale={locale} />
               {face.knows && <Knows locale={locale} knows={face.knows} />}
             </View>
           ) : (

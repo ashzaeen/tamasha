@@ -69,6 +69,42 @@ export const copy = {
     'dawat-safe': { bn: 'দাওয়াত সেইফ', en: 'Dawat Safe' },
   } satisfies Record<PresetId, L>,
 
+  // Tutorial (spec, "Tutorial": three skippable cards cover the base rules)
+  howToPlay: { bn: 'কীভাবে খেলে?', en: 'How to play' },
+  tutorial: [
+    {
+      title: { bn: 'ফাঁকা ভরাও', en: 'Fill the blank' },
+      body: {
+        bn: 'একটা প্রম্পট আসে। মুরুব্বি ছাড়া সবাই হাতের সবচেয়ে মজার কার্ডটা দেয়, নয়তো নিজে লেখে। মুরুব্বি তখন অন্যদিকে তাকায়।',
+        en: 'A prompt appears. Everyone but the Murubbi plays their funniest card, or writes their own. The Murubbi looks away.',
+      },
+    },
+    {
+      title: { bn: 'মুরুব্বির রায়', en: "The Murubbi's verdict" },
+      body: {
+        bn: 'নাম ছাড়া উত্তরগুলো এলোমেলো আসে। মুরুব্বি জোরে পড়ে, একটা বাছে। যে লিখেছে সে ১ পয়েন্ট পায়, আর মুরুব্বির পালা ঘোরে।',
+        en: 'Answers come shuffled, no names. The Murubbi reads them out and picks one. Its writer scores 1, and the Murubbi role moves on.',
+      },
+    },
+    {
+      title: { bn: 'নালিশ আর ঘুষ', en: 'Nalish and Ghush' },
+      body: {
+        bn: 'আগে ৫ পয়েন্ট পেলে জিত। নালিশ: কে লিখেছে আন্দাজ করো, ঠিক হলে পয়েন্ট চুরি। ঘুষ: ১ পয়েন্ট দিয়ে উত্তরে টাকার ট্যাগ লাগাও, জিতলে ২।',
+        en: 'First to 5 wins. Nalish: guess who wrote the winner and steal the point. Ghush: pay 1 to tag your answer with cash; a win scores 2.',
+      },
+    },
+  ] satisfies { title: L; body: L }[],
+  tutorialStep: ((n: number, of: number) => ({ bn: `${num(n, 'bn')}/${num(of, 'bn')}`, en: `${n}/${of}` })) as Fn<[number, number]>,
+  next: { bn: 'পরের', en: 'Next' },
+  skip: { bn: 'বাদ দাও', en: 'Skip' },
+  letsGo: { bn: 'চলো শুরু করি', en: "Let's go" },
+  lastGroups: { bn: 'আগের দল', en: 'Last groups' },
+  savedSetups: { bn: 'সেভ করা সেটআপ', en: 'Saved setups' },
+  saveSetup: { bn: 'এই সেটআপ সেভ করো', en: 'Save this setup' },
+  setupName: { bn: 'সেটআপের নাম', en: 'Setup name' },
+  setupNamePlaceholder: { bn: 'যেমন: ঈদের আড্ডা', en: 'e.g. Eid adda' },
+  forget: ((name: string) => ({ bn: `${name} মুছে ফেলো`, en: `Delete ${name}` })) as Fn<[string]>,
+
   // Round
   round: ((n: number) => ({ bn: `রাউন্ড ${num(n, 'bn')}`, en: `Round ${n}` })) as Fn<[number]>,
   murubbiIs: ((name: string) => ({ bn: `মুরুব্বি: ${name}`, en: `Murubbi: ${name}` })) as Fn<[string]>,

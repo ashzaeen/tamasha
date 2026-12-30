@@ -1,0 +1,67 @@
+import type { DeepPartial, MurubbiSettings, PresetId } from '../engine';
+
+/**
+ * What the game remembers on this phone between games (spec, "Screen flow
+ * (one phone)" step 1: load a saved group; "Settings and defaults": save the
+ * setup for next time). Names never leave the device.
+ */
+export interface SavedSetup {
+  readonly name: string;
+  readonly preset: PresetId;
+  readonly changes: DeepPartial<MurubbiSettings>;
+}
+
+export interface Memory {
+  readonly tutorialSeen: boolean;
+  /** Most recent first. */
+  readonly groups: readonly (readonly string[])[];
+  readonly setups: readonly SavedSetup[];
+  readonly customPrompts: readonly string[];
+  readonly customAnswers: readonly string[];
+}
+
+export const EMPTY_MEMORY: Memory = { tutorialSeen: false, groups: [], setups: [], customPrompts: [], customAnswers: [] };
+export const MAX_GROUPS = 5;
+export const MAX_SETUPS = 6;
+
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+/** Read stored JSON defensively: anything broken falls back to empty. */
+export function parseMemory(raw: string | null): Memory {
+  if (!raw) return EMPTY_MEMORY;
+  try {
+    const v = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      tutorialSeen: v.tutorialSeen === true,
+      groups: (Array.isArray(v.groups) ? v.groups : []).map(strings).filter((g) => g.length > 0).slice(0, MAX_GROUPS),
+      setups: (Array.isArray(v.setups) ? v.setups : [])
+        .filter((s): s is SavedSetup => !!s && typeof s === 'object' && typeof (s as SavedSetup).name === 'string')
+        .map((s) => ({ name: s.name, preset: s.preset ?? 'classic', changes: s.changes && typeof s.changes === 'object' ? s.changes : {} }))
+        .slice(0, MAX_SETUPS),
+      customPrompts: strings(v.customPrompts),
+      customAnswers: strings(v.customAnswers),
+    };
+  } catch {
+    return EMPTY_MEMORY;
+  }
+}
+
+const sameGroup = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((n, i) => n.toLocaleLowerCase() === b[i]?.toLocaleLowerCase());
+
+/** Remember a group that just started a game; it moves to the front. */
+export function rememberGroup(m: Memory, names: readonly string[]): Memory {
+  if (names.length === 0) return m;
+  return { ...m, groups: [names, ...m.groups.filter((g) => !sameGroup(g, names))].slice(0, MAX_GROUPS) };
+}
+
+/** Save a setup under a name; the same name is replaced. */
+export function saveSetup(m: Memory, setup: SavedSetup): Memory {
+  const name = setup.name.trim();
+  if (!name) return m;
+  return { ...m, setups: [{ ...setup, name }, ...m.setups.filter((s) => s.name !== name)].slice(0, MAX_SETUPS) };
+}
+
+export function forgetSetup(m: Memory, name: string): Memory {
+  return { ...m, setups: m.setups.filter((s) => s.name !== name) };
+}

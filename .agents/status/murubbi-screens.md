@@ -1,10 +1,10 @@
 # Murubbi Screens
 Status: working
-Now: Phase 2, saved setups and groups, remove a card, host-only, tutorial
+Now: Phase 2, remove a card and sudden death check, then Phase 3 twists
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
-- [ ] Phase 2: the rest of one phone. Done: group vote on one phone, the settings sheet (setup and mid-game), custom cards, game master controls. Next: saved setups and groups, remove a card, host-only, tutorial
+- [ ] Phase 2: the rest of one phone. Done: group vote on one phone, the settings sheet (setup and mid-game), custom cards, game master controls, saved setups and groups, the tutorial. Next: remove a card, sudden death check
 - [ ] Phase 3: twists
 - [ ] Phase 4: everyone's phones
 - [ ] Phase 5: finish

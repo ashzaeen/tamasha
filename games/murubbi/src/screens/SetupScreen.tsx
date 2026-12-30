@@ -5,6 +5,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { copy } from '../copy';
 import { PRESETS } from '../engine';
 import { MAX_NAME, MAX_PLAYERS, mergeChanges, previewSettings, setupProblems, type SetupDraft } from '../flow/setup';
+import { forgetSetup, saveSetup, type Memory } from '../flow/memory';
 import { CustomCards } from './CustomCards';
 import { SettingsPanel } from './SettingsPanel';
 import { Stage } from '../ui/Stage';
@@ -17,6 +18,10 @@ export interface SetupScreenProps {
   onChange: (next: SetupDraft) => void;
   onStart: () => void;
   onExit: () => void;
+  onHowToPlay: () => void;
+  /** Saved groups and setups on this phone. */
+  memory: Memory;
+  onMemory: (fn: (m: Memory) => Memory) => void;
   /** The engine's reason, if starting failed. */
   error: string | null;
 }
@@ -25,7 +30,7 @@ export interface SetupScreenProps {
  * Spec, "Screen flow (one phone)" step 1 and "Settings screen": pick the
  * phones, the deck language (every game), a preset and type the names.
  */
-export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }: SetupScreenProps) {
+export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToPlay, memory, onMemory, error }: SetupScreenProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const problems = setupProblems(draft);
   const set = (patch: Partial<SetupDraft>) => onChange({ ...draft, ...patch });
@@ -34,6 +39,7 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }:
   const first = problems[0];
   const [sheet, setSheet] = useState(false);
   const [cards, setCards] = useState(false);
+  const [setupName, setSetupName] = useState('');
 
   return (
     <Stage
@@ -53,6 +59,7 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }:
       <Text accessibilityRole="header" style={styles.title}>
         {L(copy.setupTitle)}
       </Text>
+      <Key label={L(copy.howToPlay)} variant="quiet" onPress={onHowToPlay} />
 
       <Section label={L(copy.modeLabel)}>
         <ChipRow>
@@ -81,6 +88,16 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }:
           ))}
         </ChipRow>
         <Text style={styles.hint}>{L(PRESETS.find((p) => p.id === draft.preset)?.summary ?? PRESETS[0]!.summary)}</Text>
+        {memory.setups.length > 0 ? (
+          <>
+            <Text style={styles.hint}>{L(copy.savedSetups)}</Text>
+            <ChipRow>
+              {memory.setups.map((st) => (
+                <Chip key={st.name} label={st.name} selected={false} onPress={() => set({ preset: st.preset, changes: st.changes })} />
+              ))}
+            </ChipRow>
+          </>
+        ) : null}
         <Key label={L(copy.moreSettings)} variant="quiet" onPress={() => setSheet(true)} />
         <Key
           label={`${L(copy.customCards)} · ${L(copy.customCount(draft.customPrompts.length, draft.customAnswers.length))}`}
@@ -90,6 +107,16 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }:
       </Section>
 
       <Section label={L(copy.playersLabel)} hint={L(copy.playersHint)}>
+        {memory.groups.length > 0 ? (
+          <>
+            <Text style={styles.hint}>{L(copy.lastGroups)}</Text>
+            <ChipRow>
+              {memory.groups.map((g) => (
+                <Chip key={g.join('|')} label={g.join(', ')} selected={false} onPress={() => set({ names: [...g] })} />
+              ))}
+            </ChipRow>
+          </>
+        ) : null}
         {draft.names.map((name, i) => (
           <View key={i} style={styles.nameRow}>
             <TextInput
@@ -129,6 +156,33 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, error }:
           hide={['deckLanguage']}
           onChange={(patch) => set({ changes: mergeChanges(draft.changes, patch) })}
         />
+        <View style={styles.nameRow}>
+          <TextInput
+            value={setupName}
+            onChangeText={setSetupName}
+            placeholder={L(copy.setupNamePlaceholder)}
+            placeholderTextColor={c.tinLight}
+            accessibilityLabel={L(copy.setupName)}
+            maxLength={24}
+            style={[styles.input, styles.inputSmall]}
+          />
+          <Key
+            label={L(copy.saveSetup)}
+            variant="primary"
+            disabled={!setupName.trim()}
+            onPress={() => {
+              onMemory((m) => saveSetup(m, { name: setupName, preset: draft.preset, changes: draft.changes }));
+              setSetupName('');
+            }}
+          />
+        </View>
+        {memory.setups.length > 0 ? (
+          <ChipRow>
+            {memory.setups.map((st) => (
+              <Chip key={st.name} label={`✕ ${st.name}`} accessibilityLabel={L(copy.forget(st.name))} selected={false} onPress={() => onMemory((m) => forgetSetup(m, st.name))} />
+            ))}
+          </ChipRow>
+        ) : null}
         <Key label={L(copy.done)} variant="ready" onPress={() => setSheet(false)} />
       </Sheet>
     </Stage>
@@ -166,5 +220,6 @@ const styles = StyleSheet.create({
     borderColor: c.ink,
     borderRadius: radius.small + 6,
   },
+  inputSmall: { ...type.body, minHeight: minTap },
   problem: { ...type.body, color: c.marigold, textAlign: 'center' },
 });

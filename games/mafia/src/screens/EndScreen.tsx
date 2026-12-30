@@ -1,9 +1,10 @@
 import type { Locale } from '@tamasha/core';
-import { Key, space, type } from '@tamasha/ui';
+import { Key, ScoreBoard, space, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { mafiaEngine, ROLE_CATALOG, TEAM_NAMES, type MafiaPublicView, type MafiaState } from '../engine';
-import { s } from '../strings';
+import { standings, type Hangout } from '../flow/hangout';
+import { num, s } from '../strings';
 import { c, PaperCard } from './parts';
 import { ReplayScreen } from './ReplayScreen';
 
@@ -12,7 +13,22 @@ import { ReplayScreen } from './ReplayScreen';
  * every card, and the two next-game keys. An arrival screen; the full scene
  * and story replay arrive in later slices.
  */
-export function EndScreen({ locale, game, onAgain, onPlayers }: { locale: Locale; game: MafiaState; onAgain: () => void; onPlayers: () => void }) {
+export function EndScreen({
+  locale,
+  game,
+  hangout,
+  onNewHangout,
+  onAgain,
+  onPlayers,
+}: {
+  locale: Locale;
+  game: MafiaState;
+  /** Running scoreboard across games (spec "Across a hangout"). */
+  hangout?: Hangout;
+  onNewHangout?: () => void;
+  onAgain: () => void;
+  onPlayers: () => void;
+}) {
   const [replaying, setReplaying] = useState(false);
   const view = mafiaEngine.view(game, { kind: 'public' }) as MafiaPublicView;
   if (replaying) return <ReplayScreen locale={locale} game={game} onClose={() => setReplaying(false)} />;
@@ -22,7 +38,9 @@ export function EndScreen({ locale, game, onAgain, onPlayers }: { locale: Locale
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={[type.label, styles.muted]}>{s.winTitle[locale]}</Text>
-      <Text accessibilityRole="header" style={[type.headline, styles.marigold]}>{title[locale]}</Text>
+      <Text accessibilityRole="header" style={[type.headline, styles.marigold]}>
+        {title[locale]}
+      </Text>
       {outcome && outcome.winners.length > 0 && (
         <Text style={[type.body, styles.paper]}>{`${s.winners[locale]}: ${outcome.winners.map(name).join(', ')}`}</Text>
       )}
@@ -34,11 +52,23 @@ export function EndScreen({ locale, game, onAgain, onPlayers }: { locale: Locale
           return (
             <View key={r.id} style={styles.row}>
               <Text style={[type.body, styles.ink, styles.grow, !alive && styles.dead]}>{name(r.id)}</Text>
-              <Text style={[type.body, card.team === 'mafia' ? styles.sindoor : styles.ink]}>{`${card.name[locale]} · ${TEAM_NAMES[card.team][locale]}`}</Text>
+              <Text
+                style={[type.body, card.team === 'mafia' ? styles.sindoor : styles.ink]}
+              >{`${card.name[locale]} · ${TEAM_NAMES[card.team][locale]}`}</Text>
             </View>
           );
         })}
       </PaperCard>
+      {hangout && hangout.games > 0 && (
+        <>
+          <ScoreBoard
+            title={s.scoreTitle[locale]}
+            rows={standings(hangout).map((r) => ({ ...r, display: num(r.score, locale) }))}
+            rowLabel={(r) => `${r.name}, ${num(r.score, locale)} ${s.points[locale]}`}
+          />
+          {onNewHangout && <Key label={s.newHangout[locale]} variant="quiet" onPress={onNewHangout} />}
+        </>
+      )}
       <Key label={s.replay[locale]} onPress={() => setReplaying(true)} />
       <Key label={s.sameAgain[locale]} variant="start" onPress={onAgain} />
       <Key label={s.backToPlayers[locale]} variant="quiet" onPress={onPlayers} />

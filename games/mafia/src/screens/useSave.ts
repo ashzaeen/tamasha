@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { parseHangout, type Hangout } from '../flow/hangout';
 import { parseLastSetup, type LastSetup } from '../flow/lastSetup';
 import { parseSave, serialize, type SavedGame } from '../flow/save';
 
@@ -34,4 +35,19 @@ export async function loadLastSetup(): Promise<LastSetup> {
 
 export function writeLastSetup(setup: LastSetup): void {
   AsyncStorage.setItem(SETUP_KEY, JSON.stringify(setup)).catch(() => {});
+}
+
+const HANGOUT_KEY = 'tamasha.mafia.hangout.v1';
+
+/** The hangout's running scoreboard (spec, "Across a hangout"). */
+export async function loadHangout(): Promise<Hangout> {
+  try {
+    return parseHangout(await AsyncStorage.getItem(HANGOUT_KEY));
+  } catch {
+    return parseHangout(null);
+  }
+}
+
+export function writeHangout(h: Hangout): void {
+  AsyncStorage.setItem(HANGOUT_KEY, JSON.stringify(h)).catch(() => {});
 }

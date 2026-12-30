@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: Phase 2, hangout scoreboard, host notes and markers
+Now: Phase 2, host notes and markers, newspaper headlines, Family friendly
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -14,7 +14,7 @@ Now: Phase 2, hangout scoreboard, host notes and markers
 - [x] Swap roles in a preset; remember the last setup; who-cannot-vote and Hammerer reminders
 - [x] Mode step
 - [ ] Phase 1 remaining (polish): mode step
-- [x] Story replay with awards
+- [x] Story replay with awards; hangout scoreboard
 - [ ] Phase 2: stage 1 polish (scoreboard, notes, sounds, ghosts, newspaper)
 - [ ] Phase 3: stage 2 (all roles, app narrator on one phone, custom cards)
 - [ ] Phase 4: everyone's phones, human host

@@ -15,6 +15,7 @@ import {
 import { startDeal, type DealState } from './flow/deal';
 import { act, presetDeck, seatCard, startGame } from './flow/game';
 import { emptyDraft, toPlayers, type PlayersDraft } from './flow/players';
+import { addGame, EMPTY_HANGOUT, type Hangout } from './flow/hangout';
 import { IDLE_LOCK_MS, shouldLock } from './flow/lock';
 import { DEFAULT_MODE, type ModeChoice } from './flow/mode';
 import { dawn } from './flow/night';
@@ -31,7 +32,7 @@ import { PlayersScreen } from './screens/PlayersScreen';
 import { RolesScreen } from './screens/RolesScreen';
 import { c } from './screens/parts';
 import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
-import { clearSave, loadLastSetup, loadSave, writeLastSetup, writeSave } from './screens/useSave';
+import { clearSave, loadHangout, loadLastSetup, loadSave, writeHangout, writeLastSetup, writeSave } from './screens/useSave';
 import { numberedName, s } from './strings';
 
 type Step =
@@ -71,6 +72,21 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
   const [locked, setLocked] = useState(false);
   const [pinWarning, setPinWarning] = useState(false);
   const lastTouch = useRef(Date.now());
+  // Hangout scoreboard: each finished game scores once.
+  const [hangout, setHangout] = useState<Hangout>(EMPTY_HANGOUT);
+  const scored = useRef<MafiaState | null>(null);
+  useEffect(() => {
+    loadHangout().then(setHangout);
+  }, []);
+  useEffect(() => {
+    if (!game || game.phase.kind !== 'over' || scored.current === game) return;
+    scored.current = game;
+    setHangout((h) => {
+      const next = addGame(h, game);
+      writeHangout(next);
+      return next;
+    });
+  }, [game]);
 
   // Resume a game the app was closed on (spec "Saving and reconnecting").
   useEffect(() => {
@@ -352,6 +368,11 @@ export function MafiaScreen({ locale, onExit }: GameScreenProps) {
         <EndScreen
           locale={locale}
           game={game}
+          hangout={hangout}
+          onNewHangout={() => {
+            setHangout(EMPTY_HANGOUT);
+            writeHangout(EMPTY_HANGOUT);
+          }}
           onAgain={() => {
             setHostTools(false);
             deal();

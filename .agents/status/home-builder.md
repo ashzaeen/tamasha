@@ -1,0 +1,26 @@
+# Home Builder
+Status: done
+Now: done and green; on @tamasha/ui components; ready for the Integrator (Android device check still to do)
+
+## Progress
+- [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing
+- [x] Scene components in packages/ui/src/scene (Backgrounds, Cast, Objects, Shelf, ShuttedShop)
+- [x] Home screen layout in apps/mobile/src/home with game cards opening /game/<id>
+- [x] বাং | EN switch remembered on the device, Family friendly switch in apps/mobile/src/state
+- [x] Ambient motion, load-shedding blackout and return, seasons, shelf swap, tap lines
+- [x] Both languages, taps, seasons, shelf swap, blackout and return, card navigation and reduced motion checked on web against mock screenshots
+- [x] Settings remembered across reloads; pnpm check green
+- [ ] Check motion on a real Android device or emulator (none available in this cloud session)
+- [x] Merged main and moved home onto @tamasha/ui: GameCard, SpeechBubble, usePress, a11yPress, spring, timing, haptics, card art
+
+## Questions for the product manager
+- Q: The mock's art uses ~35 shades that are not tokens (brick shades, crow body, wheel, skin). Add them to tokens.json? | Options: keep as an art-only palette / add to tokens / recolour to nearest token | Chose: art-only palette in packages/ui/src/scene/art.ts, never used for screens, so the art matches the mock exactly
+- Q: Bangla inside drawn art (shop sign, posters, cassette) | Options: SVG text / real Text over the SVG | Chose: real Text overlays, since SVG text can break Bangla conjuncts on Android and real text stays readable to screen readers
+- Q: The mock has no Family friendly switch on screen (only its handler). Where does it go? | Options: under the বাং | EN switch / on the wall lower down / a chip by the logo | Chose: a small switch plate under বাং | EN, top right, so it is seen without scrolling (DECISIONS.md #3)
+- Q: PRD wants player count and setup type on each card; the mock shows neither | Options: add a small teal chip / leave as the mock | Chose: a teal chip with the player range and a phone glyph (one phone or everyone's phones); the large card also names the setup in words
+- Q: Season on open | Options: always পৌষ like the mock / by calendar month | Chose: by month (Apr-May বৈশাখ, Jun-Sep বর্ষা, else পৌষ); ঈদ moves with the moon so it is only reached from the chip
+- Q: Packs and Settings keys have no screens yet | Options: hide them / show a crow line | Chose: keep them as in the mock; a tap makes the bubble say the screen is on its way (new copy in both languages)
+- Q: Remembering settings needed a storage package | Options: @react-native-async-storage/async-storage / expo-sqlite kv-store | Chose: AsyncStorage 2.2.0 (the SDK 58 version, installed with expo install), as it works on web and in Expo Go
+- Q: The mock lays a paper-grain noise filter over the whole screen; react-native-svg has no feTurbulence | Options: skip it / a bundled grain image / a dot pattern | Chose: skip for now; the art still has its drawn texture (halftone, grain strokes). A small grain PNG could be added later if wanted
+- Q: @tamasha/ui SwitchPlate is a tall vertical plate; in the header it would cover the crow and wheel | Options: compact local plate / move the switch down the wall / add a compact variant to SwitchPlate | Chose: a compact sideways plate in apps/mobile/src/home/Header.tsx for now; suggest a `compact` SwitchPlate variant in Core
+- Q: The setup chip has no slot in @tamasha/ui GameCard | Options: carry it in the art slot / add a prop to GameCard (Core) | Chose: carried in the art slot so it sinks with the card; a `meta` slot on GameCard would be cleaner if the PM wants it

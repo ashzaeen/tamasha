@@ -1,15 +1,19 @@
 import type { Locale } from '@tamasha/core';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { hydrateSettings, setLocale, useSettings } from './state/settings';
 
-/** The বাং | EN switch. Bangla leads. TODO(Core): remember the choice on the device. */
-const LocaleContext = createContext<{ locale: Locale; setLocale: (l: Locale) => void }>({
-  locale: 'bn',
-  setLocale: () => {},
-});
-
+/**
+ * The বাং | EN switch. Bangla leads. The choice is remembered on the device
+ * through the shared settings store (src/state/settings.ts).
+ */
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>('bn');
-  return <LocaleContext.Provider value={{ locale, setLocale }}>{children}</LocaleContext.Provider>;
+  useEffect(() => {
+    hydrateSettings();
+  }, []);
+  return children;
 }
 
-export const useLocale = () => useContext(LocaleContext);
+export function useLocale(): { locale: Locale; setLocale: (l: Locale) => void } {
+  const { locale } = useSettings();
+  return { locale, setLocale };
+}

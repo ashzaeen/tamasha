@@ -59,7 +59,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Night wake lines for every built night role; power choice (Jack of All Trades/Scums, Witch potions), Jailor execute, Arsonist ignite, Announcer note
 - [ ] Night screens for the remaining stage-2 roles as the engine adds them (Cupid lovers reveal, Forger on phones, Medium/Jailor chats on phones)
 - [x] App narrator on one phone: pass the phone each night, decoy questions for players without powers, same layout and length for every role (Night: one phone, app narrator); results round after the night resolves; no PIN; Jailor/Medium/Little Girl blocked; day shows nothing host-only
-- [ ] App narrator: resume mid-night returns to the same turn (today the round restarts with picks kept; after dawn the results round is skipped)
+- [x] App narrator: resume mid-night returns to the same player (always at "Pass to", never mid-turn); past dawn the night is worked out again from the same seed
 - [x] App narrator: remember the mode with the last setup; "Same table again" respects the mode
 - [x] Load-shedding events: blackout night and Silent Day, random or host button (Drama); morning paper headline, power-cut note on the call, replay names the failed power
 - [x] Practice game: two-minute guided round (Beginners), scripted through the real engine, from the Mode step

@@ -356,7 +356,7 @@ export function PausePanel({
     const ids = awayKey ? (awayKey.split(',') as PlayerId[]) : [];
     setSince((prev) => trackAway(prev, ids, Date.now()));
   }, [awayKey]);
-  const paused = pausedFor(game, since, now);
+  const paused = pausedFor(game, since, now, game.settings.narrator === 'app');
   const ticking = paused.some((p) => !p.canSkip);
   useEffect(() => {
     if (!ticking) return;

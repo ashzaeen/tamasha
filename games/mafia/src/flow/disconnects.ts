@@ -34,8 +34,10 @@ export interface Paused {
 }
 
 /** The players the game is paused for, in seat order. */
-export function pausedFor(state: MafiaState, since: AwaySince, now: number): readonly Paused[] {
-  const waiting = new Set(waitingOn(state));
+export function pausedFor(state: MafiaState, since: AwaySince, now: number, everyone = false): readonly Paused[] {
+  // `everyone`: the viewer also plays (app narrator), so at night list every living away player,
+  // or the list would show who has a power (hidden information).
+  const waiting = new Set(everyone && state.phase.kind === 'night' ? state.players.filter((p) => p.alive).map((p) => p.id) : waitingOn(state));
   return state.players
     .filter((p) => waiting.has(p.id) && since[p.id] !== undefined)
     .map((p) => {

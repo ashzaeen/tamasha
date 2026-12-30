@@ -55,3 +55,23 @@ describe('Mafia agreement on phones (spec, "Night": Mafia kill)', () => {
     expect(forcedMafiaKill(s, ctx(9))).toBe(s);
   });
 });
+
+describe('Little Girl risk follows the total time held (spec, "Little Girl on phones" 2)', () => {
+  it('many short holds are as risky as one long hold', async () => {
+    const { mafiaEngine: engine } = await import('./index');
+    const girl = () => night1(['goon', 'little-girl', V, V, V, V]);
+    const warnRate = (holds: number[]) => {
+      let warned = 0;
+      for (let seed = 1; seed <= 400; seed++) {
+        let s = girl();
+        for (const [i, sec] of holds.entries()) s = engine.reduce(s, { type: 'phone-peek', from: id(2), seconds: sec }, ctx(seed * 31 + i));
+        if (s.choices.peek?.warned) warned++;
+      }
+      return warned / 400;
+    };
+    const one = warnRate([6]);
+    const many = warnRate([1, 1, 1, 1, 1, 1]);
+    expect(Math.abs(one - many)).toBeLessThan(0.1);
+    expect(many).toBeGreaterThan(0);
+  });
+});

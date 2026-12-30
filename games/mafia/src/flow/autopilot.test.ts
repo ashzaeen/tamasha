@@ -78,3 +78,20 @@ describe("app narrator on everyone's phones: the creator's phone runs the game (
     }
   });
 });
+
+describe('autopilot waits for the Mafia to agree (spec "Night": Mafia kill)', () => {
+  it('split picks keep the night open; agreement brings the morning', () => {
+    let s = startGame(settings, players, 5, 0);
+    for (const a of phonesAct(s)) s = act(s, a, 1, 0);
+    s = act(s, { type: 'start' }, 1, 0);
+    const goons = s.players.filter((p) => p.role === 'goon').map((p) => p.id);
+    const town = s.players.filter((p) => p.role !== 'goon').map((p) => p.id);
+    for (const id of pendingActors(s)) if (nightTask(s, id)?.kind === 'act' && !goons.includes(id)) s = act(s, { type: 'phone-night-action', from: id, target: null }, 1, 0);
+    s = act(s, { type: 'phone-mafia-pick', from: goons[0]!, target: town[0]! }, 1, 0);
+    s = act(s, { type: 'phone-mafia-pick', from: goons[1]!, target: town[1]! }, 1, 0);
+    expect(pendingActors(s)).toEqual([]);
+    expect(autopilot(s, 0, 0)).toEqual({ kind: 'idle' });
+    s = act(s, { type: 'phone-mafia-pick', from: goons[1]!, target: town[0]! }, 1, 0);
+    expect(autopilot(s, 0, 0)).toEqual({ kind: 'act', action: { type: 'resolve-night' } });
+  });
+});

@@ -188,7 +188,11 @@ export function phonePeek(state: MafiaState, from: PlayerId, seconds: number, ct
   if (!Number.isFinite(seconds) || seconds < 0) throw new Error('Peek time must be a number of seconds');
   const before = state.choices.peek;
   const total = (before?.seconds ?? 0) + seconds;
-  const warned = (before?.warned ?? false) || ctx.rng.next() < peekWarnChance(seconds);
+  // The risk follows the total time held tonight: this hold adds the chance of a warning between the
+  // time already held and the new total, so many short holds carry the same risk as one long one.
+  const already = peekWarnChance(before?.seconds ?? 0);
+  const step = already >= 1 ? 1 : (peekWarnChance(total) - already) / (1 - already);
+  const warned = (before?.warned ?? false) || ctx.rng.next() < step;
   return { ...state, choices: { ...state.choices, peek: { ...(before ?? {}), girl: from, seconds: total, warned } } };
 }
 

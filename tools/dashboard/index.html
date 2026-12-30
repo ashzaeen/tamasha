@@ -28,7 +28,7 @@ main{max-width:1240px;margin:0 auto;padding:12px 18px 48px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px}
 .card{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;position:relative}
 .card::after{content:"";position:absolute;inset:7px;border:1.5px dashed rgba(13,11,20,.25);border-radius:16px;pointer-events:none}
-.top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:start}.top>div{flex:1}.chip{flex:none}
 .name{font:800 27px/1.05 "Anek Bangla",sans-serif;margin:0}
 .summary{font-weight:700;margin:2px 0 0}
 .chip{font:800 14px/1 "Anek Bangla",sans-serif;padding:7px 11px;border:2.5px solid var(--ink);border-radius:999px;white-space:nowrap;transform:rotate(2deg)}

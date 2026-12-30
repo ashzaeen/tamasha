@@ -36,6 +36,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { findGame } from '../games';
 import { setFamilyFriendly, setLocale, settingsLoaded, updateSettings, useSettings } from '../state/settings';
 import { Notices } from './art/Notices';
+import { PaperGrain } from './art/PaperGrain';
 import { SeasonDecor, WallDecor } from './art/SceneDecor';
 import { GameCards } from './GameCards';
 import { FamilySwitch, IconKey, LangSwitch, Logo, SeasonChip } from './Header';
@@ -304,6 +305,7 @@ export function HomeScreen() {
       {/* Screen overlays: weather and light. */}
       {scene.season === 'borsha' ? <Rain paused={!active || reduced} /> : null}
       <Blackout dark={!scene.power} />
+      <PaperGrain />
       <Confetti burst={scene.cheer} />
     </GestureHandlerRootView>
   );

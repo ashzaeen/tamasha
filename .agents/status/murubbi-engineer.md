@@ -1,14 +1,14 @@
 # Murubbi Engineer
 Status: working
-Now: Writing spec-cited tests for group vote, twists, game end, membership, titles and views
+Now: Writing tests for game end, sudden death, membership, host controls, titles and views
 
 ## Progress
 - [x] Types, settings, presets (settings.test.ts)
 - [x] Decks as data and the test deck (deck.test.ts)
 - [x] Rounds, timers, missed-timer options, one phone (round.test.ts)
 - [x] Player moves: Swap, Nalish, Ghush (moves.test.ts)
-- [ ] Group vote tests
-- [ ] Twists tests
+- [x] Group vote tests (judging.test.ts)
+- [x] Twists tests (twists.test.ts)
 - [ ] Game end, sudden death tests
 - [ ] Membership, pause, host controls tests
 - [ ] End titles tests

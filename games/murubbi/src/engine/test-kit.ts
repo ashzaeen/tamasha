@@ -76,10 +76,12 @@ export class Game {
 
   /** Everyone answers with their first card(s). */
   submitAll(except: PlayerId[] = []): this {
-    for (const id of this.answerers) {
+    const order = this.state.settings.mode === 'one-phone' ? this.round.turnOrder : this.answerers;
+    for (const id of order) {
       if (except.includes(id)) continue;
       this.submitFor(id);
     }
+    if (this.state.phase === 'ashche') this.advance(5001);
     return this;
   }
 
@@ -133,6 +135,7 @@ export class Game {
     const w = winner ?? (this.answerers[0] as PlayerId);
     this.pickWinner(w);
     if (this.state.phase === 'nalish') this.closeNalish();
+    if (this.state.phase === 'rishta') this.advance(21_000);
     return this;
   }
 }

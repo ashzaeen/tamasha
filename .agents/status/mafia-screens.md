@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: working
-Now: narration lines on phones; then the remaining blocked items (audio, QR, art)
+Now: remaining items wait on others (audio player and sound files, a QR drawer, an image picker, the upload service, role card art approval); next run: polish and play-test the phones modes
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)

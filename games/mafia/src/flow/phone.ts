@@ -1,5 +1,5 @@
 import type { PlayerId } from '@tamasha/core';
-import type { MafiaPlayerView, PublicPlayer } from '../engine';
+import type { CustomSeat, MafiaPlayerView, PublicPlayer, RoleId } from '../engine';
 import { newsFromView, type Headline } from './day';
 import { turnFromView, type ActTurn } from './narrator';
 
@@ -93,4 +93,13 @@ export function guessTargets(view: MafiaPlayerView): readonly PlayerId[] {
  */
 export function canStepIn(view: MafiaPlayerView): boolean {
   return view.phase.kind === 'day' && view.phase.step.kind === 'verdict' && view.me.alive && view.me.role === 'proxy' && view.phase.step.accused !== view.me.id;
+}
+
+/** The card shown for a player who died, if the house rules (or a revealed Mayor) show it: from public events only. */
+export function revealedCardOf(view: Pick<MafiaPlayerView, 'events'>, player: PlayerId): { readonly role: RoleId; readonly custom: CustomSeat | null } | null {
+  for (let i = view.events.length - 1; i >= 0; i--) {
+    const e = view.events[i]!;
+    if (e.kind === 'death' && e.player === player) return e.revealedRole ? { role: e.revealedRole, custom: e.revealedCustom ?? null } : null;
+  }
+  return null;
 }

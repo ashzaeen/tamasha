@@ -3,9 +3,9 @@ import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { MafiaAction, MafiaPlayerView, MafiaPublicView } from '../engine';
-import { knowsFrom } from '../flow/game';
+import { cardLabel, knowsFrom } from '../flow/game';
 import { headlineText } from '../flow/news';
-import { aliveList, canPeek, canStepIn, canWriteWill, dayWills, guessTargets, phoneStage, voteTargets } from '../flow/phone';
+import { aliveList, canPeek, canStepIn, revealedCardOf, canWriteWill, dayWills, guessTargets, phoneStage, voteTargets } from '../flow/phone';
 import { NARRATOR } from '../lines/narrator';
 import { REACTION_FACES } from '../lines/reactions';
 import { REACTIONS, WILL_MAX } from '../engine';
@@ -119,6 +119,19 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
             </PaperCard>
           ))}
           {view.silentDay && <Text style={[type.key, styles.warn]}>{s.silentDay[locale]}</Text>}
+          {view.phase.kind === 'day' && view.phase.step.kind === 'after-vote' && (
+            // The vote is settled: who is out (or nobody), and whose last words these are.
+            <View style={styles.block} accessibilityLiveRegion="polite">
+              <Text accessibilityRole="header" style={[type.title, styles.paper]}>
+                {view.phase.step.eliminated ? `${name(view.phase.step.eliminated)} ${s.isOut[locale]}` : s.nobodyOut[locale]}
+              </Text>
+              {view.phase.step.lastWords && <Text style={[type.body, styles.warn]}>{`${s.lastWords[locale]}: ${name(view.phase.step.lastWords)}`}</Text>}
+              {(() => {
+                const shown = view.phase.step.eliminated ? revealedCardOf(view, view.phase.step.eliminated) : null;
+                return shown && <Text style={[type.body, styles.paper]}>{`${s.wasCard[locale]} ${cardLabel(shown).name[locale]}`}</Text>;
+              })()}
+            </View>
+          )}
           {view.phase.kind === 'day' && view.phase.step.kind === 'verdict' && (
             <View style={styles.block} accessibilityLiveRegion="polite">
               <Text accessibilityRole="header" style={[type.title, styles.paper]}>{`${s.votedOut[locale]}: ${name(view.phase.step.accused)}`}</Text>

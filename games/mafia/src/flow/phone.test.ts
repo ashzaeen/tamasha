@@ -2,7 +2,7 @@ import { playerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, mafiaEngine, newGame, type BuiltRoleId, type MafiaPlayerView, type MafiaSettings, type MafiaState } from '../engine';
 import { act } from './game';
-import { aliveList, canPeek, canStepIn, canWriteWill, dayWills, guessTargets, phoneStage, voteTargets } from './phone';
+import { aliveList, canPeek, canStepIn, canWriteWill, revealedCardOf, dayWills, guessTargets, phoneStage, voteTargets } from './phone';
 
 const id = (n: number) => playerId(`p${n}`);
 const ROLES: BuiltRoleId[] = ['goon', 'detective', 'vanilla-townie', 'doctor', 'vanilla-townie', 'vanilla-townie'];
@@ -150,5 +150,19 @@ describe('Proxy at a verdict on phones (Table rulings: Proxy)', () => {
     expect(canStepIn(viewOf(accused, 3))).toBe(false);
     const self = run(s, { type: 'vote-out', target: id(2) });
     expect(canStepIn(viewOf(self, 2))).toBe(false);
+  });
+});
+
+describe('after the vote on phones', () => {
+  it('a dead card shows only if the house rules reveal it (public events only)', () => {
+    let s = run(dealt(), { type: 'start' });
+    s = run(s, { type: 'mafia-kill', target: id(3) });
+    s = run(s, { type: 'resolve-night' });
+    expect(revealedCardOf(viewOf(s, 2), id(3))).toBeNull();
+    const shown = { ...dealt(), settings: { ...dealt().settings, houseRules: { ...dealt().settings.houseRules, revealDeadCard: true } } };
+    let t = run(shown, { type: 'start' });
+    t = run(t, { type: 'mafia-kill', target: id(3) });
+    t = run(t, { type: 'resolve-night' });
+    expect(revealedCardOf(viewOf(t, 2), id(3))).toEqual({ role: 'vanilla-townie', custom: null });
   });
 });

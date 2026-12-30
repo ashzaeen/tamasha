@@ -1,21 +1,21 @@
 {
-  "updatedAt": "2026-12-30T14:55:00Z",
+  "updatedAt": "2026-12-30T15:53:09Z",
   "author": "Manager",
-  "headline": "Mafia now has its morning newspaper: para-style headlines and end-of-game awards that tone themselves down when Family friendly is on.",
-  "summary": "This hour Mafia Screens built the morning newspaper with para headlines and made the headlines and awards follow the home Family friendly switch (your ruling #27). Home Builder fixed the paper grain so it scrolls with the wall. Next, Mafia Screens moves on to host notes, sounds and ghosts, and both games still need to plug in late join. Main is green; Home is done except a real-phone check, Murubbi about 70%, Mafia about 67%.",
+  "headline": "Murubbi Shune Felbe now lets players join a game in progress on everyone's phones, and a host can run it as game master without playing.",
+  "summary": "This hour Murubbi Screens added late join (DECISIONS #30), with an Invite sheet and a small QR on the TV, and fixed host-only game master, which used to break the host phone. Mafia Screens made resume land on the exact night call and keep the day timer; next is 10-player deal timing, then load-shedding events and the app narrator. Main is green. Home is done except a real-phone check, Murubbi about 75%, Mafia about 70%.",
   "highlights": [
-    "Mafia: morning newspaper with para headlines; headlines and end-screen awards follow Family friendly (DECISIONS #27).",
-    "Home: paper grain now scrolls with the wall instead of floating over it.",
-    "Joining: players can join a game in progress on everyone's phones; each game can accept or refuse late joiners (DECISIONS #30).",
-    "Joining: the join link now points to GitHub Pages by default (DECISIONS #31).",
-    "Murubbi: avatars on everyone's phones, picked from the phone's corner once the game starts.",
-    "Murubbi: avatars on one phone, remembered per name, shown on scoreboards and the writer's stamp."
+    "Joining: a test proves a player removed mid-game stops getting the game, using the real Murubbi Shune Felbe engine.",
+    "Murubbi: host-only game master works on everyone's phones; the host sees the table and the game master menu.",
+    "Murubbi: late join mid-game on everyone's phones; latecomers get a hand next round (DECISIONS #30).",
+    "Mafia: resuming a paused game lands on the same night call and keeps the day timer.",
+    "Mafia: morning newspaper with para headlines; headlines and awards follow Family friendly (DECISIONS #27).",
+    "Home: paper grain now scrolls with the wall instead of floating over it."
   ],
   "risks": [
+    "Mafia cannot take late joiners yet: its rules have no join step and the Mafia Engineer has marked itself done, so nobody is building it. It needs to be put back on the Mafia Engineer's list.",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project to unblock art.",
     "The Supabase project does not exist yet, so everyone's-phones mode only runs in memory and has never been tested live (see docs/supabase-setup.md).",
     "Murubbi needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
-    "Late join is built in Core, but neither game uses it yet: Mafia and Murubbi still need to plug in the hook.",
     "Home is waiting only on a real Android phone check, which needs a person."
   ],
   "questions": [
@@ -69,9 +69,26 @@
           "description": "No camera permission or new library, but less personal."
         }
       ]
+    },
+    {
+      "id": "M10",
+      "askedBy": "Mafia Screens, Murubbi Screens",
+      "question": "Should the games play sounds (twist entrances, night calls), which needs an audio library and sound files?",
+      "context": "Both specs call for sounds, but the repo has no audio. Both games ship silent with a buzz meanwhile.",
+      "options": [
+        {
+          "label": "Add sounds",
+          "description": "Adds the standard Expo audio library; sounds need commissioning or free licensed clips.",
+          "recommended": true
+        },
+        {
+          "label": "Silent for launch",
+          "description": "No new library or sound work now, but entrances and night calls feel flat."
+        }
+      ]
     }
   ],
-  "nextId": 10,
+  "nextId": 11,
   "processedAnswers": [
     7
   ]

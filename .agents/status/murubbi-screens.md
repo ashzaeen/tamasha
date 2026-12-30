@@ -21,4 +21,4 @@ Now: Phase 4, everyone's phones (host room, lobby, player phone)
 
 ## Questions for the Murubbi Engineer
 - Q: One-phone group vote: tapping a voter's own card is refused with "You cannot vote for your own card", which tells the room whose card it is | Options: accept (the voter gave it away by pointing at it) / the engine ignores own-card votes quietly | Chose: accept for now
-- Q: In the Nalish window no view says which answer won (the view test forbids `winner` before the writer reveal), but the pick is public and own-phones Nalish needs it | Options: set `winner: true` from the Nalish window on / keep it hidden | For now one phone remembers the pick on screen; own phones will need the view change
+- Note: added `MurubbiView.picked` (the winning answer ids from the Nalish window on; the pick is public, the writer stays hidden), with a view test. `AnswerView.winner` is unchanged. Please review

@@ -90,6 +90,11 @@ export interface MurubbiView {
   /** Group vote: who has voted, never for whom until it closes. */
   readonly voted: readonly PlayerId[];
   readonly nalish: { readonly open: boolean; readonly callers: readonly PlayerId[] } | null;
+  /**
+   * The answers the Murubbi (or the vote) picked, from the Nalish window on.
+   * The pick is public the moment it is made; the writer stays hidden.
+   */
+  readonly picked: readonly string[] | null;
   readonly result: ResultView | null;
   readonly you: YouView | null;
   /** Host only: people waiting for approval. */
@@ -234,6 +239,7 @@ export function view(s: MurubbiState, viewer: Viewer): MurubbiView {
     answers,
     voted: round && voteOpen ? voters(s).filter((id) => round.votes[id] !== undefined) : [],
     nalish: round && s.phase === 'nalish' ? { open: !round.nalish, callers: nalishCallers(s) } : null,
+    picked: round && (s.phase === 'nalish' || revealed) ? [...round.winners] : null,
     result,
     you,
     waiting: viewer.kind === 'host' ? s.pendingJoins.map((p) => ({ id: p.id, name: p.name })) : [],

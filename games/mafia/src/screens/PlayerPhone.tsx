@@ -1,5 +1,5 @@
 import type { Locale, PlayerId, RemoteScreenProps } from '@tamasha/core';
-import { minTap, radius, space, stroke, type } from '@tamasha/ui';
+import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { MafiaAction, MafiaPlayerView, MafiaPublicView } from '../engine';
@@ -28,6 +28,8 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
   // A decoy turn sends nothing, so the phone remembers it answered tonight.
   const [answered, setAnswered] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
+  // Ready waits until the card has been held once, so a stray tap cannot skip it (as Done on one phone).
+  const [seen, setSeen] = useState(false);
   const name = (id: PlayerId) => view.players.find((p) => p.id === id)?.name ?? '';
   const me = view.me;
   const seat = view.players.findIndex((p) => p.id === me.id);
@@ -95,9 +97,18 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
           )}
         </>
       )}
-      {stage.kind === 'deal' && <Text style={[type.body, styles.muted]}>{s.waitForHost[locale]}</Text>}
+      {stage.kind === 'deal' &&
+        (view.ready.includes(me.id) ? (
+          <Text accessibilityLiveRegion="polite" style={[type.body, styles.muted]}>{s.readyWaiting[locale]}</Text>
+        ) : (
+          <View style={styles.block}>
+            <Text style={[type.body, styles.muted]}>{(seen ? s.readyHint : s.holdFirst)[locale]}</Text>
+            <Key label={s.imReady[locale]} variant="ready" disabled={!seen} onPress={() => send({ type: 'phone-ready', from: me.id }).then(() => setFailed(false), () => setFailed(true))} />
+            {failed && <Text style={[type.label, styles.warn]}>{s.sendFailed[locale]}</Text>}
+          </View>
+        ))}
       {stage.kind === 'over' && view.outcome && <Text style={[type.title, styles.paper]}>{winText(view, locale)}</Text>}
-      <HoldCard locale={locale} view={view} />
+      <HoldCard locale={locale} view={view} onSeen={() => setSeen(true)} />
       <Text style={[type.label, styles.muted]}>{`${s.alive[locale]} (${num(aliveList(view).length, locale)})`}</Text>
       <View style={styles.grid}>
         {aliveList(view).map((p) => (
@@ -111,14 +122,17 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
 }
 
 /** Hold to see your card; every card back looks the same (Host control and peeking). */
-function HoldCard({ locale, view }: { locale: Locale; view: MafiaPlayerView }) {
+function HoldCard({ locale, view, onSeen }: { locale: Locale; view: MafiaPlayerView; onSeen?: () => void }) {
   const [held, setHeld] = useState(false);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={s.holdToSee[locale]}
       accessibilityHint={s.letGoToHide[locale]}
-      onPressIn={() => setHeld(true)}
+      onPressIn={() => {
+        setHeld(true);
+        onSeen?.();
+      }}
       onPressOut={() => setHeld(false)}
       style={styles.hold}
     >

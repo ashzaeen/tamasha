@@ -1,6 +1,6 @@
 import type { GameScreenProps } from '@tamasha/core';
 import { Key, space, type } from '@tamasha/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import {
   deckSize,
@@ -194,6 +194,9 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
     limits,
     narrator: mode.narrator,
   });
+
+  const hostDispatch = host.dispatch;
+  const startFirstPhase = useCallback(() => hostDispatch({ type: 'start' }), [hostDispatch]);
 
   /** Everyone's phones: deal to the room; each phone gets only its own view. */
   const startPhones = () => {
@@ -444,7 +447,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
           {helpScreen && <View style={StyleSheet.absoluteFill}>{helpScreen}</View>}
         </>
       );
-      if (stage.kind === 'deal') return <CardsOutScreen locale={locale} onStart={() => host.dispatch({ type: 'start' })} />;
+      if (stage.kind === 'deal') return <CardsOutScreen locale={locale} game={pg} onStart={startFirstPhase} />;
       if (stage.kind === 'night')
         return (
           <View style={styles.fill}>

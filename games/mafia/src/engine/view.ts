@@ -38,6 +38,8 @@ export interface MafiaPublicView {
   readonly events: readonly GameEvent[];
   readonly days: readonly DayRecord[];
   readonly votingAllowed: boolean;
+  /** While dealing on everyone's phones: who has tapped Ready (public: it says nothing about cards). */
+  readonly ready: readonly PlayerId[];
   /** A Silent Day is on: gestures only (spec, "Drama"). */
   readonly silentDay: boolean;
   /** Live votes on everyone's phones while a vote is open: public, with each name's count (spec, "Voting"). */
@@ -132,6 +134,7 @@ export function publicView(state: MafiaState): MafiaPublicView {
     events: state.events.filter((e) => e.visibility === 'public'),
     days: state.days.map((d) => ({ ...d, rounds: d.rounds.map((r) => ({ ...r, tally: r.shown ?? r.tally, shown: undefined })) })),
     votingAllowed: state.phase.kind === 'day' && votingAllowedToday(state),
+    ready: state.phase.kind === 'deal' ? (state.ready ?? []) : [],
     silentDay: state.phase.kind === 'day' && (state.silentDay ?? false),
     liveVotes: liveVoteView(state).votes,
     liveCounts: liveVoteView(state).counts,

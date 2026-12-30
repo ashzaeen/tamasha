@@ -1,6 +1,6 @@
 import type { EngineContext, GameEngine, Player, Viewer } from '@tamasha/core';
 import { confirmVoteOut, endDay, hostVoteOut, proxyStepIn, revealMayor, startDay, startNight, startVote, submitVotes } from './day';
-import { redeal, setupGame } from './deal';
+import { phoneReady, redeal, setupGame } from './deal';
 import { setWill } from './wills';
 import { lateJoin } from './lateJoin';
 import { triggerBlackout, triggerSilentDay } from './events';
@@ -25,6 +25,8 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
     case 'start':
       if (state.phase.kind !== 'deal') throw new Error('The game has already started');
       return state.settings.houseRules.startsWith === 'night' ? startNight(state) : startDay(state);
+    case 'phone-ready':
+      return phoneReady(state, action.from);
     case 'night-action':
       return recordNightAction(state, action.actor, action.target, action.second, action.execute, action.mode, action.text);
     case 'mafia-kill':

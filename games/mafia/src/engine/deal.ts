@@ -163,6 +163,16 @@ export function redeal(state: MafiaState, ctx: EngineContext): MafiaState {
     }),
     ctx,
   );
-  const { lovers: _l, cult: _c, ...rest } = state;
+  // New cards: everyone looks again, so nobody is ready any more.
+  const { lovers: _l, cult: _c, ready: _r, ...rest } = state;
   return { ...rest, ...startingExtras(players, ctx), players };
+}
+
+/** A phone tapped Ready after seeing its card (spec, "Dealing on everyone's phones" 4). Tapping twice changes nothing. */
+export function phoneReady(state: MafiaState, from: PlayerId): MafiaState {
+  if (state.phase.kind !== 'deal') throw new Error('Ready is only possible while dealing');
+  if (!state.players.some((p) => p.id === from)) throw new Error('Not a player in this game');
+  const ready = state.ready ?? [];
+  if (ready.includes(from)) return state;
+  return { ...state, ready: [...ready, from] };
 }

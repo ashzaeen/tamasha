@@ -59,6 +59,20 @@ export function hostStage(state: MafiaState): HostStage {
   }
 }
 
+export interface ReadyGate {
+  readonly ready: readonly PlayerId[];
+  readonly waiting: readonly PlayerId[];
+  /** Everyone has seen their card: the first phase starts on its own. */
+  readonly all: boolean;
+}
+
+/** Spec "Dealing on everyone's phones" 4: the first phase starts when every player has tapped Ready, or the host skips the wait. */
+export function readyGate(state: MafiaState): ReadyGate {
+  const ready = state.phase.kind === 'deal' ? (state.ready ?? []) : [];
+  const waiting = state.players.filter((p) => !ready.includes(p.id)).map((p) => p.id);
+  return { ready, waiting, all: state.phase.kind === 'deal' && waiting.length === 0 };
+}
+
 /** Ends the night: resolves at once when every choice is in, otherwise forces it (one Mafia pick at random). */
 export function endNightAction(waiting: readonly PlayerId[]): MafiaAction {
   return waiting.length === 0 ? { type: 'resolve-night' } : { type: 'force-end-night' };

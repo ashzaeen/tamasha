@@ -14,6 +14,7 @@ import { EndStage } from '../one-phone/EndStage';
 import { AvatarsFromView } from '../ui/avatars';
 import { HeckleFeed } from '../ui/Heckles';
 import { RoundTwist } from '../ui/RoundTwist';
+import { SoundBoard } from '../ui/SoundBoard';
 import { useCues } from '../ui/useCues';
 import { PlayerPhone } from './PlayerPhone';
 import { TvScreen } from './RemoteScreen';
@@ -271,6 +272,7 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
             })()}
           />
         ) : null}
+        {hostOnly && menu ? <SoundBoard locale={locale} /> : null}
         <Key label={L(copy.leave)} variant="ready" onPress={onExit} />
       </Sheet>
       <Sheet visible={inviteOpen || info.pending.length > 0} onClose={() => setInviteOpen(false)} title={L(copy.invite)} closeLabel={L(copy.close)}>

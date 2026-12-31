@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-31T09:50:50Z",
+  "updatedAt": "2026-12-31T10:58:00Z",
   "author": "Manager",
-  "headline": "You answered all ten open questions; they are now rulings #32–#41 in DECISIONS.md, so Mafia Screens, Murubbi Screens and the Networker have new work.",
-  "summary": "You approved sounds, picture share cards, the camera and photo library, a file picker, picking an avatar on the join page and a hidden test page for everyone's phones. You also set the Strongman's kill to replace the Mafia kill by default, with a host setting, and made the reaction cooldown a host setting. Builders pick these up on their next run. Still waiting on you: Supabase, Gemini billing, the role card style, Murubbi launch content and a real-phone check of Home.",
+  "headline": "Two of your rulings are already built: the Strongman's kill house rule in Mafia (#32) and the hidden test page for everyone's phones (#39).",
+  "summary": "In the last hour Mafia Screens built your Strongman ruling: by default his kill replaces the Mafia's kill that night, and the host can make it an extra kill. Home Builder added the hidden test page that runs a game across a host phone, player phones and the TV in one browser, so everyone's-phones games can be checked without Supabase. Both game engines are finished; the screens builders are working through the other new rulings (sounds, picture share cards, camera, file picker, avatars on join). Main is green.",
   "highlights": [
-    "Your answers recorded as DECISIONS #32–#41 (Strongman, reaction cooldown, picture share cards, camera, sounds, file picker, avatar on join, dev test page, custom cards on device for now, Ghost Lounge later).",
-    "Mafia: the Little Girl sees the Mafia’s picks only while she holds the peek, on the phone and in the browser (privacy fix, with a test).",
-    "Murubbi Shune Felbe: Play again in the same room on everyone’s phones (deck language asked again, avatars kept, hands stay private).",
+    "Mafia: the Strongman's one kill replaces the Mafia team kill by default; a host setting makes it an extra kill instead (DECISIONS #32).",
+    "Home: hidden dev-only test page runs everyone's-phones games with host, player phones and TV in one browser, no Supabase needed (DECISIONS #39).",
+    "Core: starting a room now tells every listener, so screens update the moment a game begins.",
     "Main is green (18 of 18 checks)."
   ],
   "risks": [
     "The Supabase project does not exist yet, so everyone's-phones mode has only run in memory; Networker, the Ghost Lounge (#41) and custom card upload (#40) wait on it (see docs/supabase-setup.md).",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project.",
     "Mafia role card art waits on your pick of one of the three sample styles (DECISIONS #25).",
-    "Murubbi needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
+    "Murubbi Shune Felbe needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
     "Home is done except a try on a real Android phone, which needs a person."
   ],
   "questions": [],

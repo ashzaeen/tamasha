@@ -5,10 +5,13 @@ import { closeVoting, resolveRound, closeRishta, rishtaVoters, voters } from './
 import type { MurubbiState } from './state';
 import { MAX_PLAYERS, MIN_PLAYERS, HECKLE_MS, player, present } from './state';
 import { lowest } from './scoring';
+import { isAvatarId } from './avatars';
 import type { PlayerState } from './types';
 
 export function newPlayerState(s: MurubbiState, p: Player, score: number): PlayerState {
+  const avatar = joinAvatar(s, p);
   return {
+    ...(avatar ? { avatar } : {}),
     id: p.id,
     name: p.name,
     score,
@@ -20,6 +23,16 @@ export function newPlayerState(s: MurubbiState, p: Player, score: number): Playe
     nalishUsed: 0,
     joinedRound: s.roundNumber + 1,
   };
+}
+
+/**
+ * DECISIONS #38: the avatar picked on the join page comes in with the player.
+ * Dropped quietly if it is not an avatar id or someone already wears it (they can pick again in the game).
+ */
+function joinAvatar(s: MurubbiState, p: Player): string | undefined {
+  const a = p.avatar;
+  if (typeof a !== 'string' || !isAvatarId(a)) return undefined;
+  return s.players.some((o) => o.status !== 'left' && o.avatar === a) ? undefined : a;
 }
 
 function inGame(s: MurubbiState): PlayerState[] {
@@ -41,7 +54,7 @@ export function join(s: MurubbiState, ctx: EngineContext, p: Player): void {
   if (!hasUniqueNames([...names, p])) throw new Error('Names must be different.');
   if (inGame(s).length + s.pendingJoins.length >= MAX_PLAYERS) throw new Error('The game is full.');
   if (s.settings.joinMidGame === 'host-approval') {
-    s.pendingJoins.push({ id: p.id, name: p.name });
+    s.pendingJoins.push({ id: p.id, name: p.name, ...(p.avatar ? { avatar: p.avatar } : {}) });
     return;
   }
   addPlayer(s, p);

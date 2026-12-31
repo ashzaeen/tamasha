@@ -5,6 +5,10 @@ import { player } from './state';
 /** Avatar ids are short lower-case words; the screens own the list and the drawings. */
 const AVATAR_ID = /^[a-z]{1,16}$/;
 
+export function isAvatarId(a: string): boolean {
+  return AVATAR_ID.test(a);
+}
+
 /**
  * Spec, "Screen flow (own phones)", Lobby: a name "with an optional avatar".
  * Cosmetic and public, so any player still in the game may change theirs at

@@ -43,7 +43,8 @@ export function setup(settings: MurubbiSettings, players: readonly Player[], ctx
     suddenDeath: null,
     result: null,
   };
-  state.players = playing.map((p) => newPlayerState(state, p, 0));
+  // One at a time, so a second player wearing the same join avatar comes in without it (DECISIONS #38).
+  for (const p of playing) state.players.push(newPlayerState(state, p, 0));
   startRound(state, ctx);
   return state;
 }

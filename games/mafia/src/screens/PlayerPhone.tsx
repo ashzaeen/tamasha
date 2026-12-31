@@ -5,10 +5,10 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import type { MafiaAction, MafiaPlayerView, MafiaPublicView } from '../engine';
 import { cardLabel, knowsFrom } from '../flow/game';
 import { headlineText } from '../flow/news';
-import { aliveList, canPeek, canStepIn, revealedCardOf, canWriteWill, dayWills, guessTargets, phoneStage, voteTargets } from '../flow/phone';
+import { aliveList, canPeek, canStepIn, revealedCardOf, canWriteWill, dayWills, guessTargets, phoneStage, voteTargets, votersByChoice } from '../flow/phone';
 import { NARRATOR } from '../lines/narrator';
 import { REACTION_FACES } from '../lines/reactions';
-import { REACTIONS, WILL_MAX } from '../engine';
+import { REACTIONS, TEAM_NAMES, WILL_MAX } from '../engine';
 import { num, s } from '../strings';
 import { Knows } from './DealScreen';
 import { c, PaperCard, PlayerAvatar } from './parts';
@@ -191,6 +191,7 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
                 ))}
                 <Chip label={s.nobody[locale]} dashed picked={stage.myVote === null} onPress={() => send({ type: 'cast-vote', from: me.id, choice: null }).then(() => setFailed(false), () => setFailed(true))} />
               </View>
+              <LiveVoters locale={locale} view={view} name={name} />
               {failed && <Text style={[type.label, styles.warn]}>{s.sendFailed[locale]}</Text>}
             </View>
           )}
@@ -207,6 +208,7 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
           </View>
         ))}
       {stage.kind === 'over' && view.outcome && <Text style={[type.title, styles.paper]}>{winText(view, locale)}</Text>}
+      {stage.kind === 'over' && <PhoneRecap locale={locale} view={view} />}
       {!me.alive && me.lounge && stage.kind !== 'over' && <GhostLounge locale={locale} view={view} send={send} />}
       {!me.alive && me.lounge && stage.kind !== 'over' && view.narrator === 'host' && <Reactions locale={locale} onReact={(reaction) => send({ type: 'ghost-react', from: me.id, reaction })} />}
       <HoldCard locale={locale} view={view} onSeen={() => setSeen(true)} />
@@ -259,12 +261,62 @@ function HoldCard({ locale, view, onSeen }: { locale: Locale; view: MafiaPlayerV
   );
 }
 
+/** Spec "Player screens": Vote shows live counts and voters. Each name someone voted for, with who voted for it. */
+function LiveVoters({ locale, view, name }: { locale: Locale; view: Pick<MafiaPublicView, 'liveVotes'>; name: (id: PlayerId) => string }) {
+  const rows = votersByChoice(view.liveVotes);
+  if (!rows.length) return null;
+  return (
+    <View style={styles.block} accessibilityLiveRegion="polite">
+      {rows.map((r) => (
+        <Text key={r.choice ?? '-'} style={[type.label, styles.muted]}>
+          {`${r.choice === null ? s.nobody[locale] : name(r.choice)} ← ${r.voters.map(name).join(', ')}`}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+/** The end on a phone or the TV (spec "Winning": recap of all cards; "Ghost Lounge": bets shown at the end). Public view only. */
+function PhoneRecap({ locale, view }: { locale: Locale; view: Pick<MafiaPublicView, 'outcome' | 'recap' | 'betResults' | 'players'> }) {
+  const name = (id: PlayerId) => view.players.find((p) => p.id === id)?.name ?? '';
+  const winners = view.outcome?.winners ?? [];
+  return (
+    <>
+      {winners.length > 0 && <Text style={[type.body, styles.paper]}>{`${s.winners[locale]}: ${winners.map(name).join(', ')}`}</Text>}
+      {(view.recap ?? []).length > 0 && (
+        <PaperCard>
+          <Text style={[type.label, styles.ink]}>{s.allCards[locale]}</Text>
+          {(view.recap ?? []).map((r) => {
+            const card = cardLabel(r);
+            const alive = view.players.find((p) => p.id === r.id)?.alive;
+            return (
+              <View key={r.id} style={styles.recapRow}>
+                <Text style={[type.body, styles.ink, styles.grow, !alive && styles.struck]}>{name(r.id)}</Text>
+                <Text style={[type.body, card.team === 'mafia' ? styles.sindoor : styles.ink]}>{`${card.name[locale]} · ${TEAM_NAMES[card.team][locale]}`}</Text>
+              </View>
+            );
+          })}
+        </PaperCard>
+      )}
+      {(view.betResults ?? []).length > 0 && (
+        <PaperCard>
+          <Text style={[type.label, styles.ink]}>{s.ghostBets[locale]}</Text>
+          {(view.betResults ?? []).map((b) => (
+            <Text key={b.ghost} style={[type.body, styles.ink]}>{`${name(b.ghost)}: ${num(b.right, locale)} ${s.betRight[locale]} · ${num(b.wrong, locale)} ${s.betWrong[locale]}`}</Text>
+          ))}
+        </PaperCard>
+      )}
+    </>
+  );
+}
+
 /** The table's screen (a TV or a spare phone): the public view only. */
 function TableScreen({ locale, view }: { locale: Locale; view: MafiaPublicView }) {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text accessibilityRole="header" style={[type.title, styles.paper]}>{phaseLabel(view, locale)}</Text>
       {view.outcome && <Text style={[type.headline, styles.paper]}>{winText(view, locale)}</Text>}
+      {view.outcome && <PhoneRecap locale={locale} view={view} />}
       <View style={styles.grid}>
         {view.players.map((p) => (
           <View key={p.id} style={[styles.chipStatic, !p.alive && styles.gone]}>
@@ -414,6 +466,10 @@ const styles = StyleSheet.create({
   content: { padding: space[4], gap: space[3], paddingBottom: space[6] },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space[2] },
   block: { gap: space[2] },
+  recapRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  grow: { flex: 1 },
+  struck: { textDecorationLine: 'line-through' },
+  sindoor: { color: c.sindoor },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   paper: { color: c.paper },
   muted: { color: c.textMuted },

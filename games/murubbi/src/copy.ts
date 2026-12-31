@@ -61,6 +61,17 @@ export const copy = {
     avatar
       ? { bn: `${who}: ${avatar.bn}। বদলাতে চাপো`, en: `${who}: ${avatar.en}. Tap to change` }
       : { bn: `${who}: অবতার নেই। বাছতে চাপো`, en: `${who}: no avatar. Tap to pick one` }) as Fn<[string, L | null]>,
+  soundsHead: { bn: 'সাউন্ড বোর্ড', en: 'Sound board' },
+  sounds: {
+    cough: { bn: 'কাশি', en: 'Cough' },
+    drumroll: { bn: 'ঢোল', en: 'Drum roll' },
+    sting: { bn: 'নাটক', en: 'Drama' },
+    clap: { bn: 'হাততালি', en: 'Clap' },
+    laugh: { bn: 'হাসি', en: 'Laugh' },
+    gasp: { bn: 'হায় হায়', en: 'Gasp' },
+    boo: { bn: 'দুয়ো', en: 'Boo' },
+    crow: { bn: 'কাক', en: 'Crow' },
+  },
   selfiesKey: { bn: 'সেলফি তোলো', en: 'Add selfies' },
   selfiesHead: { bn: 'সেলফি', en: 'Selfies' },
   selfiesNote: { bn: 'সেলফি শুধু এই ফোনেই থাকে, কোথাও যায় না। গেম থেকে বের হলেই মুছে যায়।', en: 'Selfies stay on this phone and go nowhere. They are deleted when you leave the game.' },

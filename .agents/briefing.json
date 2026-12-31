@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-31T15:58:00Z",
+  "updatedAt": "2026-12-31T16:55:00Z",
   "author": "Manager",
-  "headline": "Murubbi Shune Felbe fixed a leak: players' phones and the TV no longer learn about the Murubbi Ashche! surprise before the cough.",
-  "summary": "Murubbi Screens made the game's data hide the Murubbi Ashche! surprise from players and the TV until it happens, with a test; only the host phone knows. Nothing else landed. Home, the Mafia rules and Murubbi Shune Felbe are built; what is left waits on you: the art style for Mafia screens, the Supabase project, launch content, and a check on a real Android phone. Main passes its checks, but one Murubbi Shune Felbe test failed again on the first full run and passed on every rerun.",
+  "headline": "Mafia Screens started walking all of Mafia on everyone’s phones in the test room, the same check that found four fixes in Murubbi Shune Felbe.",
+  "summary": "Quiet hour: nothing new landed on main. Mafia Screens began an everyone’s-phones walk of Mafia in the hidden test room and will fix what it finds. Home, the Mafia rules and Murubbi Shune Felbe are built; what is left waits on you: the art style for Mafia screens, the Supabase project, launch content, and a check on a real Android phone. Main passed its full check on the first try this hour.",
   "highlights": [
     "Murubbi Shune Felbe: players' phones and the TV no longer get the Murubbi Ashche! surprise before the cough; only the host phone knows.",
     "Home: the hidden /dev/ui test page shows not-found in a real build, like /dev/room (DECISIONS #39).",
@@ -17,7 +17,7 @@
     "The Supabase project does not exist yet, so everyone's-phones mode has only run in memory; the Ghost Lounge (#41) and custom card upload (#40) wait on it too (see docs/supabase-setup.md).",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project.",
     "Murubbi Shune Felbe needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
-    "Main passes on rerun, but a Murubbi Shune Felbe test failed on the first full check for the second hour running: likely a slow test under load. Nobody owns it now, and the group-vote title (M20) needs your ruling and someone to build it."
+    "Main is green, and the slow Murubbi Shune Felbe test passed on the first run this hour after failing twice before; nobody owns it if it fails again. The group-vote title (M20) still needs your ruling and someone to build it."
   ],
   "questions": [
     {

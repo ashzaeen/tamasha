@@ -1,6 +1,6 @@
 # Mafia Screens
-Status: working
-Now: 2026-12-31 10:50 UTC: DECISIONS #32-41 unblock sounds, pickers, share image; building them
+Status: blocked
+Now: 2026-12-31 12:10 UTC: built everything DECISIONS #32-41 unblocked (Strongman rule, sounds, file picker, card photos, paper as a picture); what is left waits on art style, Core services or Supabase (see Blocked on). Sounds, pickers and sharing need a check on a real Android phone
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -43,12 +43,14 @@ Now: 2026-12-31 10:50 UTC: DECISIONS #32-41 unblock sounds, pickers, share image
 
 ## Blocked on
 - Role card art and drawn art on custom cards: the PM's pick of a style (DECISIONS #25, order #chat-1).
-- Share a card by QR: a generic QR drawer (GameRooms.QrCode only draws join links).
+- Share a card by QR: drawing one is possible (react-native-qrcode-svg is in the app), but reading one needs an in-app scanner (expo-camera, not approved); a card file can be 1-2 KB of Bangla text, too dense to scan reliably. Sharing as a file covers it for now.
 - Custom card upload with consent (DECISIONS #2): the Core upload service.
 - Avatars in the lobby and on players' phones (DECISIONS #38): waits for Core's join to carry the avatar (Networker).
 - Ghost Lounge QR on one phone: built after the live room service (Supabase) exists (DECISIONS #41).
 
 ## Questions for the product manager
+- Q: Sounds are made from code for now (CC0, packages/ui/assets/sounds). | Options: keep / swap in commissioned or licensed clips later (record the licence in LICENCE.md) | Chose: keep; any file can be replaced without code changes
+- Q: Share a custom card by QR needs an in-app scanner. | Options: approve expo-camera for a scanner / keep sharing as a file | Chose: file for now
 - Q: A custom card's photo on everyone's phones. | Options: host phone only (players see the plain face) / send a small copy to the holder's phone | Chose: host phone only for now: the photo stays on the phone that made it (DECISIONS #35 says photos never leave the room's phones; sending it through the room would pass it through the server)
 - Q: Which mode combos to offer before they are built? | Options: show all four, unbuilt ones marked "coming soon" / hide unbuilt | Chose: show all, unbuilt marked coming soon (built)
 

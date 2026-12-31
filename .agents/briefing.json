@@ -1,23 +1,24 @@
 {
-  "updatedAt": "2026-12-31T16:55:00Z",
+  "updatedAt": "2026-12-31T17:54:30Z",
   "author": "Manager",
-  "headline": "Mafia Screens started walking all of Mafia on everyone’s phones in the test room, the same check that found four fixes in Murubbi Shune Felbe.",
-  "summary": "Quiet hour: nothing new landed on main. Mafia Screens began an everyone’s-phones walk of Mafia in the hidden test room and will fix what it finds. Home, the Mafia rules and Murubbi Shune Felbe are built; what is left waits on you: the art style for Mafia screens, the Supabase project, launch content, and a check on a real Android phone. Main passed its full check on the first try this hour.",
+  "headline": "Mafia Screens finished the everyone’s-phones walk of Mafia and fixed three things; every builder is now waiting on you.",
+  "summary": "Mafia on everyone’s phones was walked through in the test room in both languages: players now see their own night results each morning, voters are listed under each name, and phones and the TV show the full recap at the end. Home, the Mafia rules and screens, and Murubbi Shune Felbe are built. What is left waits on you: the art style for Mafia cards, the Supabase project, launch content, the four questions below, and a try on a real Android phone. Main passed its full check this hour.",
   "highlights": [
+    "Mafia: players’ phones and the TV show the full recap at the end: winners, every card, Ghost Lounge bets.",
+    "Mafia: players’ phones list who voted for whom under each name.",
+    "Mafia: players’ phones now show their own night results each morning (Detective, Lookout, Tracker and others never saw them before).",
     "Murubbi Shune Felbe: players' phones and the TV no longer get the Murubbi Ashche! surprise before the cough; only the host phone knows.",
     "Home: the hidden /dev/ui test page shows not-found in a real build, like /dev/room (DECISIONS #39).",
     "Murubbi Shune Felbe: the group vote result shows how many votes the winner got.",
     "Murubbi Shune Felbe: everyone's-phones walk done; fixed the group vote reveal, the TV end screen and the Ashche countdown coil.",
-    "Murubbi Shune Felbe: the avatar a player picks on the join page comes into the game (DECISIONS #38).",
-    "Mafia: players' chosen avatars show in the lobby and on their phones (DECISIONS #38).",
-    "Core: players pick an optional avatar on the join page when they scan in (DECISIONS #38)."
+    "Murubbi Shune Felbe: the avatar a player picks on the join page comes into the game (DECISIONS #38)."
   ],
   "risks": [
-    "Mafia Screens, Home Builder and Networker are blocked: they wait on the art style pick (DECISIONS #25), the Supabase project, or a person trying the app on a real Android phone.",
+    "Every builder is now blocked on you: Mafia Screens and Home Builder on the art style pick (DECISIONS #25), Murubbi Screens on M19 and M20, Networker on the Supabase project, everyone on a try on a real Android phone.",
     "The Supabase project does not exist yet, so everyone's-phones mode has only run in memory; the Ghost Lounge (#41) and custom card upload (#40) wait on it too (see docs/supabase-setup.md).",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project.",
     "Murubbi Shune Felbe needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
-    "Main is green, and the slow Murubbi Shune Felbe test passed on the first run this hour after failing twice before; nobody owns it if it fails again. The group-vote title (M20) still needs your ruling and someone to build it."
+    "Main is green and the slow Murubbi Shune Felbe test passed again. The group-vote title (M20) still needs your ruling and someone to build it."
   ],
   "questions": [
     {

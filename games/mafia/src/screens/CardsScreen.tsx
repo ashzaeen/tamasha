@@ -1,7 +1,7 @@
 import type { Locale } from '@tamasha/core';
-import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
+import { deletePhoto, Key, minTap, photosSupported, pickPhoto, radius, space, stroke, type, type PhotoSource } from '@tamasha/ui';
 import { useState } from 'react';
-import { ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ROLE_CATALOG, TEAM_NAMES, type BuiltRoleId, type CardProblem, type CustomCard, type Team } from '../engine';
 import {
   CARD_NAME_MAX,
@@ -23,6 +23,17 @@ import { num, s } from '../strings';
 import { c, PaperCard } from './parts';
 import { Chip } from './TurnForm';
 import { OpenFileKey } from './OpenFileKey';
+import { useCardPhotos } from './RoleCard';
+import { cardPhotos, setCardPhotos, setPhoto } from '../flow/cardPhotos';
+import { writePhotos } from './useSave';
+
+/** Sets a card's photo on this phone and deletes the file it replaces. */
+function keepPhoto(cardId: string, uri: string | null) {
+  const r = setPhoto(cardPhotos(), cardId, uri);
+  setCardPhotos(r.photos);
+  writePhotos(r.photos);
+  if (r.unused) deletePhoto(r.unused);
+}
 
 /** Fresh ids for new cards; read here, on the phone, never in the engine. */
 const newId = () => `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
@@ -70,9 +81,11 @@ export function CardsScreen({ locale, box, onBox, onClose }: { locale: Locale; b
       <CardEditor
         locale={locale}
         draft={editing.draft}
+        cardId={`custom:${editing.id}`}
         onCancel={() => setEditing(null)}
-        onSave={(draft) => {
+        onSave={(draft, photo) => {
           onBox(saveCard(box, toCard(draft, editing.id)));
+          keepPhoto(`custom:${editing.id}`, photo);
           setEditing(null);
         }}
       />
@@ -104,6 +117,7 @@ export function CardsScreen({ locale, box, onBox, onClose }: { locale: Locale; b
                   label={s.removeSure[locale]}
                   onPress={() => {
                     onBox(deleteCard(box, card.id));
+                    keepPhoto(card.id, null);
                     setConfirmDelete(null);
                   }}
                 />
@@ -162,8 +176,37 @@ function ImportCard({ locale, onBack, onAdd }: { locale: Locale; onBack: () => v
   );
 }
 
-function CardEditor({ locale, draft: start, onSave, onCancel }: { locale: Locale; draft: CardDraft; onSave: (d: CardDraft) => void; onCancel: () => void }) {
+function CardEditor({
+  locale,
+  draft: start,
+  cardId,
+  onSave,
+  onCancel,
+}: {
+  locale: Locale;
+  draft: CardDraft;
+  cardId: string;
+  onSave: (d: CardDraft, photo: string | null) => void;
+  onCancel: () => void;
+}) {
   const [d, setD] = useState<CardDraft>(start);
+  // Spec "Custom cards": art or a photo. The photo stays on this phone (DECISIONS #35).
+  const saved = useCardPhotos()[cardId] ?? null;
+  const [photo, setPhotoUri] = useState<string | null>(saved);
+  const [photoProblem, setPhotoProblem] = useState<'denied' | 'failed' | null>(null);
+  const choosePhoto = (source: PhotoSource) =>
+    pickPhoto(source, cardId).then((r) => {
+      if (r.ok) {
+        // A photo picked earlier in this edit and now replaced was never saved: delete it.
+        if (photo && photo !== saved) deletePhoto(photo);
+        setPhotoUri(r.uri);
+        setPhotoProblem(null);
+      } else if (r.reason !== 'cancelled') setPhotoProblem(r.reason);
+    });
+  const cancel = () => {
+    if (photo && photo !== saved) deletePhoto(photo);
+    onCancel();
+  };
   const set = (patch: Partial<CardDraft>) => setD((prev) => ({ ...prev, ...patch }));
   const problems = draftProblems(d);
   const powers = readyPowers();
@@ -224,7 +267,28 @@ function CardEditor({ locale, draft: start, onSave, onCancel }: { locale: Locale
         ))
       )}
 
+      {photosSupported && (
+        <>
+          <Text style={[type.label, styles.paper]}>{s.cardPhoto[locale]}</Text>
+          <Text style={[type.label, styles.muted]}>{s.cardPhotoHint[locale]}</Text>
+          <View style={styles.row}>
+            <View style={styles.grow}>
+              <Key label={s.takePhoto[locale]} variant="quiet" onPress={() => choosePhoto('camera')} />
+            </View>
+            <View style={styles.grow}>
+              <Key label={s.pickPhoto[locale]} variant="quiet" onPress={() => choosePhoto('library')} />
+            </View>
+          </View>
+          {photo && <Key label={s.removePhoto[locale]} variant="quiet" onPress={() => {
+                if (photo !== saved) deletePhoto(photo);
+                setPhotoUri(null);
+              }} />}
+          {photoProblem && <Text style={[type.label, styles.warn]}>{(photoProblem === 'denied' ? s.photoDenied : s.photoFailed)[locale]}</Text>}
+        </>
+      )}
+
       <PaperCard>
+        {photo && <Image source={{ uri: photo }} style={styles.photo} accessibilityIgnoresInvertColors accessibilityLabel={s.cardPhoto[locale]} />}
         <Text style={[type.key, styles.ink]}>{d.name.trim() || '—'}</Text>
         <Text style={[type.label, d.team === 'mafia' ? styles.sindoor : styles.inkMuted]}>{TEAM_NAMES[d.team][locale]}</Text>
         <Text style={[type.body, styles.ink]}>{powerLine(d, locale)}</Text>
@@ -235,8 +299,8 @@ function CardEditor({ locale, draft: start, onSave, onCancel }: { locale: Locale
           {problemLine(p, locale)}
         </Text>
       ))}
-      <Key label={s.saveCard[locale]} variant="start" disabled={problems.length > 0} onPress={() => onSave(d)} />
-      <Key label={s.cancel[locale]} variant="quiet" onPress={onCancel} />
+      <Key label={s.saveCard[locale]} variant="start" disabled={problems.length > 0} onPress={() => onSave(d, photo)} />
+      <Key label={s.cancel[locale]} variant="quiet" onPress={cancel} />
     </ScrollView>
   );
 }
@@ -248,6 +312,7 @@ const styles = StyleSheet.create({
   group: { gap: space[2] },
   row: { flexDirection: 'row', gap: space[3] },
   grow: { flex: 1 },
+  photo: { width: 96, height: 96, borderRadius: radius.round, alignSelf: 'center' },
   input: { minHeight: minTap, borderWidth: stroke.control, borderColor: c.ink, borderRadius: radius.switch, backgroundColor: c.paper, color: c.ink, paddingHorizontal: space[3] },
   paste: { minHeight: minTap * 3, paddingVertical: space[2], textAlignVertical: 'top' },
   tall: { minHeight: minTap * 2, paddingVertical: space[2], textAlignVertical: 'top' },

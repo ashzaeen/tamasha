@@ -30,6 +30,7 @@ Now: 2026-12-31 10:50 UTC: DECISIONS #32-41 unblock sounds, pickers, share image
 - [x] My cards: custom card editor (name, description, team, ready-made or Host-only free-text power); custom cards go into decks and show their own face when dealt; free-text powers wake by name and the host rules on them before the morning; share a card as a file and import it with a preview; wills on players' phones; night chats on players' phones; Ghost Lounge on dead players' phones, bets at the end; Little Girl peeking and the Mafia's guess; early vote; app narrator on everyone's phones (creator plays, autopilot, pause, remove, shared timer); Forger can forge (it could not before); Amnesiac and Retributionist can pick the dead on one phone (they could not before); a test checks every night role has something to pick; review fixes: the app narrator waits for the Mafia to agree, the creator's pause list hides who has a power, a peek is never free, resuming gives a Proxy a fresh window
 - [x] Sounds (DECISIONS #36): shared `playSound` in @tamasha/ui with expo-audio and 14 sounds made from code (CC0, packages/ui/assets/sounds/LICENCE.md, make-sounds.py); time-up alarm, sounds board with night sound switch, night ambient on host nights, reaction sounds on the host phone
 - [x] Open a setup or card file from the phone (DECISIONS #37), paste kept as fallback
+- [x] Photos on custom cards (DECISIONS #35): camera or photo library, kept on this phone only
 - [ ] Phase 2: stage 1 polish (Ghost Lounge QR waits for the live room service per DECISIONS #41; shareable newspaper)
 - [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
 - [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)
@@ -42,11 +43,12 @@ Now: 2026-12-31 10:50 UTC: DECISIONS #32-41 unblock sounds, pickers, share image
 ## Blocked on
 - Role card art: the PM's pick of a style (DECISIONS #25, order #chat-1).
 - Shareable newspaper image: a view-to-image dependency (react-native-view-shot) in the app.
-- Card art or photo: an image picker; share a card by QR: a generic QR drawer (GameRooms.QrCode only draws join links).
+- Share a card by QR: a generic QR drawer (GameRooms.QrCode only draws join links).
 - Custom card upload with consent (DECISIONS #2): the Core upload service.
 - Ghost Lounge QR on one phone: a room that serves views from a game held outside it (Core/Networker).
 
 ## Questions for the product manager
+- Q: A custom card's photo on everyone's phones. | Options: host phone only (players see the plain face) / send a small copy to the holder's phone | Chose: host phone only for now: the photo stays on the phone that made it (DECISIONS #35 says photos never leave the room's phones; sending it through the room would pass it through the server)
 - Q: Which mode combos to offer before they are built? | Options: show all four, unbuilt ones marked "coming soon" / hide unbuilt | Chose: show all, unbuilt marked coming soon (built)
 
 - Q: How long is the last-words timer? | Options: 30 s / 45 s / 60 s / host setting | Chose: 30 s

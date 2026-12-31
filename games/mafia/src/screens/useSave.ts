@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { parsePhotos, type CardPhotos } from '../flow/cardPhotos';
 import { parseHangout, type Hangout } from '../flow/hangout';
 import { parseLibrary, type Library } from '../flow/library';
 import { parseLastSetup, type LastSetup } from '../flow/lastSetup';
@@ -102,4 +103,19 @@ export async function loadCards(): Promise<CardBox> {
 
 export function writeCards(box: CardBox): void {
   AsyncStorage.setItem(CARDS_KEY, JSON.stringify(box)).catch(() => {});
+}
+
+const PHOTOS_KEY = 'tamasha.mafia.cardphotos.v1';
+
+/** Photos on my cards (DECISIONS #35): file paths on this phone, never shared. */
+export async function loadPhotos(): Promise<CardPhotos> {
+  try {
+    return parsePhotos(await AsyncStorage.getItem(PHOTOS_KEY));
+  } catch {
+    return parsePhotos(null);
+  }
+}
+
+export function writePhotos(photos: CardPhotos): void {
+  AsyncStorage.setItem(PHOTOS_KEY, JSON.stringify(photos)).catch(() => {});
 }

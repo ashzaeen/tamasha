@@ -1,6 +1,6 @@
 import type { RemoteScreenProps } from '@tamasha/core';
 import { CoilTimer, colors, ScoreBoard, space, type } from '@tamasha/ui';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { AvatarsFromView, useAvatarOf } from '../ui/avatars';
 import { copy, joinNames, num, roundLabel } from '../copy';
@@ -63,8 +63,15 @@ export function TvScreen({
   const deadline = view.phase === 'submitting' ? view.deadline : null;
   const total = useTotalSeconds(deadline, now);
   const left = deadline === null ? null : Math.max(0, Math.ceil((deadline - now) / 1000));
-  return (
-    <Stage eyebrow={`${L(copy.tvTitle)} · ${roundLabel(view, locale)}`} corner={corner}>
+  const [width, setWidth] = useState(0);
+  const twoColumns = width >= TWO_COLUMNS_AT;
+  const wrote = view.result?.winners.map((w) => (
+    <Text key={w.answerId} style={styles.big}>
+      {w.writer === 'aunty' ? L(copy.auntyWon) : L(copy.wroteIt(nameIn(view, w.writer)))}
+    </Text>
+  ));
+  const main = (
+    <>
       <TvMurubbi listening={view.phase === 'reveal' || view.phase === 'pick' || view.phase === 'vote'} />
       {view.murubbiId ? <Text style={styles.big}>{L(copy.murubbiIs(nameIn(view, view.murubbiId)))}</Text> : null}
       {view.prompt ? (
@@ -74,6 +81,15 @@ export function TvScreen({
           size="big"
         />
       ) : null}
+      {view.phase === 'pick' || view.phase === 'vote'
+        ? view.answers.map((a) => <AnswerCard key={a.id} text={view.twist?.blackout ? '?' : a.parts.join(' / ')} />)
+        : null}
+      {twoColumns ? null : wrote}
+    </>
+  );
+  const side = (
+    <>
+      {twoColumns ? wrote : null}
       {left !== null && total ? (
         <View style={styles.coil}>
           <CoilTimer
@@ -91,14 +107,6 @@ export function TvScreen({
           {L(copy.stillChoosing)} {joinNames(view.pending.map((id) => nameIn(view, id)), locale)}
         </Text>
       ) : null}
-      {view.phase === 'pick' || view.phase === 'vote'
-        ? view.answers.map((a) => <AnswerCard key={a.id} text={view.twist?.blackout ? '?' : a.parts.join(' / ')} />)
-        : null}
-      {view.result?.winners.map((w) => (
-        <Text key={w.answerId} style={styles.big}>
-          {w.writer === 'aunty' ? L(copy.auntyWon) : L(copy.wroteIt(nameIn(view, w.writer)))}
-        </Text>
-      ))}
       <ScoreBoard
         title={L(copy.scores)}
         rows={view.players.filter((p) => p.status !== 'left').map((p) => ({ id: p.id, name: p.name, score: p.score, display: num(p.score, locale), avatar: avatarOf(p.id) }))}
@@ -112,15 +120,40 @@ export function TvScreen({
           <invite.QrCode link={invite.link} code={invite.code} size={96} locale={locale} />
         </View>
       ) : null}
-    </Stage>
+    </>
+  );
+  // Polish walk (dev test room): a TV is wide, so the scoreboard ("always on") and the writer's
+  // reveal sit beside the prompt instead of below the fold. A narrow screen keeps one column.
+  return (
+    <View style={styles.fill} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <Stage eyebrow={`${L(copy.tvTitle)} · ${roundLabel(view, locale)}`} corner={corner} wide={twoColumns}>
+        {twoColumns ? (
+          <View style={styles.columns}>
+            <View style={styles.main}>{main}</View>
+            <View style={styles.side}>{side}</View>
+          </View>
+        ) : (
+          <>
+            {main}
+            {side}
+          </>
+        )}
+      </Stage>
+    </View>
   );
 }
+
+/** Wide enough for the prompt and the scoreboard side by side. */
+const TWO_COLUMNS_AT = 720;
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   big: { ...type.title, color: c.paper },
   muted: { ...type.body, color: c.textMuted },
   strip: { marginTop: space[4] },
+  columns: { flexDirection: 'row', gap: space[6], alignItems: 'flex-start' },
+  main: { flex: 3, gap: space[4] },
+  side: { flex: 2, gap: space[4] },
   coil: { alignItems: 'center' },
   invite: { alignItems: 'center', gap: space[2], marginTop: space[3] },
 });

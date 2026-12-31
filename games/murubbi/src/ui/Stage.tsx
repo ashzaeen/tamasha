@@ -17,13 +17,15 @@ export interface StageProps {
   scroll?: boolean;
   /** Arrival screens (lobby, end) get the sky over the wall; working screens stay on the plain wall. */
   scene?: boolean;
+  /** Use the whole width (the TV's two columns) instead of a phone-wide column. */
+  wide?: boolean;
 }
 
 /**
  * A working screen: the plain wall, a top bar, the body and a footer in
  * thumb reach (design system: working screens stay calm on the wall).
  */
-export function Stage({ eyebrow, corner, children, footer, scroll = true, scene = false }: StageProps) {
+export function Stage({ eyebrow, corner, children, footer, scroll = true, scene = false, wide = false }: StageProps) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   return (
@@ -45,11 +47,11 @@ export function Stage({ eyebrow, corner, children, footer, scroll = true, scene 
         {corner}
       </View>
       {scroll ? (
-        <ScrollView style={styles.fill} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <ScrollView style={styles.fill} contentContainerStyle={[styles.body, wide && styles.wide]} keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.fill, styles.body]}>{children}</View>
+        <View style={[styles.fill, styles.body, wide && styles.wide]}>{children}</View>
       )}
       {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + space[4] }]}>{footer}</View> : null}
     </View>
@@ -69,5 +71,6 @@ const styles = StyleSheet.create({
   },
   eyebrow: { ...type.body, color: c.textMuted, flexShrink: 1 },
   body: { paddingHorizontal: space[4], paddingBottom: space[5], gap: space[4], width: '100%', maxWidth: 560, alignSelf: 'center' },
+  wide: { maxWidth: undefined },
   footer: { paddingHorizontal: space[4], paddingTop: space[2], gap: space[3], width: '100%', maxWidth: 560, alignSelf: 'center' },
 });

@@ -20,6 +20,34 @@ async function twoPlayers() {
   return { hub, room, ann, bob };
 }
 
+describe('join avatar (DECISIONS #38)', () => {
+  it('carries the picked avatar into the roster for everyone', async () => {
+    const hub = new MemoryHub();
+    const room = await openRoom(hub);
+    const ann = makePlayer(hub, room, 'Ann', { avatar: 'mango' });
+    await ann.session.start();
+    await hub.settle();
+    expect(room.info().players[0]?.avatar).toBe('mango');
+    expect(ann.session.getState().sync?.roster[0]?.avatar).toBe('mango');
+  });
+
+  it('drops an avatar that is not a short lowercase id', async () => {
+    const hub = new MemoryHub();
+    const room = await openRoom(hub);
+    const bob = makePlayer(hub, room, 'Bob', { avatar: '<script>alert(1)</script>' });
+    await bob.session.start();
+    await hub.settle();
+    expect(room.info().players[0]?.avatar).toBeUndefined();
+  });
+
+  it('survives a host restart snapshot', async () => {
+    const hub = new MemoryHub();
+    const room = await openRoom(hub);
+    room.addLocalPlayer('Host', 'cha');
+    expect(room.snapshot().players[0]?.avatar).toBe('cha');
+  });
+});
+
 describe('joining', () => {
   it('admits a player who arrives through the QR link and shows them the lobby', async () => {
     const { hub, room, ann } = await twoPlayers();

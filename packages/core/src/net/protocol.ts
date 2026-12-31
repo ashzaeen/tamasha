@@ -21,6 +21,7 @@ export type Phase = 'lobby' | 'playing' | 'over';
 export interface RosterEntry {
   readonly id: PlayerId;
   readonly name: string;
+  readonly avatar?: string;
   readonly connected: boolean;
 }
 
@@ -40,6 +41,8 @@ export interface SyncMessage {
 export interface JoinRequest {
   readonly t: 'join';
   readonly name: string;
+  /** Optional avatar id (DECISIONS #38). */
+  readonly avatar?: string;
   /** Random per device, kept on the device. Only used to count browser players; it is not a credential. */
   readonly deviceId: string;
   /** Where the host should answer. Random per request. */
@@ -69,6 +72,11 @@ export const MAX_NAME_LENGTH = 24;
 
 export function cleanName(raw: string): string {
   return raw.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_LENGTH);
+}
+
+/** An avatar id is a short lowercase token. Anything else is dropped, so a phone cannot send content. */
+export function cleanAvatar(raw: unknown): string | undefined {
+  return typeof raw === 'string' && /^[a-z0-9-]{1,32}$/.test(raw) ? raw : undefined;
 }
 
 export interface JoinTarget {

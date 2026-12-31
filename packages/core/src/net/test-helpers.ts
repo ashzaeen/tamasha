@@ -60,7 +60,7 @@ export function makePlayer(
   hub: MemoryHub,
   room: HostRoom<ToyState, ToyAction, null, ToyView>,
   label: string,
-  opts: { name?: string; viaQr?: boolean; saved?: SavedSession; seed?: number } = {},
+  opts: { name?: string; avatar?: string; viaQr?: boolean; saved?: SavedSession; seed?: number } = {},
 ) {
   const transport = hub.transport(label);
   const saves: (SavedSession | null)[] = [];
@@ -69,6 +69,7 @@ export function makePlayer(
     code: room.code,
     ...(opts.viaQr === false ? {} : { roomKey: room.roomKey }),
     name: opts.name ?? label,
+    ...(opts.avatar ? { avatar: opts.avatar } : {}),
     deviceId: `dev${(label.charCodeAt(0) * 7 + label.length).toString(16)}`,
     ...(opts.saved ? { saved: opts.saved } : {}),
     random: testRandom(100 + (opts.seed ?? label.length * 31)),

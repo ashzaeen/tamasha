@@ -4,6 +4,7 @@ import { createRng } from '../rng';
 import {
   buildJoinLink,
   cleanName,
+  cleanAvatar,
   inboxChannel,
   lobbyChannel,
   privateChannel,
@@ -43,6 +44,7 @@ export interface HostRoomOptions<State, Action, Settings, View> {
 export interface PendingRequest {
   readonly id: string;
   readonly name: string;
+  readonly avatar?: string;
   /** "join": a new player. "rejoin": a name already in the game, from a device that has no token. */
   readonly kind: 'join' | 'rejoin';
 }
@@ -68,12 +70,13 @@ export interface HostSnapshot<State> {
   readonly seq: number;
   readonly nextId: number;
   readonly state: State | null;
-  readonly players: readonly { id: string; name: string; token: string | null; deviceId: string | null; local: boolean }[];
+  readonly players: readonly { id: string; name: string; avatar?: string; token: string | null; deviceId: string | null; local: boolean }[];
 }
 
 interface PlayerRec {
   id: PlayerId;
   name: string;
+  avatar?: string;
   local: boolean;
   token: string | null;
   deviceId: string | null;
@@ -152,8 +155,8 @@ export class HostRoom<State, Action, Settings, View> {
     return {
       code: this.code,
       phase: this.phase,
-      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, connected: p.connected, local: p.local })),
-      pending: [...this.pendingReqs.values()].map(({ id, name, kind }) => ({ id, name, kind })),
+      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, connected: p.connected, local: p.local, ...(p.avatar ? { avatar: p.avatar } : {}) })),
+      pending: [...this.pendingReqs.values()].map(({ id, name, kind, avatar }) => ({ id, name, kind, ...(avatar ? { avatar } : {}) })),
     };
   }
 
@@ -172,18 +175,18 @@ export class HostRoom<State, Action, Settings, View> {
   // ---- host controls -------------------------------------------------------------------------
 
   /** The host plays on their own phone: no channel, always connected. */
-  addLocalPlayer(name: string): Player {
+  addLocalPlayer(name: string, avatar?: string): Player {
     if (this.phase !== 'lobby') throw new Error('The game has started.');
     const clean = cleanName(name);
     if (!clean || this.findByName(clean)) throw new Error('Name missing or already taken.');
-    const rec = this.makeRecord(clean, true, null);
+    const rec = this.makeRecord(clean, true, null, cleanAvatar(avatar));
     this.changed();
-    return { id: rec.id, name: rec.name };
+    return { id: rec.id, name: rec.name, ...(rec.avatar ? { avatar: rec.avatar } : {}) };
   }
 
   start(settings: Settings): void {
     if (this.phase !== 'lobby') throw new Error('The game has started.');
-    const roster: Player[] = [...this.players.values()].map((p) => ({ id: p.id, name: p.name }));
+    const roster: Player[] = [...this.players.values()].map((p) => ({ id: p.id, name: p.name, ...(p.avatar ? { avatar: p.avatar } : {}) }));
     this.state = this.o.engine.setup(settings, roster, this.context());
     this.phase = this.o.engine.isOver(this.state) ? 'over' : 'playing';
     this.pendingReqs.clear();
@@ -199,7 +202,7 @@ export class HostRoom<State, Action, Settings, View> {
    */
   restart(settings: Settings): void {
     if (this.phase === 'lobby') throw new Error('The game has not started.');
-    const roster: Player[] = [...this.players.values()].map((p) => ({ id: p.id, name: p.name }));
+    const roster: Player[] = [...this.players.values()].map((p) => ({ id: p.id, name: p.name, ...(p.avatar ? { avatar: p.avatar } : {}) }));
     this.state = this.o.engine.setup(settings, roster, this.context());
     this.phase = this.o.engine.isOver(this.state) ? 'over' : 'playing';
     void this.broadcast();
@@ -229,7 +232,7 @@ export class HostRoom<State, Action, Settings, View> {
     } else {
       const refusal = this.refusal();
       if (refusal) return void this.reply(req.inbox, { t: 'deny', reason: refusal }, true);
-      const rec = this.admitNew(req.name, req.deviceId);
+      const rec = this.admitNew(req.name, req.deviceId, req.avatar);
       if (typeof rec === 'string') return void this.reply(req.inbox, { t: 'deny', reason: rec }, true);
       void this.issue(rec, req.inbox, req.deviceId, false).then(() => (this.phase === 'lobby' ? undefined : this.broadcast(rec.id)));
     }
@@ -262,7 +265,7 @@ export class HostRoom<State, Action, Settings, View> {
       seq: this.seq,
       nextId: this.nextId,
       state: this.state,
-      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, token: p.token, deviceId: p.deviceId, local: p.local })),
+      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, ...(p.avatar ? { avatar: p.avatar } : {}), token: p.token, deviceId: p.deviceId, local: p.local })),
     };
   }
 
@@ -309,25 +312,26 @@ export class HostRoom<State, Action, Settings, View> {
     if (typeof rawName !== 'string' || typeof deviceId !== 'string' || typeof inbox !== 'string' || !HEX.test(inbox)) return;
     if (deviceId.length > 64) return;
     const name = cleanName(rawName);
+    const avatar = cleanAvatar(raw.avatar);
     if (!name) return void (await this.reply(inbox, { t: 'deny', reason: 'bad-name' }, true));
 
     const existing = this.findByName(name);
     if (existing) {
       if (existing.local) return void (await this.reply(inbox, { t: 'deny', reason: 'bad-name' }, true));
       // The name is taken by someone already in. Could be the same person on a new phone: the host decides.
-      this.queue({ name, deviceId, inbox, kind: 'rejoin' });
+      this.queue({ name, avatar, deviceId, inbox, kind: 'rejoin' });
       return void (await this.reply(inbox, { t: 'wait', reason: 'rejoin' }, false));
     }
     const refusal = this.refusal();
     if (refusal) return void (await this.reply(inbox, { t: 'deny', reason: refusal }, true));
     if (viaKey && this.o.autoAdmit !== false) {
-      const rec = this.admitNew(name, deviceId);
+      const rec = this.admitNew(name, deviceId, avatar);
       if (typeof rec === 'string') return void (await this.reply(inbox, { t: 'deny', reason: rec }, true));
       await this.issue(rec, inbox, deviceId, false);
       if (this.phase !== 'lobby') await this.broadcast(rec.id);
       return this.changed();
     }
-    this.queue({ name, deviceId, inbox, kind: 'join' });
+    this.queue({ name, avatar, deviceId, inbox, kind: 'join' });
     await this.reply(inbox, { t: 'wait', reason: 'approval' }, false);
   }
 
@@ -337,7 +341,7 @@ export class HostRoom<State, Action, Settings, View> {
     return null;
   }
 
-  private queue(p: { name: string; deviceId: string; inbox: string; kind: 'join' | 'rejoin' }): void {
+  private queue(p: { name: string; avatar?: string | undefined; deviceId: string; inbox: string; kind: 'join' | 'rejoin' }): void {
     // A page refresh sends the same request again: keep one entry, answer the newest inbox.
     for (const [id, old] of this.pendingReqs) {
       if (old.deviceId === p.deviceId && nameKey(old.name) === nameKey(p.name)) {
@@ -351,25 +355,26 @@ export class HostRoom<State, Action, Settings, View> {
   }
 
   /** A new remote player. In a running game the engine's join hook adds them, or refuses (DECISIONS #30). */
-  private admitNew(name: string, deviceId: string): PlayerRec | DenyReason {
-    if (this.phase === 'lobby') return this.makeRecord(name, false, deviceId);
+  private admitNew(name: string, deviceId: string, avatar?: string): PlayerRec | DenyReason {
+    if (this.phase === 'lobby') return this.makeRecord(name, false, deviceId, avatar);
     const hook = this.o.engine.join;
     if (!hook || this.state === null) return 'started';
     const id = brandPlayerId(`p${this.nextId}`);
     let next: State;
     try {
-      next = hook.call(this.o.engine, this.state, { id, name }, this.context());
+      next = hook.call(this.o.engine, this.state, { id, name, ...(avatar ? { avatar } : {}) }, this.context());
     } catch {
       return 'started';
     }
     this.state = next;
-    return this.makeRecord(name, false, deviceId);
+    return this.makeRecord(name, false, deviceId, avatar);
   }
 
-  private makeRecord(name: string, local: boolean, deviceId: string | null): PlayerRec {
+  private makeRecord(name: string, local: boolean, deviceId: string | null, avatar?: string): PlayerRec {
     const rec: PlayerRec = {
       id: brandPlayerId(`p${this.nextId++}`),
       name,
+      ...(avatar ? { avatar } : {}),
       local,
       token: null,
       deviceId,
@@ -460,7 +465,7 @@ export class HostRoom<State, Action, Settings, View> {
   }
 
   private roster(): RosterEntry[] {
-    return [...this.players.values()].map((p) => ({ id: p.id, name: p.name, connected: p.connected }));
+    return [...this.players.values()].map((p) => ({ id: p.id, name: p.name, connected: p.connected, ...(p.avatar ? { avatar: p.avatar } : {}) }));
   }
 
   private syncFor(rec: PlayerRec): SyncMessage {
@@ -553,6 +558,7 @@ export class HostRoom<State, Action, Settings, View> {
       const rec: PlayerRec = {
         id: brandPlayerId(p.id),
         name: p.name,
+        ...(p.avatar ? { avatar: p.avatar } : {}),
         local: p.local,
         token: null,
         deviceId: p.deviceId,

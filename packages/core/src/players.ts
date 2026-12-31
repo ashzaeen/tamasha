@@ -5,6 +5,8 @@ export interface Player {
   readonly id: PlayerId;
   /** Display name. Stays on the device; never sent to analytics. */
   readonly name: string;
+  /** Optional avatar id picked on the join page (DECISIONS #38). Opaque to Core; the UI package knows the ids. */
+  readonly avatar?: string;
 }
 
 export function playerId(value: string): PlayerId {

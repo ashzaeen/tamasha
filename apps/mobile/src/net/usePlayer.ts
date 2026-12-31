@@ -11,7 +11,7 @@ type Listenable = {
 export interface UsePlayer {
   readonly state: PlayerState;
   /** Ask to join with this name. Not needed when the browser still has a saved seat. */
-  readonly join: (name: string) => void;
+  readonly join: (name: string, avatar?: string) => void;
   readonly dispatch: (action: unknown) => Promise<void>;
   readonly hasSavedSeat: boolean;
 }
@@ -23,13 +23,14 @@ export function usePlayer(code: string, roomKey: string | undefined): UsePlayer 
   const [saved] = useState(() => loadSession(code));
 
   const begin = useCallback(
-    (name: string) => {
+    (name: string, avatar?: string) => {
       if (session.current) return;
       const s = new PlayerSession({
         transport: createAppTransport(undefined, 'player'),
         code,
         ...(roomKey ? { roomKey } : {}),
         name,
+        ...(avatar ? { avatar } : {}),
         deviceId: getDeviceId(),
         ...(saved ? { saved } : {}),
         random: secureRandom,

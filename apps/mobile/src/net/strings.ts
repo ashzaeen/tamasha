@@ -8,6 +8,8 @@ export const joinText = {
   roomCode: s('রুম কোড', 'Room code'),
   nameLabel: s('তোমার নাম', 'Your name'),
   namePlaceholder: s('নাম লেখো', 'Type your name'),
+  avatarLabel: s('একটা ছবি বেছে নাও', 'Pick your picture'),
+  avatarPick: s('ছবি', 'picture'),
   join: s('ঢুকে পড়ো', 'Let me in'),
   badCode: s('এই কোডটা ঠিক না। ৪ অক্ষরের কোড দেখো।', "That code doesn't look right. It has 4 characters."),
   connecting: s('ঢোকার চেষ্টা চলছে…', 'Getting you in…'),

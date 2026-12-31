@@ -13,6 +13,8 @@ import { Stage } from '../ui/Stage';
 import { EndStage } from '../one-phone/EndStage';
 import { AvatarsFromView } from '../ui/avatars';
 import { HeckleFeed } from '../ui/Heckles';
+import { RoundTwist } from '../ui/RoundTwist';
+import { useCues } from '../ui/useCues';
 import { PlayerPhone } from './PlayerPhone';
 import { TvScreen } from './RemoteScreen';
 
@@ -113,6 +115,10 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
     }
   });
 
+  // DECISIONS #36: with the TV off, the host phone plays the table's sounds; with it on, the TV does.
+  const tvOn = room?.snapshot().state?.settings.tv ?? settings.tv;
+  useCues(!tvOn && room && info?.phase === 'playing' ? (room.viewFor({ kind: 'host' }) ?? null) : null, 'table');
+
   if (failed) {
     return (
       <Stage eyebrow={L(copy.gameName)} footer={<Key label={L(copy.back)} variant="quiet" onPress={onExit} />}>
@@ -205,6 +211,7 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
             if (!act(a)) throw new Error('refused');
           }}
           corner={menuKey}
+          sounds={tvOn}
           endKeys={{ onPlayAgain: () => setAgainOpen(true), onExit }}
         />
       ) : table.phase === 'over' ? (
@@ -217,6 +224,7 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
             <TvScreen locale={locale} view={table} corner={menuKey} />
           </AvatarsFromView>
           <HeckleFeed locale={locale} view={table} />
+          <RoundTwist locale={locale} view={table} />
         </>
       )}
       <Sheet visible={menu} onClose={() => setMenu(false)} closeLabel={L(copy.close)}>

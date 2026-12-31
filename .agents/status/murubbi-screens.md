@@ -1,13 +1,13 @@
 # Murubbi Screens
-Status: blocked
-Now: idle. Every item left needs a PM call (rechecked 2026-12-31 09:25: no new DECISIONS or PM orders since #31): a Supabase project for the live test; react-native-view-shot + expo-sharing for share as an image; a Core join that carries an avatar; expo-image-picker for selfies; audio assets + expo-audio for the sound board; a dev room page in apps/mobile (or the live room) for the everyone's-phones polish walk. See Questions
+Status: working
+Now: DECISIONS #34-41 unblocked share as a picture, selfies, sounds, the dev room walk. Building them
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
 - [x] Phase 2: the rest of one phone: group vote, the settings sheet with presets and twist points (setup and mid-game), custom cards, game master controls (remove a prompt or an answer card), saved setups and groups, the tutorial, best answers inside their prompt, a "Sudden death" round label
-- [x] Phase 3: twists. Entrances (explained the first time), Current Gese, Choto Bhai, Mehman Ashche, Bua, Pasher Basar Aunty, Rishta Uncle vote, fire a twist, Murubbi Ashche! on own phones (room test: cough, swap, reveal, no writer leaks)
+- [x] Phase 3: twists. Entrances (explained the first time; now with a sting, and on everyone's phones and the TV too), Current Gese, Choto Bhai, Mehman Ashche, Bua, Pasher Basar Aunty, Rishta Uncle vote, fire a twist, Murubbi Ashche! on own phones (room test: cough, swap, reveal, no writer leaks)
 - [ ] Phase 4: everyone's phones. Done: lobby with QR and approvals, the player phone for every phase (shared with the host phone), heckle reactions, the TV (timer, nodding Murubbi, scoreboard), the mid-game settings sheet, presence to disconnect/rejoin, a room test proving each phone gets only its own view. Late join (DECISIONS #30): engine hook, mid-game join requests and an Invite sheet on the host phone, a small QR on the TV, a room test that the late joiner gets only their own view. Host-only game master (choosing it used to break the host phone). Play again in the same room (Core's `HostRoom.restart`: no rescanning, deck language asked again, avatars kept). Left: a live test (no Supabase project yet)
-- [ ] Phase 5: finish. Done: the share card for the line of the night (shares as text); avatars on one phone (setup picker, remembered per name, on scoreboards and the writer's stamp). avatars on everyone's phones (picked from the phone's corner once the game starts). One-phone polish pass: played to "Game over" in a browser in both languages; the reveal's read-aloud cue is bigger and the loser's dare choices are answer cards (long dares were cut off in one-line chips). Left: share as an image, an avatar on the join page itself, selfies, sound board, the everyone's-phones polish walk
+- [ ] Phase 5: finish. Done: the share card for the line of the night (shares as text); avatars on one phone (setup picker, remembered per name, on scoreboards and the writer's stamp). avatars on everyone's phones (picked from the phone's corner once the game starts). One-phone polish pass: played to "Game over" in a browser in both languages; the reveal's read-aloud cue is bigger and the loser's dare choices are answer cards (long dares were cut off in one-line chips). Share as a picture (DECISIONS #34). Sounds (DECISIONS #36) on every screen. Left: an avatar on the join page itself, selfies, sound board, the everyone's-phones polish walk
 - Order #chat-2: English name back to Uncle Heard That on the game's screens (DECISIONS #26); kept the one-phone Nalish freeze (#29); added the optional `familyFriendly` prop to GameScreenProps and passed it from the app; setup starts from it (#27)
 
 ## Spec review (earlier run)
@@ -21,7 +21,7 @@ Now: idle. Every item left needs a PM call (rechecked 2026-12-31 09:25: no new D
 
 - Q: DECISIONS #2 says custom cards are uploaded with a consent notice, but no upload service exists yet | Options: keep them on the device until Core ships uploads / block custom cards | Chose: on the device, with a line saying so; the upload hooks in when Core has it
 
-- Q: Twist entrances need a sound (spec: "with a sound on the TV and phones"), but the repo has no audio assets or audio library | Options: add expo-audio and commission sounds / ship silent with a buzz | Chose: a firm buzz and the takeover for now; sound waits for assets
+- Answered by DECISIONS #34-40 (2026-12-31): share as a picture, selfies, sounds, avatar on the join page (waits for Core), the dev test room, custom cards on the device. Acting on them this run
 
 - Q: Everyone's phones needed Core additions | Options: wait for approval / small additive change now | Chose: additive and optional, merged: `GameModule.RemoteScreen`, `GameRooms` on `GameScreenProps.rooms` (open with an `authorize` rule, join link, QR component), the game route passes it and the join page draws a game's RemoteScreen once the game starts. Touches apps/mobile (game route, join page, new net/rooms.ts); Mafia can use the same
 - Q: The spec's default mode is own phones, but no server exists yet | Options: default to own phones / default to one phone until Supabase is live | Chose: setup starts on one phone; flip the default once joining works live
@@ -41,6 +41,7 @@ Now: idle. Every item left needs a PM call (rechecked 2026-12-31 09:25: no new D
 - Note (2026-12-31 09:25): one `pnpm check` run failed in @tamasha/murubbi#test right after a fresh install, then 3 solo runs and 3 forced full checks passed (294 tests). Likely a timing-sensitive test under parallel load; watch for it
 
 ## Questions for the Murubbi Engineer
+- Q: `view.twist` names Murubbi Ashche! from the start of the round, so a player's phone could know the surprise before the cough | Options: the view hides `murubbi-ashche` until phase `ashche` / leave it | Chose: the screens hide it until the cough; asking the engine to hide it too
 - Q: One-phone group vote: tapping a voter's own card is refused with "You cannot vote for your own card", which tells the room whose card it is | Options: accept (the voter gave it away by pointing at it) / the engine ignores own-card votes quietly | Chose: accept for now
 - Note: added a `heckle` action (engine/heckles.ts: who may heckle, a 2 s gap, the newest 5 kept on the round) and `MurubbiView.heckles` (public: who, which, when), with tests. Additive only; please review
 - Note: added a `setAvatar` action (engine/avatars.ts: any phase, public, no two players share one, `null` clears) and `PlayerView.avatar`, with tests. One phone sends it at setup so the replay log has it. Additive only; please review

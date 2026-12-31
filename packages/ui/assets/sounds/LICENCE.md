@@ -13,5 +13,6 @@ Every `.wav` in this folder is made from code by `make-sounds.py` in this folder
 | whoosh.wav | Sounds board: someone is sent away |
 | night-ambient.wav | Night ambient loop (Mafia spec "Night sound") |
 | clap, laugh, gasp, boo, fire, sob .wav | Out-of-game reactions on the host phone |
+| cough.wav | Murubbi Ashche!: the Murubbi's cough (Murubbi spec, Twists) |
 
 To change a sound, edit `make-sounds.py` and run it again (`python3 make-sounds.py`, needs numpy). Replacing a file with a recording or a downloaded clip needs its licence recorded in this table.

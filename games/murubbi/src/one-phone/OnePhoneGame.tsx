@@ -10,6 +10,7 @@ import { SettingsPanel } from '../screens/SettingsPanel';
 import { useHostGame } from '../flow/useHostGame';
 import { Stage } from '../ui/Stage';
 import { TwistEntrance } from '../ui/TwistEntrance';
+import { useCues } from '../ui/useCues';
 import { EndStage } from './EndStage';
 import { GameMasterPanel } from './GameMasterPanel';
 import { JudgeStage } from './JudgeStage';
@@ -67,6 +68,8 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen,
   const [entranceDone, setEntranceDone] = useState<string | null>(null);
   const [nalishHold, setNalishHold] = useState(false);
   const table = viewFor(game, { kind: 'host' });
+  // DECISIONS #36: the one phone is the table, so it plays every sound.
+  useCues(table, 'table');
   // Skipping a prompt or restarting a round starts the round's screens afresh.
   const epoch = game.log.filter((e) => e.action.type === 'skipPrompt' || e.action.type === 'restartRound').length;
   const round = `${table.roundNumber}.${epoch}`;

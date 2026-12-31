@@ -18,6 +18,7 @@ import { clockText, useNow } from './DayScreen';
 import { secondsLeft } from '../flow/day';
 import { GhostLounge } from './GhostLounge';
 import { Chip, decoyFor, TurnForm } from './TurnForm';
+import { resultText } from './NightScreen';
 
 /**
  * What a joined browser shows for Mafia (GameModule.RemoteScreen): a player's
@@ -119,6 +120,22 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
             </PaperCard>
           ))}
           {view.silentDay && <Text style={[type.key, styles.warn]}>{s.silentDay[locale]}</Text>}
+          {me.alive && view.nightCount > 0 && (
+            // Spec "Night": on everyone's phones results resolve automatically, so each phone shows its own.
+            // Every living player gets this block, results or not, so no screen stands out from across the room.
+            <View style={styles.block} accessibilityLiveRegion="polite">
+              <Text accessibilityRole="header" style={[type.label, styles.muted]}>{s.yourNight[locale]}</Text>
+              {me.lastNight.length ? (
+                me.lastNight.map((r, i) => (
+                  <Text key={i} style={[type.key, styles.paper]}>
+                    {resultText(r, locale, name)}
+                  </Text>
+                ))
+              ) : (
+                <Text style={[type.body, styles.paper]}>{s.yourNightNothing[locale]}</Text>
+              )}
+            </View>
+          )}
           {view.phase.kind === 'day' && view.phase.step.kind === 'after-vote' && (
             // The vote is settled: who is out (or nobody), and whose last words these are.
             <View style={styles.block} accessibilityLiveRegion="polite">

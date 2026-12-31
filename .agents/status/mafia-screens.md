@@ -1,6 +1,6 @@
 # Mafia Screens
-Status: blocked
-Now: 2026-12-31 12:55 UTC: join avatars (DECISIONS #38) built now that Core carries them; what is left waits on art style, Core services or Supabase (see Blocked on)
+Status: working
+Now: 2026-12-31 16:50 UTC: everyone's-phones walk of Mafia in /dev/room (DECISIONS #39), fixing what it finds
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)

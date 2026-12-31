@@ -93,6 +93,19 @@ describe('Views and hidden information (spec, "Done when": no phone receives ano
     expect(playerView(s, 4).me.results).toEqual([]);
   });
 
+  it('lastNight holds only the viewer\'s own results from the latest night (spec "Night": everyone\'s phones, results resolve automatically)', () => {
+    const s = states[states.length - 1] as MafiaState;
+    for (const n of [1, 2, 3, 4, 5, 6, 7]) {
+      const me = playerView(s, n).me;
+      expect(me.lastNight.every((r) => r.player === id(n))).toBe(true);
+      // The latest night's results are the tail of all results.
+      expect(me.results.slice(me.results.length - me.lastNight.length)).toEqual(me.lastNight);
+    }
+    const last = s.nights[s.nights.length - 1]!;
+    expect(playerView(s, 5).me.lastNight.length).toBe(last.results.filter((r) => r.player === id(5)).length);
+    expect(playerView(states[0] as MafiaState, 5).me.lastNight).toEqual([]);
+  });
+
   it('Mafia know their teammates: ids only, never their roles', () => {
     const v = playerView(states[0] as MafiaState, 2);
     expect(v.me.teammates).toEqual([id(1), id(3)]);

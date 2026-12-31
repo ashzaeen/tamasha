@@ -287,6 +287,8 @@ export const s = {
   imReady: { bn: 'রেডি', en: "I'm ready" },
   holdFirst: { bn: 'আগে কার্ডটা চেপে ধরে দেখো।', en: 'Hold your card to see it first.' },
   readyHint: { bn: 'দেখা হইলে রেডি চাপো।', en: "Seen it? Tap ready." },
+  yourNight: { bn: 'তোমার রাত', en: 'Your night' },
+  yourNightNothing: { bn: 'কাল রাতে তোমার জন্য কোনো খবর নাই।', en: 'Nothing for you from last night.' },
   readyWaiting: { bn: 'তুমি রেডি। বাকিদের জন্য অপেক্ষা।', en: "You're ready. Waiting for the rest." },
   readyCount: { bn: 'রেডি', en: 'Ready' },
   notReady: { bn: 'এখনো রেডি না', en: 'Not ready yet' },

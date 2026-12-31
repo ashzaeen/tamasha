@@ -8,6 +8,7 @@ import { nightLog } from '../flow/replay';
 import { cardLabel } from '../flow/game';
 import { s } from '../strings';
 import { c, PaperCard } from './parts';
+import { SoundsBoard } from './Sounds';
 
 /**
  * Host screens: Players, Notes and Markers (spec "Host mode"). A grid of names
@@ -135,6 +136,7 @@ export function HostPlayersScreen({
           ))
         ))}
       <Key label={s.undo[locale]} variant="quiet" onPress={() => dispatch({ type: 'undo' })} />
+      <SoundsBoard locale={locale} />
       {onRoleHelp && <Key label={s.roleHelp[locale]} variant="quiet" onPress={onRoleHelp} />}
       <Key label={s.close[locale]} onPress={onClose} />
     </ScrollView>

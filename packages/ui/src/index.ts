@@ -1,6 +1,7 @@
 export * from './tokens';
 export * from './motion';
 export * from './haptics';
+export * from './sound';
 export * from './press';
 export * from './Key';
 export type { KeyIconName } from './art/KeyIcon';
@@ -18,3 +19,4 @@ export * from './ShopSign';
 export * from './Verdicts';
 export * from './WallNotices';
 export * from './scene';
+export * from './files';

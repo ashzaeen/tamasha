@@ -13,6 +13,7 @@ import { num, s } from '../strings';
 import { resultText } from './NightScreen';
 import { c } from './parts';
 import { decoyFor, TurnForm, useMinTurn } from './TurnForm';
+import { useNightAmbient } from './Sounds';
 
 export interface NarratedNightScreenProps {
   locale: Locale;
@@ -37,6 +38,8 @@ type Stage = { kind: NarratedPlace['stage'] };
  * wall, calm, and every turn looks and lasts the same.
  */
 export function NarratedNightScreen({ locale, game, seed, onGame, onDawn, resume, onPlace }: NarratedNightScreenProps) {
+  // Spec "Table rulings": an ambient track covers the noise of the phone going round.
+  useNightAmbient();
   const [night, setNight] = useState<NarratedNight>(() => resume?.narrated ?? startNarratedNight(game));
   const [stage, setStage] = useState<Stage>(() => ({ kind: resume?.stage ?? 'intro' }));
   // The resolved game, held back until the results round is over. The save keeps the night unresolved,

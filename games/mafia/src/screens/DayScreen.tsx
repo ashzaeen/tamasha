@@ -10,6 +10,7 @@ import type { DayPlace } from '../flow/place';
 import { MASTHEAD } from '../lines/news';
 import { num, s } from '../strings';
 import { c, PaperCard } from './parts';
+import { useTimeUpAlarm } from './Sounds';
 
 /** Last words: a short timer for the voted-out player (Table rulings: Last words). */
 export const LAST_WORDS_SECONDS = 30;
@@ -182,6 +183,7 @@ function Discussion({
   }, [savedEndsAt, startedEnd, setEndsAt]);
   const now = useNow(true);
   const left = secondsLeft(endsAt, now);
+  useTimeUpAlarm(left);
   // Everyone's phones: every phone counts down to the same end (set-day-timer).
   const shared = dayEndsAt(game);
   useEffect(() => {
@@ -294,6 +296,7 @@ function AfterVote({
   const [endsAt] = useState(() => Date.now() + LAST_WORDS_SECONDS * 1000);
   const now = useNow(!!lastWords);
   const left = secondsLeft(endsAt, now);
+  useTimeUpAlarm(left, !!lastWords);
   const card = eliminated ? roleName(revealedCard(game, eliminated)) : null;
   return (
     <View style={styles.screen}>

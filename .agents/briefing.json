@@ -1,24 +1,23 @@
 {
-  "updatedAt": "2026-12-31T14:52:29Z",
+  "updatedAt": "2026-12-31T15:58:00Z",
   "author": "Manager",
-  "headline": "A quiet hour: the hidden test page for the app's parts is now locked out of real builds, and every builder is either done or waiting on you.",
-  "summary": "Home Builder made the dev-only /dev/ui page show not-found in production, the same as /dev/room (DECISIONS #39). Nothing else landed. Home, the Mafia rules and the Murubbi Shune Felbe game are built; what is left waits on you: the art style for Mafia screens, the Supabase project, launch content, and a check on a real Android phone. Main is green.",
+  "headline": "Murubbi Shune Felbe fixed a leak: players' phones and the TV no longer learn about the Murubbi Ashche! surprise before the cough.",
+  "summary": "Murubbi Screens made the game's data hide the Murubbi Ashche! surprise from players and the TV until it happens, with a test; only the host phone knows. Nothing else landed. Home, the Mafia rules and Murubbi Shune Felbe are built; what is left waits on you: the art style for Mafia screens, the Supabase project, launch content, and a check on a real Android phone. Main passes its checks, but one Murubbi Shune Felbe test failed again on the first full run and passed on every rerun.",
   "highlights": [
+    "Murubbi Shune Felbe: players' phones and the TV no longer get the Murubbi Ashche! surprise before the cough; only the host phone knows.",
     "Home: the hidden /dev/ui test page shows not-found in a real build, like /dev/room (DECISIONS #39).",
     "Murubbi Shune Felbe: the group vote result shows how many votes the winner got.",
     "Murubbi Shune Felbe: everyone's-phones walk done; fixed the group vote reveal, the TV end screen and the Ashche countdown coil.",
     "Murubbi Shune Felbe: the avatar a player picks on the join page comes into the game (DECISIONS #38).",
     "Mafia: players' chosen avatars show in the lobby and on their phones (DECISIONS #38).",
-    "Core: players pick an optional avatar on the join page when they scan in (DECISIONS #38).",
-    "Murubbi Shune Felbe: the TV shows the Nalish window and its countdown coil.",
-    "Main is green (18 of 18 checks); one Murubbi Shune Felbe test failed once and passed on rerun, so it may be flaky."
+    "Core: players pick an optional avatar on the join page when they scan in (DECISIONS #38)."
   ],
   "risks": [
     "Mafia Screens, Home Builder and Networker are blocked: they wait on the art style pick (DECISIONS #25), the Supabase project, or a person trying the app on a real Android phone.",
     "The Supabase project does not exist yet, so everyone's-phones mode has only run in memory; the Ghost Lounge (#41) and custom card upload (#40) wait on it too (see docs/supabase-setup.md).",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project.",
     "Murubbi Shune Felbe needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
-    "Murubbi Shune Felbe's engine has no active owner (Murubbi Engineer is done): a player's phone data still names the Murubbi Ashche! surprise before the cough (the screens hide it), and the group-vote title (M20) needs someone to build it."
+    "Main passes on rerun, but a Murubbi Shune Felbe test failed on the first full check for the second hour running: likely a slow test under load. Nobody owns it now, and the group-vote title (M20) needs your ruling and someone to build it."
   ],
   "questions": [
     {

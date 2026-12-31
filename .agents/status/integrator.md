@@ -1,8 +1,10 @@
 # Integrator
 Status: working
-Now: 2026-12-31 15:55 UTC: main green (18/18 tasks) at 2ba02ff; nothing to merge (no branch has commits off main); 128 questions in docs/OPEN-QUESTIONS.md, 107 open, 21 answered (DECISIONS #3, #25-40).
+Now: 2026-12-31 17:55 UTC: main green (18/18 tasks) at 76f11b1; nothing to merge (no branch has commits off main); 128 questions in docs/OPEN-QUESTIONS.md, 107 open, 21 answered (DECISIONS #3, #25-40). Every builder is now blocked or done.
 
 ## Progress
+- [x] Run 2026-12-31 17:55: main green at 76f11b1, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Since the last run Mafia Screens merged its `/dev/room` walk fixes (each phone's own night results, voters under the vote, the end recap on phones and the TV) and Murubbi Screens moved to `Status: blocked` (rows 127, 128 and a Supabase project)
+- [x] docs/OPEN-QUESTIONS.md: no new questions (Murubbi Screens' new blocked note points at rows 127 and 128). No new DECISIONS since #41
 - [x] Run 2026-12-31 15:55: main green at 2ba02ff, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Since the last run builders merged the `/dev/ui` production guard (Home Builder) and Murubbi Screens' fix hiding Murubbi Ashche! from player and TV views until the cough (with a view test)
 - [x] docs/OPEN-QUESTIONS.md: no new questions; row 122 choice updated (`/dev/ui` now guarded). No new DECISIONS since #41
 - [x] Run 2026-12-31 13:55: main green at ff8b493, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Since the last run builders merged join avatars (DECISIONS #38) into both games, a `PlayerCup` avatar badge in @tamasha/ui, and Murubbi's everyone's-phones walk fixes (group vote reveal, TV end screen, Ashche coil)
@@ -41,6 +43,8 @@ Now: 2026-12-31 15:55 UTC: main green (18/18 tasks) at 2ba02ff; nothing to merge
 
 ## Questions for the product manager
 
+- Overlap (new): Mafia Screens added `me.lastNight` to the Mafia engine's player view (games/mafia/src/engine/view.ts, tested in view.test.ts) so phones can show each player's own night results. Additive, same swap rule as `results`; again inside the done Mafia Engineer's area, flagged in mafia-screens.md.
+- Watch (update): Murubbi Screens saw the @tamasha/murubbi test failure a second time, again only on the first `pnpm check` after a fresh install; cause not found. This run's first check after a fresh install passed.
 - Overlap (new): join avatars (DECISIONS #38) were again built inside engines whose owners are done: Mafia Screens added `avatar` to the Mafia engine's PlayerState and views (engine/avatar.test.ts), Murubbi Screens changed the Murubbi engine's `newPlayerState`/membership. Both additive and tested. Small duplicate: the Murubbi engine has its own `isAvatarId` (any short lower-case word) beside @tamasha/ui's `isAvatarId` (the real list); the Mafia engine copies any avatar unchecked. Screens ignore unknown ids, so harmless; one Core helper would keep them in step.
 - Resolved: Murubbi's `view.twist` now hides Murubbi Ashche! from players and the TV until the cough (a368c15, tested in view.test.ts). Built by Murubbi Screens inside the Murubbi engine, whose owner is done; it asks for a review.
 - Overlap (new): Home Builder changed Core's `HostRoom.start()` to notify listeners (packages/core/src/net/host-room.ts, the Networker's file; row 123). One line, tested, green.

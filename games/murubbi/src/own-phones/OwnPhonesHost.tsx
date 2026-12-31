@@ -184,7 +184,7 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
         {requests(false)}
         <PlayerCups>
           {info.players.map((p, i) => (
-            <PlayerCup key={p.id} name={p.name} fill={1} {...(p.connected ? {} : { status: L(copy.away) })} enterDelay={i * 60} />
+            <PlayerCup key={p.id} name={p.name} fill={1} {...(p.avatar ? { avatar: p.avatar } : {})} {...(p.connected ? {} : { status: L(copy.away) })} enterDelay={i * 60} />
           ))}
         </PlayerCups>
       </Stage>

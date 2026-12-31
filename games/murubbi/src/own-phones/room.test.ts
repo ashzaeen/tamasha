@@ -9,7 +9,7 @@ const random = (seed: number): SecureRandom => {
 };
 
 /** A real room on the in-memory transport: the host plays on the host phone, two friends join from browsers. */
-async function table(hostRole: 'plays' | 'host-only' = 'plays', clock = { now: 1_000 }) {
+async function table(hostRole: 'plays' | 'host-only' = 'plays', clock = { now: 1_000 }, avatars: Record<string, string> = {}) {
   const hub = new MemoryHub();
   let hostId: string | null = null;
   const room = await HostRoom.open({
@@ -28,6 +28,7 @@ async function table(hostRole: 'plays' | 'host-only' = 'plays', clock = { now: 1
       code: room.code,
       roomKey: room.roomKey,
       name,
+      ...(avatars[name] ? { avatar: avatars[name] } : {}),
       deviceId: `dev-${name}`,
       random: random(seed),
       schedule: () => () => {},
@@ -48,6 +49,13 @@ async function table(hostRole: 'plays' | 'host-only' = 'plays', clock = { now: 1
 const received = (hub: MemoryHub, label: string) => JSON.stringify(hub.deliveries.filter((d) => d.to === label).map((d) => d.message));
 
 describe("Screen flow (own phones): each phone gets only engine.view for that player", () => {
+  it('DECISIONS #38: the avatar picked on the join page is on every phone once the game starts', async () => {
+    const { ana, bob, hostId } = await table('plays', { now: 1_000 }, { Ana: 'cha', Bob: 'paan' });
+    const bobView = bob.getState().sync?.view as MurubbiView;
+    expect(bobView.players.map((p) => [p.name, p.avatar])).toEqual([['Host', undefined], ['Ana', 'cha'], ['Bob', 'paan']]);
+    expect((ana.getState().sync?.view as MurubbiView).players.find((p) => p.id === hostId)?.avatar).toBeUndefined();
+  });
+
   it('a joined phone receives its own hand and never another player\'s', async () => {
     const { hub, room, ana, bob } = await table();
     const anaView = ana.getState().sync?.view as MurubbiView;

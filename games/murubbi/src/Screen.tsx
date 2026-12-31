@@ -1,9 +1,11 @@
 import type { GameScreenProps, PlayerId } from '@tamasha/core';
-import { useEffect, useState } from 'react';
+import { deletePhoto } from '@tamasha/ui';
+import { useEffect, useRef, useState } from 'react';
 import { apply, newGame, type HostGame } from './flow/game';
 import { rememberAvatars, rememberGroup } from './flow/memory';
 import type { MurubbiSettings } from './engine';
 import { cleanName, draftAvatars, draftPlayers, draftSettings, EMPTY_DRAFT, filledNames, type SetupDraft } from './flow/setup';
+import { pruneSelfies, selfieKey, selfiesByPlayer, type Selfies } from './flow/selfies';
 import { useMemory } from './flow/useMemory';
 import { OnePhoneGame } from './one-phone/OnePhoneGame';
 import { OwnPhonesHost } from './own-phones/OwnPhonesHost';
@@ -22,6 +24,16 @@ export function MurubbiScreen({ locale, onExit, rooms, familyFriendly = true }: 
   const [error, setError] = useState<string | null>(null);
   const [tutorial, setTutorial] = useState<'off' | 'before-start' | 'browse'>('off');
   const [hosting, setHosting] = useState<{ settings: MurubbiSettings; name: string } | null>(null);
+  // Spec, "Selfies": "deleted after the game". They last while this table plays on, and go when it leaves.
+  const [selfies, setSelfies] = useState<Selfies>({});
+  const selfiesRef = useRef(selfies);
+  selfiesRef.current = selfies;
+  useEffect(() => () => Object.values(selfiesRef.current).forEach(deletePhoto), []);
+  const leave = () => {
+    Object.values(selfiesRef.current).forEach(deletePhoto);
+    setSelfies({});
+    onExit();
+  };
 
   // Custom cards made on this phone come back for the next game.
   useEffect(() => {
@@ -38,6 +50,10 @@ export function MurubbiScreen({ locale, onExit, rooms, familyFriendly = true }: 
         update((m) => ({ ...m, customPrompts: draft.customPrompts, customAnswers: draft.customAnswers }));
         return;
       }
+      // A selfie whose name left the table is deleted now.
+      const pruned = pruneSelfies(draft, selfies);
+      pruned.drop.forEach(deletePhoto);
+      setSelfies(pruned.keep);
       const players = draftPlayers(draft);
       // The seed only needs to differ between games; the engine never reads the clock itself.
       const seed = (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0;
@@ -101,7 +117,8 @@ export function MurubbiScreen({ locale, onExit, rooms, familyFriendly = true }: 
           setDraft({ ...draft, deckLanguage: null });
           setGame(null);
         }}
-        onExit={onExit}
+        onExit={leave}
+        selfies={selfiesByPlayer(draft, selfies)}
         twistsSeen={memory.twistsSeen}
         onTwistSeen={(id) => update((m) => (m.twistsSeen.includes(id) ? m : { ...m, twistsSeen: [...m.twistsSeen, id] }))}
       />
@@ -116,9 +133,18 @@ export function MurubbiScreen({ locale, onExit, rooms, familyFriendly = true }: 
       onChange={setDraft}
       onStart={() => (memory.tutorialSeen ? start() : setTutorial('before-start'))}
       onHowToPlay={() => setTutorial('browse')}
-      onExit={onExit}
+      onExit={leave}
       ownPhones={!!rooms}
       error={error}
+      selfies={selfies}
+      onSelfie={(name, uri) =>
+        setSelfies((all) => {
+          const next: Record<string, string> = { ...all };
+          if (uri) next[selfieKey(name)] = uri;
+          else delete next[selfieKey(name)];
+          return next;
+        })
+      }
     />
   );
 }

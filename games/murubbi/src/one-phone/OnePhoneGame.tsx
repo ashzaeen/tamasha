@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { copy, roundLabel } from '../copy';
 import { mergeSettings, TWISTS, type DeepPartial, type MurubbiSettings, type MurubbiView, type TwistId } from '../engine';
-import { AvatarsFromView } from '../ui/avatars';
+import { AvatarsFromView, SelfiesProvider } from '../ui/avatars';
 import { playedCards, playerView, viewFor, type HostGame } from '../flow/game';
 import { SettingsPanel } from '../screens/SettingsPanel';
 import { useHostGame } from '../flow/useHostGame';
@@ -20,6 +20,7 @@ import { TurnStage } from './TurnStage';
 import { VoteStage } from './VoteStage';
 
 const c = colors('blackout');
+const NO_SELFIES: Readonly<Record<string, string>> = {};
 
 export interface OnePhoneGameProps {
   locale: Locale;
@@ -29,6 +30,8 @@ export interface OnePhoneGameProps {
   /** Twists already explained on this phone. */
   twistsSeen: readonly TwistId[];
   onTwistSeen: (id: TwistId) => void;
+  /** This phone's selfies by player id (DECISIONS #35); drawn in place of avatars, never sent anywhere. */
+  selfies?: Readonly<Record<string, string>>;
 }
 
 /** What the table should know about this round's twist while turns are going. */
@@ -58,7 +61,7 @@ function twistNotice(table: MurubbiView, locale: Locale): string | null {
  * it may see: the turn player's own view while they pick, the Murubbi's view
  * while judging, the public view otherwise.
  */
-export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen, onTwistSeen }: OnePhoneGameProps) {
+export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen, onTwistSeen, selfies = NO_SELFIES }: OnePhoneGameProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const { game, dispatch, dispatchAll, error, clearError, now } = useHostGame(initial);
   const [menu, setMenu] = useState(false);
@@ -199,7 +202,9 @@ export function OnePhoneGame({ locale, initial, onPlayAgain, onExit, twistsSeen,
 
   return (
     <View style={styles.fill}>
-      <AvatarsFromView players={table.players}>{body}</AvatarsFromView>
+      <SelfiesProvider value={selfies}>
+        <AvatarsFromView players={table.players}>{body}</AvatarsFromView>
+      </SelfiesProvider>
       {error ? (
         <View style={styles.toast} pointerEvents="none">
           <SpeechBubble text={L(copy.oops)} tail="top-right" live />

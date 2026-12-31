@@ -1,12 +1,15 @@
 import type { Locale } from '@tamasha/core';
-import { AvatarButton, Chip, ChipRow, colors, IconKey, Key, minTap, radius, Sheet, space, stroke, type } from '@tamasha/ui';
+import { AvatarButton, Chip, ChipRow, colors, IconKey, Key, minTap, photosSupported, radius, Sheet, space, stroke, type } from '@tamasha/ui';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { copy } from '../copy';
 import { PRESETS } from '../engine';
 import { MAX_NAME, MAX_PLAYERS, mergeChanges, previewSettings, removeRow, setRowAvatar, setupProblems, type SetupDraft } from '../flow/setup';
 import { cycleAvatar, forgetSetup, recallAvatars, saveSetup, type Memory } from '../flow/memory';
+import { selfieKey, type Selfies } from '../flow/selfies';
+import { Selfie } from '../ui/avatars';
 import { CustomCards } from './CustomCards';
+import { SelfiesSheet } from './SelfiesSheet';
 import { SettingsPanel } from './SettingsPanel';
 import { Stage } from '../ui/Stage';
 
@@ -26,13 +29,16 @@ export interface SetupScreenProps {
   ownPhones: boolean;
   /** The engine's reason, if starting failed. */
   error: string | null;
+  /** One phone's selfies by name (DECISIONS #35); kept outside the draft so nothing saves them. */
+  selfies?: Selfies;
+  onSelfie?: (name: string, uri: string | null) => void;
 }
 
 /**
  * Spec, "Screen flow (one phone)" step 1 and "Settings screen": pick the
  * phones, the deck language (every game), a preset and type the names.
  */
-export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToPlay, memory, onMemory, ownPhones, error }: SetupScreenProps) {
+export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToPlay, memory, onMemory, ownPhones, error, selfies = {}, onSelfie }: SetupScreenProps) {
   const own = draft.mode === 'own-phones';
   const L = (t: { bn: string; en: string }) => t[locale];
   const problems = setupProblems(draft);
@@ -43,6 +49,9 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToP
   const first = problems[0];
   const [sheet, setSheet] = useState(false);
   const [cards, setCards] = useState(false);
+  const [selfieSheet, setSelfieSheet] = useState(false);
+  // Selfies stay on one phone: on everyone's phones they would have to travel to the others.
+  const canSelfie = photosSupported && !own && !!onSelfie;
   const [setupName, setSetupName] = useState('');
 
   return (
@@ -147,6 +156,7 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToP
               onPress={() => pickAvatar(i)}
               accessibilityLabel={L(copy.avatarKey(name.trim() || L(copy.namePlaceholder(i + 1)), draft.avatars[i] ? copy.avatars[draft.avatars[i]!] : null))}
             />
+            {canSelfie && selfies[selfieKey(name)] ? <Selfie uri={selfies[selfieKey(name)]!} size={minTap} /> : null}
             <TextInput
               value={name}
               onChangeText={(t) => setName(i, t)}
@@ -167,8 +177,15 @@ export function SetupScreen({ locale, draft, onChange, onStart, onExit, onHowToP
         {draft.names.length < MAX_PLAYERS ? (
           <Key label={`+ ${L(copy.addPlayer)}`} variant="quiet" onPress={() => set({ names: [...draft.names, ''], avatars: [...draft.names.map((_, j) => draft.avatars[j] ?? null), null] })} />
         ) : null}
+        {canSelfie ? <Key label={L(copy.selfiesKey)} variant="quiet" onPress={() => setSelfieSheet(true)} /> : null}
       </Section>
       )}
+      {canSelfie && onSelfie ? (
+        <Sheet visible={selfieSheet} onClose={() => setSelfieSheet(false)} title={L(copy.selfiesHead)} closeLabel={L(copy.done)}>
+          <SelfiesSheet locale={locale} names={draft.names} selfies={selfies} onSelfie={onSelfie} />
+          <Key label={L(copy.done)} variant="ready" onPress={() => setSelfieSheet(false)} />
+        </Sheet>
+      ) : null}
       <Sheet visible={cards} onClose={() => setCards(false)} title={L(copy.customCards)} closeLabel={L(copy.done)}>
         <CustomCards
           locale={locale}

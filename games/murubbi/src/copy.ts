@@ -61,6 +61,16 @@ export const copy = {
     avatar
       ? { bn: `${who}: ${avatar.bn}। বদলাতে চাপো`, en: `${who}: ${avatar.en}. Tap to change` }
       : { bn: `${who}: অবতার নেই। বাছতে চাপো`, en: `${who}: no avatar. Tap to pick one` }) as Fn<[string, L | null]>,
+  selfiesKey: { bn: 'সেলফি তোলো', en: 'Add selfies' },
+  selfiesHead: { bn: 'সেলফি', en: 'Selfies' },
+  selfiesNote: { bn: 'সেলফি শুধু এই ফোনেই থাকে, কোথাও যায় না। গেম থেকে বের হলেই মুছে যায়।', en: 'Selfies stay on this phone and go nowhere. They are deleted when you leave the game.' },
+  selfiesNeedNames: { bn: 'আগে নামগুলো লেখো।', en: 'Type the names first.' },
+  takeSelfie: { bn: 'তোলো', en: 'Take one' },
+  choosePhoto: { bn: 'ছবি থেকে', en: 'From photos' },
+  removeSelfie: { bn: 'মুছে দাও', en: 'Remove' },
+  selfieOf: ((name: string) => ({ bn: `${name} এর সেলফি`, en: `${name}'s selfie` })) as Fn<[string]>,
+  selfieDenied: { bn: 'ক্যামেরার অনুমতি পাইনি। ফোনের সেটিংসে দিতে পারো।', en: 'No camera permission. You can allow it in the phone settings.' },
+  selfieFailed: { bn: 'ছবিটা নেওয়া গেল না। আবার চেষ্টা করো।', en: 'That photo did not work. Try again.' },
   avatars: {
     cha: { bn: 'চায়ের কাপ', en: 'Cup of cha' },
     mango: { bn: 'আম', en: 'Mango' },

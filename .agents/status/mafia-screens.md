@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: blocked
-Now: every buildable item is done; the rest waits on decisions or other areas (see Blocked on). Checked again 2026-12-31 06:46 UTC: no new orders or rulings (DECISIONS still ends at #31, PM-ORDERS at #chat-2); this run closed the Little Girl peek leak
+Now: every buildable item is done; the rest waits on decisions or other areas (see Blocked on). Checked again 2026-12-31 08:46 UTC: no new orders or rulings (DECISIONS still ends at #31, PM-ORDERS at #chat-2); late join (DECISIONS #30) is already in the engine
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)

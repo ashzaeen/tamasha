@@ -188,6 +188,8 @@ export class HostRoom<State, Action, Settings, View> {
     this.phase = this.o.engine.isOver(this.state) ? 'over' : 'playing';
     this.pendingReqs.clear();
     void this.broadcast();
+    // The host's own screen follows the phase too (it was left on the lobby before).
+    this.changed();
   }
 
   /**

@@ -1,8 +1,10 @@
 # Integrator
 Status: working
-Now: 2026-12-31 17:55 UTC: main green (18/18 tasks) at 76f11b1; nothing to merge (no branch has commits off main); 128 questions in docs/OPEN-QUESTIONS.md, 107 open, 21 answered (DECISIONS #3, #25-40). Every builder is now blocked or done.
+Now: 2026-12-31 19:55 UTC: main green (18/18 tasks) at 5735b4b; nothing to merge (no branch has commits off main); 128 questions in docs/OPEN-QUESTIONS.md, 107 open, 21 answered (DECISIONS #3, #25-40). Every builder is still blocked or done.
 
 ## Progress
+- [x] Run 2026-12-31 19:55: main green at 5735b4b, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Only change since the last run is two Manager briefings (quiet hour)
+- [x] docs/OPEN-QUESTIONS.md: no new questions. No new DECISIONS since #41
 - [x] Run 2026-12-31 17:55: main green at 76f11b1, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Since the last run Mafia Screens merged its `/dev/room` walk fixes (each phone's own night results, voters under the vote, the end recap on phones and the TV) and Murubbi Screens moved to `Status: blocked` (rows 127, 128 and a Supabase project)
 - [x] docs/OPEN-QUESTIONS.md: no new questions (Murubbi Screens' new blocked note points at rows 127 and 128). No new DECISIONS since #41
 - [x] Run 2026-12-31 15:55: main green at 2ba02ff, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Since the last run builders merged the `/dev/ui` production guard (Home Builder) and Murubbi Screens' fix hiding Murubbi Ashche! from player and TV views until the cough (with a view test)

@@ -88,6 +88,8 @@ export interface NightChoices {
   readonly peek?: {
     readonly girl: PlayerId;
     readonly seconds: number;
+    /** She is holding the peek button right now; only then does her view carry the live picks. Missing means holding (older saves). */
+    readonly holding?: boolean;
     /** The Mafia were warned that someone peeks. */
     readonly warned: boolean;
     /** The Mafia's one guess at who peeked, once warned. */
@@ -329,7 +331,13 @@ export type MafiaAction =
   /** A living Mafia member's own pick for the team kill. The team's target follows the picks. */
   | { readonly type: 'phone-mafia-pick'; readonly from: PlayerId; readonly target: PlayerId | null }
   /** The Little Girl holds the peek button for this many seconds (spec, "Little Girl on phones"). */
-  | { readonly type: 'phone-peek'; readonly from: PlayerId; readonly seconds: number }
+  | {
+      readonly type: 'phone-peek';
+      readonly from: PlayerId;
+      readonly seconds: number;
+      /** true on press, false on release: she sees the picks only while she holds. Omitted means still holding. */
+      readonly holding?: boolean;
+    }
   /** A warned Mafia member's one guess at who peeked. */
   | { readonly type: 'phone-mafia-guess'; readonly from: PlayerId; readonly guess: PlayerId }
   /** A phone saw its card and is ready for the first phase (spec, "Dealing on everyone's phones" 4). */

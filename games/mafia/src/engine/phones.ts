@@ -181,7 +181,7 @@ export function livePicks(state: MafiaState): { target: PlayerId; votes: number 
 }
 
 /** Spec, "Little Girl on phones" steps 1-2: the longer she holds, the likelier the Mafia are warned. */
-export function phonePeek(state: MafiaState, from: PlayerId, seconds: number, ctx: EngineContext): MafiaState {
+export function phonePeek(state: MafiaState, from: PlayerId, seconds: number, ctx: EngineContext, holding = true): MafiaState {
   if (state.phase.kind !== 'night') throw new Error('Not night');
   const me = requireAlive(state, from);
   if (me.role !== 'little-girl') return state;
@@ -193,7 +193,7 @@ export function phonePeek(state: MafiaState, from: PlayerId, seconds: number, ct
   const already = peekWarnChance(before?.seconds ?? 0);
   const step = already >= 1 ? 1 : (peekWarnChance(total) - already) / (1 - already);
   const warned = (before?.warned ?? false) || ctx.rng.next() < step;
-  return { ...state, choices: { ...state.choices, peek: { ...(before ?? {}), girl: from, seconds: total, warned } } };
+  return { ...state, choices: { ...state.choices, peek: { ...(before ?? {}), girl: from, seconds: total, warned, holding } } };
 }
 
 /** Spec, "Little Girl on phones" step 3: a warned Mafia gets one guess; a right guess kills her tonight too. */

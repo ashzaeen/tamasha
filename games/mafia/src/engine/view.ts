@@ -194,7 +194,7 @@ export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerVi
       night: me.alive ? nightTask(state, me.id) : null,
       mafia: mafiaTask(state, me.id),
       livePicks:
-        state.phase.kind === 'night' && me.alive && (countsAsMafia(me) || (me.role === 'little-girl' && state.choices.peek !== undefined))
+        state.phase.kind === 'night' && me.alive && (countsAsMafia(me) || (me.role === 'little-girl' && state.choices.peek !== undefined && state.choices.peek.holding !== false))
           ? livePicks(state)
           : [],
       warned: countsAsMafia(me) && me.alive && (state.choices.peek?.warned ?? false) && state.choices.peek?.guess === undefined,

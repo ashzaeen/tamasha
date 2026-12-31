@@ -125,6 +125,18 @@ describe('Little Girl on phones (spec, "Little Girl on phones")', () => {
     expect(view(s, 3)).toMatchObject({ me: { livePicks: [{ target: id(4), votes: 1 }] } });
   });
 
+  it('sees the picks only while she holds: letting go hides them again (hidden information)', () => {
+    let s = play(s0(), pick(1, 4));
+    s = play(s, { type: 'phone-peek', from: id(3), seconds: 1, holding: true });
+    expect(view(s, 3)).toMatchObject({ me: { livePicks: [{ target: id(4), votes: 1 }] } });
+    s = play(s, { type: 'phone-peek', from: id(3), seconds: 2, holding: false });
+    expect(view(s, 3)).toMatchObject({ me: { livePicks: [], peekSeconds: 3 } });
+    s = play(s, pick(2, 5));
+    expect(JSON.stringify(view(s, 3))).not.toContain('livePicks":[{');
+    s = play(s, { type: 'phone-peek', from: id(3), seconds: 1, holding: true });
+    expect(view(s, 3)).toMatchObject({ me: { livePicks: expect.arrayContaining([{ target: id(5), votes: 1 }]) } });
+  });
+
   it('a long hold warns the Mafia, who get one guess; a right guess kills her too', () => {
     let warned = play(s0(), pick(1, 4));
     for (let seed = 1; seed < 50 && !warned.choices.peek?.warned; seed += 1) {

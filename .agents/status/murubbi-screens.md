@@ -1,6 +1,6 @@
 # Murubbi Screens
 Status: working
-Now: small leftovers (group-vote result count, group-vote title name); then the live test once a Supabase project exists
+Now: waiting on the Murubbi Engineer for a group-vote title name; then the live test once a Supabase project exists
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages

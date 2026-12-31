@@ -59,10 +59,13 @@ export function ResultStage({ locale, table, corner, onNext, onRishtaVote, canNe
     >
       {result.winners.length === 0 ? <Text style={styles.big}>{L(copy.noWinner)}</Text> : null}
       {result.winners.map((w, i) => {
-        const parts = table.answers.find((a) => a.id === w.answerId)?.parts ?? [w.text];
+        const answer = table.answers.find((a) => a.id === w.answerId);
+        const parts = answer?.parts ?? [w.text];
         return (
           <View key={w.answerId} style={styles.winner}>
             <PromptCard text={prompt.text} fill={parts} />
+            {/* Group vote: the winner's count too, so the room sees by how much it won. */}
+            {table.murubbiId === null && answer?.votes !== undefined ? <Text style={styles.muted}>{L(copy.votesTag(answer.votes))}</Text> : null}
             <View style={styles.stampRow}>
               {w.writer !== 'aunty' ? avatarOf(w.writer, 48) : null}
               <Stamp

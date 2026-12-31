@@ -44,7 +44,15 @@ export interface HouseRules {
    * (everyone's phones). Optional so older saves still load; absent means 'short'.
    */
   readonly reactionCooldown?: ReactionCooldown;
+  /**
+   * DECISIONS #32: on a night the Strongman uses their kill, it replaces the
+   * Mafia's team kill ('replaces', one death) or comes on top of it ('extra').
+   * Optional so older saves still load; absent means 'replaces'.
+   */
+  readonly strongmanKill?: StrongmanKill;
 }
+
+export type StrongmanKill = 'replaces' | 'extra';
 
 export type ReactionCooldown = 'short' | 'medium' | 'long';
 
@@ -69,6 +77,7 @@ export const DEFAULT_HOUSE_RULES: HouseRules = {
   ghostsSee: 'public',
   masonChat: false,
   reactionCooldown: 'short',
+  strongmanKill: 'replaces',
   mafiaFullChat: false,
 };
 

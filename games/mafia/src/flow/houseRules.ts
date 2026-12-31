@@ -54,6 +54,15 @@ export const HOUSE_RULE_ROWS: readonly ChoiceRow[] = [
     ],
     phonesOnly: true,
   },
+  {
+    // DECISIONS #32: the Strongman's kill replaces the team kill by default; the host can make it extra.
+    key: 'strongmanKill',
+    label: { bn: 'পালোয়ান যে রাতে মারে', en: 'The night the Strongman kills' },
+    options: [
+      { value: 'replaces', label: { bn: 'মাফিয়ার খুনের বদলে (একজনই মরে)', en: "Instead of the Mafia's kill (one death)" } },
+      { value: 'extra', label: { bn: 'মাফিয়ার খুনের সাথে আরেকটা', en: "On top of the Mafia's kill" } },
+    ],
+  },
   { key: 'mafiaFullChat', label: { bn: 'মাফিয়ার পুরা চ্যাট', en: 'Mafia full chat' }, options: onOff, phonesOnly: true },
 ] as ChoiceRow[];
 

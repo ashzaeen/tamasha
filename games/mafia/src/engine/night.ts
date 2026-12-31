@@ -291,7 +291,11 @@ export function resolveNight(state: MafiaState, ctx: EngineContext): NightResolu
       : (roleOf(a) === 'strongman' && blackout !== 'strongman') || (roleOf(a) !== 'strongman' && !blocked.has(a.actor.id));
 
   let nextDoused: readonly PlayerId[] = state.doused ?? [];
-  const killLands = blackout !== 'mafia' && killer !== null && killTarget !== null && !blocked.has(killer.id) && get(killTarget).alive;
+  // DECISIONS #32: by default a Strongman kill tonight takes the place of the team kill (one death).
+  const strongmanReplaces =
+    (state.settings.houseRules.strongmanKill ?? 'replaces') === 'replaces' && actsBy('strongman').some(carriedOut);
+  const killLands =
+    !strongmanReplaces && blackout !== 'mafia' && killer !== null && killTarget !== null && !blocked.has(killer.id) && get(killTarget).alive;
 
   // 3. Disguise.
   const framed = new Set<PlayerId>(actsBy('framer').filter(carriedOut).map((a) => a.target.id));

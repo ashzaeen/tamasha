@@ -148,6 +148,8 @@ describe('House rules (spec, "House rules")', () => {
       mafiaFullChat: false,
       // Spec "Player screens": reactions "with a cooldown the host sets" (no default in the table; 3 s).
       reactionCooldown: 'short',
+      // DECISIONS #32: the Strongman's kill replaces the team kill by default.
+      strongmanKill: 'replaces',
     });
   });
 

@@ -192,3 +192,32 @@ describe('Serial Killer (Third Party table: kills nightly; be the last one)', ()
 function endDay2() {
   return { type: 'end-day' } as const;
 }
+
+describe('Strongman and the team kill (DECISIONS #32)', () => {
+  it('by default the Strongman kill replaces the Mafia team kill: one death', () => {
+    const s = play(night1(['goon', 'strongman', V, V, V, V]), act(2, 3), kill(4), resolve);
+    expect(p(s, 3).alive).toBe(false);
+    expect(p(s, 4).alive).toBe(true);
+  });
+
+  it('the team kill still lands on a night the Strongman does not act', () => {
+    const s = play(night1(['goon', 'strongman', V, V, V, V]), kill(4), resolve);
+    expect(p(s, 4).alive).toBe(false);
+  });
+
+  it('with the host setting "extra" both kills land', () => {
+    const s = play(night1(['goon', 'strongman', V, V, V, V], { rules: { strongmanKill: 'extra' } }), act(2, 3), kill(4), resolve);
+    expect(p(s, 3).alive).toBe(false);
+    expect(p(s, 4).alive).toBe(false);
+  });
+
+  it('a blacked-out Strongman does not cancel the team kill', () => {
+    const base = night1(['goon', 'strongman', V, V, V, V], { rules: { loadShedding: true } });
+    const dark = { ...base, choices: { ...base.choices, blackout: 'strongman' as const } };
+    const s = play(dark, act(2, 3), kill(4), resolve);
+    // Same night as if the Strongman had not picked at all.
+    const without = play(dark, kill(4), resolve);
+    expect(p(s, 3).alive).toBe(true);
+    expect(p(s, 4).alive).toBe(p(without, 4).alive);
+  });
+});

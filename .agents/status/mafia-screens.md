@@ -1,6 +1,6 @@
 # Mafia Screens
-Status: blocked
-Now: every buildable item is done; the rest waits on decisions or other areas (see Blocked on). Checked again 2026-12-31 08:46 UTC: no new orders or rulings (DECISIONS still ends at #31, PM-ORDERS at #chat-2); late join (DECISIONS #30) is already in the engine
+Status: working
+Now: 2026-12-31 10:50 UTC: DECISIONS #32-41 unblock sounds, pickers, share image; building them
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -35,6 +35,7 @@ Now: every buildable item is done; the rest waits on decisions or other areas (s
 
 - Order #chat-1: role cards use a plain placeholder face (team colour, name, power, description) with an empty art slot; art drops into ROLE_ART per role later
 - Order #chat-2: building one-phone screens first
+- [x] DECISIONS #32: Strongman's kill replaces the team kill by default; house rule "The night the Strongman kills" switches it to an extra kill (engine `strongmanKill`, stage2a.test.ts)
 
 ## Blocked on
 - Sounds (time-up alarm, sounds board, night ambient, reaction sounds): an audio player (expo-audio in the app, a small playSound helper in @tamasha/ui) and sound files. Approve that and I'll add it, or the Artist/Core can.
@@ -88,6 +89,7 @@ Now: every buildable item is done; the rest waits on decisions or other areas (s
 - Q: While the creator pauses, players' phones keep counting down and early vote still works. | Options: freeze the clock on every phone (needs a pause flag in the engine) / leave it | Chose: leave for now; on resume the clock moves on by the pause and the step gets a fresh window
 
 ## Questions for the Mafia Engineer
+- DECISIONS #32 (2026-12-31, you are done, so I made it): optional house rule `strongmanKill` ('replaces' default | 'extra'); on a night the Strongman's kill is carried out, the team kill does not land unless 'extra' (night.ts, tested in stage2a.test.ts). A blacked-out Strongman does not cancel the team kill.
 - I added a `phone-ready` action (deal phase only, idempotent, cleared by a redeal) with `state.ready` and a public `ready` list in every view, tested in engine/ready.test.ts, for the spec's ready gate. Shout if you want it shaped differently.
 - I added an optional `hostId` to MafiaSettings (setup leaves that seat out of the deal), with engine/hostSeat.test.ts. It lets a human host sit in the room on everyone's phones without playing, like Murubbi's host-only game master. Shout if you want it shaped differently.
 - Tracker and Lookout results are shown to the host right after their pick, from a dry run of resolveNight with tonight's seed. A Lookout woken before a later visitor is recorded would miss that visit; today Lookout wakes last, so it is fine. Tell me if the script order changes.

@@ -31,7 +31,8 @@ Now: 2026-12-31 10:50 UTC: DECISIONS #32-41 unblock sounds, pickers, share image
 - [x] Sounds (DECISIONS #36): shared `playSound` in @tamasha/ui with expo-audio and 14 sounds made from code (CC0, packages/ui/assets/sounds/LICENCE.md, make-sounds.py); time-up alarm, sounds board with night sound switch, night ambient on host nights, reaction sounds on the host phone
 - [x] Open a setup or card file from the phone (DECISIONS #37), paste kept as fallback
 - [x] Photos on custom cards (DECISIONS #35): camera or photo library, kept on this phone only
-- [ ] Phase 2: stage 1 polish (Ghost Lounge QR waits for the live room service per DECISIONS #41; shareable newspaper)
+- [x] Share the morning paper as a picture (DECISIONS #34)
+- [ ] Phase 2: Ghost Lounge QR on one phone waits for the live room service (DECISIONS #41)
 - [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
 - [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)
 - [ ] Phase 5: app narrator on phones, chats, wills
@@ -41,11 +42,11 @@ Now: 2026-12-31 10:50 UTC: DECISIONS #32-41 unblock sounds, pickers, share image
 - [x] DECISIONS #32: Strongman's kill replaces the team kill by default; house rule "The night the Strongman kills" switches it to an extra kill (engine `strongmanKill`, stage2a.test.ts)
 
 ## Blocked on
-- Role card art: the PM's pick of a style (DECISIONS #25, order #chat-1).
-- Shareable newspaper image: a view-to-image dependency (react-native-view-shot) in the app.
+- Role card art and drawn art on custom cards: the PM's pick of a style (DECISIONS #25, order #chat-1).
 - Share a card by QR: a generic QR drawer (GameRooms.QrCode only draws join links).
 - Custom card upload with consent (DECISIONS #2): the Core upload service.
-- Ghost Lounge QR on one phone: a room that serves views from a game held outside it (Core/Networker).
+- Avatars in the lobby and on players' phones (DECISIONS #38): waits for Core's join to carry the avatar (Networker).
+- Ghost Lounge QR on one phone: built after the live room service (Supabase) exists (DECISIONS #41).
 
 ## Questions for the product manager
 - Q: A custom card's photo on everyone's phones. | Options: host phone only (players see the plain face) / send a small copy to the holder's phone | Chose: host phone only for now: the photo stays on the phone that made it (DECISIONS #35 says photos never leave the room's phones; sending it through the room would pass it through the server)

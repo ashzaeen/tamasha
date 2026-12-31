@@ -176,6 +176,7 @@ export const s = {
   alive: { bn: 'যারা বেঁচে আছে', en: 'Still alive' },
   addMinute: { bn: '+১ মিনিট', en: '+1 min' },
   timeUp: { bn: 'সময় শেষ!', en: "Time's up!" },
+  sharePaper: { bn: 'পত্রিকাটা শেয়ার করো', en: 'Share the paper' },
   soundsTitle: { bn: 'সাউন্ড', en: 'Sounds' },
   nightSound: { bn: 'রাতের আবহ শব্দ', en: 'Night background sound' },
   nightSoundOn: { bn: 'শব্দ চালু', en: 'Sound on' },

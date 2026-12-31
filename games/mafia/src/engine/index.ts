@@ -61,7 +61,7 @@ function step(state: MafiaState, action: MafiaAction, ctx: EngineContext): Mafia
     case 'phone-mafia-pick':
       return phoneMafiaPick(state, action.from, action.target);
     case 'phone-peek':
-      return phonePeek(state, action.from, action.seconds, ctx);
+      return phonePeek(state, action.from, action.seconds, ctx, action.holding ?? true);
     case 'phone-mafia-guess':
       return phoneMafiaGuess(state, action.from, action.guess);
     case 'force-end-night': {

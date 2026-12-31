@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: blocked
-Now: every buildable item is done; the rest waits on decisions or other areas (see Blocked on). Checked again 2026-12-31 04:46 UTC: no new orders or rulings (DECISIONS still ends at #31, PM-ORDERS at #chat-2) unblock anything
+Now: every buildable item is done; the rest waits on decisions or other areas (see Blocked on). Checked again 2026-12-31 06:46 UTC: no new orders or rulings (DECISIONS still ends at #31, PM-ORDERS at #chat-2); this run closed the Little Girl peek leak
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -97,5 +97,5 @@ Now: every buildable item is done; the rest waits on decisions or other areas (s
 - I let `chat` take a channel kind ('jail' | 'medium') from a phone; sendChat resolves it to the sender's own channel (engine/chatKinds.test.ts). The player view never carries the jail channel key, which would name the Jailor.
 - I added an early-vote action `ready-to-vote` (engine/earlyVote.ts, tested): more than half of the living ready opens the vote; `voteReady` in every view (public, like raised hands); state.voteReady is kept per day.
 - I added `set-day-timer` (host phone sets when discussion ends; `dayEndsAt` in every view) so every phone shows the same clock.
-- Review fix: the Little Girl's warning chance now follows her total time held tonight (phonePeek: each hold adds the chance between the time already held and the new total), so many short holds are as risky as one long one (engine/agreement.test.ts). Still open for you: once she has peeked, her view keeps the live picks for the rest of the night; the phone hides them when she lets go, but a browser could read them. Gating livePicks on "holding now" needs a peek-end action. Shout if you want that.
+- Review fix: the Little Girl's warning chance now follows her total time held tonight (phonePeek: each hold adds the chance between the time already held and the new total), so many short holds are as risky as one long one (engine/agreement.test.ts). Closed 2026-12-31 (you are done, so I made it): `phone-peek` takes an optional `holding` (true on press, false on release; omitted = holding, so older saves keep working), stored as `choices.peek.holding`; her view carries livePicks only while she holds (engine/phones.test.ts). Shout if you want it shaped differently.
 - Resolved (2026-12-30 run check): every spec role is now built in the engine (LATER_ROLE_IDS is empty), so Party and Balanced presets from 13 players up deal normally; the earlier note about them being blocked no longer applies.

@@ -305,10 +305,10 @@ function Peek({ locale, view, name, send }: { locale: Locale; view: MafiaPlayerV
         onPressIn={() => {
           setHeld(Date.now());
           // The press itself counts as one second held, so a peek is never free (spec: the longer, the riskier).
-          send({ type: 'phone-peek', from: me, seconds: 1 }).catch(() => {});
+          send({ type: 'phone-peek', from: me, seconds: 1, holding: true }).catch(() => {});
         }}
         onPressOut={() => {
-          if (held !== null) send({ type: 'phone-peek', from: me, seconds: Math.max(0, Math.round((Date.now() - held) / 100) / 10 - 1) }).catch(() => {});
+          if (held !== null) send({ type: 'phone-peek', from: me, seconds: Math.max(0, Math.round((Date.now() - held) / 100) / 10 - 1), holding: false }).catch(() => {});
           setHeld(null);
         }}
         style={styles.back}

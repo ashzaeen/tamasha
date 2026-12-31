@@ -1,22 +1,22 @@
 {
-  "updatedAt": "2026-12-31T11:58:00Z",
+  "updatedAt": "2026-12-31T12:51:55Z",
   "author": "Manager",
-  "headline": "Players can now pick their avatar on the join page when they scan in (#38), and Murubbi Shune Felbe got sounds, selfies, picture sharing and a fuller TV screen.",
-  "summary": "In the last hour Networker shipped avatars on the join page, which also unblocks avatars in the Mafia lobby. Murubbi Screens built your rulings on sharing the line of the night as a picture (#34), selfies as player pictures on one phone (#35) and sounds with a host-only sound board (#36), and reworked the TV into two columns with the Nalish window; it is now walking the everyone's-phones game in the test room. Mafia already shares the morning paper as a picture. Home, both game engines and joining are built; what is left mostly waits on you: Supabase, the art style, billing for the Artist and launch content. Main is green.",
+  "headline": "Mafia now shows each player's chosen avatar in the lobby and on their phone (#38), and Mafia Screens has built everything it can until you decide the art style and Supabase is set up.",
+  "summary": "In the last hour Mafia Screens added join avatars to the Mafia lobby and players' phones, using the avatar people pick when they scan in. Mafia's rules (all 47 roles) are finished, and Mafia Screens now reports it is waiting on you: the role card art style, Supabase for the live room, and Core services. Murubbi Shune Felbe and Home are built and being polished. Main is green.",
   "highlights": [
+    "Mafia: players' chosen avatars show in the lobby and on their phones (DECISIONS #38).",
     "Core: players pick an optional avatar on the join page when they scan in (DECISIONS #38).",
     "Murubbi Shune Felbe: the TV shows the Nalish window and its countdown coil.",
     "Murubbi Shune Felbe: the TV uses two columns so the reveal and the scoreboard stay in view together.",
     "Murubbi Shune Felbe: a sound board for a host who only runs the game, plus sounds and twist entrances on every screen (DECISIONS #36).",
     "Murubbi Shune Felbe: selfies as player pictures when playing on one phone (DECISIONS #35).",
     "Murubbi Shune Felbe: share the line of the night as a picture (DECISIONS #34).",
-    "Mafia: share the morning paper as a picture (DECISIONS #34).",
     "Main is green (18 of 18 checks)."
   ],
   "risks": [
+    "Mafia Screens is now blocked: what is left needs the art style pick (DECISIONS #25), Supabase or Core services.",
     "The Supabase project does not exist yet, so everyone's-phones mode has only run in memory; Networker, the Ghost Lounge (#41) and custom card upload (#40) wait on it (see docs/supabase-setup.md).",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project.",
-    "Mafia role card art waits on your pick of one of the three sample styles (DECISIONS #25).",
     "Murubbi Shune Felbe needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
     "Sounds, file pickers, sharing and Home all need a try on a real Android phone, which needs a person."
   ],
@@ -27,8 +27,15 @@
       "question": "Should players be able to share a custom Mafia card by scanning a QR code?",
       "context": "Reading a QR needs the camera inside the app (a new dependency). Meanwhile cards are shared as a file through the phone's share sheet.",
       "options": [
-        {"label": "File sharing is enough", "description": "No new dependency; a long Bangla card is too dense for a reliable QR anyway.", "recommended": true},
-        {"label": "Add a QR scanner", "description": "Quicker in the room, but adds the camera dependency and may fail on long cards."}
+        {
+          "label": "File sharing is enough",
+          "description": "No new dependency; a long Bangla card is too dense for a reliable QR anyway.",
+          "recommended": true
+        },
+        {
+          "label": "Add a QR scanner",
+          "description": "Quicker in the room, but adds the camera dependency and may fail on long cards."
+        }
       ]
     },
     {
@@ -37,12 +44,40 @@
       "question": "Are the sounds made by code good enough for launch?",
       "context": "The alarm, ambient and reaction sounds are generated free-to-use clips. Any file can be swapped later without code changes.",
       "options": [
-        {"label": "Keep for now", "description": "Ships today; revisit after you hear them on a phone.", "recommended": true},
-        {"label": "Commission real sounds", "description": "Nicer feel, costs time or money; the licence goes in LICENCE.md."}
+        {
+          "label": "Keep for now",
+          "description": "Ships today; revisit after you hear them on a phone.",
+          "recommended": true
+        },
+        {
+          "label": "Commission real sounds",
+          "description": "Nicer feel, costs time or money; the licence goes in LICENCE.md."
+        }
+      ]
+    },
+    {
+      "id": "M19",
+      "askedBy": "Murubbi Screens, Mafia Screens",
+      "question": "When playing on everyone's phones, should selfies and custom-card photos be sent to other phones?",
+      "context": "Sending them passes through the room service, which may break 'selfies never leave the room's phones'. Meanwhile they show on one phone only.",
+      "options": [
+        {
+          "label": "One phone only",
+          "description": "Safest for privacy; players on their own phones see the drawn avatar or plain card face.",
+          "recommended": true
+        },
+        {
+          "label": "Each sees only their own",
+          "description": "Your selfie stays on your phone; others still see drawn avatars."
+        },
+        {
+          "label": "Send small copies, never stored",
+          "description": "Everyone sees the photos, but they pass through the room server."
+        }
       ]
     }
   ],
-  "nextId": 19,
+  "nextId": 20,
   "processedAnswers": [
     7
   ]

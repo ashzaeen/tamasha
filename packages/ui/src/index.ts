@@ -21,3 +21,4 @@ export * from './WallNotices';
 export * from './scene';
 export * from './files';
 export * from './photos';
+export * from './shareImage';

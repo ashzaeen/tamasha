@@ -50,8 +50,8 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Awards follow the Family friendly switch (DECISIONS #27 prop); awards on the end screen itself
 - [x] Host Notes (per player + auto night log) and Markers (Host screens)
 - [x] Sounds board and night ambient track (Host screens: Sounds; Table rulings: Night sound): board in host tools with a night sound switch; ambient loops on the host night screen, the narrated night and the phones host night
-- [ ] Ghost Lounge QR on the morning screen after a death; ghost view (public only / all cards) (Ghost Lounge) [needs joining API]
-- [ ] Shareable newspaper image (Drama: Morning newspaper)
+- [ ] Ghost Lounge QR on the morning screen after a death; ghost view (public only / all cards) (Ghost Lounge) [later: after the live room service exists, DECISIONS #41]
+- [x] Shareable newspaper image (Drama: Morning newspaper; DECISIONS #34): "Share the paper" draws the headline card as a picture for the system share sheet (`shareViewAsImage` in @tamasha/ui); hidden on the web
 - [x] 10-player deal and start within two minutes: measure and trim taps (Done when); "Same table again" skips to the PIN, time model test
 
 ## Phase 3: stage 2 (one phone, all roles, app narrator)
@@ -94,6 +94,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Disconnect pause for the player with a skip button after a short wait (Everyone's phones: Disconnects): host sees who the game is paused for during the deal and night; Skip after 30 s sends nobody (or Ready) for them
 - [x] Out-of-game reactions to the host with cooldown (Player screens): six reactions on a dead player's phone, a toast on the host phone, house rule "Reaction cooldown" 3/10/30 s (phones only)
 - [x] Reaction sounds on the host phone (one sound per reaction)
+- [ ] Lobby and phones show the avatar each player picked on the join page (DECISIONS #38) [needs Core's join avatar]
 
 ## Phase 5: stage 4 (app narrator on phones, chats, wills)
 

@@ -1,7 +1,7 @@
 import type { Locale, PlayerId } from '@tamasha/core';
-import { Key, minTap, radius, space, stroke, type } from '@tamasha/ui';
+import { imageShareSupported, Key, minTap, radius, shareViewAsImage, space, stroke, type } from '@tamasha/ui';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import { dayEndsAt, liveVoteView, ROLE_CATALOG, votingAllowedToday, voteReadyToday, type MafiaAction, type MafiaState, type RoleId } from '../engine';
 import { clock, dayMarks, morningNews, proxyFor, revealedCard, secondsLeft, unrevealedMayors, voteFacts } from '../flow/day';
 import { canSilentDay, isSilentDay, loadSheddingOn, silentDayRolls } from '../flow/loadShedding';
@@ -50,6 +50,7 @@ export function useNow(active: boolean): number {
  */
 export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly = true, resume, onPlace, narrated = false, phones = false }: DayScreenProps) {
   const [headline, setHeadline] = useState(resume?.headline ?? 0);
+  const paperRef = useRef<HostInstance>(null);
   // The discussion timer's end; kept across a resume (Saving and reconnecting).
   const [endsAt, setEndsAt] = useState<number | null>(resume?.endsAt ?? null);
   const dayNumber = game.phase.kind === 'day' ? game.phase.day : -1;
@@ -75,18 +76,22 @@ export function DayScreen({ locale, game, dispatch, onHostTools, familyFriendly 
       <View style={styles.screen}>
         <Text style={[type.label, styles.muted]}>{s.morning[locale]}</Text>
         <View style={styles.middle}>
-          <PaperCard>
-            <View style={styles.masthead}>
-              <Text style={[type.title, styles.ink]}>{MASTHEAD[locale]}</Text>
-              <Text style={[type.label, styles.ink]}>{`${s.edition[locale]} ${num(game.nightCount, locale)} · ${num(headline + 1, locale)}/${num(news.length, locale)}`}</Text>
-            </View>
-            <Text accessibilityRole="header" style={[type.title, styles.ink]}>
-              {headlineText(h, headline, game.nightCount, familyFriendly, locale)}
-            </Text>
-            {h.kind === 'death' && h.revealed && <Text style={[type.body, styles.ink]}>{`${s.wasCard[locale]} ${roleName(h.revealed)}`}</Text>}
-            {h.kind === 'death' && h.will && <Text style={[type.body, styles.ink]}>{`${s.willLabel[locale]}: “${h.will}”`}</Text>}
-          </PaperCard>
+          {/* Drawn whole for "Share the paper" (DECISIONS #34): public news only, on this phone. */}
+          <View ref={paperRef} collapsable={false}>
+            <PaperCard>
+              <View style={styles.masthead}>
+                <Text style={[type.title, styles.ink]}>{MASTHEAD[locale]}</Text>
+                <Text style={[type.label, styles.ink]}>{`${s.edition[locale]} ${num(game.nightCount, locale)} · ${num(headline + 1, locale)}/${num(news.length, locale)}`}</Text>
+              </View>
+              <Text accessibilityRole="header" style={[type.title, styles.ink]}>
+                {headlineText(h, headline, game.nightCount, familyFriendly, locale)}
+              </Text>
+              {h.kind === 'death' && h.revealed && <Text style={[type.body, styles.ink]}>{`${s.wasCard[locale]} ${roleName(h.revealed)}`}</Text>}
+              {h.kind === 'death' && h.will && <Text style={[type.body, styles.ink]}>{`${s.willLabel[locale]}: “${h.will}”`}</Text>}
+            </PaperCard>
+          </View>
         </View>
+        {imageShareSupported && <Key label={s.sharePaper[locale]} variant="quiet" onPress={() => shareViewAsImage(paperRef, { dialogTitle: MASTHEAD[locale] }).catch(() => {})} />}
         <Key label={last ? s.toDay[locale] : s.nextHeadline[locale]} onPress={() => setHeadline(headline + 1)} />
       </View>
     );

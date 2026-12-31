@@ -64,11 +64,12 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 
 ## Phase 5: finish
 - [x] Shareable top answer: a share card on the end screen (names off by default) and a Share key sending the line as text
-- [ ] Share as an image: capture the share card (needs react-native-view-shot and expo-sharing in the app)
+- [x] Share as an image (DECISIONS #34): the end screen's Share key sends the share card as a picture through `shareViewAsImage`; the web and a failed capture fall back to the text line
 - [x] Avatars on one phone: drawn `Avatar` and `AvatarButton` in `@tamasha/ui` (12 everyday things, no faces), tap-to-cycle at setup (no two the same), remembered per name with saved groups, shown on the scoreboards and beside the writer's stamp
 - [x] Avatars on everyone's phones: additive engine action `setAvatar` (public, no two the same), an avatar key in each phone's corner, on the TV and every scoreboard; one phone feeds the setup avatars through the same action
-- [ ] Avatar on the join page itself, before the game starts (the join page is Core's; needs the join to carry an avatar)
-- [ ] Selfies (on the phones only, deleted after the game, never on the share card): needs a camera library in the app (expo-image-picker or expo-camera)
-- [ ] Sound board for the host-only game master
+- [ ] Avatar on the join page itself (DECISIONS #38): waits for Core's join to carry the avatar (Networker); then feed it through `setAvatar` when the game starts
+- [ ] Selfies (DECISIONS #35): on one phone, take or pick a selfie per player at setup with `pickPhoto`, shown in place of the drawn avatar, deleted after the game, never on the share card or sent to other phones
+- [ ] Sounds (DECISIONS #36): twist entrances, time-up, the Nalish shout, the result, through `playSound`; respects the app's sound switch
+- [ ] Sound board for the host-only game master (DECISIONS #36)
 - [x] Polish pass: motion, reduced motion, both languages on every screen. One phone walked to "Game over" in a browser in both languages (setup, hold-to-see turn with a two-finger card tap, reveal, pick, Nalish, result, end with best answers, share card and dare). Fixed: the read-aloud cue on the reveal now reads at key size; the loser's dare choices are answer cards (they were one-line 12px chips that cut off long dares)
-- [ ] Polish pass on everyone's phones: walk the player phone, Murubbi phone and TV in a browser in both languages (needs a live room or the in-memory room wired into a dev page)
+- [ ] Polish pass on everyone's phones: walk the player phone, Murubbi phone and TV in a browser in both languages (the dev test room from DECISIONS #39 now exists)

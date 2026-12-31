@@ -1,5 +1,7 @@
 import type { Locale, PlayerId } from '@tamasha/core';
-import { colors, Key, ScoreBoard, SKY_SIZE, space, Stamp, type } from '@tamasha/ui';
+import { colors, imageShareSupported, Key, ScoreBoard, shareViewAsImage, SKY_SIZE, space, Stamp, type } from '@tamasha/ui';
+import { useRef } from 'react';
+import type { HostInstance } from 'react-native';
 import { Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useAvatarOf } from '../ui/avatars';
 import { copy, joinNames, num } from '../copy';
@@ -32,6 +34,7 @@ export interface EndStageProps {
 export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, darePicker, keys = true }: EndStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const avatarOf = useAvatarOf();
+  const shareRef = useRef<HostInstance>(null);
   const { width } = useWindowDimensions();
   // The winner's stamp hangs in the sky; everything to read starts on the wall below it.
   const skyRoom = (width * SKY_SIZE.height) / SKY_SIZE.width - space[6] - space[4];
@@ -109,7 +112,10 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, dar
 
       {end.shareImage ? (
         <View style={styles.block}>
-          <ShareCard locale={locale} promptText={end.shareImage.promptText} text={end.shareImage.text} writerName={end.shareImage.writerName} />
+          {/* DECISIONS #34: the card goes out as a picture; the padded wall behind it keeps the drop inside the image. */}
+          <View ref={shareRef} collapsable={false} style={styles.shot}>
+            <ShareCard locale={locale} promptText={end.shareImage.promptText} text={end.shareImage.text} writerName={end.shareImage.writerName} />
+          </View>
           {keys ? (
             <Key
               label={L(copy.shareKey)}
@@ -118,7 +124,12 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, dar
                 const img = end.shareImage;
                 if (!img) return;
                 const by = img.writerName ? ` (${L(copy.shareBy(img.writerName))})` : '';
-                void Share.share({ message: `${filledLine(img.promptText, img.text)}${by}\n${L(copy.shareFooter)}` }).catch(() => undefined);
+                const asText = () => void Share.share({ message: `${filledLine(img.promptText, img.text)}${by}\n${L(copy.shareFooter)}` }).catch(() => undefined);
+                // A picture where the phone can draw one; the web (and a failed capture) shares the line as text.
+                if (!imageShareSupported) return asText();
+                void shareViewAsImage(shareRef, { dialogTitle: L(copy.shareHead) }).then((r) => {
+                  if (r !== 'shared') asText();
+                });
               }}
             />
           ) : null}
@@ -155,6 +166,7 @@ const styles = StyleSheet.create({
   sky: { justifyContent: 'flex-start' },
   stamp: { marginVertical: space[4] },
   block: { gap: space[3] },
+  shot: { backgroundColor: c.wall, padding: space[3] },
   head: { ...type.title, color: c.marigold },
   title: { gap: space[1] },
   titleName: { ...type.title, color: c.paper },

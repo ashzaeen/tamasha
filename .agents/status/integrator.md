@@ -1,8 +1,10 @@
 # Integrator
 Status: working
-Now: 2026-12-31 03:55 UTC: main green (18/18 tasks) at 631b690; nothing to merge (no branch has commits off main); 121 questions in docs/OPEN-QUESTIONS.md, 112 open, 9 answered (DECISIONS #3, #25-31).
+Now: 2026-12-31 05:55 UTC: main green (18/18 tasks) at 735604e; nothing to merge (no branch has commits off main); 121 questions in docs/OPEN-QUESTIONS.md, 112 open, 9 answered (DECISIONS #3, #25-31).
 
 ## Progress
+- [x] Run 2026-12-31 05:55: main green at 735604e, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Only changes since the last run are status rechecks (Mafia Screens, Murubbi Screens, still blocked) and manager briefings
+- [x] docs/OPEN-QUESTIONS.md: no new questions. No new DECISIONS since #31
 - [x] Run 2026-12-31 03:55: main green at 631b690, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Only change since the last run is a Mafia Screens status recheck (still blocked)
 - [x] docs/OPEN-QUESTIONS.md: no new questions. No new DECISIONS since #31
 - [x] Run 2026-12-31 01:55: main green at 5323608, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Since the last run Murubbi Screens merged same-room Play again on everyone's phones (uses Core's existing `HostRoom.restart`, no Core edits)

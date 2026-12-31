@@ -42,6 +42,7 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, dar
   if (!end) return null;
   const name = (id: PlayerId | 'aunty') => (id === 'aunty' ? L(copy.aunty) : nameIn(table, id));
   const winners = joinNames(end.winnerIds.map(name), locale);
+  const shared = end.winnerIds.length > 1;
   const picker = end.winnerIds[0];
   const canPick = darePicker === undefined || (darePicker !== null && end.winnerIds.includes(darePicker));
   const dare = end.loserDare;
@@ -60,7 +61,15 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, dar
       }
     >
       <View style={[styles.sky, { minHeight: skyRoom }]}>
-        <Stamp text={L(copy.winnerIs(winners))} tone="cleared" size="large" rotate={-3} style={styles.stamp} />
+        {/* The stamp is one line: a shared win stamps a short word and names everyone below it. */}
+        {shared ? (
+          <>
+            <Stamp text={L(copy.sharedWin)} tone="cleared" size="large" rotate={-3} style={styles.stamp} />
+            <Text style={styles.titleName}>{L(copy.winnersAre(winners))}</Text>
+          </>
+        ) : (
+          <Stamp text={L(copy.winnerIs(winners))} tone="cleared" size={L(copy.winnerIs(winners)).length > STAMP_LARGE_CHARS ? 'normal' : 'large'} rotate={-3} style={styles.stamp} />
+        )}
       </View>
 
       <ScoreBoard
@@ -161,6 +170,9 @@ export function EndStage({ locale, table, onChooseDare, onPlayAgain, onExit, dar
     </Stage>
   );
 }
+
+/** Past this many characters a large stamp runs off a phone, so it stamps at the normal size. */
+const STAMP_LARGE_CHARS = 14;
 
 const styles = StyleSheet.create({
   sky: { justifyContent: 'flex-start' },

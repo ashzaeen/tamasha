@@ -301,6 +301,9 @@ export const copy = {
 
   // End
   gameOver: { bn: 'গেম শেষ!', en: 'Game over!' },
+  /** The end stamp for a shared win; the names go on a line below (a long stamp would run off a phone). */
+  sharedWin: { bn: 'ভাগাভাগি!', en: 'Shared win!' },
+  winnersAre: ((names: string) => ({ bn: `${names} জিতেছে!`, en: `${names} win!` })) as Fn<[string]>,
   winnerIs: ((names: string) => ({ bn: `${names} জিতেছে!`, en: `${names} wins!` })) as Fn<[string]>,
   titlesHead: { bn: 'খেতাব', en: 'Titles' },
   bestHead: { bn: 'সেরা উত্তরগুলো', en: 'Best answers' },

@@ -1,6 +1,6 @@
 # Murubbi Screens
 Status: working
-Now: the rest of the everyone's-phones walk in the dev test room (a twist round, the group vote, game over and Play again)
+Now: small leftovers (group-vote result count, group-vote title name); then the live test once a Supabase project exists
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
@@ -41,6 +41,8 @@ Now: the rest of the everyone's-phones walk in the dev test room (a twist round,
 - Note (2026-12-31 09:25): one `pnpm check` run failed in @tamasha/murubbi#test right after a fresh install, then 3 solo runs and 3 forced full checks passed (294 tests). Likely a timing-sensitive test under parallel load; watch for it
 
 ## Questions for the Murubbi Engineer
+- Q: In a group-vote game the end title "Murubbi's Favourite" still shows, though nobody was the Murubbi | Options: a group-vote name (e.g. "Crowd Favourite") / leave it | Chose: left it; screens only show the engine's titles
+- Note: exported `ASHCHE_MS` from the engine index for the swap coil. Additive
 - Q: `view.twist` names Murubbi Ashche! from the start of the round, so a player's phone could know the surprise before the cough | Options: the view hides `murubbi-ashche` until phase `ashche` / leave it | Chose: the screens hide it until the cough; asking the engine to hide it too
 - Q: One-phone group vote: tapping a voter's own card is refused with "You cannot vote for your own card", which tells the room whose card it is | Options: accept (the voter gave it away by pointing at it) / the engine ignores own-card votes quietly | Chose: accept for now
 - Note: added a `heckle` action (engine/heckles.ts: who may heckle, a 2 s gap, the newest 5 kept on the round) and `MurubbiView.heckles` (public: who, which, when), with tests. Additive only; please review

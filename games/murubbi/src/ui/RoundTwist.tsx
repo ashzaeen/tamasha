@@ -5,6 +5,9 @@ import { TWISTS, type MurubbiView } from '../engine';
 import { entranceKey } from '../flow/cues';
 import { TwistEntrance } from './TwistEntrance';
 
+/** Murubbi Ashche!'s burst, short enough to leave most of the 5-second swap. */
+export const ASHCHE_ENTRANCE_MS = 1000;
+
 /**
  * Spec, "Tutorial and twist entrances": the 2-second takeover "on the TV and
  * phones" for everyone's phones. These screens never wait for a tap: the
@@ -26,6 +29,8 @@ export function RoundTwist({ locale, view }: { locale: Locale; view: MurubbiView
       gotIt={copy.gotIt[locale]}
       onDone={() => setDone(key)}
       sound={info.id === 'murubbi-ashche' ? null : 'sting'}
+      // The innocent swap has 5 seconds: the burst takes one, and a tap clears it sooner.
+      {...(info.id === 'murubbi-ashche' ? { durationMs: ASHCHE_ENTRANCE_MS } : {})}
     />
   );
 }

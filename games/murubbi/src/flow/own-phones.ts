@@ -48,6 +48,17 @@ export function canStartNext(view: MurubbiView, me: PlayerId): boolean {
 }
 
 /**
+ * Spec, "Each round" step 4: the Murubbi taps through the answers. With a
+ * group vote there is no Murubbi, so anyone playing may show the next one
+ * (the engine lets any player in the round reveal).
+ */
+export function canReveal(view: MurubbiView, me: PlayerId): boolean {
+  if (view.phase !== 'reveal' || view.paused) return false;
+  if (view.murubbiId !== null) return view.murubbiId === me;
+  return view.players.some((p) => p.id === me && p.status === 'active');
+}
+
+/**
  * Spec, "Screen flow (own phones)", Waiting: whether this phone shows the
  * heckle keys. Mirrors the engine rule: only someone with nothing left to do.
  */

@@ -189,6 +189,9 @@ export const copy = {
 
   // Reveal and pick
   handBack: ((name: string) => ({ bn: `ফোনটা মুরুব্বি ${name} কে দাও`, en: `Give the phone to Murubbi ${name}` })) as Fn<[string]>,
+  /** Own phones: nobody hands a phone over; the Murubbi reads from their own. */
+  allInYou: { bn: 'সব উত্তর এসেছে। এবার একটা একটা করে তুমি পড়ো।', en: 'All in. You read them out, one by one.' },
+  allInWait: ((name: string) => ({ bn: `সব উত্তর এসেছে। ${name} এবার একটা একটা করে পড়বে।`, en: `All in. ${name} reads them out, one by one.` })) as Fn<[string]>,
   answersIn: ((n: number) => ({ bn: `${num(n, 'bn')}টা উত্তর এসেছে। নাম নাই, শুধু কাণ্ড।`, en: `${n} answers in. No names, just chaos.` })) as Fn<[number]>,
   showNext: { bn: 'পরেরটা দেখাও', en: 'Show the next one' },
   showFirst: { bn: 'প্রথমটা দেখাও', en: 'Show the first one' },
@@ -222,6 +225,8 @@ export const copy = {
   voteClose: { bn: 'ভোট শেষ', en: 'Close voting' },
   voteSkip: { bn: 'ও ভোট দেয়নি', en: "They didn't vote" },
   votesTag: ((n: number) => ({ bn: `${num(n, 'bn')} ভোট`, en: n === 1 ? '1 vote' : `${n} votes` })) as Fn<[number]>,
+  /** Group vote: nobody is the Murubbi, so nobody looks away. */
+  groupPlay: { bn: 'এই গেমে মুরুব্বি নাই। সবচেয়ে মজারটা দাও, পরে সবাই ভোট দেবে।', en: 'No Murubbi this game. Play your funniest; everyone votes after.' },
   groupJudge: { bn: 'সবাই বিচারক', en: 'Everyone judges' },
 
   // Twists
@@ -287,7 +292,7 @@ export const copy = {
   nalishWrong: ((by: string) => ({ bn: `${by} এর নালিশ ভুল। মিথ্যা মামলা।`, en: `${by} got it wrong. False case.` })) as Fn<[string]>,
   noWinner: { bn: 'এই রাউন্ডে কেউ জিতল না।', en: 'Nobody won this round.' },
   scores: { bn: 'স্কোর', en: 'Score' },
-  scoreRow: ((name: string, n: number) => ({ bn: `${name}, ${num(n, 'bn')} পয়েন্ট`, en: `${name}, ${n} points` })) as Fn<[string, number]>,
+  scoreRow: ((name: string, n: number) => ({ bn: `${name}, ${num(n, 'bn')} পয়েন্ট`, en: `${name}, ${n} ${n === 1 || n === -1 ? 'point' : 'points'}` })) as Fn<[string, number]>,
   nextMurubbi: ((name: string) => ({ bn: `পরের মুরুব্বি ${name}। শুরু করো।`, en: `${name} judges next. Tap to start.` })) as Fn<[string]>,
   nextRound: ((name: string) => ({ bn: `${name}, শুরু করো`, en: `${name}, start` })) as Fn<[string]>,
   nextRoundPlain: { bn: 'পরের রাউন্ড', en: 'Next round' },
@@ -296,6 +301,9 @@ export const copy = {
 
   // End
   gameOver: { bn: 'গেম শেষ!', en: 'Game over!' },
+  /** The end stamp for a shared win; the names go on a line below (a long stamp would run off a phone). */
+  sharedWin: { bn: 'ভাগাভাগি!', en: 'Shared win!' },
+  winnersAre: ((names: string) => ({ bn: `${names} জিতেছে!`, en: `${names} win!` })) as Fn<[string]>,
   winnerIs: ((names: string) => ({ bn: `${names} জিতেছে!`, en: `${names} wins!` })) as Fn<[string]>,
   titlesHead: { bn: 'খেতাব', en: 'Titles' },
   bestHead: { bn: 'সেরা উত্তরগুলো', en: 'Best answers' },

@@ -58,6 +58,8 @@ export function TurnStage({ locale, table, mine, turn, now, totalSeconds, corner
 
   const name = nameIn(table, turn);
   const murubbi = nameIn(table, table.murubbiId);
+  // Group vote (spec, "Settings and defaults", Judging): there is no Murubbi.
+  const group = table.murubbiId === null;
   const blanks = prompt.blanks;
   const full = plays.length >= blanks;
   const left = secondsLeft(table.deadline, now);
@@ -90,7 +92,7 @@ export function TurnStage({ locale, table, mine, turn, now, totalSeconds, corner
 
   return (
     <Stage
-      eyebrow={`${roundLabel(table, locale)} · ${L(copy.murubbiIs(murubbi))}`}
+      eyebrow={`${roundLabel(table, locale)} · ${group ? L(copy.groupJudge) : L(copy.murubbiIs(murubbi))}`}
       corner={corner}
       footer={
         <>
@@ -116,7 +118,7 @@ export function TurnStage({ locale, table, mine, turn, now, totalSeconds, corner
     >
       <View style={styles.topRow}>
         <Text style={styles.look} accessibilityLiveRegion="polite">
-          {headline ?? L(copy.lookAway(murubbi))}
+          {headline ?? (group ? L(copy.groupPlay) : L(copy.lookAway(murubbi)))}
         </Text>
         {left !== null && totalSeconds ? (
           <CoilTimer

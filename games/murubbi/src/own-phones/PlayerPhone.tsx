@@ -4,10 +4,10 @@ import { isAvatarId } from '@tamasha/ui/src/lib/avatar';
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { copy, joinNames, num, roundLabel } from '../copy';
-import type { MurubbiAction, MurubbiView } from '../engine';
+import { ASHCHE_MS, type MurubbiAction, type MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
 import { cycleAvatar } from '../flow/memory';
-import { canHeckle, canStartNext } from '../flow/own-phones';
+import { canHeckle, canReveal, canStartNext } from '../flow/own-phones';
 import { EndStage } from '../one-phone/EndStage';
 import { JudgeStage } from '../one-phone/JudgeStage';
 import { NalishStage } from '../one-phone/NalishStage';
@@ -90,7 +90,9 @@ export function PlayerPhone({ locale, view, me, send, corner: extra, endKeys, so
       {extra}
     </View>
   );
-  const total = useTotalSeconds(view.phase === 'submitting' ? view.deadline : null, now);
+  const answerTotal = useTotalSeconds(view.phase === 'submitting' ? view.deadline : null, now);
+  // Murubbi Ashche!: the 5-second innocent swap runs on the same coil.
+  const total = view.phase === 'ashche' ? ASHCHE_MS / 1000 : answerTotal;
   const you = view.you;
   const eyebrow = roundLabel(view, locale);
   const key = `${view.roundNumber}`;
@@ -111,7 +113,7 @@ export function PlayerPhone({ locale, view, me, send, corner: extra, endKeys, so
       body = (
         <Stage eyebrow={eyebrow} corner={corner}>
           <Text style={styles.big}>
-            {you?.isMurubbi ? L(copy.youAreMurubbi) : you?.answer ? L(copy.answerIn) : sittingOut ? L(copy.lateJoined) : L(copy.murubbiIs(nameIn(view, view.murubbiId)))}
+            {you?.isMurubbi ? L(copy.youAreMurubbi) : you?.answer ? L(copy.answerIn) : sittingOut ? L(copy.lateJoined) : view.murubbiId ? L(copy.murubbiIs(nameIn(view, view.murubbiId))) : L(copy.groupJudge)}
           </Text>
           {view.prompt ? <PromptCard text={view.prompt.text} {...(you?.answer ? { fill: you.answer } : {})} size="big" /> : null}
           {view.pending.length > 0 ? (
@@ -149,7 +151,8 @@ export function PlayerPhone({ locale, view, me, send, corner: extra, endKeys, so
         judge={view}
         now={now}
         corner={corner}
-        readOnly={view.murubbiId !== me}
+        readOnly={view.phase === 'reveal' ? !canReveal(view, me) : view.murubbiId !== me}
+        ownPhones
         extra={heckleKeys}
         onRevealNext={() => go({ type: 'revealNext', by: me })}
         onPick={(answerId) => go({ type: 'pick', playerId: me, answerId })}

@@ -2,7 +2,7 @@ import { createRng, playerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
 import { makeSettings, murubbiEngine } from '../engine';
 import { roster } from '../engine/test-kit';
-import { authorizeFor, carryAvatars, nextGameSettings, tickDue } from './own-phones';
+import { authorizeFor, canReveal, carryAvatars, nextGameSettings, tickDue } from './own-phones';
 
 const host = playerId('host');
 const ana = playerId('ana');
@@ -82,5 +82,34 @@ describe('own phones: play again in the same room', () => {
     const after = acts.reduce((s, a) => murubbiEngine.reduce(s, a, { rng: createRng(2), now: 3000 }), next);
     expect(carryAvatars(prev, after)).toEqual([]);
     expect(carryAvatars(null, next)).toEqual([]);
+  });
+});
+
+// Spec, "Each round" step 4 and "Settings and defaults" (Judging: group vote).
+describe('own phones: who gets the key to show the next answer', () => {
+  const ctx = () => ({ rng: createRng(5), now: 1_000 });
+  const toReveal = (judging: 'murubbi' | 'group-vote') => {
+    let s = murubbiEngine.setup(makeSettings({ deckLanguage: 'en', mode: 'own-phones', judging }), roster(4), ctx());
+    for (const p of s.players) {
+      if (p.id === s.round?.murubbiId) continue;
+      s = murubbiEngine.reduce(s, { type: 'submit', playerId: p.id, plays: Array.from({ length: s.round!.prompt.blanks }, (_, i) => ({ card: p.hand[i]!.id })) }, ctx());
+    }
+    expect(s.phase).toBe('reveal');
+    return s;
+  };
+
+  it('only the Murubbi, when there is one', () => {
+    const s = toReveal('murubbi');
+    for (const p of s.players) {
+      expect(canReveal(murubbiEngine.view(s, { kind: 'player', playerId: p.id }), p.id)).toBe(p.id === s.round?.murubbiId);
+    }
+  });
+
+  it('anyone playing with a group vote, and the engine accepts it, so the game never stalls', () => {
+    const s = toReveal('group-vote');
+    const [a] = s.players;
+    expect(s.players.every((p) => canReveal(murubbiEngine.view(s, { kind: 'player', playerId: p.id }), p.id))).toBe(true);
+    const next = murubbiEngine.reduce(s, { type: 'revealNext', by: a!.id }, ctx());
+    expect(next.round?.revealed).toBe(1);
   });
 });

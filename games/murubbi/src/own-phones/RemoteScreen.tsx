@@ -8,6 +8,7 @@ import type { MurubbiAction, MurubbiView } from '../engine';
 import { nameIn } from '../flow/game';
 import { AnswerCard, PromptCard } from '../ui/Cards';
 import { Stage } from '../ui/Stage';
+import { EndStage } from '../one-phone/EndStage';
 import { HeckleFeed } from '../ui/Heckles';
 import { RoundTwist } from '../ui/RoundTwist';
 import { useCues } from '../ui/useCues';
@@ -34,7 +35,12 @@ function TvRoot({ locale, view: v, invite }: { locale: RemoteScreenProps['locale
   return (
     <View style={styles.fill}>
       <AvatarsFromView players={v.players}>
-        <TvScreen locale={locale} view={v} {...(invite ? { invite } : {})} />
+        {v.phase === 'over' ? (
+          // Spec, "Ending and edge cases": the TV shows the end screen too (winner, titles, best answers, the dare once picked).
+          <EndStage locale={locale} table={v} darePicker={null} keys={false} onChooseDare={() => {}} onPlayAgain={() => {}} onExit={() => {}} />
+        ) : (
+          <TvScreen locale={locale} view={v} {...(invite ? { invite } : {})} />
+        )}
       </AvatarsFromView>
       <HeckleFeed locale={locale} view={v} />
       <RoundTwist locale={locale} view={v} />

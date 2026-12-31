@@ -22,6 +22,8 @@ export interface JudgeStageProps {
   readOnly?: boolean;
   /** Own phones: anything under the answers for a waiting player (the heckle keys). */
   extra?: ReactNode;
+  /** Own phones: the Murubbi has their own phone, so nobody hands one back. */
+  ownPhones?: boolean;
 }
 
 /**
@@ -29,7 +31,7 @@ export interface JudgeStageProps {
  * goes back to the Murubbi, who taps through the answers one by one, then
  * picks a winner. After 30 seconds a heckle plays; the pick is never forced.
  */
-export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick, readOnly = false, extra }: JudgeStageProps) {
+export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick, readOnly = false, extra, ownPhones = false }: JudgeStageProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
   const [chosen, setChosen] = useState<string | null>(null);
   const group = judge.murubbiId === null;
@@ -51,7 +53,7 @@ export function JudgeStage({ locale, judge, now, corner, onRevealNext, onPick, r
           // The last player hands the phone back before anything shows.
           <>
             <Text accessibilityRole="header" style={styles.big}>
-              {group ? L(copy.groupGather) : L(copy.handBack(murubbi))}
+              {group ? L(copy.groupGather) : !ownPhones ? L(copy.handBack(murubbi)) : readOnly ? L(copy.allInWait(murubbi)) : L(copy.allInYou)}
             </Text>
             <Text style={styles.muted}>{L(copy.answersIn(judge.answerCount))}</Text>
           </>

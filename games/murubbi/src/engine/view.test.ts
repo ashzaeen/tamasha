@@ -306,3 +306,19 @@ describe('End screen', () => {
     expect(g.view('public').end?.bestAnswers?.length).toBeGreaterThanOrEqual(lines);
   });
 });
+
+describe('Hidden information: Murubbi Ashche! stays a surprise', () => {
+  it('Surprise twists: no player phone or TV learns Murubbi Ashche! before the cough; the host does', () => {
+    const g = new Game({ gameEnd: { kind: 'endless' } }, 4);
+    g.do({ type: 'fireTwist', twist: 'murubbi-ashche' });
+    expect(g.state.phase).toBe('submitting');
+    for (const who of everyone(g)) {
+      const v = g.view(who);
+      if (who === 'host') expect(v.twist?.id).toBe('murubbi-ashche');
+      else expect(v.twist).toBeNull();
+    }
+    for (const id of g.answerers) g.submitFor(id);
+    expect(g.state.phase).toBe('ashche');
+    for (const who of everyone(g)) expect(g.view(who).twist?.id).toBe('murubbi-ashche');
+  });
+});

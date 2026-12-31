@@ -1,6 +1,6 @@
 # Murubbi Screens
 Status: blocked
-Now: idle. Every item left needs a PM call (rechecked 2026-12-31 07:25: no new DECISIONS or PM orders since #31): a Supabase project for the live test; react-native-view-shot + expo-sharing for share as an image; a Core join that carries an avatar; expo-image-picker for selfies; audio assets + expo-audio for the sound board; a dev room page in apps/mobile (or the live room) for the everyone's-phones polish walk. See Questions
+Now: idle. Every item left needs a PM call (rechecked 2026-12-31 09:25: no new DECISIONS or PM orders since #31): a Supabase project for the live test; react-native-view-shot + expo-sharing for share as an image; a Core join that carries an avatar; expo-image-picker for selfies; audio assets + expo-audio for the sound board; a dev room page in apps/mobile (or the live room) for the everyone's-phones polish walk. See Questions
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
@@ -37,6 +37,8 @@ Now: idle. Every item left needs a PM call (rechecked 2026-12-31 07:25: no new D
 - Q: The everyone's-phones polish walk needs the host phone, player phones and the TV in a browser, but there is no Supabase project yet | Options: a dev-only page in apps/mobile (`dev/room`) that runs the game over Core's MemoryHub, several phones side by side (app shell change) / wait for the live project | Chose: wait (the app shell is Core); the in-memory room tests already prove each phone gets only its own view
 
 - Q: Play again on everyone's phones: same room or a fresh room? | Options: same room, ask the deck language again / back to setup and everyone rescans | Chose: same room (deck language is "chosen before every game"); "New setup (everyone scans again)" stays in the same sheet
+
+- Note (2026-12-31 09:25): one `pnpm check` run failed in @tamasha/murubbi#test right after a fresh install, then 3 solo runs and 3 forced full checks passed (294 tests). Likely a timing-sensitive test under parallel load; watch for it
 
 ## Questions for the Murubbi Engineer
 - Q: One-phone group vote: tapping a voter's own card is refused with "You cannot vote for your own card", which tells the room whose card it is | Options: accept (the voter gave it away by pointing at it) / the engine ignores own-card votes quietly | Chose: accept for now

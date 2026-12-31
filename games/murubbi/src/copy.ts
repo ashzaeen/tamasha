@@ -282,6 +282,11 @@ export const copy = {
   dareFor: ((losers: string, winner: string) => ({ bn: `${losers} এর জন্য। ${winner} বাছবে।`, en: `For ${losers}. ${winner} picks.` })) as Fn<[string, string]>,
   dareChosen: { bn: 'এইটাই করতে হবে:', en: 'The dare is:' },
   playAgain: { bn: 'আবার গেম', en: 'Play again' },
+  againTitle: { bn: 'একই রুম, নতুন গেম', en: 'Same room, new game' },
+  againDeck: { bn: 'এবার কোন ভাষার ডেক? সবাই যেখানে আছে সেখানেই থাকবে।', en: 'Which deck this time? Everyone stays in the room.' },
+  againBangla: { bn: 'বাংলা ডেক', en: 'Bangla deck' },
+  againEnglish: { bn: 'ইংরেজি ডেক', en: 'English deck' },
+  againSetup: { bn: 'নতুন সেটআপ (সবাই আবার স্ক্যান করবে)', en: 'New setup (everyone scans again)' },
   home: { bn: 'বাড়ি যাও', en: 'Home' },
 
   // Pause and leave

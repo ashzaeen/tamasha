@@ -1,5 +1,5 @@
-import type { PlayerId } from '@tamasha/core';
-import type { MurubbiAction, MurubbiView } from '../engine';
+import type { Locale, PlayerId } from '@tamasha/core';
+import { mergeSettings, type DeepPartial, type MurubbiAction, type MurubbiSettings, type MurubbiState, type MurubbiView } from '../engine';
 
 /** Actions a player's own phone may send, always about themselves. Everything else is the game master's. */
 const PLAYER_ACTIONS = new Set<MurubbiAction['type']>([
@@ -66,4 +66,25 @@ export function canHeckle(view: MurubbiView, me: PlayerId): boolean {
     default:
       return false;
   }
+}
+
+/**
+ * Play again in the same room: the next game keeps this game's settings, with
+ * any change saved for the next round, and only the deck language is asked
+ * again (spec, "Settings": deck language is "chosen before every game").
+ */
+export function nextGameSettings(prev: MurubbiState | null, fallback: MurubbiSettings, deckLanguage: Locale): MurubbiSettings {
+  const base = prev ? mergeSettings(prev.settings, (prev.pendingSettings ?? {}) as DeepPartial<MurubbiSettings>) : fallback;
+  return { ...base, deckLanguage };
+}
+
+/** Avatars are cosmetic and public: the host phone puts each player's back on after a same-room restart. */
+export function carryAvatars(prev: MurubbiState | null, next: MurubbiState | null): MurubbiAction[] {
+  if (!prev || !next) return [];
+  const out: MurubbiAction[] = [];
+  for (const p of next.players) {
+    const was = prev.players.find((o) => o.id === p.id)?.avatar;
+    if (was && p.avatar !== was) out.push({ type: 'setAvatar', playerId: p.id, avatar: was });
+  }
+  return out;
 }

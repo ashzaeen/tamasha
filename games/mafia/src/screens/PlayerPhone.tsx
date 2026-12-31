@@ -11,7 +11,7 @@ import { REACTION_FACES } from '../lines/reactions';
 import { REACTIONS, WILL_MAX } from '../engine';
 import { num, s } from '../strings';
 import { Knows } from './DealScreen';
-import { c, PaperCard } from './parts';
+import { c, PaperCard, PlayerAvatar } from './parts';
 import { RoleCard } from './RoleCard';
 import { ChatPanel } from './ChatPanel';
 import { clockText, useNow } from './DayScreen';
@@ -204,6 +204,7 @@ export function PlayerPhone({ locale, view, send }: { locale: Locale; view: Mafi
       <View style={styles.grid}>
         {aliveList(view).map((p) => (
           <View key={p.id} style={styles.chipStatic}>
+            <PlayerAvatar avatar={p.avatar} />
             <Text style={[type.body, styles.paper]}>{p.name}</Text>
           </View>
         ))}
@@ -250,6 +251,7 @@ function TableScreen({ locale, view }: { locale: Locale; view: MafiaPublicView }
       <View style={styles.grid}>
         {view.players.map((p) => (
           <View key={p.id} style={[styles.chipStatic, !p.alive && styles.gone]}>
+            <PlayerAvatar avatar={p.avatar} />
             <Text style={[type.body, styles.paper]}>{`${p.name}${view.liveCounts[p.id] ? ` · ${num(view.liveCounts[p.id]!, locale)}` : ''}`}</Text>
           </View>
         ))}
@@ -402,6 +404,6 @@ const styles = StyleSheet.create({
   ink: { color: c.ink },
   hold: { minHeight: minTap * 2 },
   back: { minHeight: minTap * 2, borderRadius: radius.card, borderWidth: stroke.control, borderColor: c.ink, backgroundColor: c.tin, alignItems: 'center', justifyContent: 'center', padding: space[3] },
-  chipStatic: { minHeight: minTap, paddingHorizontal: space[3], borderRadius: radius.round, borderWidth: stroke.detail, borderColor: c.paper, justifyContent: 'center' },
+  chipStatic: { minHeight: minTap, paddingHorizontal: space[3], borderRadius: radius.round, borderWidth: stroke.detail, borderColor: c.paper, flexDirection: 'row', alignItems: 'center', gap: space[2] },
   gone: { opacity: 0.5, borderStyle: 'dashed' },
 });

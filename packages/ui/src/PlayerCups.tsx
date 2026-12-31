@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Ellipse, Path } from 'react-native-svg';
 import { art } from './art/palette';
+import { Avatar, isAvatarId } from './Avatar';
 import { ambient, spring, timing } from './motion';
 import { a11yPress, PRESS_TOUCH_ACTION, usePress } from './press';
 import { colors, pressSink, space, stroke, type } from './tokens';
@@ -27,6 +28,8 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const TOP = 8;
 const BOTTOM = 60;
 const FULL = 14;
+/** The avatar badge on a cup (DECISIONS #38): small enough to sit beside the glass. */
+const AVATAR_BADGE = 26;
 const GLASS = 'M8 8H50L43 62H15Z';
 
 function liquidPath(fill: number, wobble: number) {
@@ -56,6 +59,8 @@ export interface PlayerCupProps {
   accessibilityLabel?: string;
   /** Wait before landing, ms. */
   enterDelay?: number;
+  /** Avatar id (DECISIONS #38): a small badge beside the glass. Unknown ids are ignored. */
+  avatar?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -64,7 +69,7 @@ export interface PlayerCupProps {
  * score and steams when full. As a choice in a vote it lifts onto a marigold
  * saucer when picked.
  */
-export function PlayerCup({ name, fill, status, onPress, selected = false, disabled, accessibilityLabel, enterDelay = 0, style }: PlayerCupProps) {
+export function PlayerCup({ name, fill, status, onPress, selected = false, disabled, accessibilityLabel, enterDelay = 0, avatar, style }: PlayerCupProps) {
   const reduced = useReducedMotion();
   const level = useSharedValue(reduced ? fill : 0);
   const wobble = useSharedValue(0);
@@ -140,6 +145,7 @@ export function PlayerCup({ name, fill, status, onPress, selected = false, disab
             <Path d="M13 14L18 54" stroke={c.paperBright} strokeOpacity={0.7} strokeWidth={2.5} strokeLinecap="round" />
           </Svg>
         </Animated.View>
+        {isAvatarId(avatar) ? <Avatar id={avatar} size={AVATAR_BADGE} style={styles.badge} /> : null}
       </View>
       <Text style={[styles.name, selected && { color: c.marigold }]} numberOfLines={1}>
         {name}
@@ -224,6 +230,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   glassBox: { width: 66, height: 80, alignItems: 'center', justifyContent: 'flex-end' },
   saucer: { position: 'absolute', bottom: -3 },
+  badge: { position: 'absolute', right: -space[1], bottom: space[1] },
   steam: { position: 'absolute', top: -8 },
   name: { ...type.body, fontSize: 13, color: c.paper, maxWidth: 76 },
   status: { ...type.label, color: c.textMuted, maxWidth: 76 },

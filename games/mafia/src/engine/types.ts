@@ -8,6 +8,8 @@ import type { RoleCounts } from './setups';
 export interface PlayerState {
   readonly id: PlayerId;
   readonly name: string;
+  /** Avatar id picked on the join page (DECISIONS #38). Public: everyone saw it in the lobby. */
+  readonly avatar?: string;
   readonly role: BuiltRoleId;
   readonly alive: boolean;
   /** Lives that absorb a night attack (Bulletproof, Godfather with 10+ players). */

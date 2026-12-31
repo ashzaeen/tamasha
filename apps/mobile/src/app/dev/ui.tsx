@@ -218,7 +218,7 @@ export default function Gallery() {
                 enterDelay={i * 70}
               />
             ))}
-            <PlayerCup name={L({ bn: 'মিতু', en: 'Mitu' })} fill={1} status={L({ bn: 'ফুল', en: 'full' })} enterDelay={210} />
+            <PlayerCup name={L({ bn: 'মিতু', en: 'Mitu' })} fill={1} status={L({ bn: 'ফুল', en: 'full' })} enterDelay={210} avatar="mango" />
             <AddCup label={L({ bn: 'যোগ করো', en: 'add' })} accessibilityLabel={L({ bn: 'প্লেয়ার যোগ করো', en: 'Add a player' })} onPress={() => {}} />
           </PlayerCups>
         </Section>

@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: blocked
-Now: 2026-12-31 12:10 UTC: built everything DECISIONS #32-41 unblocked (Strongman rule, sounds, file picker, card photos, paper as a picture); what is left waits on art style, Core services or Supabase (see Blocked on). Sounds, pickers and sharing need a check on a real Android phone
+Now: 2026-12-31 12:55 UTC: join avatars (DECISIONS #38) built now that Core carries them; what is left waits on art style, Core services or Supabase (see Blocked on)
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)
@@ -32,6 +32,7 @@ Now: 2026-12-31 12:10 UTC: built everything DECISIONS #32-41 unblocked (Strongma
 - [x] Open a setup or card file from the phone (DECISIONS #37), paste kept as fallback
 - [x] Photos on custom cards (DECISIONS #35): camera or photo library, kept on this phone only
 - [x] Share the morning paper as a picture (DECISIONS #34)
+- [x] Join avatars (DECISIONS #38): lobby (joiners waiting, seats), players' phones (alive list, table screen)
 - [ ] Phase 2: Ghost Lounge QR on one phone waits for the live room service (DECISIONS #41)
 - [ ] Phase 3: stage 2 (custom cards editor, free-text host tasks, open a setup file from the phone)
 - [ ] Phase 4: everyone's phones, human host (lobby, ready gate, host live night and vote, disconnects, reactions)
@@ -45,7 +46,6 @@ Now: 2026-12-31 12:10 UTC: built everything DECISIONS #32-41 unblocked (Strongma
 - Role card art and drawn art on custom cards: the PM's pick of a style (DECISIONS #25, order #chat-1).
 - Share a card by QR: drawing one is possible (react-native-qrcode-svg is in the app), but reading one needs an in-app scanner (expo-camera, not approved); a card file can be 1-2 KB of Bangla text, too dense to scan reliably. Sharing as a file covers it for now.
 - Custom card upload with consent (DECISIONS #2): the Core upload service.
-- Avatars in the lobby and on players' phones (DECISIONS #38): waits for Core's join to carry the avatar (Networker).
 - Ghost Lounge QR on one phone: built after the live room service (Supabase) exists (DECISIONS #41).
 
 ## Questions for the product manager
@@ -94,6 +94,7 @@ Now: 2026-12-31 12:10 UTC: built everything DECISIONS #32-41 unblocked (Strongma
 - Q: While the creator pauses, players' phones keep counting down and early vote still works. | Options: freeze the clock on every phone (needs a pause flag in the engine) / leave it | Chose: leave for now; on resume the clock moves on by the pause and the step gets a fresh window
 
 ## Questions for the Mafia Engineer
+- I added an optional `avatar` to PlayerState (copied by setup, redeal and late join) and to PublicPlayer in every view (DECISIONS #38; public, everyone saw it in the lobby), tested in engine/avatar.test.ts. Shout if you want it shaped differently.
 - DECISIONS #32 (2026-12-31, you are done, so I made it): optional house rule `strongmanKill` ('replaces' default | 'extra'); on a night the Strongman's kill is carried out, the team kill does not land unless 'extra' (night.ts, tested in stage2a.test.ts). A blacked-out Strongman does not cancel the team kill.
 - I added a `phone-ready` action (deal phase only, idempotent, cleared by a redeal) with `state.ready` and a public `ready` list in every view, tested in engine/ready.test.ts, for the spec's ready gate. Shout if you want it shaped differently.
 - I added an optional `hostId` to MafiaSettings (setup leaves that seat out of the deal), with engine/hostSeat.test.ts. It lets a human host sit in the room on everyone's phones without playing, like Murubbi's host-only game master. Shout if you want it shaped differently.

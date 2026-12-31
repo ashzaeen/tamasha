@@ -22,6 +22,7 @@ import {
 import { num, s } from '../strings';
 import { c, PaperCard } from './parts';
 import { Chip } from './TurnForm';
+import { OpenFileKey } from './OpenFileKey';
 
 /** Fresh ids for new cards; read here, on the phone, never in the engine. */
 const newId = () => `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
@@ -141,6 +142,7 @@ function ImportCard({ locale, onBack, onAdd }: { locale: Locale; onBack: () => v
         {s.importCard[locale]}
       </Text>
       <Text style={[type.body, styles.muted]}>{s.importCardHint[locale]}</Text>
+      <OpenFileKey locale={locale} onText={setText} />
       <TextInput value={text} onChangeText={setText} multiline accessibilityLabel={s.importCardHint[locale]} style={[type.label, styles.input, styles.paste]} />
       {result && !result.ok && <Text style={[type.body, styles.warn]}>{(result.reason === 'newer-version' ? s.importNewer : s.importCardBad)[locale]}</Text>}
       {result?.ok && (

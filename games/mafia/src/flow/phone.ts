@@ -103,3 +103,14 @@ export function revealedCardOf(view: Pick<MafiaPlayerView, 'events'>, player: Pl
   }
   return null;
 }
+
+/** Spec "Player screens": Vote shows live counts and voters. Each choice in the order it was first picked, with its voters. */
+export function votersByChoice(votes: readonly { readonly voter: PlayerId; readonly choice: PlayerId | null }[]): { choice: PlayerId | null; voters: PlayerId[] }[] {
+  const out: { choice: PlayerId | null; voters: PlayerId[] }[] = [];
+  for (const v of votes) {
+    const row = out.find((r) => r.choice === v.choice);
+    if (row) row.voters.push(v.voter);
+    else out.push({ choice: v.choice, voters: [v.voter] });
+  }
+  return out;
+}

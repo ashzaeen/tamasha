@@ -2,7 +2,7 @@ import { playerId } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, mafiaEngine, newGame, type BuiltRoleId, type MafiaPlayerView, type MafiaSettings, type MafiaState } from '../engine';
 import { act } from './game';
-import { aliveList, canPeek, canStepIn, canWriteWill, revealedCardOf, dayWills, guessTargets, phoneStage, voteTargets } from './phone';
+import { aliveList, canPeek, canStepIn, canWriteWill, revealedCardOf, dayWills, guessTargets, phoneStage, voteTargets, votersByChoice } from './phone';
 
 const id = (n: number) => playerId(`p${n}`);
 const ROLES: BuiltRoleId[] = ['goon', 'detective', 'vanilla-townie', 'doctor', 'vanilla-townie', 'vanilla-townie'];
@@ -164,5 +164,16 @@ describe('after the vote on phones', () => {
     t = run(t, { type: 'mafia-kill', target: id(3) });
     t = run(t, { type: 'resolve-night' });
     expect(revealedCardOf(viewOf(t, 2), id(3))).toEqual({ role: 'vanilla-townie', custom: null });
+  });
+});
+
+describe('Live voters on phones (spec "Player screens": Vote, live vote counts and voters)', () => {
+  it('groups voters under each choice, nobody included, in first-picked order', () => {
+    const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((x) => playerId(x));
+    expect(votersByChoice([{ voter: a!, choice: c! }, { voter: b!, choice: null }, { voter: d!, choice: c! }])).toEqual([
+      { choice: c, voters: [a, d] },
+      { choice: null, voters: [b] },
+    ]);
+    expect(votersByChoice([])).toEqual([]);
   });
 });

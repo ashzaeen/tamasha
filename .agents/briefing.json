@@ -1,24 +1,24 @@
 {
-  "updatedAt": "2026-12-31T12:51:55Z",
+  "updatedAt": "2026-12-31T13:51:41Z",
   "author": "Manager",
-  "headline": "Mafia now shows each player's chosen avatar in the lobby and on their phone (#38), and Mafia Screens has built everything it can until you decide the art style and Supabase is set up.",
-  "summary": "In the last hour Mafia Screens added join avatars to the Mafia lobby and players' phones, using the avatar people pick when they scan in. Mafia's rules (all 47 roles) are finished, and Mafia Screens now reports it is waiting on you: the role card art style, Supabase for the live room, and Core services. Murubbi Shune Felbe and Home are built and being polished. Main is green.",
+  "headline": "Murubbi Shune Felbe finished its walk-through on everyone's phones and now uses the avatar players pick when they scan in (#38).",
+  "summary": "In the last hour Murubbi Screens brought join-page avatars into the game, fixed what its everyone's-phones walk turned up (group vote reveal, the TV end screen, the Ashche coil) and shows the winner's vote count after a group vote. Mafia's rules are finished and its screens wait on you for the art style and Supabase; Home is built and needs only a real-phone check. Main is green.",
   "highlights": [
+    "Murubbi Shune Felbe: the group vote result shows how many votes the winner got.",
+    "Murubbi Shune Felbe: everyone's-phones walk done; fixed the group vote reveal, the TV end screen and the Ashche countdown coil.",
+    "Murubbi Shune Felbe: the avatar a player picks on the join page comes into the game (DECISIONS #38).",
     "Mafia: players' chosen avatars show in the lobby and on their phones (DECISIONS #38).",
     "Core: players pick an optional avatar on the join page when they scan in (DECISIONS #38).",
     "Murubbi Shune Felbe: the TV shows the Nalish window and its countdown coil.",
-    "Murubbi Shune Felbe: the TV uses two columns so the reveal and the scoreboard stay in view together.",
-    "Murubbi Shune Felbe: a sound board for a host who only runs the game, plus sounds and twist entrances on every screen (DECISIONS #36).",
-    "Murubbi Shune Felbe: selfies as player pictures when playing on one phone (DECISIONS #35).",
-    "Murubbi Shune Felbe: share the line of the night as a picture (DECISIONS #34).",
+    "Murubbi Shune Felbe: a sound board for a host who only runs the game, plus sounds on every screen (DECISIONS #36).",
     "Main is green (18 of 18 checks)."
   ],
   "risks": [
-    "Mafia Screens is now blocked: what is left needs the art style pick (DECISIONS #25), Supabase or Core services.",
-    "The Supabase project does not exist yet, so everyone's-phones mode has only run in memory; Networker, the Ghost Lounge (#41) and custom card upload (#40) wait on it (see docs/supabase-setup.md).",
+    "Mafia Screens, Home Builder and Networker are blocked: they wait on the art style pick (DECISIONS #25), the Supabase project, or a person trying the app on a real Android phone.",
+    "The Supabase project does not exist yet, so everyone's-phones mode has only run in memory; the Ghost Lounge (#41) and custom card upload (#40) wait on it too (see docs/supabase-setup.md).",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project.",
     "Murubbi Shune Felbe needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
-    "Sounds, file pickers, sharing and Home all need a try on a real Android phone, which needs a person."
+    "Murubbi Screens is waiting on the Murubbi Engineer for a group-vote title name, but the Murubbi Engineer marks itself done and has not committed since 10:58; the Integrator may need to pass it on."
   ],
   "questions": [
     {

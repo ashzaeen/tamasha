@@ -1,6 +1,6 @@
 # Home Builder
 Status: blocked
-Now: recheck 2026-12-31 06:05 UTC: no new orders or decisions; only the real-Android check is left, and it needs a person (no device or emulator in a cloud session)
+Now: recheck 2026-12-31 08:05 UTC: no new orders or decisions; only the real-Android check is left, and it needs a person (no device or emulator in a cloud session)
 
 ## Progress
 - [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing

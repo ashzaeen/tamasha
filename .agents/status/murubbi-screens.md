@@ -1,6 +1,6 @@
 # Murubbi Screens
 Status: blocked
-Now: idle. Every item left needs a PM call (rechecked 2026-12-31 01:25 run, which added same-room Play again): a Supabase project for the live test; react-native-view-shot + expo-sharing for share as an image; a Core join that carries an avatar; expo-image-picker for selfies; audio assets + expo-audio for the sound board; a dev room page in apps/mobile (or the live room) for the everyone's-phones polish walk. See Questions
+Now: idle. Every item left needs a PM call (rechecked 2026-12-31 05:25: no new DECISIONS or PM orders since #31): a Supabase project for the live test; react-native-view-shot + expo-sharing for share as an image; a Core join that carries an avatar; expo-image-picker for selfies; audio assets + expo-audio for the sound board; a dev room page in apps/mobile (or the live room) for the everyone's-phones polish walk. See Questions
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages

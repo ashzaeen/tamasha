@@ -328,9 +328,9 @@ export function resultText(r: NightResult, locale: Locale, name: (id: PlayerId) 
     case 'consigliere':
       return `${name(r.target)}. ${s.theirRole[locale]} ${ROLE_CATALOG[r.role].name[locale]}`;
     case 'recruited':
-      return locale === 'bn' ? 'আপনি দলে ভিড়েছেন।' : 'You joined the cult.';
+      return locale === 'bn' ? 'তুমি দলে ভিড়ে গেছ।' : 'You joined the cult.';
     case 'jailed':
-      return locale === 'bn' ? 'আপনাকে জেলে রাখা হয়েছিল।' : 'You were locked up tonight.';
+      return locale === 'bn' ? 'কাল রাতে তোমাকে জেলে রাখা হয়েছিল।' : 'You were locked up tonight.';
   }
 }
 

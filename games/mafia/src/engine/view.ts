@@ -11,7 +11,7 @@ import { dayEndsAt, voteReadyToday } from './earlyVote';
 import { liveVoteView, type LiveVoteView } from './phoneVotes';
 import { livePicks, mafiaTask, nightTask, pendingActors, type MafiaTask, type NightTask } from './phones';
 import type { BuiltRoleId, RoleId } from './roles';
-import type { DayMark, Lounge, DayRecord, GameEvent, MafiaSnapshot, MafiaState, NightResult, Outcome, Phase } from './types';
+import type { DayMark, Lounge, DayRecord, GameEvent, MafiaSnapshot, MafiaState, NightRecord, NightResult, Outcome, Phase } from './types';
 
 export interface PublicPlayer {
   readonly id: PlayerId;
@@ -107,6 +107,8 @@ export interface MafiaPlayerView extends Omit<MafiaPublicView, 'kind'> {
     readonly peekSeconds: number;
     /** The player's own Detective or Lookout results. */
     readonly results: readonly NightResult[];
+    /** The player's own results from the latest night only, for the morning on their phone. */
+    readonly lastNight: readonly NightResult[];
   };
   /** Ghosts see all cards only if the host allows it (spec, "Ghost Lounge"). */
   readonly ghostCards: readonly CardReveal[] | null;
@@ -202,18 +204,21 @@ export function playerView(state: MafiaState, playerId: PlayerId): MafiaPlayerVi
           : [],
       warned: countsAsMafia(me) && me.alive && (state.choices.peek?.warned ?? false) && state.choices.peek?.guess === undefined,
       peekSeconds: me.role === 'little-girl' ? (state.choices.peek?.seconds ?? 0) : 0,
-      // Spec, "Role clashes": a swapped target is not told, so a result names the player the viewer picked.
-      results: state.nights.flatMap((n) =>
-        n.results
-          .filter((r) => r.player === me.id)
-          .map((r) => {
-            const picked = n.choices.byActor[me.id];
-            return 'target' in r && picked ? { ...r, target: picked } : r;
-          }),
-      ),
+      results: state.nights.flatMap((n) => ownResults(n, me.id)),
+      lastNight: state.nights.length ? ownResults(state.nights[state.nights.length - 1]!, me.id) : [],
     },
     ghostCards: ghost ? allCards(state) : null,
   };
+}
+
+/** A player's own results from one night. Spec, "Role clashes": a swapped target is not told, so a result names the player the viewer picked. */
+function ownResults(n: NightRecord, id: PlayerId): NightResult[] {
+  return n.results
+    .filter((r) => r.player === id)
+    .map((r) => {
+      const picked = n.choices.byActor[id];
+      return 'target' in r && picked ? { ...r, target: picked } : r;
+    });
 }
 
 export function viewFor(state: MafiaState, viewer: Viewer): MafiaView {

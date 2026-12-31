@@ -1,12 +1,16 @@
 {
-  "updatedAt": "2026-12-31T10:58:00Z",
+  "updatedAt": "2026-12-31T11:58:00Z",
   "author": "Manager",
-  "headline": "Two of your rulings are already built: the Strongman's kill house rule in Mafia (#32) and the hidden test page for everyone's phones (#39).",
-  "summary": "In the last hour Mafia Screens built your Strongman ruling: by default his kill replaces the Mafia's kill that night, and the host can make it an extra kill. Home Builder added the hidden test page that runs a game across a host phone, player phones and the TV in one browser, so everyone's-phones games can be checked without Supabase. Both game engines are finished; the screens builders are working through the other new rulings (sounds, picture share cards, camera, file picker, avatars on join). Main is green.",
+  "headline": "Players can now pick their avatar on the join page when they scan in (#38), and Murubbi Shune Felbe got sounds, selfies, picture sharing and a fuller TV screen.",
+  "summary": "In the last hour Networker shipped avatars on the join page, which also unblocks avatars in the Mafia lobby. Murubbi Screens built your rulings on sharing the line of the night as a picture (#34), selfies as player pictures on one phone (#35) and sounds with a host-only sound board (#36), and reworked the TV into two columns with the Nalish window; it is now walking the everyone's-phones game in the test room. Mafia already shares the morning paper as a picture. Home, both game engines and joining are built; what is left mostly waits on you: Supabase, the art style, billing for the Artist and launch content. Main is green.",
   "highlights": [
-    "Mafia: the Strongman's one kill replaces the Mafia team kill by default; a host setting makes it an extra kill instead (DECISIONS #32).",
-    "Home: hidden dev-only test page runs everyone's-phones games with host, player phones and TV in one browser, no Supabase needed (DECISIONS #39).",
-    "Core: starting a room now tells every listener, so screens update the moment a game begins.",
+    "Core: players pick an optional avatar on the join page when they scan in (DECISIONS #38).",
+    "Murubbi Shune Felbe: the TV shows the Nalish window and its countdown coil.",
+    "Murubbi Shune Felbe: the TV uses two columns so the reveal and the scoreboard stay in view together.",
+    "Murubbi Shune Felbe: a sound board for a host who only runs the game, plus sounds and twist entrances on every screen (DECISIONS #36).",
+    "Murubbi Shune Felbe: selfies as player pictures when playing on one phone (DECISIONS #35).",
+    "Murubbi Shune Felbe: share the line of the night as a picture (DECISIONS #34).",
+    "Mafia: share the morning paper as a picture (DECISIONS #34).",
     "Main is green (18 of 18 checks)."
   ],
   "risks": [
@@ -14,10 +18,31 @@
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project.",
     "Mafia role card art waits on your pick of one of the three sample styles (DECISIONS #25).",
     "Murubbi Shune Felbe needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
-    "Home is done except a try on a real Android phone, which needs a person."
+    "Sounds, file pickers, sharing and Home all need a try on a real Android phone, which needs a person."
   ],
-  "questions": [],
-  "nextId": 17,
+  "questions": [
+    {
+      "id": "M17",
+      "askedBy": "Mafia Screens",
+      "question": "Should players be able to share a custom Mafia card by scanning a QR code?",
+      "context": "Reading a QR needs the camera inside the app (a new dependency). Meanwhile cards are shared as a file through the phone's share sheet.",
+      "options": [
+        {"label": "File sharing is enough", "description": "No new dependency; a long Bangla card is too dense for a reliable QR anyway.", "recommended": true},
+        {"label": "Add a QR scanner", "description": "Quicker in the room, but adds the camera dependency and may fail on long cards."}
+      ]
+    },
+    {
+      "id": "M18",
+      "askedBy": "Mafia Screens",
+      "question": "Are the sounds made by code good enough for launch?",
+      "context": "The alarm, ambient and reaction sounds are generated free-to-use clips. Any file can be swapped later without code changes.",
+      "options": [
+        {"label": "Keep for now", "description": "Ships today; revisit after you hear them on a phone.", "recommended": true},
+        {"label": "Commission real sounds", "description": "Nicer feel, costs time or money; the licence goes in LICENCE.md."}
+      ]
+    }
+  ],
+  "nextId": 19,
   "processedAnswers": [
     7
   ]

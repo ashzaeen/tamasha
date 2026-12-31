@@ -229,6 +229,20 @@ def sob():
     return out
 
 
+# A throaty old-man cough, twice: Murubbi Ashche! (Murubbi spec, Twists).
+def cough():
+    out = np.zeros(int(SR * 1.2))
+    for k, level in enumerate([1.0, 0.75]):
+        sec = 0.28
+        x = t(sec)
+        n = noise(sec)
+        body = lowpass(n, 1400) - lowpass(n, 250)
+        voice = np.sign(np.sin(2 * np.pi * (140 - 40 * x / sec) * x)) * 0.35
+        shape = np.clip(x / 0.01, 0, 1) * np.exp(-x / 0.09)
+        place(out, lowpass(body + voice, 1800) * shape * level, 0.02 + k * 0.42)
+    return out
+
+
 if __name__ == '__main__':
     for name, fn in {
         'time-up': time_up,
@@ -245,6 +259,7 @@ if __name__ == '__main__':
         'boo': boo,
         'fire': fire,
         'sob': sob,
+        'cough': cough,
     }.items():
         write(name, fn())
         print('wrote', name)

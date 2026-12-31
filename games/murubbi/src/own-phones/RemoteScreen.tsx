@@ -9,6 +9,8 @@ import { nameIn } from '../flow/game';
 import { AnswerCard, PromptCard } from '../ui/Cards';
 import { Stage } from '../ui/Stage';
 import { HeckleFeed } from '../ui/Heckles';
+import { RoundTwist } from '../ui/RoundTwist';
+import { useCues } from '../ui/useCues';
 import { TvMurubbi } from '../ui/TvMurubbi';
 import { PlayerPhone, useNow, useTotalSeconds } from './PlayerPhone';
 
@@ -23,12 +25,19 @@ export function MurubbiRemoteScreen({ locale, viewer, view, you, send, invite }:
   if (viewer === 'player' && you) {
     return <PlayerPhone locale={locale} view={v} me={you.playerId} send={(a: MurubbiAction) => send(a)} />;
   }
+  return <TvRoot locale={locale} view={v} {...(invite ? { invite } : {})} />;
+}
+
+/** The TV: the table's sounds and every twist's entrance (spec, "Twist entrance": "on the TV and phones"). */
+function TvRoot({ locale, view: v, invite }: { locale: RemoteScreenProps['locale']; view: MurubbiView; invite?: RemoteScreenProps['invite'] }) {
+  useCues(v, 'table');
   return (
     <View style={styles.fill}>
       <AvatarsFromView players={v.players}>
         <TvScreen locale={locale} view={v} {...(invite ? { invite } : {})} />
       </AvatarsFromView>
       <HeckleFeed locale={locale} view={v} />
+      <RoundTwist locale={locale} view={v} />
     </View>
   );
 }

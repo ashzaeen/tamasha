@@ -22,6 +22,7 @@ const SOURCES = {
   boo: require('../assets/sounds/boo.wav'),
   fire: require('../assets/sounds/fire.wav'),
   sob: require('../assets/sounds/sob.wav'),
+  cough: require('../assets/sounds/cough.wav'),
 } as const;
 /* eslint-enable @typescript-eslint/no-require-imports */
 

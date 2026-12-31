@@ -16,6 +16,8 @@ import { TurnStage } from '../one-phone/TurnStage';
 import { AvatarsFromView } from '../ui/avatars';
 import { AnswerCard, PromptCard } from '../ui/Cards';
 import { HeckleFeed, HeckleKeys } from '../ui/Heckles';
+import { RoundTwist } from '../ui/RoundTwist';
+import { useCues } from '../ui/useCues';
 import { Stage } from '../ui/Stage';
 
 const c = colors('blackout');
@@ -49,14 +51,18 @@ export interface PlayerPhoneProps {
   corner?: ReactNode;
   /** Host phone only: the end screen's keys. */
   endKeys?: { onPlayAgain: () => void; onExit: () => void };
+  /** Plays this phone's own sounds (default). The host phone turns it off while it plays the table's. */
+  sounds?: boolean;
 }
 
 /**
  * Spec, "Screen flow (own phones)": one player's own phone, the same on the
  * host phone and in a joined browser. It only ever sees this player's view.
  */
-export function PlayerPhone({ locale, view, me, send, corner: extra, endKeys }: PlayerPhoneProps) {
+export function PlayerPhone({ locale, view, me, send, corner: extra, endKeys, sounds = true }: PlayerPhoneProps) {
   const L = (t: { bn: string; en: string }) => t[locale];
+  // DECISIONS #36: a player's own phone coughs for Murubbi Ashche!; the table's sounds come from the TV or the host phone.
+  useCues(sounds ? view : null, 'player');
   const now = useNow();
   const [error, setError] = useState<string | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
@@ -219,6 +225,7 @@ export function PlayerPhone({ locale, view, me, send, corner: extra, endKeys }: 
     <View style={styles.fill}>
       <AvatarsFromView players={view.players}>{body}</AvatarsFromView>
       <HeckleFeed locale={locale} view={view} me={me} />
+      <RoundTwist locale={locale} view={view} />
       {error ? (
         <View style={styles.toast} pointerEvents="none">
           <SpeechBubble text={error} tail="top-right" live />

@@ -34,7 +34,8 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [x] Tutorial: three skippable cards the first time; how to play from setup
 
 ## Phase 3: twists
-- [x] Twist entrance: 2-second takeover per twist, first-time explainer (no sound yet: no audio assets exist)
+- [x] Twist entrance: 2-second takeover per twist, first-time explainer, with a sting (DECISIONS #36)
+- [x] Twist entrance on everyone's phones and the TV (spec: "on the TV and phones"); Murubbi Ashche! bursts in with its cough, not when the round starts, so it stays a surprise
 - [x] Current Gese blackout (cards flash once, go dark)
 - [x] Choto Bhai exposed card, Mehman Ashche hand pass, Bua swap notices
 - [x] Pasher Basar Aunty in the answers and Nalish picker, shame on win
@@ -69,7 +70,7 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [x] Avatars on everyone's phones: additive engine action `setAvatar` (public, no two the same), an avatar key in each phone's corner, on the TV and every scoreboard; one phone feeds the setup avatars through the same action
 - [ ] Avatar on the join page itself (DECISIONS #38): waits for Core's join to carry the avatar (Networker); then feed it through `setAvatar` when the game starts
 - [ ] Selfies (DECISIONS #35): on one phone, take or pick a selfie per player at setup with `pickPhoto`, shown in place of the drawn avatar, deleted after the game, never on the share card or sent to other phones
-- [ ] Sounds (DECISIONS #36): twist entrances, time-up, the Nalish shout, the result, through `playSound`; respects the app's sound switch
+- [x] Sounds (DECISIONS #36): a sting for twist entrances, the Murubbi Ashche! cough (new synthesised `cough` in `@tamasha/ui`, CC0, licence table updated), time-up, a gasp or boo for a Nalish, a clap for the writer, a drum roll for the end. The one phone plays them all; on everyone's phones the TV (or the host phone with the TV off) plays the table's, and each phone coughs. Cues are read from two views in a row (`flow/cues.ts`), tested
 - [ ] Sound board for the host-only game master (DECISIONS #36)
 - [x] Polish pass: motion, reduced motion, both languages on every screen. One phone walked to "Game over" in a browser in both languages (setup, hold-to-see turn with a two-finger card tap, reveal, pick, Nalish, result, end with best answers, share card and dare). Fixed: the read-aloud cue on the reveal now reads at key size; the loser's dare choices are answer cards (they were one-line 12px chips that cut off long dares)
 - [ ] Polish pass on everyone's phones: walk the player phone, Murubbi phone and TV in a browser in both languages (the dev test room from DECISIONS #39 now exists)

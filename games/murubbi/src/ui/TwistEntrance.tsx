@@ -1,4 +1,4 @@
-import { colors, fireHaptic, Key, radius, space, spring, stroke, timing, type } from '@tamasha/ui';
+import { colors, fireHaptic, Key, playSound, type SoundId, radius, space, spring, stroke, timing, type } from '@tamasha/ui';
 import { useEffect, useRef } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -16,14 +16,16 @@ export interface TwistEntranceProps {
   explain: boolean;
   gotIt: string;
   onDone: () => void;
+  /** The arrival sound; null when another cue already plays one (the Murubbi Ashche! cough). */
+  sound?: SoundId | null;
 }
 
 /**
  * Spec, "Tutorial and twist entrances": the twist bursts in over the screen
- * for 2 seconds with a firm buzz (never the only signal). The first time,
+ * for 2 seconds with a sting and a firm buzz (neither is the only signal). The first time,
  * it stays until tapped so the table can read what it does.
  */
-export function TwistEntrance({ visible, kicker, name, summary, explain, gotIt, onDone }: TwistEntranceProps) {
+export function TwistEntrance({ visible, kicker, name, summary, explain, gotIt, onDone, sound = 'sting' }: TwistEntranceProps) {
   const reduced = useReducedMotion();
   const t = useSharedValue(0);
   const done = useRef(onDone);
@@ -31,13 +33,15 @@ export function TwistEntrance({ visible, kicker, name, summary, explain, gotIt, 
   useEffect(() => {
     if (!visible) return;
     fireHaptic('warn');
+    // Spec, "Twist entrance": the character bursts in with a sound (DECISIONS #36).
+    if (sound) playSound(sound);
     t.value = 0;
     t.value = reduced ? withTiming(1, timing.fade) : withSequence(withSpring(1.08, spring.stamp), withSpring(1, spring.popIn));
     if (explain) return;
     const id = setTimeout(() => done.current(), ENTRANCE_MS);
     return () => clearTimeout(id);
     // Runs once per arrival; the latest onDone is read through the ref.
-  }, [visible, explain, reduced, t]);
+  }, [visible, explain, reduced, t, sound]);
   const burst = useAnimatedStyle(() => ({
     opacity: Math.min(1, t.value * 1.5),
     transform: reduced ? [] : [{ scale: 0.6 + t.value * 0.4 }, { rotate: `${(1 - t.value) * -8 - 2}deg` }],

@@ -1,8 +1,10 @@
 # Integrator
 Status: working
-Now: 2026-12-31 11:55 UTC: main green (18/18 tasks) at 130ba17; nothing to merge (no branch has commits off main); 127 questions in docs/OPEN-QUESTIONS.md, 106 open, 21 answered (DECISIONS #3, #25-40).
+Now: 2026-12-31 13:55 UTC: main green (18/18 tasks) at ff8b493; nothing to merge (no branch has commits off main); 128 questions in docs/OPEN-QUESTIONS.md, 107 open, 21 answered (DECISIONS #3, #25-40).
 
 ## Progress
+- [x] Run 2026-12-31 13:55: main green at ff8b493, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Since the last run builders merged join avatars (DECISIONS #38) into both games, a `PlayerCup` avatar badge in @tamasha/ui, and Murubbi's everyone's-phones walk fixes (group vote reveal, TV end screen, Ashche coil)
+- [x] docs/OPEN-QUESTIONS.md: added row 128 (Murubbi Screens: group-vote end title). No new DECISIONS since #41
 - [x] Run 2026-12-31 11:55: main green at 130ba17, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Since the last run builders merged DECISIONS #32 and #34-39 themselves: Strongman rule, sounds (one shared `playSound` in @tamasha/ui, used by both games: no duplicate), file picker, card photos, share as a picture (both games), selfies on one phone, Murubbi sound board and TV, dev `/dev/room`, join avatar
 - [x] docs/OPEN-QUESTIONS.md: added rows 122-127 (Home Builder 2, Mafia Screens 3, Murubbi Screens 1)
 - [x] Run 2026-12-31 09:55: main green at 22b3df7, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. The PM ruled DECISIONS #32-41 (board M7-M16); the Manager already wrote the answers into OPEN-QUESTIONS rows 30, 31, 51, 61, 79, 90, 92, 95, 102, 111, 112, 120 (checked, all match). These unblock most of Mafia Screens' and Murubbi Screens' waiting items (share images, selfies, sound, file picker, join avatar, dev room page); their last rechecks ran before the rulings landed
@@ -37,6 +39,8 @@ Now: 2026-12-31 11:55 UTC: main green (18/18 tasks) at 130ba17; nothing to merge
 
 ## Questions for the product manager
 
+- Overlap (new): join avatars (DECISIONS #38) were again built inside engines whose owners are done: Mafia Screens added `avatar` to the Mafia engine's PlayerState and views (engine/avatar.test.ts), Murubbi Screens changed the Murubbi engine's `newPlayerState`/membership. Both additive and tested. Small duplicate: the Murubbi engine has its own `isAvatarId` (any short lower-case word) beside @tamasha/ui's `isAvatarId` (the real list); the Mafia engine copies any avatar unchecked. Screens ignore unknown ids, so harmless; one Core helper would keep them in step.
+- Still open: Murubbi's `view.twist` still names the twist from the start of the round (games/murubbi/src/engine/view.ts), so Murubbi Ashche! is still in player views before the cough (see below).
 - Hidden info (new): Murubbi Screens reports `view.twist` names Murubbi Ashche! from the start of the round, so a player's phone could know the surprise before the cough. The screens hide it, but the engine view still carries it; the Murubbi Engineer is `Status: done`, so nobody owns the engine fix. Suggest the view hide `murubbi-ashche` until phase `ashche`, with a view test.
 - Overlap (new): Home Builder changed Core's `HostRoom.start()` to notify listeners (packages/core/src/net/host-room.ts, the Networker's file; row 123). One line, tested, green.
 - Resolved: Mafia now has the late-join hook (DECISIONS #30; newcomers join as dead Vanilla ghosts, row 98), so the Networker's last view test is unblocked.

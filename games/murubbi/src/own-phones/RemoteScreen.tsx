@@ -60,7 +60,8 @@ export function TvScreen({
   const latest = view.answers[view.answers.length - 1];
   const winners = view.answers.filter((a) => view.picked?.includes(a.id));
   const now = useNow();
-  const deadline = view.phase === 'submitting' ? view.deadline : null;
+  // The answer timer, and the 5-second Nalish window (spec, "Nalish"), so the room sees it run out.
+  const deadline = view.phase === 'submitting' || view.phase === 'nalish' ? view.deadline : null;
   const total = useTotalSeconds(deadline, now);
   const left = deadline === null ? null : Math.max(0, Math.ceil((deadline - now) / 1000));
   const [width, setWidth] = useState(0);
@@ -90,6 +91,7 @@ export function TvScreen({
   const side = (
     <>
       {twoColumns ? wrote : null}
+      {view.phase === 'nalish' && view.nalish?.open ? <Text style={styles.big}>{L(copy.nalishTitle)}</Text> : null}
       {left !== null && total ? (
         <View style={styles.coil}>
           <CoilTimer

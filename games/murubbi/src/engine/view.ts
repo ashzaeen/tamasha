@@ -184,7 +184,9 @@ export function view(s: MurubbiState, viewer: Viewer): MurubbiView {
 
   const pending = round && submitting ? pendingSubmitters(s) : [];
   const rishta = round?.rishta;
-  const twist = round?.twist
+  // Murubbi Ashche! is a surprise: only the host knows it before the cough.
+  const surprise = round?.twist === 'murubbi-ashche' && submitting && viewer.kind !== 'host';
+  const twist = round?.twist && !surprise
     ? {
         id: round.twist,
         blackout: round.blackout,

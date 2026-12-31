@@ -43,3 +43,4 @@ from what is on main. A duplicate port from this session was reverted on `home/a
 ## Phase 6: dev tools (DECISIONS #39)
 - [x] Hidden dev-only `/dev/room` page: host phone, player phones (add/remove, drop signal) and the TV side by side over Core's MemoryHub, game chips for every everyone's-phones game, both languages; a production build shows the not-found page there
 - [x] Fix found with it: Core `HostRoom.start()` now tells listeners, so Murubbi's everyone's-phones host leaves the lobby (it stayed on "Everyone in" after Start)
+- [x] `/dev/ui` gets the same `__DEV__` guard as `/dev/room`, so no dev page ships in production (DECISIONS #39)

@@ -30,6 +30,7 @@ import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LostScreen } from '../../empty/LostScreen';
 import { useLocale } from '../../locale';
 
 const c = colors('blackout');
@@ -38,8 +39,14 @@ const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
 /**
  * Component gallery for review: every @tamasha/ui component and state, in the
  * current language. Flip বাং | EN at the top. Not linked from home; open /dev/ui.
+ * Development builds only, like /dev/room: a production build shows the not-found page.
  */
-export default function Gallery() {
+export default function GalleryRoute() {
+  if (!__DEV__) return <LostScreen />;
+  return <Gallery />;
+}
+
+function Gallery() {
   const { locale, setLocale } = useLocale();
   const L = (text: LocalizedText) => text[locale];
   const num = (n: number) => (locale === 'bn' ? String(n).replace(/\d/g, (d) => BN_DIGITS[+d]!) : String(n));

@@ -1,7 +1,7 @@
 import { createRng, HostRoom, MemoryHub, PlayerSession, type SecureRandom } from '@tamasha/core';
 import { describe, expect, it } from 'vitest';
 import { makeSettings, murubbiEngine, type MurubbiAction, type MurubbiView } from '../engine';
-import { authorizeFor } from '../flow/own-phones';
+import { authorizeFor, carryAvatars, nextGameSettings } from '../flow/own-phones';
 
 const random = (seed: number): SecureRandom => {
   const rng = createRng(seed);
@@ -162,6 +162,28 @@ describe("Screen flow (own phones): each phone gets only engine.view for that pl
       const toPhone = received(hub, label);
       for (const p of players) expect(toPhone).not.toContain(`"writer":"${p.id}"`);
     }
+  });
+
+  it('Play again in the same room: everyone keeps their phone and avatar, the new deck applies, and hands stay private', async () => {
+    const { hub, room, ana, hostId } = await table();
+    const anaId = ana.getState().sync?.you?.playerId as never;
+    await ana.dispatch({ type: 'setAvatar', playerId: anaId, avatar: 'kite' } satisfies MurubbiAction);
+    await hub.settle();
+    room.dispatch(hostId as never, { type: 'endGame' } satisfies MurubbiAction);
+    await hub.settle();
+    const prev = room.snapshot().state;
+    room.restart({ ...nextGameSettings(prev, makeSettings(), 'bn'), hostId: hostId as never });
+    for (const a of carryAvatars(prev, room.snapshot().state)) room.dispatch(hostId as never, a);
+    await hub.settle();
+    const next = room.snapshot().state!;
+    expect(next.settings.deckLanguage).toBe('bn');
+    expect(next.players.map((p) => p.name).sort()).toEqual(['Ana', 'Bob', 'Host']);
+    const anaView = ana.getState().sync?.view as MurubbiView;
+    expect(anaView.phase).not.toBe('over');
+    expect(anaView.players.find((p) => p.id === anaId)?.avatar).toBe('kite');
+    expect(anaView.you?.hand.map((c) => c.id)).toEqual(next.players.find((p) => p.name === 'Ana')!.hand.map((c) => c.id));
+    const toAna = received(hub, 'Ana');
+    for (const p of next.players) if (p.name !== 'Ana') for (const card of p.hand) expect(toAna).not.toContain(`"${card.id}"`);
   });
 });
 

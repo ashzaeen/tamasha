@@ -59,6 +59,7 @@ Area: `games/murubbi/src/` except `engine/`, plus additive components in `packag
 - [x] Hidden-information tests: each phone receives only its own view (in-memory room test)
 - [ ] Live test of everyone's phones on a real Supabase project (none exists yet)
 - [x] Host-only game master on everyone's phones: the host stays a room player on the host phone but the engine leaves them out (setup), so no Core change was needed; the host phone shows the table like the TV with the game master menu, and the end screen with Play again
+- [x] Play again in the same room on everyone's phones: Core's `HostRoom.restart`, no rescanning; the host phone asks only the deck language again (spec, "Settings": chosen before every game), keeps the other settings and pending changes, puts avatars back; "New setup" still opens a fresh room. In-memory room test
 - [x] Murubbi Ashche! 5-second innocent swap: built on the player phone, proven in the in-memory room test (the live check rides on the live test above)
 
 ## Phase 5: finish

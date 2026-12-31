@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { copy } from '../copy';
 import { mergeSettings, type DeepPartial, type MurubbiAction, type MurubbiSettings, type MurubbiState, type MurubbiView } from '../engine';
 import { playedCards } from '../flow/game';
-import { authorizeFor, tickDue } from '../flow/own-phones';
+import { authorizeFor, carryAvatars, nextGameSettings, tickDue } from '../flow/own-phones';
 import { MIN_PLAYERS } from '../flow/setup';
 import { GameMasterPanel } from '../one-phone/GameMasterPanel';
 import { SettingsPanel } from '../screens/SettingsPanel';
@@ -41,6 +41,7 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
   const [menu, setMenu] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [againOpen, setAgainOpen] = useState(false);
   const [, setVersion] = useState(0);
   const hostId = useRef<PlayerId | null>(null);
 
@@ -76,6 +77,20 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
     } catch {
       return false;
     }
+  };
+
+  // Play again in the same room: same players and phones, no rescanning; only the deck language is asked again.
+  const restart = (deck: Locale) => {
+    setAgainOpen(false);
+    if (!room) return;
+    const prev = room.snapshot().state;
+    try {
+      room.restart({ ...nextGameSettings(prev, settings, deck), hostId: hostId.current });
+    } catch {
+      onPlayAgain();
+      return;
+    }
+    for (const a of carryAvatars(prev, room.snapshot().state)) act(a);
   };
 
   // Ticks only when a timer has run out, and the game's presence follows the room's.
@@ -190,11 +205,11 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
             if (!act(a)) throw new Error('refused');
           }}
           corner={menuKey}
-          endKeys={{ onPlayAgain, onExit }}
+          endKeys={{ onPlayAgain: () => setAgainOpen(true), onExit }}
         />
       ) : table.phase === 'over' ? (
         <AvatarsFromView players={table.players}>
-          <EndStage locale={locale} table={table} darePicker={null} onChooseDare={() => {}} onPlayAgain={onPlayAgain} onExit={onExit} />
+          <EndStage locale={locale} table={table} darePicker={null} onChooseDare={() => {}} onPlayAgain={() => setAgainOpen(true)} onExit={onExit} />
         </AvatarsFromView>
       ) : (
         <>
@@ -256,6 +271,26 @@ export function OwnPhonesHost({ locale, rooms, settings, hostName, onPlayAgain, 
         {inviteOpen && !link ? <Text style={styles.inkCode}>{room.code.split('').join(' ')}</Text> : null}
         {inviteOpen ? <Text style={styles.ink}>{L(copy.inviteNote)}</Text> : null}
         <Key label={L(copy.done)} variant="primary" onPress={() => setInviteOpen(false)} />
+      </Sheet>
+      <Sheet visible={againOpen} onClose={() => setAgainOpen(false)} title={L(copy.againTitle)} closeLabel={L(copy.close)}>
+        <Text style={styles.ink}>{L(copy.againDeck)}</Text>
+        {(['bn', 'en'] as const).map((deck) => (
+          // One primary key: the deck this game used.
+          <Key
+            key={deck}
+            label={L(deck === 'bn' ? copy.againBangla : copy.againEnglish)}
+            variant={deck === (room.snapshot().state?.settings.deckLanguage ?? locale) ? 'primary' : 'quiet'}
+            onPress={() => restart(deck)}
+          />
+        ))}
+        <Key
+          label={L(copy.againSetup)}
+          variant="quiet"
+          onPress={() => {
+            setAgainOpen(false);
+            onPlayAgain();
+          }}
+        />
       </Sheet>
       <Sheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} title={L(copy.settingsNextRound)} closeLabel={L(copy.done)}>
         {full ? (

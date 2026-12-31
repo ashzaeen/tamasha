@@ -14,6 +14,8 @@ Now: Only the live Supabase test remains, blocked (no Supabase project; needs th
 - Order #chat-2: backlog written; DECISIONS #30 late-join hook (engine.join) and #31 join base URL default done
 - Mafia late-join hook landed; added its room-level view test (ghost phone receives no role)
 
+- DECISIONS #38 built: join carries an optional avatar id (validated short lowercase token; Core keeps it opaque), shown in roster, saved in snapshots, picked on the join page
+
 ## Questions for the product manager
 - Q: How does a typed-code join stay safe, since the code is short? | Options: approve every typed-code join / trust the code / always require the QR | Chose: typed-code joins and all rejoins by name wait for host approval; only QR joins (which carry a 128-bit room key) are auto-admitted. Known residual risk is written up in docs/supabase-setup.md
 - Q: Should the host be able to add a player mid-game? (Murubbi: joins get a hand next round) | Options: deny late joins / add a join hook to GameEngine / spectate | Chose (superseded by DECISIONS #30, now built): deny with reason "started"; adding a player needs a GameEngine contract change, which is Core's call

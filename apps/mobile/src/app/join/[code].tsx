@@ -1,8 +1,8 @@
 import { buildJoinLink, normalizeRoomCode, parseRoomKey, t, type Locale, type SyncMessage } from '@tamasha/core';
-import { colors, minTap, radius, space, stroke, type, Key } from '@tamasha/ui';
+import { AVATAR_IDS, Avatar, colors, minTap, radius, space, stroke, type, Key, type AvatarId } from '@tamasha/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { isOnline, joinBaseUrl } from '../../net/config';
 import { JoinQr } from '../../net/JoinQr';
 import { denyText, joinText } from '../../net/strings';
@@ -44,6 +44,7 @@ export default function JoinPage() {
 function PlayerBody({ code, roomKey, locale }: { code: string; roomKey: string | undefined; locale: Locale }) {
   const { state, join, hasSavedSeat, dispatch } = usePlayer(code, roomKey);
   const [name, setName] = useState(loadName);
+  const [avatar, setAvatar] = useState<AvatarId>(AVATAR_IDS[0]);
   const started = state.status !== 'idle' && state.status !== 'denied';
   const showForm = !hasSavedSeat && !started;
 
@@ -65,12 +66,27 @@ function PlayerBody({ code, roomKey, locale }: { code: string; roomKey: string |
             accessibilityLabel={t(joinText.nameLabel, locale)}
             style={styles.input}
           />
+          <Text style={[type.label, styles.muted]}>{t(joinText.avatarLabel, locale)}</Text>
+          <View style={styles.avatars}>
+            {AVATAR_IDS.map((id) => (
+              <Pressable
+                key={id}
+                onPress={() => setAvatar(id)}
+                accessibilityRole="button"
+                accessibilityLabel={`${t(joinText.avatarPick, locale)}: ${id}`}
+                accessibilityState={{ selected: avatar === id }}
+                style={[styles.avatarPick, avatar === id && styles.avatarOn]}
+              >
+                <Avatar id={id} size={minTap} />
+              </Pressable>
+            ))}
+          </View>
           <Key
             label={t(joinText.join, locale)}
             disabled={name.trim().length === 0}
             onPress={() => {
               saveName(name.trim());
-              join(name);
+              join(name, avatar);
             }}
           />
         </>
@@ -184,6 +200,9 @@ const styles = StyleSheet.create({
   h: { color: c.paper },
   text: { color: c.paper },
   accent: { color: c.marigold },
+  avatars: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  avatarPick: { padding: space[1], borderRadius: radius.small, borderWidth: stroke.detail, borderColor: 'transparent' },
+  avatarOn: { borderColor: c.marigold },
   muted: { color: c.textMuted },
   mono: { color: c.paper, fontFamily: 'monospace' },
   input: {

@@ -49,6 +49,8 @@ export interface PlayerSessionOptions {
   /** From the QR link. Without it the host must approve the join. */
   readonly roomKey?: string;
   readonly name: string;
+  /** Optional avatar id picked on the join page (DECISIONS #38). */
+  readonly avatar?: string;
   /** Random per device, kept on the device, used only to count browser players. */
   readonly deviceId: string;
   readonly saved?: SavedSession;
@@ -158,7 +160,7 @@ export class PlayerSession {
     this.lobby = transport.channel(lobbyChannel(code, roomKey));
     await this.lobby.join();
     this.set({ status: 'connecting' });
-    await this.lobby.send({ t: 'join', name, deviceId: this.o.deviceId, inbox: inboxId });
+    await this.lobby.send({ t: 'join', name, ...(this.o.avatar ? { avatar: this.o.avatar } : {}), deviceId: this.o.deviceId, inbox: inboxId });
   }
 
   private async onReply(raw: unknown): Promise<void> {

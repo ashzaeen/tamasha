@@ -26,7 +26,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Morning newspaper styling and cheeky para headlines from a pack, Family friendly aware (Drama: Morning newspaper)
 - [x] Day screen: timer from house rules, +1 min, time's up, who is alive, talk-only day one (Screen flows 7)
 - [x] Day: host tools behind the PIN on the table-safe screen (Screen flows 7)
-- [ ] Day: alarm sound at time up (Table rulings: Discussion timer) [needs an audio player in @tamasha/ui and sound files]
+- [x] Day: alarm sound at time up (Table rulings: Discussion timer), also at the end of last words; `playSound` in @tamasha/ui (DECISIONS #36)
 - [x] Vote: host taps who is out or nobody; votes needed for majority; revealed Mayor counts extra; revote candidates (Voting, Screen flows 8)
 - [x] Vote: reminders of who cannot vote (silenced, sent away) and the Hammerer's secret extra vote; marks on the day screen (Voting; Day step 2)
 - [x] Proxy step-in before the reveal (every vote-out passes the same screen); Mayor reveal (Table rulings: Proxy; Roles: Mayor)
@@ -49,7 +49,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Night scoreboard across a hangout (by name, on this device; reset key); awards in the replay (Across a hangout)
 - [x] Awards follow the Family friendly switch (DECISIONS #27 prop); awards on the end screen itself
 - [x] Host Notes (per player + auto night log) and Markers (Host screens)
-- [ ] Sounds board and night ambient track (Host screens: Sounds; Table rulings: Night sound)
+- [x] Sounds board and night ambient track (Host screens: Sounds; Table rulings: Night sound): board in host tools with a night sound switch; ambient loops on the host night screen, the narrated night and the phones host night
 - [ ] Ghost Lounge QR on the morning screen after a death; ghost view (public only / all cards) (Ghost Lounge) [needs joining API]
 - [ ] Shareable newspaper image (Drama: Morning newspaper)
 - [x] 10-player deal and start within two minutes: measure and trim taps (Done when); "Same table again" skips to the PIN, time model test
@@ -91,7 +91,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Rejoin by name, host approves the new device from a banner over every host screen; who is away shown (Saving and reconnecting)
 - [x] Disconnect pause for the player with a skip button after a short wait (Everyone's phones: Disconnects): host sees who the game is paused for during the deal and night; Skip after 30 s sends nobody (or Ready) for them
 - [x] Out-of-game reactions to the host with cooldown (Player screens): six reactions on a dead player's phone, a toast on the host phone, house rule "Reaction cooldown" 3/10/30 s (phones only)
-- [ ] Reaction sounds on the host phone [needs the audio helper, as the time-up alarm]
+- [x] Reaction sounds on the host phone (one sound per reaction)
 
 ## Phase 5: stage 4 (app narrator on phones, chats, wills)
 

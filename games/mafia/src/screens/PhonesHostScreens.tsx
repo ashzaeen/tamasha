@@ -1,5 +1,5 @@
 import type { GameRooms, Locale, PlayerId, RoomInfo } from '@tamasha/core';
-import { Key, minTap, PlayerCup, PlayerCups, radius, Sky, SKY_SIZE, space, stroke, type, Wall } from '@tamasha/ui';
+import { Key, minTap, PlayerCup, PlayerCups, playSound, radius, Sky, SKY_SIZE, space, stroke, type, Wall } from '@tamasha/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { loungeSize, nextReaction, REACTION_SHOW_MS } from '../flow/reactions';
@@ -14,6 +14,8 @@ import { num, s } from '../strings';
 import type { MafiaRoom } from './useHostRoom';
 import { FreeTextRulings } from './FreeTextRulings';
 import { c, PaperCard } from './parts';
+import { useNightAmbient } from './Sounds';
+import { reactionSound } from '../flow/sounds';
 
 /** An arrival screen: the full scene behind the content (design system: arrival screens). */
 function Scene({ children }: { children: ReactNode }) {
@@ -187,6 +189,8 @@ export function PhonesNightScreen({
   onHostTools: () => void;
 }) {
   const night = game.phase.kind === 'night' ? game.phase.night : game.nightCount;
+  // Spec "Table rulings": night sound, on the host phone only (players' phones stay silent at night).
+  useNightAmbient();
   const name = (id: PlayerId) => game.players.find((p) => p.id === id)?.name ?? '';
   // Spec "Host mode": written powers are ruled on before the morning.
   const rulingsLeft = freeTextTasks(game).length > 0;
@@ -396,6 +400,9 @@ export function ReactionToast({ locale, game }: { locale: Locale; game: MafiaSta
     seen.current = loungeSize(game);
     if (!next) return;
     const name = game.players.find((p) => p.id === next.message.from)?.name ?? '';
+    // Spec "Player screens": sound reactions play on the host phone.
+    const sound = reactionSound(next.message.text);
+    if (sound) playSound(sound);
     setShown({ name, reaction: next.message.text, key: next.seen });
   }, [game]);
   useEffect(() => {

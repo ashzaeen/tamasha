@@ -23,6 +23,7 @@ import { CLOSE_EYES, DAWN, GO_BACK_TO_SLEEP, WAKE_LINES, WHO_DEFAULT } from '../
 import { num, s } from '../strings';
 import { FreeTextRulings } from './FreeTextRulings';
 import { c, ToggleRow } from './parts';
+import { useNightAmbient } from './Sounds';
 
 export interface NightScreenProps {
   locale: Locale;
@@ -57,6 +58,8 @@ function resumeStage(at: NightAt | undefined, calls: readonly NightCall[], game:
  * a large script line, tap a target, Next. A working screen: wall, calm.
  */
 export function NightScreen({ locale, game, seed, onGame, onDawn, onHostTools, resume, onPlace }: NightScreenProps) {
+  // Spec "Table rulings": an ambient track covers the noise of people moving.
+  useNightAmbient();
   const [calls] = useState<readonly NightCall[]>(() => resume?.calls ?? nightCalls(game));
   const [stage, setStage] = useState<Stage>(() => resumeStage(resume?.at, calls, game, seed));
   const [pick, setPick] = useState<PlayerId | null | undefined>(undefined);

@@ -30,6 +30,15 @@ describe('joining', () => {
     expect(hub.errors).toEqual([]);
   });
 
+  it('tells the host screen when the game starts, so it leaves the lobby', async () => {
+    const room = await openRoom(new MemoryHub());
+    room.addLocalPlayer('Host');
+    const phases: string[] = [];
+    room.subscribe((i) => phases.push(i.phase));
+    room.start(null);
+    expect(phases).toEqual(['playing']);
+  });
+
   it('makes the QR link from the code and the room key', async () => {
     const room = await openRoom(new MemoryHub());
     expect(room.joinLink('https://t.test')).toBe(buildJoinLink('https://t.test', { code: room.code, roomKey: room.roomKey }));

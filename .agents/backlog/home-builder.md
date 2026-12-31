@@ -39,3 +39,7 @@ from what is on main. A duplicate port from this session was reverted on `home/a
 - [x] Accessibility pass: scenery hidden from screen readers, tappable scenery labelled, 44px targets (48 board units or hitSlop, so 44px on a 360-wide phone), focus order (title, switches, games, then scenery)
 - [x] Web build screenshots of home and settings in both languages, reduced motion on and off (docs/design/screenshots/home)
 - [ ] Check on a real Android device or emulator (needs a person): motion at 60fps, and that the header hitSlop grows touch areas (RNGH web cannot show it)
+
+## Phase 6: dev tools (DECISIONS #39)
+- [x] Hidden dev-only `/dev/room` page: host phone, player phones (add/remove, drop signal) and the TV side by side over Core's MemoryHub, game chips for every everyone's-phones game, both languages; a production build shows the not-found page there
+- [x] Fix found with it: Core `HostRoom.start()` now tells listeners, so Murubbi's everyone's-phones host leaves the lobby (it stayed on "Everyone in" after Start)

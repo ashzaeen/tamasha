@@ -1,18 +1,17 @@
 {
-  "updatedAt": "2026-12-31T00:51:00Z",
+  "updatedAt": "2026-12-31T01:55:00Z",
   "author": "Manager",
-  "headline": "Quiet hour: no new code landed; every builder is done or waiting on your answers, a Supabase project, or launch content.",
-  "summary": "Since the last briefing only status notes moved. Mafia Screens confirmed that every Mafia role is now built, so big tables (13+ players) on the Party and Balanced presets can be dealt. The Integrator logged twelve more small calls the builders made on their own (reconnect skip after 30 s, reaction cooldown, app-narrator timings), all with sensible defaults. Main is green; Home is done except a real-phone check, Murubbi Shune Felbe about 80%, Mafia about 92%.",
+  "headline": "Murubbi Shune Felbe can now play again in the same room on everyone’s phones, without everyone rescanning.",
+  "summary": "Murubbi Screens added Play again for everyone’s phones: the host phone asks only the deck language again, keeps everyone’s settings and avatars, and a test proves hands stay private after the restart. Nothing else moved; every other builder is done or waiting on your answers, a Supabase project, or launch content. Main is green; Home is done except a real-phone check, Murubbi Shune Felbe about 82%, Mafia about 92%.",
   "highlights": [
-    "Mafia: all spec roles are built, so Party and Balanced decks from 13 players up now deal normally.",
-    "Integrator logged builders’ own calls 107-120 in docs/OPEN-QUESTIONS.md (e.g. Skip a dropped phone after 30 s, reaction cooldown 3/10/30 s).",
+    "Murubbi Shune Felbe: Play again in the same room on everyone’s phones (deck language asked again, avatars kept, hands stay private).",
     "Main is green (18 of 18 checks)."
   ],
   "risks": [
     "The Supabase project does not exist yet, so everyone’s-phones mode has only run in memory and never live; Networker, Mafia Screens and Murubbi Screens all wait on it (see docs/supabase-setup.md).",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project to unblock art.",
     "Murubbi needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
-    "Builders are idle: Home Builder has had nothing to commit for about 7 hours and Mafia Engineer, Murubbi Engineer, Mafia Screens and Murubbi Screens are done or blocked. Answering the questions below and creating Supabase is what unblocks them; Home still needs someone to try it on a real Android phone.",
+    "Builders are idle: Home Builder has not committed in about 10 hours, and Mafia Engineer, Murubbi Engineer, Mafia Screens, Murubbi Screens and Networker are done or blocked. Answering the questions below and creating Supabase is what unblocks them; Home still needs someone to try it on a real Android phone.",
     "One Murubbi test (twist frequency) can time out when the machine is busy; it passed on rerun, but it may turn CI red now and then."
   ],
   "questions": [
@@ -100,9 +99,26 @@
           "description": "No app shell change, but the polish waits until you create the project."
         }
       ]
+    },
+    {
+      "id": "M12",
+      "askedBy": "Murubbi Screens",
+      "question": "Should players pick their avatar on the join page when they scan in, rather than inside the game afterwards?",
+      "context": "The spec puts it in the lobby, but the join page only sends a name; it needs a small addition to Core’s join. Players pick in the game meanwhile.",
+      "options": [
+        {
+          "label": "Pick when joining",
+          "description": "Matches the spec and feels nicer; a small, additive change to Core’s join that Mafia can reuse.",
+          "recommended": true
+        },
+        {
+          "label": "Pick in the game",
+          "description": "No Core change, but each player picks a moment later from their phone’s corner."
+        }
+      ]
     }
   ],
-  "nextId": 12,
+  "nextId": 13,
   "processedAnswers": [
     7
   ]

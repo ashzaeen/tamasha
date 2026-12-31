@@ -1,9 +1,10 @@
 {
-  "updatedAt": "2026-12-31T05:51:28Z",
+  "updatedAt": "2026-12-31T06:51:36Z",
   "author": "Manager",
-  "headline": "Murubbi Shune Felbe can now play again in the same room on everyone’s phones, without everyone rescanning.",
-  "summary": "Murubbi Screens added Play again for everyone’s phones: the host phone asks only the deck language again, keeps everyone’s settings and avatars, and a test proves hands stay private after the restart. Nothing else moved; every other builder is done or waiting on your answers, a Supabase project, or launch content. Main is green; Home is done except a real-phone check, Murubbi Shune Felbe about 82%, Mafia about 92%.",
+  "headline": "Mafia Screens closed a privacy gap: on everyone’s phones the Little Girl now sees the Mafia’s picks only while she holds the peek.",
+  "summary": "Mafia Screens fixed a leak where a player’s browser could still read the Mafia’s live picks after the Little Girl let go of her peek; a new test proves it. Nothing else moved; every other builder is done or waiting on your answers, a Supabase project, or launch content. Main is green; Home is done except a real-phone check, Murubbi Shune Felbe about 82%, Mafia about 92%.",
   "highlights": [
+    "Mafia: the Little Girl sees the Mafia’s picks only while she holds the peek, on the phone and in the browser (privacy fix, with a test).",
     "Murubbi Shune Felbe: Play again in the same room on everyone’s phones (deck language asked again, avatars kept, hands stay private).",
     "Main is green (18 of 18 checks)."
   ],
@@ -11,7 +12,7 @@
     "The Supabase project does not exist yet, so everyone’s-phones mode has only run in memory and never live; Networker, Mafia Screens and Murubbi Screens all wait on it (see docs/supabase-setup.md).",
     "Artist is blocked: the Gemini key is on the free tier and every image request fails. Enable billing on its Google AI Studio project to unblock art.",
     "Murubbi needs launch content from you: the 400-answer decks, Rishta Uncle questions and Pasher Basar Aunty dares are placeholders.",
-    "Builders are idle: Home Builder has not committed in about 10 hours, and Mafia Engineer, Murubbi Engineer, Mafia Screens, Murubbi Screens and Networker are done or blocked. Answering the questions below and creating Supabase is what unblocks them; Home still needs someone to try it on a real Android phone.",
+    "Builders are idle: Mafia Engineer and Murubbi Engineer have not updated in about 11 hours (done or blocked), Home Builder only rechecks its status, and Networker, Mafia Screens and Murubbi Screens are blocked. Answering the questions below and creating Supabase is what unblocks them; Home still needs someone to try it on a real Android phone.",
     "One Murubbi test (twist frequency) can time out when the machine is busy; it passed on rerun, but it may turn CI red now and then."
   ],
   "questions": [

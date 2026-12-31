@@ -23,6 +23,7 @@ import type { ModeChoice } from '../flow/mode';
 import { num, playerCountLabel, s } from '../strings';
 import { c, IconTap, PaperCard } from './parts';
 import { problemText, RolesScreen } from './RolesScreen';
+import { OpenFileKey } from './OpenFileKey';
 
 /** Fresh ids for saved setups; read here, on the phone, never in the engine. */
 const newId = () => `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
@@ -197,6 +198,7 @@ function ImportStep({ locale, table, mode, onBack, onAdd }: { locale: Locale; ta
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[type.title, styles.paper]}>{s.importSetup[locale]}</Text>
       <Text style={[type.body, styles.muted]}>{s.importHint[locale]}</Text>
+      <OpenFileKey locale={locale} onText={setText} />
       <TextInput
         value={text}
         onChangeText={setText}

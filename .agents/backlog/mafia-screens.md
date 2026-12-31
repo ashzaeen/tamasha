@@ -66,13 +66,14 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Practice game: two-minute guided round (Beginners), scripted through the real engine, from the Mode step
 - [x] Balance meter on custom setups (Beginners)
 - [x] Setup library: list, make your own, edit/copy/delete, share as a file (system share sheet), import by paste with preview, checks for table and mode (Setup library)
-- [ ] Setup library: open a .json setup file from the phone (needs a document picker), and app setups from packs
+- [x] Setup library: open a .json setup file from the phone (DECISIONS #37; `pickTextFile` in @tamasha/ui), on setups and on My cards; paste stays as the fallback
+- [ ] Setup library: app setups from packs [needs the Core pack service]
 - [x] Custom cards editor: My cards (make, edit, delete on this phone): name, description, team, power (ready-made or free text, "Host only") (Custom cards)
 - [x] Custom cards in a deck: add my cards on the Roles step, checks and balance meter count them, Host-only cards blocked with the app narrating, a library setup's cards join My cards, the dealt card shows the custom face (Custom cards)
 - [ ] Custom cards: art or photo on the card (needs an image picker; DECISIONS #25 style for drawn art)
 - [x] Custom cards: share one card as a file (system share sheet), import by paste with a preview (Custom cards)
 - [ ] Custom cards: share by QR code (needs a generic QR drawer in @tamasha/ui or Core; GameRooms.QrCode only draws join links)
-- [ ] Custom cards: upload with the consent notice, review and deletion rules (DECISIONS #2) [needs the Core upload service]
+- [ ] Custom cards: upload with the consent notice, review and deletion rules (DECISIONS #2) [needs the Core upload service; until then kept on the phone with a line saying so, DECISIONS #40 (done: My cards says so)]
 - [x] Free-text powers as host tasks before the bulletin (Host mode): the card wakes last by its own name (dead holder: fake call), the host rules on it before the morning, on one phone and on phones
 
 ## Phase 4: stage 3 (everyone's phones, human host)

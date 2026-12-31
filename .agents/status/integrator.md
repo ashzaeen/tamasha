@@ -1,8 +1,10 @@
 # Integrator
 Status: working
-Now: 2026-12-30 23:55 UTC: main green (18/18 tasks) at 10393f1; nothing to merge (no branch has commits off main); 120 questions in docs/OPEN-QUESTIONS.md, 111 open, 9 answered (DECISIONS #3, #25-31).
+Now: 2026-12-31 01:55 UTC: main green (18/18 tasks) at 5323608; nothing to merge (no branch has commits off main); 121 questions in docs/OPEN-QUESTIONS.md, 112 open, 9 answered (DECISIONS #3, #25-31).
 
 ## Progress
+- [x] Run 2026-12-31 01:55: main green at 5323608, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Since the last run Murubbi Screens merged same-room Play again on everyone's phones (uses Core's existing `HostRoom.restart`, no Core edits)
+- [x] docs/OPEN-QUESTIONS.md: added row 121 (Murubbi Screens: Play again in the same room). No new DECISIONS since #31
 - [x] Run 2026-12-30 23:55: main green at 10393f1, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Networker is now `Status: blocked` (live Supabase test needs a project, row 120 and docs/supabase-setup.md). Five of eight builders are blocked on the product manager; the other three are done
 - [x] docs/OPEN-QUESTIONS.md: no new questions; row 60 (13+ presets undealable) marked resolved, every role is now built. No new DECISIONS since #31
 - [x] Run 2026-12-30 21:55: main green at d6eba1b, no fix needed. Merged nothing: core/joining is 3 commits ahead (networker status + syncs) with Status: working; home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have nothing off main. Since the last run Mafia Screens added `HostRoom.restart` to Core and a room save/resume
@@ -28,7 +30,7 @@ Now: 2026-12-30 23:55 UTC: main green (18/18 tasks) at 10393f1; nothing to merge
 - Resolved: Mafia now has the late-join hook (DECISIONS #30; newcomers join as dead Vanilla ghosts, row 98), so the Networker's last view test is unblocked.
 - Overlap: Mafia Screens added `HostRoom.restart(settings)` to `packages/core/src/net/host-room.ts` (the Networker's file, commit c5a6712). Additive and tested in host-room.test.ts, but the Networker has not reviewed it (row 107).
 - Conflict: reaction cooldown is a fixed 3 s in the Mafia engine (Mafia Engineer, row 79) and a 3/10/30 s house rule in Mafia Screens (row 111). Both landed; one answer settles both.
-- Watch: Mafia Screens built the host lobby on everyone's phones on top of Core's `HostRoom`/`GameRooms` (no second room layer, good). Both games now carry a `hostId` setting (rows 22, 104); if a third game needs it, it belongs in Core. Mafia Screens wants a same-room restart in Core (row 107), which is the Networker's ground.
+- Watch: Mafia Screens built the host lobby on everyone's phones on top of Core's `HostRoom`/`GameRooms` (no second room layer, good). Both games now carry a `hostId` setting (rows 22, 104); if a third game needs it, it belongs in Core. Mafia Screens wants a same-room restart in Core (row 107), which is the Networker's ground. Murubbi Screens now uses the same `HostRoom.restart` (row 121), so a Networker review of it matters for both games.
 - Overlap: Mafia Screens added a `phone-ready` action and `state.ready` to the Mafia engine (games/mafia/src/engine/types.ts, view.ts; tested in engine/ready.test.ts), the Mafia Engineer's area. Additive and green; flagged to the Mafia Engineer in mafia-screens.md, no reply yet.
 - Overlap: Murubbi Screens keeps editing other areas: the Murubbi engine (late-join hook, `setAvatar`, `heckle`), Core's `packages/core/src/game-module.ts` (`RemoteScreenProps.invite`, row 97) and the Networker's join page `apps/mobile/src/app/join/[code].tsx`. All additive, tested and green; nobody else reviews them.
 - Duplicate need: both games want sounds and there is no audio player (row 31 Murubbi, row 95 Mafia). Mafia Screens says it may add a `playSound` helper to @tamasha/ui; one shared helper (with an expo-audio dependency, PM approval) would stop two copies. Suggest: decide once for both.

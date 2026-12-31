@@ -1,6 +1,6 @@
 # Mafia Screens
 Status: blocked
-Now: every buildable item is done; the rest waits on decisions or other areas (see Blocked on). Checked again 2026-12-31 02:46 UTC: no new orders or rulings (DECISIONS still ends at #31, PM-ORDERS at #chat-2) unblock anything
+Now: every buildable item is done; the rest waits on decisions or other areas (see Blocked on). Checked again 2026-12-31 04:46 UTC: no new orders or rulings (DECISIONS still ends at #31, PM-ORDERS at #chat-2) unblock anything
 
 ## Progress
 - [x] Backlog written (.agents/backlog/mafia-screens.md)

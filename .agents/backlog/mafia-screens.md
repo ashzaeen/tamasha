@@ -94,7 +94,7 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [x] Disconnect pause for the player with a skip button after a short wait (Everyone's phones: Disconnects): host sees who the game is paused for during the deal and night; Skip after 30 s sends nobody (or Ready) for them
 - [x] Out-of-game reactions to the host with cooldown (Player screens): six reactions on a dead player's phone, a toast on the host phone, house rule "Reaction cooldown" 3/10/30 s (phones only)
 - [x] Reaction sounds on the host phone (one sound per reaction)
-- [ ] Lobby and phones show the avatar each player picked on the join page (DECISIONS #38) [needs Core's join avatar]
+- [x] Lobby and phones show the avatar each player picked on the join page (DECISIONS #38): joiners waiting and seats in the lobby, players' phones (alive list, table screen); engine carries `avatar` into the public view; PlayerCup takes an optional avatar badge
 
 ## Phase 5: stage 4 (app narrator on phones, chats, wills)
 

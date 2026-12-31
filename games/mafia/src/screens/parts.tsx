@@ -1,10 +1,18 @@
-import { colors, drop, minTap, radius, space, stroke, type } from '@tamasha/ui';
+import { Avatar, colors, drop, isAvatarId, minTap, radius, space, stroke, type } from '@tamasha/ui';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 export const c = colors('blackout');
 
 /** Paper card with an ink outline and a hard drop (design system: flat fills, hard drops). */
+/**
+ * The avatar a player picked on the join page (DECISIONS #38), or nothing when they have none
+ * (one phone, or an older join page). Decorative: the name beside it is what is read aloud.
+ */
+export function PlayerAvatar({ avatar, size = space[5] }: { avatar: string | undefined; size?: number }) {
+  return isAvatarId(avatar) ? <Avatar id={avatar} size={size} /> : null;
+}
+
 export function PaperCard({ children, tone = 'paper' }: { children: ReactNode; tone?: 'paper' | 'marigold' }) {
   return (
     <View style={styles.cardWrap}>

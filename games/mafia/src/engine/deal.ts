@@ -28,7 +28,7 @@ export function initialPlayer(player: Player, role: BuiltRoleId, limits: RoleLim
   if (role === 'retributionist') charges = limits.retributionist.uses;
   if (role === 'prince') charges = limits.prince.uses;
   if (role === 'guardian-angel') charges = limits.guardianAngel.protections;
-  return { id: player.id, name: player.name, role, alive: true, extraLives, charges, lastTarget: null };
+  return { id: player.id, name: player.name, ...(player.avatar ? { avatar: player.avatar } : {}), role, alive: true, extraLives, charges, lastTarget: null };
 }
 
 /**

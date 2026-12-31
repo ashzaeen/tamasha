@@ -12,6 +12,6 @@ export function lateJoin(state: MafiaState, player: Player, _ctx: EngineContext)
   if (state.players.some((p) => p.id === player.id)) return state;
   const taken = state.players.some((p) => p.name.trim().toLowerCase() === player.name.trim().toLowerCase());
   if (taken) throw new Error('Player names must be unique');
-  const ghost: PlayerState = { id: player.id, name: player.name, role: 'vanilla-townie', alive: false, extraLives: 0, charges: 0, lastTarget: null };
+  const ghost: PlayerState = { id: player.id, name: player.name, ...(player.avatar ? { avatar: player.avatar } : {}), role: 'vanilla-townie', alive: false, extraLives: 0, charges: 0, lastTarget: null };
   return { ...state, players: [...state.players, ghost] };
 }

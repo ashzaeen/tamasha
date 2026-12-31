@@ -16,6 +16,8 @@ import type { DayMark, Lounge, DayRecord, GameEvent, MafiaSnapshot, MafiaState, 
 export interface PublicPlayer {
   readonly id: PlayerId;
   readonly name: string;
+  /** The avatar picked on the join page (DECISIONS #38), when there is one. */
+  readonly avatar?: string;
   readonly alive: boolean;
   /** Only set for cards shown to everyone. */
   readonly revealedRole: RoleId | null;
@@ -136,6 +138,7 @@ export function publicView(state: MafiaState): MafiaPublicView {
     players: state.players.map((p) => ({
       id: p.id,
       name: p.name,
+      ...(p.avatar ? { avatar: p.avatar } : {}),
       alive: p.alive,
       revealedRole: over ? p.role : (state.revealed[p.id] ?? null),
       revealedCustom: over || state.revealed[p.id] !== undefined ? (p.custom ?? null) : null,

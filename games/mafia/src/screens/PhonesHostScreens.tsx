@@ -13,7 +13,7 @@ import { cardLabel } from '../flow/game';
 import { num, s } from '../strings';
 import type { MafiaRoom } from './useHostRoom';
 import { FreeTextRulings } from './FreeTextRulings';
-import { c, PaperCard } from './parts';
+import { c, PaperCard, PlayerAvatar } from './parts';
 import { useNightAmbient } from './Sounds';
 import { reactionSound } from '../flow/sounds';
 
@@ -94,7 +94,10 @@ export function LobbyScreen({
         <Text style={[type.label, styles.muted]}>{(creatorPlays ? s.lobbyCreatorNote : s.lobbyHostNote)[locale]}</Text>
         {info.pending.map((req) => (
           <View key={req.id} style={styles.request} accessibilityLiveRegion="polite">
-            <Text style={[type.key, styles.paper]}>{`${req.name} ${req.kind === 'rejoin' ? s.wantsBack[locale] : s.wantsIn[locale]}`}</Text>
+            <View style={styles.who}>
+              <PlayerAvatar avatar={req.avatar} size={minTap} />
+              <Text style={[type.key, styles.paper, styles.grow]}>{`${req.name} ${req.kind === 'rejoin' ? s.wantsBack[locale] : s.wantsIn[locale]}`}</Text>
+            </View>
             <View style={styles.row}>
               <View style={styles.grow}>
                 <Key label={s.keepOut[locale]} variant="quiet" onPress={() => room.deny(req.id)} />
@@ -111,6 +114,7 @@ export function LobbyScreen({
             <PlayerCup
               key={p.id}
               name={p.name}
+              avatar={p.avatar}
               fill={p.connected ? 1 : 0.3}
               status={p.connected ? s.joined[locale] : s.away[locale]}
               enterDelay={i * 60}
@@ -442,6 +446,7 @@ const styles = StyleSheet.create({
   qr: { alignItems: 'center', gap: space[2] },
   request: { gap: space[2], padding: space[3], borderRadius: radius.switch, borderWidth: stroke.detail, borderColor: c.marigold },
   row: { flexDirection: 'row', gap: space[3] },
+  who: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   grow: { flex: 1 },
   panel: { gap: space[2], padding: space[3], borderRadius: radius.switch, borderWidth: stroke.detail, borderColor: c.paper, borderStyle: 'dashed' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },

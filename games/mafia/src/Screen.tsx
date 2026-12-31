@@ -40,7 +40,8 @@ import { PracticeScreen } from './screens/PracticeScreen';
 import { RolesScreen } from './screens/RolesScreen';
 import { c } from './screens/parts';
 import { PinResetWarning, UnlockScreen } from './screens/UnlockScreen';
-import { clearRoomSave, clearSave, loadCards, loadHangout, writeCards, loadRoomSave, writeRoomSave, loadLastSetup, loadLibrary, loadSave, writeHangout, writeLastSetup, writeLibrary, writeSave } from './screens/useSave';
+import { setCardPhotos } from './flow/cardPhotos';
+import { clearRoomSave, clearSave, loadCards, loadPhotos, loadHangout, writeCards, loadRoomSave, writeRoomSave, loadLastSetup, loadLibrary, loadSave, writeHangout, writeLastSetup, writeLibrary, writeSave } from './screens/useSave';
 import { LibraryScreen } from './screens/LibraryScreen';
 import { CardsOutScreen, LobbyScreen, PausePanel, PhonesNightScreen, ReactionToast, RoomBanner } from './screens/PhonesHostScreens';
 import { CardsScreen } from './screens/CardsScreen';
@@ -133,6 +134,7 @@ export function MafiaScreen({ locale, onExit, familyFriendly = true, rooms }: Ga
     loadHangout().then(setHangout);
     loadLibrary().then(setLibrary);
     loadCards().then(setCardBox);
+    loadPhotos().then(setCardPhotos);
   }, []);
   useEffect(() => {
     const done = phonesGame ?? game;

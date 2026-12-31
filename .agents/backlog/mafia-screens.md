@@ -70,7 +70,8 @@ Rule for every item: flow logic in a pure, tested module under `games/mafia/src/
 - [ ] Setup library: app setups from packs [needs the Core pack service]
 - [x] Custom cards editor: My cards (make, edit, delete on this phone): name, description, team, power (ready-made or free text, "Host only") (Custom cards)
 - [x] Custom cards in a deck: add my cards on the Roles step, checks and balance meter count them, Host-only cards blocked with the app narrating, a library setup's cards join My cards, the dealt card shows the custom face (Custom cards)
-- [ ] Custom cards: art or photo on the card (needs an image picker; DECISIONS #25 style for drawn art)
+- [x] Custom cards: photo on the card (DECISIONS #35; `pickPhoto` in @tamasha/ui): take or pick, square crop, kept in the app's files on this phone, shown on the dealt card; never in a shared card file or on players' phones
+- [ ] Custom cards: drawn art on the card once the PM approves a style (DECISIONS #25)
 - [x] Custom cards: share one card as a file (system share sheet), import by paste with a preview (Custom cards)
 - [ ] Custom cards: share by QR code (needs a generic QR drawer in @tamasha/ui or Core; GameRooms.QrCode only draws join links)
 - [ ] Custom cards: upload with the consent notice, review and deletion rules (DECISIONS #2) [needs the Core upload service; until then kept on the phone with a line saying so, DECISIONS #40 (done: My cards says so)]

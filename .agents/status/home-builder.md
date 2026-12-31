@@ -1,6 +1,6 @@
 # Home Builder
 Status: blocked
-Now: 2026-12-31 10:05 UTC: built the dev-only /dev/room page (DECISIONS #39); only the real-Android check is left, and it needs a person
+Now: 2026-12-31 14:05 UTC: guarded /dev/ui for production like /dev/room; no new orders or rulings for home. Only the real-Android check is left, and it needs a person
 
 ## Progress
 - [x] Extract the mock: layout, every string, lines, seasons, shelf sets, blackout timing
@@ -30,6 +30,8 @@ Now: 2026-12-31 10:05 UTC: built the dev-only /dev/room page (DECISIONS #39); on
 - [x] DECISIONS #39: dev-only `/dev/room` (apps/mobile/src/dev): host Screen, phones and TV over MemoryHub with the real HostRoom/PlayerSession; tests prove each phone sees only its own view. Checked on web: Murubbi joined 3 phones, started, each phone got its own hand, TV the public view; Mafia loads; both languages
 - [x] Core fix found with it (small, in packages/core): `HostRoom.start()` did not notify `subscribe` listeners (restart did), so Murubbi's everyone's-phones host stayed on the lobby after Start in the real app too. Added `this.changed()` plus a test
 
+- [x] `/dev/ui` now shows the not-found page in production builds, same `__DEV__` guard as `/dev/room` (DECISIONS #39)
+
 ## Questions for the product manager
 - Q: Home is drawn on a 390 board scaled to the phone, so 44-unit controls are 41px on a 360-wide phone | Options: hitSlop (touch grows, look unchanged) / draw controls bigger than the mock | Chose: hitSlop via a new optional `hitSlop` on @tamasha/ui usePress (additive Core change) and 48-unit invisible tap zones
 - Q: Offline state for home | Options: a crow line when offline (needs a network-info package) / none, home needs no network | Chose: none for home, since every home feature works offline; joining by phone is the Networker's and shows its own error
@@ -47,5 +49,5 @@ Now: 2026-12-31 10:05 UTC: built the dev-only /dev/room page (DECISIONS #39); on
 - Q: Family friendly is not passed to games yet | Answered by DECISIONS #27: optional prop, now wired
 - Q: Nobody can check motion and touch areas on a real Android phone from a cloud session | Options: PM runs `pnpm dev` on a mid-range Android and reports / add an emulator to CI later | Chose: wait for the PM; every other home item is done
 - Q: First-run intro and coming-back lines are new copy (not in the mock) | Options: keep / rewrite / drop | Chose: keep, in the crow's voice: "আমি কাক মিয়া। আজকের গেম নিচে, টিপ দাও।" and one tease per game
-- Q: How is /dev/room kept out of production? | Options: runtime `__DEV__` guard (route shows not-found in production) / strip the route at build time | Chose: the `__DEV__` guard, same place as other routes; the code is unreachable in production. /dev/ui has no guard yet; suggest the same guard there
+- Q: How is /dev/room kept out of production? | Options: runtime `__DEV__` guard (route shows not-found in production) / strip the route at build time | Chose: the `__DEV__` guard, same place as other routes; the code is unreachable in production. /dev/ui now has the same guard
 - Q: HostRoom.start() not notifying listeners is a Core behaviour change | Options: keep the one-line fix / revert and let Murubbi re-render itself | Chose: keep it; restart() already notifies and the doc says the host screen follows, so this matches the intent. Murubbi Screens and Mafia Screens can now use /dev/room for the everyone's-phones walk

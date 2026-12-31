@@ -1,6 +1,6 @@
 # Murubbi Screens
-Status: working
-Now: every open item waits on someone else: the group-vote title (OPEN-QUESTIONS #128), a ruling on selfies on everyone's phones, a Supabase project for the live test
+Status: blocked
+Now: (2026-12-31 17:25 run) nothing left to build without an answer. Waiting on: the group-vote title (OPEN-QUESTIONS #128), a ruling on selfies on everyone's phones, a Supabase project for the live test
 
 ## Progress
 - [x] Phase 1: one phone, playable end to end (setup, hold-to-see turns, write your own, swap, Ghush, reveal, pick with heckle, Nalish, result with chalk scores, end screen with titles, best answers and dare, pause and leave). Played through to "Game over" in a browser in both languages
@@ -15,6 +15,7 @@ Now: every open item waits on someone else: the group-vote title (OPEN-QUESTIONS
 - Kept: on one phone, tapping a voter's own card is refused, which tells the table it was theirs (the voter pointed at it). See Questions for the Murubbi Engineer
 
 ## Questions for the product manager
+- Blocked (2026-12-31 17:25): the three open backlog items need (1) a group-vote title name, OPEN-QUESTIONS #128; (2) a ruling on selfies on everyone's phones, OPEN-QUESTIONS #127; (3) a live Supabase project for the live test. Answer any one and the next run builds it
 - Q: On the web, shared art in `@tamasha/ui` (KeyIcon, Paper, GameArt) passes `accessibilityElementsHidden` / `importantForAccessibility` straight to SVG, which logs React "unknown prop" warnings and a dev error toast on every screen | Options: Core strips them on web (e.g. `aria-hidden` there) / leave it | Chose: left it (Core's files, dev-only noise); flagging for Core
 - Q: Sharing the top answer as an image needs react-native-view-shot and expo-sharing in the app | Options: add both (app dependency change) / keep sharing as text | Chose: text for now; the share card is built so capture can be added in one place
 - Q: Two-finger use for hold-to-see: the thumb holds the key and another finger taps a card | Options: keep (spec: "hold to see the hand, tap a card") / tap to toggle | Chose: keep, as the spec says; screen readers get a toggle
@@ -39,6 +40,7 @@ Now: every open item waits on someone else: the group-vote title (OPEN-QUESTIONS
 - Q: Play again on everyone's phones: same room or a fresh room? | Options: same room, ask the deck language again / back to setup and everyone rescans | Chose: same room (deck language is "chosen before every game"); "New setup (everyone scans again)" stays in the same sheet
 
 - Note (2026-12-31 09:25): one `pnpm check` run failed in @tamasha/murubbi#test right after a fresh install, then 3 solo runs and 3 forced full checks passed (294 tests). Likely a timing-sensitive test under parallel load; watch for it
+- Note (2026-12-31 17:30): seen again, once, on the first `pnpm check` after a fresh install (@tamasha/murubbi#test). Then 3 forced full checks, 4 solo runs under CPU load and a cold-cache full check all passed (313 tests); CI on main is green over its last 30 runs. The engine fuzz test (3 s cold) already has a 60 s timeout, so it is not the cause. Not found yet
 
 ## Questions for the Murubbi Engineer
 - Q: In a group-vote game the end title "Murubbi's Favourite" still shows, though nobody was the Murubbi | Options: a group-vote name (e.g. "Crowd Favourite") / leave it | Chose: left it; screens only show the engine's titles

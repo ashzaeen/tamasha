@@ -1,8 +1,10 @@
 # Integrator
 Status: working
-Now: 2027-01-02 17:55 UTC: main green (18/18 tasks) at fb1861e; nothing to merge (no branch has commits off main); 128 questions in docs/OPEN-QUESTIONS.md, 107 open, 21 answered (DECISIONS #3, #25-40). Every builder is still blocked or done.
+Now: 2027-01-02 19:55 UTC: main green (18/18 tasks) at dacfefb; nothing to merge (no branch has commits off main); 128 questions in docs/OPEN-QUESTIONS.md, 107 open, 21 answered (DECISIONS #3, #25-40). Every builder is still blocked or done.
 
 ## Progress
+- [x] Run 2027-01-02 19:55: main green at dacfefb, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Only changes since the last run are two Manager briefings (quiet hour)
+- [x] docs/OPEN-QUESTIONS.md: no new questions. No new DECISIONS since #41
 - [x] Run 2027-01-02 17:55: main green at fb1861e, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Only changes since the last run are two Manager briefings (quiet hour)
 - [x] docs/OPEN-QUESTIONS.md: no new questions. No new DECISIONS since #41
 - [x] Run 2027-01-02 15:55: main green at 431f3d8, no fix needed. Merged nothing: core/joining, home/alive, mafia/engine, mafia/screens, murubbi/engine, murubbi/screens have no commits off main. Only changes since the last run are two Manager briefings (quiet hour)
